@@ -793,14 +793,95 @@
       });
     }
 
-    // Video chapter jump buttons
+    // Video track switcher & chapter jump buttons
     var videoEl = $("demoWalkthroughVideo");
-    document.querySelectorAll("[data-video-sec]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        if (!videoEl) return;
-        var sec = Number(btn.getAttribute("data-video-sec")) || 0;
-        videoEl.currentTime = sec;
-        videoEl.play().catch(function () {});
+    var videoSrcEl = $("demoWalkthroughSource");
+    var videoTrackEl = $("demoWalkthroughTrack");
+    var videoChaptersBar = $("videoChaptersBar");
+    var dlMp4 = $("videoDownloadMp4");
+    var dlSrt = $("videoDownloadSrt");
+
+    var VIDEO_TRACKS = {
+      dbx_ui: {
+        mp4: "./videos/databricks-ui-walkthrough-zh.mp4",
+        vtt: "./videos/databricks-ui-walkthrough-zh.vtt",
+        srt: "./videos/databricks-ui-walkthrough-zh.srt",
+        chapters: LANG === "zh" ? [
+          [0, "00:00 Unity Catalog 认证与弃用表隔离"],
+          [36, "00:36 Metric View YAML 与非结构化 Volume"],
+          [74, "01:14 SQL Editor 口径对比与源端 ACL 审计"],
+          [104, "01:44 Genie 场景一：3段复购下滑归因"],
+          [142, "02:22 Genie 场景二：维浪华南爆发与 O2O 缺货"],
+          [174, "02:54 Genie 场景三：批次客诉与 ACL 零泄露"],
+          [211, "03:31 Genie 场景四：双十一净 ROI 与破 MAP"],
+          [244, "04:04 AI/BI 同源看板与总结"]
+        ] : [
+          [0, "00:00 Unity Catalog Certified vs Deprecated"],
+          [36, "00:36 Metric View YAML & UC Volume"],
+          [74, "01:14 SQL Editor OS-104 & Source ACL Audit"],
+          [104, "01:44 Genie S1: Repurchase Root-Cause"],
+          [142, "02:22 Genie S2: South China OMO & Stockout"],
+          [174, "02:54 Genie S3: Batch Quality & ACL Zero-Leak"],
+          [211, "03:31 Genie S4: Double-11 Net ROI & MAP"],
+          [244, "04:04 AI/BI Dashboard Executive Summary"]
+        ]
+      },
+      workbench: {
+        mp4: "./videos/genie-ontology-walkthrough-zh.mp4",
+        vtt: "./videos/genie-ontology-walkthrough-zh.vtt",
+        srt: "./videos/genie-ontology-walkthrough-zh.srt",
+        chapters: LANG === "zh" ? [
+          [0, "00:00 开场与核心价值"],
+          [34, "00:34 场景一：复购下滑单次融合归因"],
+          [70, "01:10 关闭 Ontology 对照（弃用表陷阱）"],
+          [100, "01:40 场景二/三：全渠道 VOC 与源端 ACL 零泄露"],
+          [138, "02:18 场景四与 Ontology Manager 自学习治理"],
+          [172, "02:52 Azure Databricks 企业级生产参考架构"],
+          [200, "03:20 25 分钟架构师 Q&A 手册与 4 周 PoC"]
+        ] : [
+          [0, "00:00 Overview & Turing Value"],
+          [34, "00:34 S1: Repurchase Root-Cause"],
+          [70, "01:10 Ontology OFF Comparison"],
+          [100, "01:40 S2/S3: VOC & Live ACL Zero-Leakage"],
+          [138, "02:18 S4 ROI & Ontology Manager Governance"],
+          [172, "02:52 Production Reference Architecture"],
+          [200, "03:20 25-Min Q&A Playbook & 4-Wk PoC"]
+        ]
+      }
+    };
+
+    function bindVideoChapters() {
+      document.querySelectorAll("[data-video-sec]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (!videoEl) return;
+          var sec = Number(btn.getAttribute("data-video-sec")) || 0;
+          videoEl.currentTime = sec;
+          videoEl.play().catch(function () {});
+        });
+      });
+    }
+    bindVideoChapters();
+
+    document.querySelectorAll("[data-video-track]").forEach(function (tabBtn) {
+      tabBtn.addEventListener("click", function () {
+        var key = tabBtn.getAttribute("data-video-track");
+        var cfg = VIDEO_TRACKS[key];
+        if (!cfg || !videoEl) return;
+        document.querySelectorAll("[data-video-track]").forEach(function (b) {
+          b.classList.toggle("active", b === tabBtn);
+        });
+        if (videoSrcEl) videoSrcEl.setAttribute("src", cfg.mp4);
+        if (videoTrackEl) videoTrackEl.setAttribute("src", cfg.vtt);
+        if (dlMp4) dlMp4.setAttribute("href", cfg.mp4);
+        if (dlSrt) dlSrt.setAttribute("href", cfg.srt);
+        if (videoChaptersBar) {
+          videoChaptersBar.innerHTML = cfg.chapters.map(function (c) {
+            return '<button type="button" class="video-ch-btn" data-video-sec="' + c[0] + '">' + escapeHtml(c[1]) + "</button>";
+          }).join("");
+          bindVideoChapters();
+        }
+        videoEl.pause();
+        videoEl.load();
       });
     });
 
