@@ -11009,6 +11009,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r931File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,500.00')&&txt.includes('9,900.00')&&txt.includes('70.00')&&txt.includes('230.00')&&txt.includes('300.00')&&txt.includes('9,600.00')&&txt.includes('96.97%')&&txt.includes('not_measured'),r931File+': contains exact 11-30 R6 R931 safeanything+agenticdetections+ggufradar+shrinkanything closed-form parameters');
     }
+    // 2026-11-30 Night Round 7 (R932: cursor/plugins + clipy-recorder/clipy + staryone/motlab + agentnativeinc/v2) verification
+    const r932PathA=5050.00+43.5*100.00;
+    assert.equal(r932PathA.toFixed(2),'9400.00','11-30 R7 R932 Path A total');
+    const r932PathC=80.00+2.3*100.00;
+    assert.equal(r932PathC.toFixed(2),'310.00','11-30 R7 R932 Path C total');
+    assert.equal((r932PathA-r932PathC).toFixed(2),'9090.00','11-30 R7 R932 savings vs Path A');
+    assert.equal(((r932PathA-r932PathC)/r932PathA*100).toFixed(2),'96.70','11-30 R7 R932 pct savings vs Path A');
+    for(const r932File of ['workshops/github-trending-radar/docs/cursorplugins-clipy-motlab-v2video-selection-faq.md','workshops/github-trending-radar/docs/cursorplugins-clipy-motlab-v2video-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r7-r932-cursorplugins-clipy-motlab-v2video.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r932File),'utf8');
+      assert.ok(txt.includes('5,050.00')&&txt.includes('4,350.00')&&txt.includes('9,400.00')&&txt.includes('80.00')&&txt.includes('230.00')&&txt.includes('310.00')&&txt.includes('9,090.00')&&txt.includes('96.70%')&&txt.includes('not_measured'),r932File+': contains exact 11-30 R7 R932 cursorplugins+clipy+motlab+v2video closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
