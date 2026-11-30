@@ -14,6 +14,7 @@ function diamondResources(zh) {
   const posLiveUrl = `workshops/diamond-demos/smart-retail-pos/live-demo${zh ? '' : '.en'}.html`;
   const voiceKioskUrl = `workshops/diamond-demos/voice-ordering-kiosk/index${zh ? '' : '.en'}.html`;
   const webiqAdvisorUrl = `workshops/diamond-demos/webiq-store-advisor/index${zh ? '' : '.en'}.html`;
+  const m365AgentUrl = `workshops/diamond-demos/copilot-productive-agent/index${zh ? '' : '.en'}.html`;
   const hubUrl = zh ? 'zh-diamond.html' : 'diamond.html';
   return [
     {
@@ -23,16 +24,16 @@ function diamondResources(zh) {
       stages: ['architecture', 'evaluation', 'demos', 'resources'],
       badge: ['DIAMOND LIVE DEMO CENTER', 'DIAMOND 企业级参考架构演示中心'],
       title: [
-        'Diamond Enterprise Live Demos · Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor',
-        'Diamond 企业级参考架构演示中心 · 消费电子全球运营 · Zava · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店经营参谋'
+        'Diamond Enterprise Live Demos · Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor · M365 Copilot 4-Mode Agent',
+        'Diamond 企业级参考架构演示中心 · 消费电子全球运营 · Zava · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋 · M365 Copilot 四模式智能体'
       ],
       finding: [
-        'Pre-integrated Entra ID OBO/B2B + M365 E5 + Fabric + Databricks + Voice Live + Web IQ · 6 Industry Workbenches',
-        '预集成 Entra ID OBO/B2B + M365 E5 + Fabric + Databricks + Voice Live 全双工语音 + Web IQ · 六大行业架构工作台'
+        'Pre-integrated Entra ID OBO/B2B + M365 E5/E7 + Fabric + Databricks + Voice Live + Web IQ + Agent 365 · 7 Industry Workbenches',
+        '预集成 Entra ID OBO/B2B + M365 E5/E7 + Fabric + Databricks + Voice Live + Web IQ + Agent 365 · 七大行业架构工作台'
       ],
       description: [
-        'Solution Architect showcase combining the pre-provisioned Diamond enterprise tenant pattern with six end-to-end industry PoC workbenches (Consumer Electronics Global Operations on Fabric, Zava Cold-Chain on Databricks × Fabric, Aether Global Travel & Retail AI Operations on Azure Databricks, OmniPOS US & EU Smart Retail Terminal AI Landing Zone, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk on Voice Live gpt-realtime-2.1, and OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor) plus a 10-dimension platform selection matrix.',
-        '面向解决方案架构师（SA）的企业级参考架构演示专区：拆解预集成的 Diamond 演示环境架构（统一身份透传/B2B 免无痕直连 + 协同办公 + 双湖仓 + Voice Live 全双工语音与 Web IQ 实时接地），提供消费电子全球运营 × Fabric、Zava × Databricks × Fabric、寰宇旅购 × Databricks AI、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 多语种全双工 AI 语音点餐机与 OmniPOS × Microsoft Web IQ 门店周边感知参谋六大工作台及选型矩阵。'
+        'Solution Architect showcase combining the pre-provisioned Diamond enterprise tenant pattern with seven end-to-end industry PoC workbenches (Consumer Electronics Global Operations on Fabric, Zava Cold-Chain on Databricks × Fabric, Aether Global Travel & Retail AI Operations on Azure Databricks, OmniPOS US & EU Smart Retail Terminal AI Landing Zone, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk on Voice Live gpt-realtime-2.1, OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor, and Zava Commercial Operations × Microsoft 365 Copilot & Agent 365 4-Mode Productive Agent) plus a 10-dimension platform selection matrix.',
+        '面向解决方案架构师（SA）的企业级参考架构演示专区：拆解预集成的 Diamond 演示环境架构（统一身份透传/B2B 免无痕直连 + 协同办公 + 双湖仓 + Voice Live 全双工语音 + Web IQ 实时接地 + Agent 365 治理），提供消费电子全球运营 × Fabric、Zava × Databricks × Fabric、寰宇旅购 × Databricks AI、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 多语种全双工 AI 语音点餐机、OmniPOS × Microsoft Web IQ 门店周边感知参谋与 Zava × Microsoft 365 Copilot & Agent 365 四模式生产力智能体七大工作台及选型矩阵。'
       ],
       links: [
         link(['Open Diamond Demo Center', '进入 Diamond 演示中心'], hubUrl),
@@ -41,7 +42,8 @@ function diamondResources(zh) {
         link(['Travel & Retail × Databricks AI PoC', '寰宇旅购（国际旅行零售）× Databricks AI 工作台'], gtrUrl),
         link(['Smart Retail POS AI (H5 + Live Demo)', '跨国智慧门店终端 AI（H5 + 三幕实测台）'], posH5Url),
         link(['BiteGo Voice Ordering Kiosk', 'BiteGo 全双工 AI 语音点餐机'], voiceKioskUrl),
-        link(['Web IQ Store Surroundings Advisor', 'Web IQ 门店周边感知参谋'], webiqAdvisorUrl)
+        link(['Web IQ Store Surroundings Advisor', 'Web IQ 门店周边感知参谋'], webiqAdvisorUrl),
+        link(['M365 Copilot & Agent 365 4-Mode PoC', 'M365 Copilot 与 Agent 365 四模式智能体'], m365AgentUrl)
       ]
     },
     {
@@ -195,6 +197,33 @@ function diamondResources(zh) {
         link(['Custom Global Store Scanner', '全球任意门店自定义商圈扫描'], `${webiqAdvisorUrl}#btnToggleCustom`),
         link(['Web IQ v3 Anti-Injection Audit', 'Web IQ v3 报文与防投毒审计'], `${webiqAdvisorUrl}#auditDrawer`)
       ]
+    },
+    {
+      id: 'diamond-copilot-productive-agent',
+      track: 'data-infra',
+      featured: true,
+      stages: ['architecture', 'evaluation', 'demos', 'resources'],
+      badge: [
+        'DIAMOND POC 07 · MICROSOFT 365 COPILOT & AGENT 365 · 4-MODE PRODUCTIVE AGENT',
+        'DIAMOND POC 07 · MICROSOFT 365 COPILOT 与 AGENT 365 · 四模式生产力智能体'
+      ],
+      title: [
+        'Zava Commercial Operations × Microsoft 365 Copilot & Agent 365 · 4-Mode Productive Agent Workbench (Chat · Cowork · Code · Autopilot)',
+        'Zava 商业运营 × Microsoft 365 Copilot & Agent 365 · 四模式生产力智能体工作台（Chat · Cowork · Code · Autopilot）'
+      ],
+      finding: [
+        'Chat (Work IQ OBO) · Cowork (Multi-App Delegate) · Code (Margin Solver + Python Sandbox) · Autopilot (Agent 365 + Purview DLP) · 1080p EN/HK/CN Video',
+        'Chat（Work IQ 委托检索）· Cowork（跨应用编排）· Code（毛利求解器 + Python 沙箱）· Autopilot（Agent 365 数字员工 + Purview DLP）· 1080p 英粤普实录'
+      ],
+      description: [
+        'Frontline commercial key-account execution on Zava across four progressive agent operating modes: Chat (Assist · Work IQ OBO synthesis over 14 buyer emails & 45-min cold-chain call transcripts), Cowork (Delegate · multi-app orchestration across Excel, PowerPoint, Outlook & Teams), Code (Build · interactive gross-margin floor solver + isolated Python sandbox backed by Fabric IQ), and Autopilot (Automate · 24×7 Agent 365 digital worker under Entra Agent ID & Purview inline DLP), paired with 1080p English, Cantonese, and Mandarin showcase videos.',
+        '以 Zava 一线大客户商务专员视角串联演示企业生产力智能体四阶渐进运作模式：Chat（Assist 辅助 · Work IQ OBO 聚合 14 封买手邮件与 45 分钟仓储录音生成 Word 核对单）、Cowork（Delegate 委派 · 跨 Excel/PPT/Outlook/Teams 协同编排客户复盘方案）、Code（Build 构建 · 基于 Fabric IQ 的交互式毛利红线求解器与隔离 Python 沙箱）与 Autopilot（Automate 自动值守 · Agent 365 数字员工 + Entra Agent ID + Purview 内联 DLP），配套 1080p 英语、粤语、普通话三语实录。'
+      ],
+      links: [
+        link(['Open 4-Mode Agent Workbench', '打开四模式生产力智能体工作台'], m365AgentUrl),
+        link(['Mode 3 · Margin Solver & Python Sandbox', '模式三 · 交互式毛利求解器与沙箱'], `${m365AgentUrl}?mode=code`),
+        link(['Architecture Matrix & 1080p EN/HK/CN Video', '四模式架构矩阵与 1080p 英粤普实录'], `${m365AgentUrl}?mode=matrix`)
+      ]
     }
   ];
 }
@@ -346,15 +375,16 @@ function renderDiamondPage(file, zh) {
   const posLiveUrl = `workshops/diamond-demos/smart-retail-pos/live-demo${zh ? '' : '.en'}.html`;
   const voiceKioskUrl = `workshops/diamond-demos/voice-ordering-kiosk/index${zh ? '' : '.en'}.html`;
   const webiqAdvisorUrl = `workshops/diamond-demos/webiq-store-advisor/index${zh ? '' : '.en'}.html`;
+  const m365AgentUrl = `workshops/diamond-demos/copilot-productive-agent/index${zh ? '' : '.en'}.html`;
   const dataInfraUrl = `studio/${zh ? 'zh-' : ''}data-infra.html#diamond-showcase`;
   const dataLabUrl = `workshops/data-lab/index${zh ? '' : '.en'}.html?lang=${zh ? 'zh-CN' : 'en'}`;
 
   let body = ui.crumb(file, zh, t(zh, 'Diamond Live Demos', 'Diamond 架构演示'));
   body += `<section class="page-hero">
     <div>
-      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>${t(zh, 'DIAMOND ENTERPRISE DEMO ENVIRONMENT · CONSUMER ELECTRONICS · ZAVA · AETHER · OMNIPOS · BITEGO VOICE KIOSK · WEB IQ ADVISOR', 'DIAMOND 企业级参考架构演示环境 · 消费电子全球运营 · ZAVA · 寰宇旅购 · 寰宇智店 · BITEGO 语音点餐机 · WEB IQ 门店经营参谋')}</p>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>${t(zh, 'DIAMOND ENTERPRISE DEMO ENVIRONMENT · CONSUMER ELECTRONICS · ZAVA · AETHER · OMNIPOS · BITEGO VOICE KIOSK · WEB IQ ADVISOR · M365 COPILOT 4-MODE AGENT', 'DIAMOND 企业级参考架构演示环境 · 消费电子全球运营 · ZAVA · 寰宇旅购 · 寰宇智店 · BITEGO 语音点餐机 · WEB IQ 门店参谋 · M365 COPILOT 四模式智能体')}</p>
       <h1>${t(zh, 'Diamond Enterprise Live Demo Center', 'Diamond 企业级参考架构演示中心')}</h1>
-      <p class="lead">${t(zh, 'Interactive, strictly sanitized Solution Architect PoC workbenches built on the Diamond enterprise architecture: explore Consumer Electronics Global Operations on Microsoft Fabric (Contoso_Global_Channel_IQ), Zava Omnichannel Cold-Chain across Azure Databricks + Fabric OneLake Mirroring, Aether Global Travel & Retail AI Operations on Azure Databricks (AI/BI + Genie + Agent Bricks), OmniPOS US & EU Smart Retail Terminal AI, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk (Voice Live gpt-realtime-2.1), and OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor.', '面向云与 AI 解决方案架构师（SA）的企业级参考架构演示中心：基于严格脱敏的 Diamond 预集成企业环境，提供消费电子厂商全球业务运营（Microsoft Fabric 六阶段工作台）、Zava 全渠道生鲜冷链（Databricks × Fabric 零拷贝四阶段控制台）、寰宇旅购国际旅行零售 AI 运营工作台、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 海外快餐多语种全双工 AI 语音点餐机（Voice Live 毫秒级打断与状态机栅栏）与 OmniPOS × Microsoft Web IQ 海外门店周边感知参谋六大实测工作台。')}</p>
+      <p class="lead">${t(zh, 'Interactive, strictly sanitized Solution Architect PoC workbenches built on the Diamond enterprise architecture: explore Consumer Electronics Global Operations on Microsoft Fabric (Contoso_Global_Channel_IQ), Zava Omnichannel Cold-Chain across Azure Databricks + Fabric OneLake Mirroring, Aether Global Travel & Retail AI Operations on Azure Databricks (AI/BI + Genie + Agent Bricks), OmniPOS US & EU Smart Retail Terminal AI, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk (Voice Live gpt-realtime-2.1), OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor, and Zava Commercial Operations × Microsoft 365 Copilot & Agent 365 4-Mode Productive Agent (Chat · Cowork · Code · Autopilot).', '面向云与 AI 解决方案架构师（SA）的企业级参考架构演示中心：基于严格脱敏的 Diamond 预集成企业环境，提供消费电子厂商全球业务运营（Microsoft Fabric 六阶段工作台）、Zava 全渠道生鲜冷链（Databricks × Fabric 零拷贝四阶段控制台）、寰宇旅购国际旅行零售 AI 运营工作台、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 海外快餐多语种全双工 AI 语音点餐机、OmniPOS × Microsoft Web IQ 海外门店周边感知参谋与 Zava 商业运营 × Microsoft 365 Copilot & Agent 365 四模式生产力智能体（Chat · Cowork · Code · Autopilot）七大实测工作台。')}</p>
       <div class="actions">
         <a class="button primary" href="${ui.href(file, ceUrl)}">${t(zh, 'Open PoC 1 · Consumer Electronics × Fabric', '打开演示 1 · 消费电子全球运营 × Fabric 六阶段工作台')} ↗</a>
         <a class="button diamond-cta" href="${ui.href(file, dbxUrl)}">${t(zh, 'Open PoC 2 · Databricks × Fabric', '打开演示 2 · Databricks × Fabric 四阶段控制台')} ↗</a>
@@ -363,6 +393,7 @@ function renderDiamondPage(file, zh) {
         <a class="button" href="${ui.href(file, posLiveUrl)}" style="border-color:rgba(14,165,233,.55);background:rgba(14,165,233,.14);font-weight:600">${t(zh, '3-Act POS Serverless Live Demo', '三幕智慧门店无服务器实测台')} ↗</a>
         <a class="button primary" href="${ui.href(file, voiceKioskUrl)}" style="background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);border-color:#8b5cf6;color:#fff">${t(zh, 'Open PoC 5 · BiteGo Voice Ordering Kiosk', '打开演示 5 · BiteGo 全双工 AI 语音点餐机')} ↗</a>
         <a class="button primary" href="${ui.href(file, webiqAdvisorUrl)}" style="background:linear-gradient(135deg,#0369a1 0%,#0284c7 100%);border-color:#38bdf8;color:#fff">${t(zh, 'Open PoC 6 · Web IQ Store Advisor', '打开演示 6 · Web IQ 门店周边感知参谋')} ↗</a>
+        <a class="button primary" href="${ui.href(file, m365AgentUrl)}" style="background:linear-gradient(135deg,#0f766e 0%,#0d9488 100%);border-color:#2dd4bf;color:#fff">${t(zh, 'Open PoC 7 · M365 Copilot 4-Mode Agent', '打开 PoC 7 · M365 Copilot 四模式智能体')} ↗</a>
         <a class="button" href="${ui.href(file, dataInfraUrl)}">${t(zh, 'Data & Infra Lab Track', '数据与云底座实验室专区')} ↗</a>
       </div>
     </div>
@@ -404,7 +435,7 @@ function renderDiamondPage(file, zh) {
   demoCards.push(
     ui.card(file, zh, {
       id: 'center-data-lab-workbench',
-      number: 'WORKBENCH-07',
+      number: 'WORKBENCH-08',
       badge: ['CROSS-CLOUD DATA BENCHMARK', '跨云数据平台对比工作台'],
       title: [
         'Enterprise Data Lab · Fabric IQ vs Databricks / Snowflake / BigQuery / Redshift',
@@ -415,8 +446,8 @@ function renderDiamondPage(file, zh) {
         'OneLake 存储经济学 · Direct Lake 时延 · 跨云治理与容灾选型'
       ],
       description: [
-        'Complement the six industry PoCs with interactive TCO & latency modeling across five cloud data platforms in the Data Lab workbench.',
-        '配合六大行业参考架构工作台，在 Data Lab 中交互推演五大云数据平台的存储成本、查询时延、流批一体与跨云容灾边界。'
+        'Complement the seven industry PoCs with interactive TCO & latency modeling across five cloud data platforms in the Data Lab workbench.',
+        '配合七大行业参考架构工作台，在 Data Lab 中交互推演五大云数据平台的存储成本、查询时延、流批一体与跨云容灾边界。'
       ],
       url: dataLabUrl,
       links: [
@@ -429,7 +460,7 @@ function renderDiamondPage(file, zh) {
   body += ui.section(
     'live-cockpits',
     '02 / INTERACTIVE POC WORKBENCHES',
-    t(zh, 'Six Enterprise Industry PoC Workbenches (Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor)', '六大企业级参考架构工作台（消费电子 · Zava 冷链 · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋）'),
+    t(zh, 'Seven Enterprise Industry PoC Workbenches (Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor · M365 Copilot 4-Mode Agent)', '七大企业级参考架构工作台（消费电子 · Zava 冷链 · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋 · M365 Copilot 四模式智能体）'),
     t(zh, 'Open any standalone workbench to run step-by-step architecture walkthroughs, inspect live DAX / KQL / SQL / ASR / FinOps telemetry, launch normal-browser sessions, and simulate executive operational decisions.', '进入任一独立架构验证工作台，支持浏览器内真实数据行级 DAX/KQL/SQL 与多区域语音/FinOps 遥测核验、正常浏览器免无痕云端直连，以及高管审批回写推演。'),
     ui.grid(demoCards)
   );
