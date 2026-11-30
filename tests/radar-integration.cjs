@@ -11020,6 +11020,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r932File),'utf8');
       assert.ok(txt.includes('5,050.00')&&txt.includes('4,350.00')&&txt.includes('9,400.00')&&txt.includes('80.00')&&txt.includes('230.00')&&txt.includes('310.00')&&txt.includes('9,090.00')&&txt.includes('96.70%')&&txt.includes('not_measured'),r932File+': contains exact 11-30 R7 R932 cursorplugins+clipy+motlab+v2video closed-form parameters');
     }
+    // 2026-11-30 Night Round 8 (R933: boringmarketer/boring-marketing-skills + SamuelZ12/research-sources + mocasus/unprompted + Moh4696/inkworks-skill) verification
+    const r933PathA=4750.00+41.5*100.00;
+    assert.equal(r933PathA.toFixed(2),'8900.00','11-30 R8 R933 Path A total');
+    const r933PathC=65.00+2.25*100.00;
+    assert.equal(r933PathC.toFixed(2),'290.00','11-30 R8 R933 Path C total');
+    assert.equal((r933PathA-r933PathC).toFixed(2),'8610.00','11-30 R8 R933 savings vs Path A');
+    assert.equal(((r933PathA-r933PathC)/r933PathA*100).toFixed(2),'96.74','11-30 R8 R933 pct savings vs Path A');
+    for(const r933File of ['workshops/github-trending-radar/docs/boringmarketing-researchsources-unprompted-inkworks-selection-faq.md','workshops/github-trending-radar/docs/boringmarketing-researchsources-unprompted-inkworks-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r8-r933-boringmarketing-researchsources-unprompted-inkworks.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r933File),'utf8');
+      assert.ok(txt.includes('4,750.00')&&txt.includes('4,150.00')&&txt.includes('8,900.00')&&txt.includes('65.00')&&txt.includes('225.00')&&txt.includes('290.00')&&txt.includes('8,610.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r933File+': contains exact 11-30 R8 R933 boringmarketing+researchsources+unprompted+inkworks closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
