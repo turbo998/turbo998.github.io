@@ -11086,6 +11086,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r938File),'utf8');
       assert.ok(txt.includes('4,950.00')&&txt.includes('4,100.00')&&txt.includes('9,050.00')&&txt.includes('75.00')&&txt.includes('210.00')&&txt.includes('285.00')&&txt.includes('8,765.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r938File+': contains exact 11-30 R13 R938 databrokers+fivelaws+agenttheater+gdmrobotics closed-form parameters');
     }
+    // 2026-11-30 Night Round 14 (R939: CodeGeek04/agent-desktop-fleet + zou172866/Antigravity-agy-dart + pritamux/gridlines + sergiobanhos/generate-icons) verification
+    const r939PathA=5120.00+40.8*100.00;
+    assert.equal(r939PathA.toFixed(2),'9200.00','11-30 R14 R939 Path A total');
+    const r939PathC=74.00+2.21*100.00;
+    assert.equal(r939PathC.toFixed(2),'295.00','11-30 R14 R939 Path C total');
+    assert.equal((r939PathA-r939PathC).toFixed(2),'8905.00','11-30 R14 R939 savings vs Path A');
+    assert.equal(((r939PathA-r939PathC)/r939PathA*100).toFixed(2),'96.79','11-30 R14 R939 pct savings vs Path A');
+    for(const r939File of ['workshops/github-trending-radar/docs/desktopfleet-agydart-gridlines-generateicons-selection-faq.md','workshops/github-trending-radar/docs/desktopfleet-agydart-gridlines-generateicons-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r14-r939-desktopfleet-agydart-gridlines-generateicons.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r939File),'utf8');
+      assert.ok(txt.includes('5,120.00')&&txt.includes('4,080.00')&&txt.includes('9,200.00')&&txt.includes('74.00')&&txt.includes('221.00')&&txt.includes('295.00')&&txt.includes('8,905.00')&&txt.includes('96.79%')&&txt.includes('not_measured'),r939File+': contains exact 11-30 R14 R939 desktopfleet+agydart+gridlines+generateicons closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
