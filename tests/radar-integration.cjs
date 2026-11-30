@@ -11042,6 +11042,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r934File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,450.00')&&txt.includes('9,700.00')&&txt.includes('85.00')&&txt.includes('225.00')&&txt.includes('310.00')&&txt.includes('9,390.00')&&txt.includes('96.80%')&&txt.includes('not_measured'),r934File+': contains exact 11-30 R9 R934 songe+inferenceopt+minimind+openvino closed-form parameters');
     }
+    // 2026-11-30 Night Round 10 (R935: Developing-Gamer/agent-sim + sresarehumantoo/ARTEX-CC + Johnson-Durui/ApexCluster + sol1560/Captae) verification
+    const r935PathA=5500.00+46.5*100.00;
+    assert.equal(r935PathA.toFixed(2),'10150.00','11-30 R10 R935 Path A total');
+    const r935PathC=95.00+2.4*100.00;
+    assert.equal(r935PathC.toFixed(2),'335.00','11-30 R10 R935 Path C total');
+    assert.equal((r935PathA-r935PathC).toFixed(2),'9815.00','11-30 R10 R935 savings vs Path A');
+    assert.equal(((r935PathA-r935PathC)/r935PathA*100).toFixed(2),'96.70','11-30 R10 R935 pct savings vs Path A');
+    for(const r935File of ['workshops/github-trending-radar/docs/agentsim-artexcc-apexcluster-captae-selection-faq.md','workshops/github-trending-radar/docs/agentsim-artexcc-apexcluster-captae-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r10-r935-agentsim-artexcc-apexcluster-captae.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r935File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,650.00')&&txt.includes('10,150.00')&&txt.includes('95.00')&&txt.includes('240.00')&&txt.includes('335.00')&&txt.includes('9,815.00')&&txt.includes('96.70%')&&txt.includes('not_measured'),r935File+': contains exact 11-30 R10 R935 agentsim+artexcc+apexcluster+captae closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
