@@ -11097,6 +11097,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r939File),'utf8');
       assert.ok(txt.includes('5,120.00')&&txt.includes('4,080.00')&&txt.includes('9,200.00')&&txt.includes('74.00')&&txt.includes('221.00')&&txt.includes('295.00')&&txt.includes('8,905.00')&&txt.includes('96.79%')&&txt.includes('not_measured'),r939File+': contains exact 11-30 R14 R939 desktopfleet+agydart+gridlines+generateicons closed-form parameters');
     }
+    // 2026-11-30 Night Round 15 (R940: yzsind/mydb + ankurmans/caldrin-search-oss + Monesgoda/AgntX-Hunter + Nyxera0x/blueprint) verification
+    const r940PathA=5600.00+45.2*100.00;
+    assert.equal(r940PathA.toFixed(2),'10120.00','11-30 R15 R940 Path A total');
+    const r940PathC=92.00+2.38*100.00;
+    assert.equal(r940PathC.toFixed(2),'330.00','11-30 R15 R940 Path C total');
+    assert.equal((r940PathA-r940PathC).toFixed(2),'9790.00','11-30 R15 R940 savings vs Path A');
+    assert.equal(((r940PathA-r940PathC)/r940PathA*100).toFixed(2),'96.74','11-30 R15 R940 pct savings vs Path A');
+    for(const r940File of ['workshops/github-trending-radar/docs/mydb-caldrinsearch-agntxhunter-blueprint-selection-faq.md','workshops/github-trending-radar/docs/mydb-caldrinsearch-agntxhunter-blueprint-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r15-r940-mydb-caldrinsearch-agntxhunter-blueprint.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r940File),'utf8');
+      assert.ok(txt.includes('5,600.00')&&txt.includes('4,520.00')&&txt.includes('10,120.00')&&txt.includes('92.00')&&txt.includes('238.00')&&txt.includes('330.00')&&txt.includes('9,790.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r940File+': contains exact 11-30 R15 R940 mydb+caldrinsearch+agntxhunter+blueprint closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
