@@ -10976,6 +10976,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r928File),'utf8');
       assert.ok(txt.includes('4,900.00')&&txt.includes('4,400.00')&&txt.includes('9,300.00')&&txt.includes('90.00')&&txt.includes('220.00')&&txt.includes('310.00')&&txt.includes('8,990.00')&&txt.includes('96.67%')&&txt.includes('not_measured'),r928File+': contains exact 11-30 R3 R928 firecrawl+last30days+diagramdesign+reftopptx closed-form parameters');
     }
+    // 2026-11-30 Night Round 4 (R929: INK-Q/agy-fast + DeadInternetStudios/100x-engineer-skill + google-labs-code/stitch-skills + zhouxiaoka/autoclip) verification
+    const r929PathA=5200.00+46.0*100.00;
+    assert.equal(r929PathA.toFixed(2),'9800.00','11-30 R4 R929 Path A total');
+    const r929PathC=75.00+2.45*100.00;
+    assert.equal(r929PathC.toFixed(2),'320.00','11-30 R4 R929 Path C total');
+    assert.equal((r929PathA-r929PathC).toFixed(2),'9480.00','11-30 R4 R929 savings vs Path A');
+    assert.equal(((r929PathA-r929PathC)/r929PathA*100).toFixed(2),'96.73','11-30 R4 R929 pct savings vs Path A');
+    for(const r929File of ['workshops/github-trending-radar/docs/agyfast-100xengineer-stitchskills-autoclip-selection-faq.md','workshops/github-trending-radar/docs/agyfast-100xengineer-stitchskills-autoclip-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r4-r929-agyfast-100xengineer-stitchskills-autoclip.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r929File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,600.00')&&txt.includes('9,800.00')&&txt.includes('75.00')&&txt.includes('245.00')&&txt.includes('320.00')&&txt.includes('9,480.00')&&txt.includes('96.73%')&&txt.includes('not_measured'),r929File+': contains exact 11-30 R4 R929 agyfast+100xengineer+stitchskills+autoclip closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
