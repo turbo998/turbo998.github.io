@@ -11031,6 +11031,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r933File),'utf8');
       assert.ok(txt.includes('4,750.00')&&txt.includes('4,150.00')&&txt.includes('8,900.00')&&txt.includes('65.00')&&txt.includes('225.00')&&txt.includes('290.00')&&txt.includes('8,610.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r933File+': contains exact 11-30 R8 R933 boringmarketing+researchsources+unprompted+inkworks closed-form parameters');
     }
+    // 2026-11-30 Night Round 9 (R934: sous-labs/songe + sybil-solutions/inference-optimisation-skill + jingyaogong/minimind + openvinotoolkit/openvino) verification
+    const r934PathA=5250.00+44.5*100.00;
+    assert.equal(r934PathA.toFixed(2),'9700.00','11-30 R9 R934 Path A total');
+    const r934PathC=85.00+2.25*100.00;
+    assert.equal(r934PathC.toFixed(2),'310.00','11-30 R9 R934 Path C total');
+    assert.equal((r934PathA-r934PathC).toFixed(2),'9390.00','11-30 R9 R934 savings vs Path A');
+    assert.equal(((r934PathA-r934PathC)/r934PathA*100).toFixed(2),'96.80','11-30 R9 R934 pct savings vs Path A');
+    for(const r934File of ['workshops/github-trending-radar/docs/songe-inferenceopt-minimind-openvino-selection-faq.md','workshops/github-trending-radar/docs/songe-inferenceopt-minimind-openvino-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r9-r934-songe-inferenceopt-minimind-openvino.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r934File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,450.00')&&txt.includes('9,700.00')&&txt.includes('85.00')&&txt.includes('225.00')&&txt.includes('310.00')&&txt.includes('9,390.00')&&txt.includes('96.80%')&&txt.includes('not_measured'),r934File+': contains exact 11-30 R9 R934 songe+inferenceopt+minimind+openvino closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
