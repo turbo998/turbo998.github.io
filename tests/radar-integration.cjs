@@ -11075,6 +11075,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r937File),'utf8');
       assert.ok(txt.includes('5,150.00')&&txt.includes('4,300.00')&&txt.includes('9,450.00')&&txt.includes('80.00')&&txt.includes('220.00')&&txt.includes('300.00')&&txt.includes('9,150.00')&&txt.includes('96.83%')&&txt.includes('not_measured'),r937File+': contains exact 11-30 R12 R937 neonclipping+claudeshorts+ghostdownloader+nginx closed-form parameters');
     }
+    // 2026-11-30 Night Round 13 (R938: gary23w/f-ck_data_brokers + MoritzPindorek/Five-Laws-of-AI-Agents + tarqmamdouh/agent-theater + google-deepmind/robotics-antigravity-plugin) verification
+    const r938PathA=4950.00+41.0*100.00;
+    assert.equal(r938PathA.toFixed(2),'9050.00','11-30 R13 R938 Path A total');
+    const r938PathC=75.00+2.1*100.00;
+    assert.equal(r938PathC.toFixed(2),'285.00','11-30 R13 R938 Path C total');
+    assert.equal((r938PathA-r938PathC).toFixed(2),'8765.00','11-30 R13 R938 savings vs Path A');
+    assert.equal(((r938PathA-r938PathC)/r938PathA*100).toFixed(2),'96.85','11-30 R13 R938 pct savings vs Path A');
+    for(const r938File of ['workshops/github-trending-radar/docs/databrokers-fivelaws-agenttheater-gdmrobotics-selection-faq.md','workshops/github-trending-radar/docs/databrokers-fivelaws-agenttheater-gdmrobotics-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r13-r938-databrokers-fivelaws-agenttheater-gdmrobotics.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r938File),'utf8');
+      assert.ok(txt.includes('4,950.00')&&txt.includes('4,100.00')&&txt.includes('9,050.00')&&txt.includes('75.00')&&txt.includes('210.00')&&txt.includes('285.00')&&txt.includes('8,765.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r938File+': contains exact 11-30 R13 R938 databrokers+fivelaws+agenttheater+gdmrobotics closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
