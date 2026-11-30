@@ -11130,6 +11130,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r942File),'utf8');
       assert.ok(txt.includes('5,180.00')&&txt.includes('4,170.00')&&txt.includes('9,350.00')&&txt.includes('82.00')&&txt.includes('223.00')&&txt.includes('305.00')&&txt.includes('9,045.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r942File+': contains exact 11-30 R17 R942 supportagentv2+talkto+uidiff+wmpfworkbench closed-form parameters');
     }
+    // 2026-11-30 Night Round 18 (R943: oil-oil/oil-slide + lumtekvn/lumreels + Mohcen56/ytb-edit-kit + hackclub/orchard) verification
+    const r943PathA=5080.00+41.4*100.00;
+    assert.equal(r943PathA.toFixed(2),'9220.00','11-30 R18 R943 Path A total');
+    const r943PathC=81.00+2.17*100.00;
+    assert.equal(r943PathC.toFixed(2),'298.00','11-30 R18 R943 Path C total');
+    assert.equal((r943PathA-r943PathC).toFixed(2),'8922.00','11-30 R18 R943 savings vs Path A');
+    assert.equal(((r943PathA-r943PathC)/r943PathA*100).toFixed(2),'96.77','11-30 R18 R943 pct savings vs Path A');
+    for(const r943File of ['workshops/github-trending-radar/docs/oilslide-lumreels-ytbeditkit-orchard-selection-faq.md','workshops/github-trending-radar/docs/oilslide-lumreels-ytbeditkit-orchard-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r18-r943-oilslide-lumreels-ytbeditkit-orchard.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r943File),'utf8');
+      assert.ok(txt.includes('5,080.00')&&txt.includes('4,140.00')&&txt.includes('9,220.00')&&txt.includes('81.00')&&txt.includes('217.00')&&txt.includes('298.00')&&txt.includes('8,922.00')&&txt.includes('96.77%')&&txt.includes('not_measured'),r943File+': contains exact 11-30 R18 R943 oilslide+lumreels+ytbeditkit+orchard closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
