@@ -11064,6 +11064,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r936File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,250.00')&&txt.includes('9,550.00')&&txt.includes('90.00')&&txt.includes('235.00')&&txt.includes('325.00')&&txt.includes('9,225.00')&&txt.includes('96.60%')&&txt.includes('not_measured'),r936File+': contains exact 11-30 R11 R936 opengame+papercraft+spritestacking+contentskills closed-form parameters');
     }
+    // 2026-11-30 Night Round 12 (R937: iamajmeena/neonclipping + fahniazz/claude-shorts-skills + XiaoYouChR/Ghost-Downloader-3 + nginx/nginx) verification
+    const r937PathA=5150.00+43.0*100.00;
+    assert.equal(r937PathA.toFixed(2),'9450.00','11-30 R12 R937 Path A total');
+    const r937PathC=80.00+2.2*100.00;
+    assert.equal(r937PathC.toFixed(2),'300.00','11-30 R12 R937 Path C total');
+    assert.equal((r937PathA-r937PathC).toFixed(2),'9150.00','11-30 R12 R937 savings vs Path A');
+    assert.equal(((r937PathA-r937PathC)/r937PathA*100).toFixed(2),'96.83','11-30 R12 R937 pct savings vs Path A');
+    for(const r937File of ['workshops/github-trending-radar/docs/neonclipping-claudeshorts-ghostdownloader-nginx-selection-faq.md','workshops/github-trending-radar/docs/neonclipping-claudeshorts-ghostdownloader-nginx-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r12-r937-neonclipping-claudeshorts-ghostdownloader-nginx.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r937File),'utf8');
+      assert.ok(txt.includes('5,150.00')&&txt.includes('4,300.00')&&txt.includes('9,450.00')&&txt.includes('80.00')&&txt.includes('220.00')&&txt.includes('300.00')&&txt.includes('9,150.00')&&txt.includes('96.83%')&&txt.includes('not_measured'),r937File+': contains exact 11-30 R12 R937 neonclipping+claudeshorts+ghostdownloader+nginx closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
