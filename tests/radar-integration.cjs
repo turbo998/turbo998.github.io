@@ -10965,6 +10965,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r927File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,700.00')&&txt.includes('10,000.00')&&txt.includes('80.00')&&txt.includes('250.00')&&txt.includes('330.00')&&txt.includes('9,670.00')&&txt.includes('96.70%')&&txt.includes('not_measured'),r927File+': contains exact 11-30 R2 R927 rustanything+fastanything+clianything+superpowers closed-form parameters');
     }
+    // 2026-11-30 Night Round 3 (R928: firecrawl/firecrawl + mvanhorn/last30days-skill + cathrynlavery/diagram-design + forguse/ref-to-pptx-skill) verification
+    const r928PathA=4900.00+44.0*100.00;
+    assert.equal(r928PathA.toFixed(2),'9300.00','11-30 R3 R928 Path A total');
+    const r928PathC=90.00+2.2*100.00;
+    assert.equal(r928PathC.toFixed(2),'310.00','11-30 R3 R928 Path C total');
+    assert.equal((r928PathA-r928PathC).toFixed(2),'8990.00','11-30 R3 R928 savings vs Path A');
+    assert.equal(((r928PathA-r928PathC)/r928PathA*100).toFixed(2),'96.67','11-30 R3 R928 pct savings vs Path A');
+    for(const r928File of ['workshops/github-trending-radar/docs/firecrawl-last30days-diagramdesign-reftopptx-selection-faq.md','workshops/github-trending-radar/docs/firecrawl-last30days-diagramdesign-reftopptx-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r3-r928-firecrawl-last30days-diagramdesign-reftopptx.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r928File),'utf8');
+      assert.ok(txt.includes('4,900.00')&&txt.includes('4,400.00')&&txt.includes('9,300.00')&&txt.includes('90.00')&&txt.includes('220.00')&&txt.includes('310.00')&&txt.includes('8,990.00')&&txt.includes('96.67%')&&txt.includes('not_measured'),r928File+': contains exact 11-30 R3 R928 firecrawl+last30days+diagramdesign+reftopptx closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
