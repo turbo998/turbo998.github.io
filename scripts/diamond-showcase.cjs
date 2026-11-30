@@ -12,6 +12,8 @@ function diamondResources(zh) {
   const gtrUrl = `workshops/diamond-demos/travel-retail-ops/index${zh ? '' : '.en'}.html`;
   const posH5Url = `workshops/diamond-demos/smart-retail-pos/index${zh ? '' : '.en'}.html`;
   const posLiveUrl = `workshops/diamond-demos/smart-retail-pos/live-demo${zh ? '' : '.en'}.html`;
+  const voiceKioskUrl = `workshops/diamond-demos/voice-ordering-kiosk/index${zh ? '' : '.en'}.html`;
+  const webiqAdvisorUrl = `workshops/diamond-demos/webiq-store-advisor/index${zh ? '' : '.en'}.html`;
   const hubUrl = zh ? 'zh-diamond.html' : 'diamond.html';
   return [
     {
@@ -21,23 +23,25 @@ function diamondResources(zh) {
       stages: ['architecture', 'evaluation', 'demos', 'resources'],
       badge: ['DIAMOND LIVE DEMO CENTER', 'DIAMOND 企业级参考架构演示中心'],
       title: [
-        'Diamond Enterprise Live Demos · Consumer Electronics · Zava · Aether Travel & Retail · OmniPOS Smart Retail',
-        'Diamond 企业级参考架构演示中心 · 消费电子全球运营 · Zava · 寰宇旅购 · 寰宇智店（跨国智慧门店终端）'
+        'Diamond Enterprise Live Demos · Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor',
+        'Diamond 企业级参考架构演示中心 · 消费电子全球运营 · Zava · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店经营参谋'
       ],
       finding: [
-        'Pre-integrated Entra ID OBO/B2B + M365 E5 + Fabric + Databricks + Foundry Speech · 4 Industry Workbenches',
-        '预集成 Entra ID OBO/B2B + M365 E5 + Fabric + Databricks + Foundry 语音底座 · 四大行业参考架构工作台'
+        'Pre-integrated Entra ID OBO/B2B + M365 E5 + Fabric + Databricks + Voice Live + Web IQ · 6 Industry Workbenches',
+        '预集成 Entra ID OBO/B2B + M365 E5 + Fabric + Databricks + Voice Live 全双工语音 + Web IQ · 六大行业架构工作台'
       ],
       description: [
-        'Solution Architect showcase combining the pre-provisioned Diamond enterprise tenant pattern with four end-to-end industry PoC workbenches (Consumer Electronics Global Operations on Fabric, Zava Cold-Chain on Databricks × Fabric, Aether Global Travel & Retail AI Operations on Azure Databricks, and OmniPOS US & EU Smart Retail Terminal AI on Azure AI Speech + 10m Regional STS + Multi-Tier Store FinOps + Web IQ) plus a 10-dimension platform selection matrix.',
-        '面向解决方案架构师（SA）的企业级参考架构演示专区：拆解预集成的 Diamond 演示环境架构（统一身份透传/B2B 免无痕直连 + 协同办公 + 双湖仓与 Foundry 智能体底座），提供消费电子厂商全球业务运营 × Fabric、Zava × Databricks × Fabric、寰宇旅购 × Databricks AI 与寰宇智店（OmniPOS 美欧跨国智慧门店终端 AI 门户 + 三幕实测台）四大工作台及选型矩阵。'
+        'Solution Architect showcase combining the pre-provisioned Diamond enterprise tenant pattern with six end-to-end industry PoC workbenches (Consumer Electronics Global Operations on Fabric, Zava Cold-Chain on Databricks × Fabric, Aether Global Travel & Retail AI Operations on Azure Databricks, OmniPOS US & EU Smart Retail Terminal AI Landing Zone, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk on Voice Live gpt-realtime-2.1, and OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor) plus a 10-dimension platform selection matrix.',
+        '面向解决方案架构师（SA）的企业级参考架构演示专区：拆解预集成的 Diamond 演示环境架构（统一身份透传/B2B 免无痕直连 + 协同办公 + 双湖仓 + Voice Live 全双工语音与 Web IQ 实时接地），提供消费电子全球运营 × Fabric、Zava × Databricks × Fabric、寰宇旅购 × Databricks AI、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 多语种全双工 AI 语音点餐机与 OmniPOS × Microsoft Web IQ 门店周边感知参谋六大工作台及选型矩阵。'
       ],
       links: [
         link(['Open Diamond Demo Center', '进入 Diamond 演示中心'], hubUrl),
         link(['Consumer Electronics × Fabric PoC', '消费电子全球运营 × Fabric 六阶段工作台'], ceUrl),
         link(['Databricks × Fabric PoC', 'Databricks × Fabric 四阶段控制台'], dbxUrl),
         link(['Travel & Retail × Databricks AI PoC', '寰宇旅购（国际旅行零售）× Databricks AI 工作台'], gtrUrl),
-        link(['Smart Retail POS AI (H5 + Live Demo)', '跨国智慧门店终端 AI（H5 + 三幕实测台）'], posH5Url)
+        link(['Smart Retail POS AI (H5 + Live Demo)', '跨国智慧门店终端 AI（H5 + 三幕实测台）'], posH5Url),
+        link(['BiteGo Voice Ordering Kiosk', 'BiteGo 全双工 AI 语音点餐机'], voiceKioskUrl),
+        link(['Web IQ Store Surroundings Advisor', 'Web IQ 门店周边感知参谋'], webiqAdvisorUrl)
       ]
     },
     {
@@ -139,6 +143,57 @@ function diamondResources(zh) {
         link(['Act 1 · 10m STS & 6-Accent ASR', '第一幕 · 10 分钟 STS 直连与六口音 ASR'], `${posLiveUrl}#panel-act1`),
         link(['Act 2 · Store POS 3-Tier FinOps', '第二幕 · 门店三杯型路由与 99.8% 缓存'], `${posLiveUrl}#panel-act2`),
         link(['Act 3 · Web IQ Allowlist Guardrail', '第三幕 · Web IQ 权威信源防投毒护栏'], `${posLiveUrl}#panel-act3`)
+      ]
+    },
+    {
+      id: 'diamond-voice-ordering-kiosk',
+      track: 'data-infra',
+      featured: true,
+      stages: ['architecture', 'evaluation', 'demos', 'resources'],
+      badge: ['DIAMOND POC 05 / AZURE VOICE LIVE · GPT-REALTIME-2.1 KIOSK', 'DIAMOND 参考架构 05 / AZURE VOICE LIVE 全双工语音点餐机'],
+      title: [
+        'BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk · Azure AI Speech Voice Live & Turn-Epoch Fence',
+        'BiteGo 海外快餐多语种全双工 AI 语音点餐机 · Azure Voice Live 毫秒级打断与状态机防脏写工作台'
+      ],
+      finding: [
+        '579ms US / 812ms EU WSS · <30ms Barge-In Cutoff · 7 Real 24kHz Multi-Accent WAVs · Turn-Epoch Cart Fence',
+        '579ms 美东 / 812ms 欧洲直连 · <30ms 硬件级打断截断 · 7 组 24kHz 多口音真实音频 · Turn-Epoch 防旧轮脏写'
+      ],
+      description: [
+        '100% serverless interactive QSR self-ordering kiosk (BiteGo Kiosk S1 · 4-Mic Array across NYC, London, Madrid, Paris, and Berlin) paired with an Azure AI Landing Zone Voice Live Console (api-version=2026-07-15, gpt-realtime-2.1 + azure_semantic_vad + DeepNoiseSuppression): play 7 real 24kHz customer & assistant WAV captures across EN-US, EN-GB, ES-ES, FR-FR, and DE-DE, trigger the 1.8s mid-sentence full-duplex barge-in cutoff (<30ms Web Audio buffer flush), and inspect Turn-Epoch cart fencing blocking stale tool calls.',
+        '100% 无服务器可交互海外快餐自助语音点餐机（BiteGo Kiosk S1 四麦阵列，覆盖纽约、伦敦、马德里、巴黎、柏林五国门店）与右侧 Azure Voice Live 架构师控制台（2026-07-15 · gpt-realtime-2.1 + 语义 VAD + 深度降噪）：支持播放 7 组英美西法德 24kHz 真实顾客与模型语音回复、一键触发 1.8 秒播报中途毫秒级全双工打断改单（$48.83 饮品单瞬间截断改单），并实时核验 Turn-Epoch 轮次纪元栅栏拦截旧轮残留购物车写入。'
+      ],
+      links: [
+        link(['Open BiteGo Voice Kiosk PoC', '打开 BiteGo 全双工语音点餐机'], voiceKioskUrl),
+        link(['1.8s Full-Duplex Barge-In Demo', '一键触发 1.8 秒全双工打断改单'], `${voiceKioskUrl}#oneClickBargeBtn`),
+        link(['7 Multi-Accent 24kHz Clips', '7 组五国多口音 24kHz 实测音频'], `${voiceKioskUrl}#clipGrid`),
+        link(['Turn-Epoch Fence Audit Log', 'Turn-Epoch 状态机防脏写日志'], `${voiceKioskUrl}#fenceLog`)
+      ]
+    },
+    {
+      id: 'diamond-webiq-store-advisor',
+      track: 'data-infra',
+      featured: true,
+      stages: ['architecture', 'evaluation', 'demos', 'resources'],
+      badge: ['DIAMOND POC 06 / MICROSOFT WEB IQ V3 · CATCHMENT RADAR', 'DIAMOND 参考架构 06 / MICROSOFT WEB IQ 门店周边感知参谋'],
+      title: [
+        'OmniPOS × Microsoft Web IQ · Store Surroundings & Operations Advisor (5-Signal Radar & POS Elasticity)',
+        'OmniPOS × Microsoft Web IQ · 海外智慧门店周边感知与智能经营参谋（五维商圈雷达与 POS 归因）'
+      ],
+      finding: [
+        '500m/2km/5km 5-Signal Radar · 6 QSR & Retail Presets + Global Scanner · Scopes Prompt-Injection Guardrail',
+        '500m/2km/5km 五维同心圆雷达 · 6 大快餐与便利店预设 + 全球自定义扫描 · Scopes 防提示词注入护栏'
+      ],
+      description: [
+        '100% serverless store catchment intelligence workbench uniting Microsoft Web IQ v3 (/v3/search/web + /v3/auto) and Azure Foundry Responses Grounding across 6 overseas presets (NYC MSG, London Wembley, Paris Republique QSR; Miami Brickell, Berlin Alexanderplatz, SF Moscone Convenience Retail) plus a Custom Global Store Scanner: correlating live sports, concerts, severe weather, disasters, and transit strikes with 8-slot POS baselines, Top-5 SKU DOS alerts, OmniPOS Kiosk/Signage directives, and poisoned-web prompt-injection blocking.',
+        '100% 无服务器海外门店商圈情报与经营决策工作台，融合 Microsoft Web IQ v3（/v3/search/web + /v3/auto）与 Azure Foundry 接地推理，覆盖美欧 6 大快餐 QSR 与便利零售门店预设（纽约麦迪逊、伦敦温布利、巴黎共和国广场、迈阿密防飓风、柏林亚历山大广场、旧金山莫斯康）及全球任意城市自定义扫描：将赛事、演唱会、极端天气、灾害与罢工五维信号与 8 时段 POS 客流基线、Top 5 SKU 库存天数预警、自助屏促销推送及防网页投毒注入护栏闭环联动。'
+      ],
+      links: [
+        link(['Open Web IQ Store Advisor', '打开 Web IQ 门店周边感知参谋'], webiqAdvisorUrl),
+        link(['5-Signal Catchment Radar', '500m/2km/5km 五维商圈信号雷达'], `${webiqAdvisorUrl}#catchmentRadarSvg`),
+        link(['OmniPOS Executable Directives', '四类可执行店务与双屏指令'], `${webiqAdvisorUrl}#actionsGrid`),
+        link(['Custom Global Store Scanner', '全球任意门店自定义商圈扫描'], `${webiqAdvisorUrl}#btnToggleCustom`),
+        link(['Web IQ v3 Anti-Injection Audit', 'Web IQ v3 报文与防投毒审计'], `${webiqAdvisorUrl}#auditDrawer`)
       ]
     }
   ];
@@ -289,21 +344,25 @@ function renderDiamondPage(file, zh) {
   const gtrUrl = `workshops/diamond-demos/travel-retail-ops/index${zh ? '' : '.en'}.html`;
   const posH5Url = `workshops/diamond-demos/smart-retail-pos/index${zh ? '' : '.en'}.html`;
   const posLiveUrl = `workshops/diamond-demos/smart-retail-pos/live-demo${zh ? '' : '.en'}.html`;
+  const voiceKioskUrl = `workshops/diamond-demos/voice-ordering-kiosk/index${zh ? '' : '.en'}.html`;
+  const webiqAdvisorUrl = `workshops/diamond-demos/webiq-store-advisor/index${zh ? '' : '.en'}.html`;
   const dataInfraUrl = `studio/${zh ? 'zh-' : ''}data-infra.html#diamond-showcase`;
   const dataLabUrl = `workshops/data-lab/index${zh ? '' : '.en'}.html?lang=${zh ? 'zh-CN' : 'en'}`;
 
   let body = ui.crumb(file, zh, t(zh, 'Diamond Live Demos', 'Diamond 架构演示'));
   body += `<section class="page-hero">
     <div>
-      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>${t(zh, 'DIAMOND ENTERPRISE DEMO ENVIRONMENT · CONSUMER ELECTRONICS · ZAVA · AETHER TRAVEL & RETAIL · OMNIPOS SMART RETAIL', 'DIAMOND 企业级参考架构演示环境 · 消费电子全球运营 · ZAVA · 寰宇旅购 · 寰宇智店（跨国智慧门店终端）')}</p>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>${t(zh, 'DIAMOND ENTERPRISE DEMO ENVIRONMENT · CONSUMER ELECTRONICS · ZAVA · AETHER · OMNIPOS · BITEGO VOICE KIOSK · WEB IQ ADVISOR', 'DIAMOND 企业级参考架构演示环境 · 消费电子全球运营 · ZAVA · 寰宇旅购 · 寰宇智店 · BITEGO 语音点餐机 · WEB IQ 门店经营参谋')}</p>
       <h1>${t(zh, 'Diamond Enterprise Live Demo Center', 'Diamond 企业级参考架构演示中心')}</h1>
-      <p class="lead">${t(zh, 'Interactive, strictly sanitized Solution Architect PoC workbenches built on the Diamond enterprise architecture: explore Consumer Electronics Global Operations on Microsoft Fabric (Contoso_Global_Channel_IQ), Zava Omnichannel Cold-Chain across Azure Databricks + Fabric OneLake Mirroring, Aether Global Travel & Retail AI Operations on Azure Databricks (AI/BI + Genie + Agent Bricks), and OmniPOS US & EU Smart Retail Terminal AI on Azure AI Speech + 10m Regional STS + Multi-Tier Store FinOps + Web IQ.', '面向云与 AI 解决方案架构师（SA）的企业级参考架构演示中心：基于严格脱敏的 Diamond 预集成企业环境，提供消费电子厂商全球业务运营（Microsoft Fabric 六阶段工作台）、Zava 全渠道生鲜冷链（Databricks × Fabric 零拷贝四阶段控制台）、寰宇旅购国际旅行零售 AI 智能运营工作台（Databricks AI/BI + Genie + Agent Bricks）与寰宇智店美欧跨国智慧门店终端 AI 方案门户及三幕无服务器实测工作台（Azure AI Speech + 10m STS + 门店三杯型 FinOps + Web IQ）。')}</p>
+      <p class="lead">${t(zh, 'Interactive, strictly sanitized Solution Architect PoC workbenches built on the Diamond enterprise architecture: explore Consumer Electronics Global Operations on Microsoft Fabric (Contoso_Global_Channel_IQ), Zava Omnichannel Cold-Chain across Azure Databricks + Fabric OneLake Mirroring, Aether Global Travel & Retail AI Operations on Azure Databricks (AI/BI + Genie + Agent Bricks), OmniPOS US & EU Smart Retail Terminal AI, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk (Voice Live gpt-realtime-2.1), and OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor.', '面向云与 AI 解决方案架构师（SA）的企业级参考架构演示中心：基于严格脱敏的 Diamond 预集成企业环境，提供消费电子厂商全球业务运营（Microsoft Fabric 六阶段工作台）、Zava 全渠道生鲜冷链（Databricks × Fabric 零拷贝四阶段控制台）、寰宇旅购国际旅行零售 AI 运营工作台、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 海外快餐多语种全双工 AI 语音点餐机（Voice Live 毫秒级打断与状态机栅栏）与 OmniPOS × Microsoft Web IQ 海外门店周边感知参谋六大实测工作台。')}</p>
       <div class="actions">
         <a class="button primary" href="${ui.href(file, ceUrl)}">${t(zh, 'Open PoC 1 · Consumer Electronics × Fabric', '打开演示 1 · 消费电子全球运营 × Fabric 六阶段工作台')} ↗</a>
         <a class="button diamond-cta" href="${ui.href(file, dbxUrl)}">${t(zh, 'Open PoC 2 · Databricks × Fabric', '打开演示 2 · Databricks × Fabric 四阶段控制台')} ↗</a>
         <a class="button primary" href="${ui.href(file, gtrUrl)}" style="background:linear-gradient(135deg,#9f1239 0%,#be123c 100%);border-color:#e11d48;color:#fff">${t(zh, 'Open PoC 3 · Travel & Retail × Databricks AI', '打开演示 3 · 国际旅行零售 × Databricks AI 工作台')} ↗</a>
         <a class="button primary" href="${ui.href(file, posH5Url)}" style="background:linear-gradient(135deg,#c2410c 0%,#ea580c 100%);border-color:#f97316;color:#fff">${t(zh, 'Open PoC 4 · Smart Retail POS AI Portal', '打开演示 4 · 智慧门店终端 AI 方案门户 (H5)')} ↗</a>
         <a class="button" href="${ui.href(file, posLiveUrl)}" style="border-color:rgba(14,165,233,.55);background:rgba(14,165,233,.14);font-weight:600">${t(zh, '3-Act POS Serverless Live Demo', '三幕智慧门店无服务器实测台')} ↗</a>
+        <a class="button primary" href="${ui.href(file, voiceKioskUrl)}" style="background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);border-color:#8b5cf6;color:#fff">${t(zh, 'Open PoC 5 · BiteGo Voice Ordering Kiosk', '打开演示 5 · BiteGo 全双工 AI 语音点餐机')} ↗</a>
+        <a class="button primary" href="${ui.href(file, webiqAdvisorUrl)}" style="background:linear-gradient(135deg,#0369a1 0%,#0284c7 100%);border-color:#38bdf8;color:#fff">${t(zh, 'Open PoC 6 · Web IQ Store Advisor', '打开演示 6 · Web IQ 门店周边感知参谋')} ↗</a>
         <a class="button" href="${ui.href(file, dataInfraUrl)}">${t(zh, 'Data & Infra Lab Track', '数据与云底座实验室专区')} ↗</a>
       </div>
     </div>
@@ -345,7 +404,7 @@ function renderDiamondPage(file, zh) {
   demoCards.push(
     ui.card(file, zh, {
       id: 'center-data-lab-workbench',
-      number: 'WORKBENCH-05',
+      number: 'WORKBENCH-07',
       badge: ['CROSS-CLOUD DATA BENCHMARK', '跨云数据平台对比工作台'],
       title: [
         'Enterprise Data Lab · Fabric IQ vs Databricks / Snowflake / BigQuery / Redshift',
@@ -356,8 +415,8 @@ function renderDiamondPage(file, zh) {
         'OneLake 存储经济学 · Direct Lake 时延 · 跨云治理与容灾选型'
       ],
       description: [
-        'Complement the four industry PoCs with interactive TCO & latency modeling across five cloud data platforms in the Data Lab workbench.',
-        '配合四大行业参考架构工作台，在 Data Lab 中交互推演五大云数据平台的存储成本、查询时延、流批一体与跨云容灾边界。'
+        'Complement the six industry PoCs with interactive TCO & latency modeling across five cloud data platforms in the Data Lab workbench.',
+        '配合六大行业参考架构工作台，在 Data Lab 中交互推演五大云数据平台的存储成本、查询时延、流批一体与跨云容灾边界。'
       ],
       url: dataLabUrl,
       links: [
@@ -370,7 +429,7 @@ function renderDiamondPage(file, zh) {
   body += ui.section(
     'live-cockpits',
     '02 / INTERACTIVE POC WORKBENCHES',
-    t(zh, 'Four Enterprise Industry PoC Workbenches (Consumer Electronics · Zava · Aether Travel & Retail · OmniPOS Smart Retail)', '四大企业级参考架构工作台（消费电子全球运营 · Zava 生鲜冷链 · 寰宇旅购 · 寰宇智店智慧门店终端）'),
+    t(zh, 'Six Enterprise Industry PoC Workbenches (Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor)', '六大企业级参考架构工作台（消费电子 · Zava 冷链 · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋）'),
     t(zh, 'Open any standalone workbench to run step-by-step architecture walkthroughs, inspect live DAX / KQL / SQL / ASR / FinOps telemetry, launch normal-browser sessions, and simulate executive operational decisions.', '进入任一独立架构验证工作台，支持浏览器内真实数据行级 DAX/KQL/SQL 与多区域语音/FinOps 遥测核验、正常浏览器免无痕云端直连，以及高管审批回写推演。'),
     ui.grid(demoCards)
   );

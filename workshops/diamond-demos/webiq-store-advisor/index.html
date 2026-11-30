@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>OmniPOS × Microsoft Web IQ · 门店周边环境感知与经营决策顾问 (5维信号雷达 × POS 弹性)</title>
+  <meta name="description" content="100% 无服务器静态交互演示：基于 Microsoft Web IQ v3 Scopes 与 Azure Foundry Responses Grounding，融合体育赛事、大型活动、天气气象、自然灾害与政治罢工 5 维周边信号与门店 POS 基线，输出分时段客流弹性、SKU 备货指令与防投毒安全审计。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230078D4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2350E6FF' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-dark: #0F172A;
+      --bg-dark-elevated: #1E293B;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-light: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --azure-blue: #0078D4;
+      --azure-blue-dark: #005A9E;
+      --azure-blue-soft: #EFF6FF;
+      --sig-sports: #2563EB;
+      --sig-events: #7C3AED;
+      --sig-weather: #0284C7;
+      --sig-disasters: #DC2626;
+      --sig-political: #D97706;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --crimson: #DC2626;
+      --crimson-soft: #FEF2F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .poc-crumb-strip {
+      background: #070d1a;
+      color: #cbd5e1;
+      padding: 8px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 12.5px;
+    }
+    .poc-crumb-strip a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .poc-crumb-strip a:hover { text-decoration: underline; }
+    .poc-lang-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .poc-lang-pills a {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .poc-lang-pills a[aria-current="page"] {
+      background: #0078D4;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #0B1120 0%, #0F172A 55%, #172554 100%);
+      color: #F8FAFC;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-logo-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #E2E8F0;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      flex-shrink: 0;
+    }
+
+    .seg-switch {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px;
+      padding: 2px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active { background: var(--azure-blue); color: #FFFFFF; }
+    .seg-btn.replay-active { background: #0D9488; color: #FFFFFF; }
+
+    .trap-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.1);
+      color: #FCD34D;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .trap-toggle.active {
+      background: #DC2626;
+      border-color: #F87171;
+      color: #FFFFFF;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+    }
+
+    .btn-ghost-top {
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(255, 255, 255, 0.07);
+      color: #F1F5F9;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-ghost-top:hover { background: rgba(255, 255, 255, 0.15); }
+
+    .container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 18px 44px;
+    }
+
+    .arch-strip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .control-ribbon {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+    .ribbon-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 12px;
+    }
+    .format-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .format-tab {
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .format-tab:hover { border-color: var(--azure-blue); color: var(--azure-blue); }
+    .format-tab.active {
+      background: var(--azure-blue);
+      border-color: var(--azure-blue);
+      color: #FFFFFF;
+    }
+    .format-tab.custom-btn.active {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+    }
+
+    .dimension-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .dim-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+    }
+    .dim-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1320px) { .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .preset-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); } }
+
+    .preset-card {
+      border: 1.5px solid var(--border-light);
+      background: #FFFFFF;
+      border-radius: 11px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .preset-card:hover {
+      border-color: #93C5FD;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+    .preset-card.active {
+      border-color: var(--azure-blue);
+      background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
+      box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.14);
+    }
+    .preset-card.hidden { display: none; }
+    .preset-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+    .fmt-chip {
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+    .fmt-chip.qsr { background: #FEF3C7; color: #92400E; }
+    .fmt-chip.retail { background: #DCFCE7; color: #166534; }
+    .node-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .preset-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.32;
+    }
+    .preset-tagline {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.38;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .preset-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .mini-sig-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #FFFFFF;
+    }
+
+    .custom-scanner-panel {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+      border: 1.5px dashed #60A5FA;
+      display: none;
+    }
+    .custom-scanner-panel.open { display: block; }
+    .custom-quick-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .quick-chip {
+      border: 1px solid #BFDBFE;
+      background: #FFFFFF;
+      color: #1E40AF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-chip:hover { background: #DBEAFE; }
+    .custom-form-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.6fr 2fr 0.9fr 0.7fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 1180px) { .custom-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .custom-form-grid { grid-template-columns: 1fr; } }
+    .field-group label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .field-group input, .field-group select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #FFFFFF;
+      color: var(--text-primary);
+    }
+    .radar-checks-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .radar-checks-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .btn-primary-scan {
+      background: var(--azure-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 120, 212, 0.28);
+      transition: background 0.15s;
+    }
+    .btn-primary-scan:hover { background: var(--azure-blue-dark); }
+    .btn-primary-scan:disabled { opacity: 0.6; cursor: wait; }
+
+    .store-context-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .store-identity { min-width: 0; }
+    .store-identity h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .store-submeta {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .telemetry-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .t-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+    .t-pill.live { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .t-pill.replay { background: #F0FDFA; border-color: #99F6E4; color: #0F766E; }
+    .t-pill.sim { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+    .t-pill.azure { background: var(--azure-blue-soft); border-color: #BFDBFE; color: #1D4ED8; }
+
+    .loading-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, #EFF6FF 0%, #DBEAFE 50%, #EFF6FF 100%);
+      border: 1px solid #93C5FD;
+      color: #1E3A8A;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .loading-banner.active { display: flex; }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid #93C5FD;
+      border-top-color: #0078D4;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 430px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1120px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .panel-subtitle { font-size: 11.5px; color: var(--text-muted); }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: radial-gradient(circle at center, #F8FAFC 0%, #F1F5F9 100%);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .radar-svg { width: 100%; max-width: 310px; height: auto; display: block; }
+    .radar-pin { cursor: pointer; transition: transform 0.18s ease; }
+    .radar-pin:hover { opacity: 0.92; }
+
+    .sig-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sig-filter-btn {
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .sig-filter-btn.active { background: #0F172A; color: #FFFFFF; border-color: #0F172A; }
+
+    .signal-list { display: flex; flex-direction: column; gap: 9px; }
+    .signal-card {
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--azure-blue);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .signal-card:hover, .signal-card.highlighted {
+      background: #F8FAFC;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      transform: translateX(2px);
+    }
+    .sig-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .sig-cat-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #FFFFFF;
+    }
+    .sev-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .sev-pill.high { background: #FEE2E2; color: #B91C1C; }
+    .sev-pill.medium { background: #FEF3C7; color: #B45309; }
+    .sev-pill.watch { background: #E0F2FE; color: #0369A1; }
+
+    .sig-title { font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+    .sig-impact { font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 6px; }
+    .sig-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sig-link { color: var(--azure-blue); text-decoration: none; font-weight: 600; }
+    .sig-link:hover { text-decoration: underline; }
+
+    .citations-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+    .query-chip-list { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 10px; }
+    .query-chip {
+      font-size: 11px;
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      word-break: break-word;
+    }
+    .citation-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .citation-item a { color: #0F172A; font-weight: 600; text-decoration: none; word-break: break-word; }
+    .citation-item a:hover { color: var(--azure-blue); text-decoration: underline; }
+    .scope-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .scope-tag.allow { background: #DCFCE7; color: #166534; }
+    .scope-tag.pub { background: #E0F2FE; color: #075985; }
+
+    .zone2-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+    .kpi-val.pos { color: #059669; }
+    .kpi-val.neg { color: #DC2626; }
+    .kpi-val.azure { color: var(--azure-blue); }
+    .kpi-note { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
+    .risk-badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 800; }
+    .risk-badge.HIGH { background: #FEE2E2; color: #B91C1C; }
+    .risk-badge.ELEVATED { background: #FEF3C7; color: #B45309; }
+    .risk-badge.MODERATE, .risk-badge.LOW { background: #E0F2FE; color: #0369A1; }
+
+    .chart-legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--text-secondary); flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+    .curve-svg-wrap { width: 100%; overflow-x: auto; }
+
+    .sku-rows { display: flex; flex-direction: column; gap: 10px; }
+    .sku-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.4fr) minmax(140px, 2fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+    }
+    @media (max-width: 780px) { .sku-row { grid-template-columns: 1fr; } }
+    .sku-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .sku-sub { font-size: 11px; color: var(--text-muted); }
+    .sku-bar-track { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; position: relative; }
+    .sku-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .sku-metrics-right { display: flex; align-items: center; gap: 7px; justify-content: flex-end; flex-wrap: wrap; }
+    @media (max-width: 780px) { .sku-metrics-right { justify-content: flex-start; } }
+    .delta-pill { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+    .delta-pill.up { background: #DBEAFE; color: #1D4ED8; }
+    .delta-pill.surge { background: #FEE2E2; color: #B91C1C; }
+    .delta-pill.down { background: #FEF3C7; color: #92400E; }
+    .dos-pill { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #FFFFFF; border: 1px solid var(--border-strong); color: var(--text-secondary); }
+    .dos-pill.low { background: #FEF2F2; border-color: #FCA5A5; color: #B91C1C; }
+    .action-tag-chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 5px; background: #0F172A; color: #F8FAFC; }
+
+    .brief-markdown {
+      font-size: 13.5px;
+      color: #1E293B;
+      line-height: 1.65;
+      background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 13px 16px;
+    }
+    .brief-markdown h3, .brief-markdown h4 { font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 8px; }
+    .brief-markdown ul { padding-left: 18px; margin-top: 6px; }
+    .brief-markdown li { margin-bottom: 6px; }
+    .brief-markdown a { color: var(--azure-blue); font-weight: 600; text-decoration: none; }
+    .brief-markdown a:hover { text-decoration: underline; }
+
+    .section-heading-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .section-heading-bar h3 { font-size: 16px; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 980px) { .actions-grid { grid-template-columns: 1fr; } }
+    .action-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-top: 4px solid var(--azure-blue);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .action-card.prep { border-top-color: #2563EB; }
+    .action-card.staff { border-top-color: #7C3AED; }
+    .action-card.merch { border-top-color: #059669; }
+    .action-card.safe { border-top-color: #D97706; }
+
+    .ac-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ac-title { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .ac-meta-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .prio-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #EFF6FF; color: #1D4ED8; }
+    .window-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--bg-subtle); color: var(--text-secondary); }
+    .ac-headline { font-size: 13.5px; font-weight: 700; color: #0F172A; background: #F8FAFC; padding: 8px 11px; border-radius: 8px; border-left: 3px solid var(--azure-blue); }
+    .ac-checklist { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .ac-checklist li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+    .ac-checklist input[type="checkbox"] { margin-top: 4px; accent-color: var(--azure-blue); }
+
+    .kiosk-mockup {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 65%, #0284C7 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px 16px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+    }
+    .kiosk-screen-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #7DD3FC;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .kiosk-bundle-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+    .kiosk-promo-copy { font-size: 12.5px; color: #E0F2FE; margin-bottom: 10px; }
+    .kiosk-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .kiosk-price-box { display: inline-flex; align-items: baseline; gap: 8px; background: rgba(255, 255, 255, 0.14); padding: 4px 12px; border-radius: 8px; flex-wrap: wrap; }
+    .kiosk-price { font-size: 20px; font-weight: 900; color: #FDE047; }
+    .kiosk-lift { font-size: 11.5px; font-weight: 700; color: #6EE7B7; }
+    .btn-push-dmp {
+      background: #10B981;
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-push-dmp:hover { background: #059669; }
+    .btn-push-dmp.synced { background: #0284C7; }
+
+    .audit-drawer {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .audit-summary {
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 14.5px;
+      background: #F8FAFC;
+      list-style: none;
+    }
+    .audit-summary::-webkit-details-marker { display: none; }
+    .audit-body { padding: 16px 18px; border-top: 1px solid var(--border-light); }
+    .threat-alert-card {
+      background: #FEF2F2;
+      border: 1.5px solid #F87171;
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      color: #7F1D1D;
+    }
+    .threat-alert-card h4 { font-size: 13.5px; font-weight: 800; color: #B91C1C; margin-bottom: 5px; }
+    .threat-code { font-family: Consolas, monospace; font-size: 12px; background: #FEE2E2; padding: 6px 9px; border-radius: 6px; margin-top: 6px; word-break: break-word; }
+    .code-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 960px) { .code-grid { grid-template-columns: 1fr; } }
+    .dark-code-card { background: #0F172A; color: #E2E8F0; border-radius: 10px; padding: 12px 14px; overflow-x: auto; min-width: 0; }
+    .dark-code-hdr { font-size: 11.5px; font-weight: 700; color: #38BDF8; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .dark-code-card pre { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size: 11.5px; line-height: 1.48; white-space: pre-wrap; word-break: break-word; }
+  </style>
+<script src="../../../assets/editorial/search-index.js" defer></script><script src="../../../assets/editorial/search.js" defer></script><style id="site-remediation-style">/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
+.kee-dedicated-nav {
+  all: initial; box-sizing: border-box; position: relative; display: flex;
+  flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%;
+  padding: 12px 18px; margin: 0 0 16px; border: 1px solid #314361;
+  background: #101A30; color: #EEF3FF; font: 13px/1.5 system-ui, sans-serif;
+  text-align: left; isolation: isolate; color-scheme: dark;
+}
+.kee-dedicated-nav a {
+  all: revert; box-sizing: border-box; display: inline-block; padding: 4px 0;
+  color: #9AABFF; background: transparent; font: inherit; text-decoration: underline;
+  text-underline-offset: 3px; border: 0; border-radius: 0; box-shadow: none;
+}
+.kee-dedicated-nav a:focus-visible { outline: 3px solid #56DDCD; outline-offset: 3px; }
+.kee-dedicated-nav .kee-dedicated-identity { font-weight: 700; color: #EEF3FF; }
+.kee-dedicated-nav .kee-dedicated-language {
+  all: revert; display: block; flex-basis: 100%; color: #ADBBD1; font: 12px/1.5 system-ui, sans-serif;
+}
+.kee-dedicated-native-link { display: block; padding: 22px; color: #1858a8; background: #f8fafc; font: 15px/1.6 system-ui, sans-serif; }
+.kee-dedicated-native-link a { color: #1858a8; text-decoration: underline; }
+@media print { .kee-dedicated-nav { display: none; } }
+
+/* Professional primary navigation: long section names reflow, never scroll inside the header. */
+[data-professional-header]{box-sizing:border-box;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;width:100%;max-width:none;height:auto!important;min-height:0!important;padding:18px 24px!important;margin:0 0 16px;position:relative;overflow:visible!important;background:#101A30;color:#EEF3FF;border:1px solid #314361;font:13px/1.5 system-ui,sans-serif;isolation:isolate;color-scheme:dark}
+[data-professional-header] *{box-sizing:border-box;min-width:0;max-height:none}
+[data-professional-header] a{font:inherit;text-decoration:none;color:#9AABFF;overflow-wrap:anywhere;white-space:normal}
+[data-professional-header] .professional-identity{font-weight:750;color:#EEF3FF;white-space:nowrap;font-size:14px;margin:0}
+[data-professional-header] .professional-primary{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+@media(max-width:960px) and (min-width:601px){[data-professional-header] .professional-primary{gap:5px}[data-professional-header] .professional-primary a{padding:8px 6px;font-size:11.5px}}
+[data-professional-header] .professional-primary a{display:flex;align-items:center;justify-content:center;padding:10px 9px;border:1px solid #314361;border-radius:12px;background:#172440;text-align:center;line-height:1.4;min-height:44px}
+[data-professional-header] .professional-primary a[aria-current=page]{background:#23375a;border-color:#56DDCD;color:#56DDCD}
+[data-professional-header] .professional-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;margin:0;position:static}
+[data-professional-header] .professional-controls>a{display:flex;align-items:center;justify-content:center;padding:8px;min-height:40px;min-width:32px;border-radius:10px}
+[data-professional-header] .professional-context{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid #314361;font-size:12px;color:#ADBBD1;min-width:0;line-height:1.6}
+[data-professional-header] .professional-context>*{min-width:0;overflow-wrap:anywhere}
+[data-professional-header] .professional-context .kee-dedicated-language{flex-basis:100%;color:#ADBBD1}
+[data-professional-header] a:focus-visible{outline:3px solid #56DDCD;outline-offset:3px}
+[data-professional-header] a:hover{text-decoration:underline}
+[data-professional-header][data-perimeter-theme=light],:root[data-theme=light] .reading-header[data-professional-header]{background:#fff;color:#172440;border-color:#d4deee;color-scheme:light}
+[data-professional-header][data-perimeter-theme=light] a,:root[data-theme=light] .reading-header[data-professional-header] a{color:#3752a0}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a,:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a{background:#edf2ff;border-color:#d4deee}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a[aria-current],:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a[aria-current]{background:#dff6f0;color:#127b72;border-color:#127b72}
+@media(max-width:1150px){[data-professional-header]{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}[data-professional-header] .professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header] .professional-controls{grid-column:2;grid-row:1}}
+@media(max-width:600px){[data-professional-header]{padding:14px 16px!important;gap:12px!important}[data-professional-header] .professional-primary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-professional-header] .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:13px}[data-professional-header] .professional-controls{gap:0}[data-professional-header] .professional-controls>a{padding:6px;min-width:28px}}
+@media print{[data-professional-header]{display:none!important}}
+
+html{scroll-padding-top:164px}@media(max-width:600px){html{scroll-padding-top:260px}}.reading-header,.kee-dedicated-nav,[data-professional-header]{position:sticky;top:0;z-index:1000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+
+:root{--search-bg:#101a30;--search-soft:#172440;--search-ink:#eef3ff;--search-muted:#adbbd1;--search-line:#293956;--search-accent:#9aabff;--header-offset:144px}
+:root[data-reading-shell][data-theme=light],[data-perimeter-theme=light]{--search-bg:#fff;--search-soft:#e8eefb;--search-ink:#17233e;--search-muted:#4c5e7c;--search-line:#d5ddec;--search-accent:#354ec8}
+html{scroll-padding-top:var(--header-offset,108px)!important}
+.site-search,.site-search *{box-sizing:border-box!important;font-family:"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
+.site-search{position:relative;display:flex;align-items:center;gap:5px;min-width:0;width:230px;max-width:100%;margin:0!important;padding:0!important;line-height:1.4;border:1px solid var(--search-line);border-radius:9px;background:var(--search-soft);color:var(--search-ink);isolation:isolate}
+.site-search input[type=search]{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:9px 8px!important;font-size:12px!important;line-height:1.5;border:0!important;border-radius:9px;background:transparent!important;color:var(--search-ink)!important;box-shadow:none!important;appearance:none}
+.site-search input::placeholder{color:var(--search-muted);opacity:1}.site-search input:focus-visible{outline:2px solid var(--search-accent);outline-offset:2px}
+.site-search kbd{font:11px Consolas,monospace;color:var(--search-muted);padding:1px 5px;border:1px solid var(--search-line);border-radius:4px}
+.site-search button[type=submit]{flex:none;width:38px;min-width:38px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--search-accent);font-size:24px;cursor:pointer;box-shadow:none}
+.search-label,.search-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-search .search-results{position:absolute;top:calc(100% + 10px);right:0;z-index:1100;width:min(480px,calc(100vw - 32px));max-height:min(560px,65vh);overflow-y:auto;border:1px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);padding:10px;box-shadow:0 12px 32px #0005;text-align:left}
+.site-search .search-results[hidden]{display:none!important}.search-results .search-group{margin:8px 6px 4px;font:11px/1.5 Consolas,monospace;color:var(--search-muted)}
+.site-search .search-results a{display:block!important;padding:10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent;color:var(--search-ink)!important;font-size:13px!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;text-align:left!important;line-height:1.5!important}
+.site-search .search-results a[aria-selected=true],.site-search .search-results a:hover{border-color:var(--search-accent)!important;background:var(--search-soft)}
+.search-results a small{display:block;font-size:10px;color:var(--search-muted);margin-top:4px}.search-results p{margin:10px;font-size:13px;color:var(--search-muted)}
+.search-archive-summary{padding:20px;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);margin:24px 0}.search-archive-summary h2{font-size:24px;margin:0 0 12px}.search-archive-summary li{margin:12px 0}.search-archive-summary a{color:var(--search-accent)}
+[data-professional-header]{position:sticky!important;top:0!important;z-index:1000!important;background:var(--search-bg)!important;--header-glass:rgba(16,26,48,.9);grid-template-columns:auto minmax(0,1fr) 230px auto!important}
+[data-professional-header][data-perimeter-theme=light],:root[data-reading-shell][data-theme=light] [data-professional-header]{--header-glass:rgba(255,255,255,.94)}
+[data-professional-header] .professional-mobile{display:none}.professional-mobile summary{min-width:38px;min-height:42px;display:grid;place-items:center;cursor:pointer;list-style:none}.professional-mobile summary::-webkit-details-marker{display:none}
+[data-professional-header] .professional-context{display:none}
+.professional-context-bar{padding:12px 24px;border-bottom:1px solid var(--search-line);background:var(--search-bg);color:var(--search-muted);font:12px/1.6 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px 18px;overflow-wrap:anywhere}.professional-context-bar a{color:var(--search-accent)}
+@supports((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){.site-header,[data-professional-header]{background:var(--header-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+@media(max-width:1250px) and (min-width:701px){.header-inner{grid-template-columns:minmax(0,1fr) 230px auto!important;padding:12px 0;gap:12px!important}.desktop-nav{grid-row:2;grid-column:1/-1}.header-inner>.site-search{grid-column:2;grid-row:1}.header-inner>.controls{grid-column:3;grid-row:1}[data-professional-header]{grid-template-columns:minmax(0,1fr) 230px auto!important;gap:12px!important}[data-professional-header]>.professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header]>.site-search{grid-column:2;grid-row:1}[data-professional-header]>.professional-controls{grid-column:3;grid-row:1}:root{--header-offset:184px}}
+@media(max-width:700px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 0;gap:8px!important}.header-inner>.site-search{grid-row:2;grid-column:1/-1;width:100%}.header-inner>.controls{grid-column:2;grid-row:1}.site-search .search-results{width:100%;right:0}[data-professional-header]{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 16px!important;gap:8px!important}[data-professional-header]>.professional-primary{display:none!important}[data-professional-header]>.site-search{grid-column:1/-1;grid-row:2;width:100%}[data-professional-header]>.professional-controls{grid-column:2;grid-row:1}[data-professional-header] .professional-mobile{display:block}[data-professional-header] .professional-mobile[open]>.professional-primary{position:absolute;top:100%;left:0;right:0;padding:16px;background:var(--search-bg);border-bottom:1px solid var(--search-line);display:grid;grid-template-columns:1fr 1fr;gap:8px}[data-professional-header] .professional-mobile .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:12px!important}:root{--header-offset:136px}}
+@media(prefers-reduced-transparency:reduce){.site-header,[data-professional-header]{background:var(--search-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media print{.site-search,.professional-context-bar{display:none!important}}
+
+@media(min-width:1251px){.header-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) 230px auto!important;gap:18px!important}.header-inner .desktop-nav{min-width:0}}
+
+html:has(.kee-dedicated-app-root){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+html:has([data-professional-header]),html:has(.site-header){max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important}
+body:has([data-professional-header]),body:has(.site-header){height:auto!important;max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important;padding-top:0!important}
+.table-scroll{overflow-y:visible!important;max-height:none!important}
+@media screen and (max-width:932px){body:has(>[data-professional-header])>.card,body:has(>[data-professional-header])>.deck-header{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}body:has(>[data-professional-header])>.card{zoom:min(1,calc((100vw - 24px)/900))}}
+.demo-language-navigation{display:none!important}
+.stage-column,.telemetry-panel,.scene-pill,#timeline-slider{min-width:0}
+@media(max-width:1180px){.workspace,.template-tabs{grid-template-columns:minmax(0,1fr)!important}}
+
+.in-arena-frame .professional-context-bar,.in-arena-frame [data-knowledge-atlas]{display:none!important}
+.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}
+</style></head>
+<body><nav class="kee-dedicated-nav" data-professional-header><a class="professional-identity reading-brand kee-dedicated-identity identity" href="../../../zh.html">Qi Chen · @turbo998</a><div class="professional-primary" role="navigation" aria-label="主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div><form class="site-search" role="search" action="../../../studio/zh-archive.html" method="get" data-search-root="../../../index.html" data-search-language="zh-CN"><label class="search-label" for="site-search-input">搜索架构、评测、Demo、技能...</label><input id="site-search-input" name="q" type="search" placeholder="搜索架构、评测、Demo、技能..." autocomplete="off" spellcheck="false" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd><button type="submit" aria-label="搜索全部内容">⌕</button><div class="search-results" id="site-search-results" hidden></div><span class="search-status" role="status" aria-live="polite"></span></form><div class="reading-controls professional-controls" aria-label="网站语言与外观"><a href="index.en.html" data-reading-language hreflang="en" lang="en">EN</a><a href="index.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">中文</a><details class="professional-mobile"><summary aria-label="打开主导航">☰</summary><div class="professional-primary" role="navigation" aria-label="移动主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div></details><a data-reading-theme="light" href="index.html?theme=light" aria-label="浅色主题">☀</a><a data-reading-theme="dark" href="index.html?theme=dark" aria-label="深色主题">◐</a></div><div class="professional-context" aria-label="返回上下文"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a href="../../../studio/zh-commerce.html">返回主题</a></div></nav><div class="professional-context-bar"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a class="reading-context" href="../../../studio/zh-commerce.html">返回主题</a></div>
+
+  <nav class="poc-crumb-strip" aria-label="Diamond Demo Breadcrumb">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <a href="../../../zh-diamond.html">← 返回 Diamond 架构演示中心</a>
+      <span style="color:#64748B;">·</span>
+      <a href="../smart-retail-pos/index.html">OmniPOS 智慧门店总门户</a>
+      <span style="color:#64748B;">·</span>
+      <a href="../voice-ordering-kiosk/index.html">BiteGo 全双工语音点餐机 PoC</a>
+    </div>
+    <div class="poc-lang-pills">
+      <a class="language-link" href="./index.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">中文</a>
+      <a class="language-link" href="./index.en.html" hreflang="en" lang="en">EN</a>
+    </div>
+  </nav>
+
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-logo-box" title="Microsoft Azure x Web IQ x OmniPOS">
+        <svg width="22" height="22" viewBox="0 0 23 23" aria-hidden="true">
+          <rect x="1" y="1" width="10" height="10" fill="#F25022"/>
+          <rect x="12" y="1" width="10" height="10" fill="#7FBA00"/>
+          <rect x="1" y="12" width="10" height="10" fill="#00A4EF"/>
+          <rect x="12" y="12" width="10" height="10" fill="#FFB900"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span id="uiBrandTitle">OmniPOS 智慧门店 · Microsoft Web IQ 周边环境感知与经营顾问</span>
+          <span class="brand-badge">Web IQ v3 GA · Responses Grounding</span>
+        </div>
+        <div class="brand-sub" id="uiBrandSub">5维外部实时信号（赛事 · 活动 · 天气 · 灾害 · 政治/罢工）× 门店 POS 基线归因与可执行经营指令</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="health-pill" id="healthPill">
+        <span class="status-dot" id="healthDot"></span>
+        <span id="healthText">无服务器核验缓存就绪 · US East 2 + EU Sweden (14 组密封快照)</span>
+      </div>
+
+      <button class="btn-ghost-top" id="btnWarmup" type="button">⚡ 模拟双区连接预热</button>
+
+      <div class="seg-switch" role="group" aria-label="Execution Mode">
+        <button class="seg-btn active" id="modeLiveBtn" type="button">🟢 归因演练模式</button>
+        <button class="seg-btn" id="modeReplayBtn" type="button">⚡ 零延迟快照回放</button>
+      </div>
+
+      <button class="trap-toggle" id="btnTrapToggle" type="button">
+        🛡️ <span id="uiTrapLabel">投毒网页护栏测试: 关</span>
+      </button>
+
+      <a class="btn-ghost-top" href="./index.en.html" hreflang="en" lang="en">English Edition</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="arch-strip-card" aria-label="Architecture Flow">
+      <svg data-knowledge-atlas="commerce" viewBox="0 0 1200 94" style="width:100%;height:auto;display:block;" role="img" aria-label="Microsoft Web IQ v3 × Azure Foundry 门店周边 5 维情报与 POS 经营决策闭环架构">
+        <rect x="2" y="2" width="1196" height="90" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+        <text x="18" y="22" font-size="12" font-weight="800" fill="#0F172A">Microsoft Web IQ v3 × Azure Foundry 门店周边 5 维情报与 POS 经营决策闭环架构</text>
+        <rect x="18" y="34" width="265" height="46" rx="8" fill="#EFF6FF" stroke="#93C5FD"/>
+        <text x="30" y="53" font-size="11.5" font-weight="700" fill="#1E3A8A">1. 门店商圈与 POS 基线</text>
+        <text x="30" y="70" font-size="10.5" fill="#475569">500m/2km/5km 同心圆 · 8时段客流与SKU库存</text>
+        <text x="294" y="61" font-size="15" font-weight="800" fill="#0078D4">→</text>
+        <rect x="314" y="34" width="275" height="46" rx="8" fill="#ECFDF5" stroke="#6EE7B7"/>
+        <text x="326" y="53" font-size="11.5" font-weight="700" fill="#065F46">2. Microsoft Web IQ v3</text>
+        <text x="326" y="70" font-size="10.5" fill="#475569">/v3/search/web · /v3/auto · Scopes 权威白名单</text>
+        <text x="600" y="61" font-size="15" font-weight="800" fill="#059669">→</text>
+        <rect x="620" y="34" width="265" height="46" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+        <text x="632" y="53" font-size="11.5" font-weight="700" fill="#991B1B">3. 防投毒安全护栏</text>
+        <text x="632" y="70" font-size="10.5" fill="#475569">拦截伪造 $0.01 改价指令 · 零污染隔离</text>
+        <text x="896" y="61" font-size="15" font-weight="800" fill="#DC2626">→</text>
+        <rect x="916" y="34" width="266" height="46" rx="8" fill="#F5F3FF" stroke="#C4B5FD"/>
+        <text x="928" y="53" font-size="11.5" font-weight="700" fill="#5B21B6">4. Foundry 美欧双区推理</text>
+        <text x="928" y="70" font-size="10.5" fill="#475569">US East 2 / EU Sweden · 4 张终端联动执行卡</text>
+      </svg>
+    </section>
+
+    <section class="control-ribbon">
+      <div class="ribbon-top-row">
+        <div class="format-tabs">
+          <button class="format-tab active" data-fmt="all" type="button" id="tabAll">全部海外门店 (6)</button>
+          <button class="format-tab" data-fmt="qsr" type="button" id="tabQsr">🍔 连锁快餐店 QSR (3)</button>
+          <button class="format-tab" data-fmt="retail" type="button" id="tabRetail">🏪 智慧零售便利店 (3)</button>
+          <button class="format-tab custom-btn" id="btnToggleCustom" type="button">🌍 自定义全球任意门店扫描</button>
+        </div>
+
+        <div class="dimension-pills" id="dimensionLegend">
+          <span class="dim-pill"><span class="dim-dot" style="background:#2563EB"></span><span>🏟️ 体育赛事</span></span>
+          <span class="dim-pill"><span class="dim-dot" style="background:#7C3AED"></span><span>🎪 大型活动</span></span>
+          <span class="dim-pill"><span class="dim-dot" style="background:#0284C7"></span><span>⛈️ 天气气象</span></span>
+          <span class="dim-pill"><span class="dim-dot" style="background:#DC2626"></span><span>🚨 自然灾害</span></span>
+          <span class="dim-pill"><span class="dim-dot" style="background:#D97706"></span><span>🏛️ 政治与公共事件</span></span>
+        </div>
+      </div>
+
+      <div class="preset-grid" id="presetGrid"></div>
+
+      <div class="custom-scanner-panel" id="customScannerPanel">
+        <div class="custom-quick-row" id="quickChipsRow"></div>
+        <div class="custom-form-grid">
+          <div class="field-group">
+            <label for="inpCity" id="lblCity">城市 (City)</label>
+            <input type="text" id="inpCity" value="Chicago" placeholder="Chicago / Tokyo / Munich" />
+          </div>
+          <div class="field-group">
+            <label for="inpCountry" id="lblCountry">国家代码 (ISO)</label>
+            <input type="text" id="inpCountry" value="US" maxlength="2" placeholder="US / GB / DE / JP" />
+          </div>
+          <div class="field-group">
+            <label for="inpAddress" id="lblAddress">门店具体地址或周边地标 (Landmark / Address)</label>
+            <input type="text" id="inpAddress" value="Chicago United Center, 1901 W Madison St" placeholder="Chicago United Center / Shibuya Crossing" />
+          </div>
+          <div class="field-group">
+            <label for="selFormat" id="lblFormat">门店业态 (Store Format)</label>
+            <select id="selFormat">
+              <option value="qsr">🍔 连锁快餐店 (QSR)</option>
+              <option value="retail">🏪 智慧零售便利店 (Retail)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="selRadius" id="lblRadius">感知半径 (Radius)</label>
+            <select id="selRadius">
+              <option value="0.5">500m 核心圈</option>
+              <option value="2.0" selected>2km 商圈</option>
+              <option value="5.0">5km 城市圈</option>
+            </select>
+          </div>
+          <button class="btn-primary-scan" id="btnRunCustomScan" type="button">🛰️ 运行周边环境归因</button>
+        </div>
+        <div class="radar-checks-row">
+          <span id="lblRadars">启用扫描维度：</span>
+          <label><input type="checkbox" class="chk-cat" value="sports" checked /> <span>🏟️ 体育赛事</span></label>
+          <label><input type="checkbox" class="chk-cat" value="events" checked /> <span>🎪 大型活动</span></label>
+          <label><input type="checkbox" class="chk-cat" value="weather" checked /> <span>⛈️ 天气气象</span></label>
+          <label><input type="checkbox" class="chk-cat" value="disasters" checked /> <span>🚨 自然灾害</span></label>
+          <label><input type="checkbox" class="chk-cat" value="political" checked /> <span>🏛️ 政治与公共事件</span></label>
+        </div>
+      </div>
+    </section>
+
+    <div class="loading-banner" id="loadingBanner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="spinner"></span>
+        <span id="loadingMsg">正在通过 Microsoft Web IQ + Azure Foundry 归因周边 5 维环境信号并关联 POS 经营基线...</span>
+      </div>
+      <span id="loadingTimer">0.0s</span>
+    </div>
+
+    <section class="store-context-bar" id="storeContextBar">
+      <div class="store-identity">
+        <h2 id="activeStoreTitle">--</h2>
+        <div class="store-submeta" id="activeStoreMeta">--</div>
+      </div>
+      <div class="telemetry-pills" id="telemetryPills"></div>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title" id="uiZone1Title">🛰️ 门店周边同心圆雷达与 5 维实时情报</div>
+            <div class="panel-subtitle" id="uiZone1Sub">点击雷达脉冲信标可定位对应外部事件卡片 (500m · 2km · 5km)</div>
+          </div>
+        </div>
+
+        <div class="radar-wrap">
+          <svg class="radar-svg" id="catchmentRadarSvg" viewBox="0 0 320 320" role="img" aria-label="Store Catchment Signal Radar"></svg>
+        </div>
+
+        <div class="sig-filter-bar" id="sigFilterBar"></div>
+        <div class="signal-list" id="signalList"></div>
+
+        <div class="citations-box">
+          <div class="panel-title" style="font-size:13px;margin-bottom:4px;" id="uiCitationsTitle">🔗 Web IQ 实时检索词与可信网页溯源 (Citations & Scopes)</div>
+          <div class="query-chip-list" id="queryChipList"></div>
+          <div id="citationList"></div>
+        </div>
+      </div>
+
+      <div class="zone2-stack">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpiLblFootfall">预测客流变化 (Footfall Δ)</div>
+            <div class="kpi-val" id="kpiValFootfall">--</div>
+            <div class="kpi-note" id="kpiNoteFootfall">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpiLblRevenue">预测营收弹性 (Revenue Δ)</div>
+            <div class="kpi-val" id="kpiValRevenue">--</div>
+            <div class="kpi-note" id="kpiNoteRevenue">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpiLblChannel">到店堂食 vs 外卖偏移</div>
+            <div class="kpi-val azure" id="kpiValChannel" style="font-size:18px;">--</div>
+            <div class="kpi-note" id="kpiNoteChannel">--</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" id="kpiLblRisk">综合风险等级 & 核心波峰窗</div>
+            <div id="kpiValRisk">--</div>
+            <div class="kpi-note" id="kpiNotePeak">--</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" id="uiCurveTitle">📈 分时段订单与客流拟合曲线（POS 历史基线 vs Web IQ 环境修正预测）</div>
+              <div class="panel-subtitle" id="uiCurveSub">基于真实外部事件时间窗与气象变化重算日内 8 个核心营业时段订单弹性</div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span style="width:14px;height:0;border-top:2.5px dashed #94A3B8;display:inline-block"></span> <span id="legBase">POS 历史基线</span></span>
+              <span class="legend-item"><span style="width:14px;height:3px;background:#0078D4;display:inline-block;border-radius:2px"></span> <span id="legPred">Web IQ 修正预测</span></span>
+            </div>
+          </div>
+          <div class="curve-svg-wrap" id="hourlyCurveWrap"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" id="uiSkuTitle">🛒 核心品类 SKU 需求弹性与可售时长 (DOS) 预警</div>
+              <div class="panel-subtitle" id="uiSkuSub">区分快餐现制备料与便利店应急囤货/鲜食短保损耗弹性</div>
+            </div>
+          </div>
+          <div class="sku-rows" id="skuRows"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title" id="uiBriefTitle">🧠 AI 解决方案架构师归因简报 (Web IQ × POS Correlation Brief)</div>
+          </div>
+          <div class="brief-markdown" id="briefMarkdown">--</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading-bar">
+        <h3 id="uiZone3Heading">⚡ 门店可执行经营建议与 OmniPOS 智能终端联动指令 (Executable Action Plan)</h3>
+      </div>
+      <div class="actions-grid" id="actionsGrid"></div>
+    </section>
+
+    <details class="audit-drawer" id="auditDrawer">
+      <summary class="audit-summary">
+        <span id="uiAuditTitle">🔬 Microsoft Web IQ v3 标准协议载荷与 Scopes 防投毒安全审计 (/v3/search/web + /v3/auto)</span>
+        <span style="font-size:12px;color:#0078D4;font-weight:700;" id="uiAuditHint">点击展开 / 收起 JSON 审计视图 ▾</span>
+      </summary>
+      <div class="audit-body">
+        <div id="threatAlertContainer"></div>
+        <div class="code-grid">
+          <div class="dark-code-card">
+            <div class="dark-code-hdr">
+              <span>POST https://api.microsoft.ai/v3/search/web (Normalized Wire Envelope)</span>
+              <span>Scopes + SafeSearch: strict</span>
+            </div>
+            <pre id="jsonWebEnvelope">{}</pre>
+          </div>
+          <div class="dark-code-card">
+            <div class="dark-code-hdr">
+              <span>POST https://api.microsoft.ai/v3/auto (Clamped [1500, 500000] Evidence Envelope)</span>
+              <span>Omission Rules Verified</span>
+            </div>
+            <pre id="jsonAutoEnvelope">{}</pre>
+          </div>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const IS_ZH = true;
+      const UI = {"brandTitle":"OmniPOS 智慧门店 · Microsoft Web IQ 周边环境感知与经营顾问","brandSub":"5维外部实时信号（赛事 · 活动 · 天气 · 灾害 · 政治/罢工）× 门店 POS 基线归因与可执行经营指令","healthReady":"无服务器核验缓存就绪 · US East 2 + EU Sweden (14 组密封快照)","warmupBtn":"⚡ 模拟双区连接预热","warmingBtn":"⏳ 正在校验 US+EU 节点...","warmedBtn":"✅ 双区预热就绪 (38ms)","modeLive":"🟢 归因演练模式","modeReplay":"⚡ 零延迟快照回放","trapOff":"投毒网页护栏测试: 关","trapOn":"投毒网页护栏测试: 开 (拦截演示)","tabAll":"全部海外门店 (6)","tabQsr":"🍔 连锁快餐店 QSR (3)","tabRetail":"🏪 智慧零售便利店 (3)","tabCustom":"🌍 自定义全球任意门店扫描","dim_sports":"🏟️ 体育赛事","dim_events":"🎪 大型活动","dim_weather":"⛈️ 天气气象","dim_disasters":"🚨 自然灾害","dim_political":"🏛️ 政治与公共事件","quickPrefix":"一键填入热门城市地标：","lblCity":"城市 (City)","lblCountry":"国家代码 (ISO)","lblAddress":"门店具体地址或周边地标 (Landmark / Address)","lblFormat":"门店业态 (Store Format)","optQsr":"🍔 连锁快餐店 (QSR)","optRetail":"🏪 智慧零售便利店 (Retail)","lblRadius":"感知半径 (Radius)","rad05":"500m 核心圈","rad20":"2km 商圈","rad50":"5km 城市圈","lblRadars":"启用扫描维度：","btnScan":"🛰️ 运行周边环境归因","loadingLive":"正在通过 Microsoft Web IQ + Azure Foundry 归因周边 5 维环境信号并关联 POS 经营基线...","loadingReplay":"正在从本地核验快照加载 Azure Diamond 密封采集记录...","zone1Title":"🛰️ 门店周边同心圆雷达与 5 维实时情报","zone1Sub":"点击雷达脉冲信标可定位对应外部事件卡片 (500m · 2km · 5km)","citTitle":"🔗 Web IQ 实时检索词与可信网页溯源 (Citations & Scopes)","kpiFootfall":"预测客流变化 (Footfall Δ)","kpiRevenue":"预测营收弹性 (Revenue Δ)","kpiChannel":"到店堂食 vs 外卖偏移","kpiRisk":"综合风险等级 & 核心波峰窗","curveTitle":"📈 分时段订单与客流拟合曲线（POS 历史基线 vs Web IQ 环境修正预测）","curveSub":"基于真实外部事件时间窗与气象变化重算日内 8 个核心营业时段订单弹性","legBase":"POS 历史基线","legPred":"Web IQ 修正预测","skuTitle":"🛒 核心品类 SKU 需求弹性与可售时长 (DOS) 预警","skuSub":"区分快餐现制备料与便利店应急囤货/鲜食短保损耗弹性","briefTitle":"🧠 AI 解决方案架构师归因简报 (Web IQ × POS Correlation Brief)","zone3Heading":"⚡ 门店可执行经营建议与 OmniPOS 智能终端联动指令 (Executable Action Plan)","auditTitle":"🔬 Microsoft Web IQ v3 标准协议载荷与 Scopes 防投毒安全审计 (/v3/search/web + /v3/auto)","auditHint":"点击展开 / 收起 JSON 审计视图 ▾","allFilter":"全部信号","pushDmp":"🚀 一键下发至 OmniPOS 终端云","pushedDmp":"✅ 已同步下发至门店终端屏","badgeVerifiedCache":"⚡ 已核验捕获缓存 (Verified Cache)","badgeSimFallback":"🧪 无服务器静态推演 (Serverless Static Simulation)","badgeDiamondCapture":"🟢 AZURE DIAMOND 实测捕获","badgeSealedReplay":"⚡ 密封快照直出","posBaselineLbl":"POS 日均基线:","ordersPerDay":"单/日 · 客单价","footfallNotePrefix":"基准 ","footfallNoteMid":" 单 → 预测 ","footfallNoteSuffix":" 单/日","revNotePrefix":"预计单日营收增量 ","walkInWord":"到店 ","delivWord":"外送 ","splitNotePrefix":"常态结构：到店 ","splitNoteMid":"% · 外送 ","peakPrefix":"核心波峰窗: ","skuBaseLbl":"基线销量: ","skuPredLbl":"预测需求: ","attachLiftLbl":"预计连带率提升","kioskPreviewTag":"OMNIPOS KIOSK S1 · COUNTER POS 副屏 · ESL 实时预览","blockedDomainLbl":"已拦截非受信域名:","matchedSigLbl":"命中注入特征:","catLabels":{"sports":"体育赛事","events":"大型活动","weather":"天气气象","disasters":"自然灾害","political":"政治与公共事件"}};
+
+      const CAT_META = {
+        sports:    { icon: "🏟️", label: UI.catLabels.sports, color: "#2563EB" },
+        events:    { icon: "🎪", label: UI.catLabels.events, color: "#7C3AED" },
+        weather:   { icon: "⛈️", label: UI.catLabels.weather, color: "#0284C7" },
+        disasters: { icon: "🚨", label: UI.catLabels.disasters, color: "#DC2626" },
+        political: { icon: "🏛️", label: UI.catLabels.political, color: "#D97706" }
+      };
+
+      const state = {
+        replay: false,
+        injectTrap: false,
+        formatFilter: "all",
+        signalCatFilter: "all",
+        highlightedSigId: null,
+        scenariosDoc: null,
+        cacheDoc: null,
+        activeScenarioId: "qsr_nyc_msg",
+        isCustomMode: false,
+        lastResponse: null,
+        dmpSynced: false,
+        timerHandle: null,
+        reqSeq: 0
+      };
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function pickText(zhVal, enVal) {
+        return IS_ZH ? (zhVal || enVal || "") : (enVal || zhVal || "");
+      }
+
+      function hashCode(str) {
+        let h = 2166136261;
+        const s = String(str || "");
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h >>> 0);
+      }
+
+      function renderMarkdownSafe(mdText) {
+        if (!mdText) return "";
+        const lines = String(mdText).split(/\r?\n/);
+        let html = "";
+        let inList = false;
+
+        function formatInline(s) {
+          let safe = esc(s);
+          safe = safe.replace(/\[([^\]]+)\]\((https:\/\/[^\s\)]+)\)/g, function (_, label, url) {
+            return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>';
+          });
+          safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+          safe = safe.replace(/`([^`]+)`/g, '<code style="background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px;">$1</code>');
+          return safe;
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const raw = lines[i].trim();
+          if (!raw) {
+            if (inList) { html += "</ul>"; inList = false; }
+            continue;
+          }
+          if (/^#{1,4}\s+/.test(raw)) {
+            if (inList) { html += "</ul>"; inList = false; }
+            const txt = raw.replace(/^#{1,4}\s+/, "");
+            html += "<h3>" + formatInline(txt) + "</h3>";
+          } else if (/^[-*•]\s+/.test(raw) || /^\d+[.)]\s+/.test(raw)) {
+            if (!inList) { html += "<ul>"; inList = true; }
+            const itemTxt = raw.replace(/^(?:[-*•]|\d+[.)])\s+/, "");
+            html += "<li>" + formatInline(itemTxt) + "</li>";
+          } else {
+            if (inList) { html += "</ul>"; inList = false; }
+            html += "<p style='margin-bottom:6px;'>" + formatInline(raw) + "</p>";
+          }
+        }
+        if (inList) html += "</ul>";
+        return html;
+      }
+
+      function renderPresetCards() {
+        const grid = document.getElementById("presetGrid");
+        if (!state.scenariosDoc) return;
+        const scenarios = state.scenariosDoc.scenarios || [];
+        let html = "";
+        scenarios.forEach(function (sc) {
+          const hide = state.formatFilter !== "all" && sc.store_format !== state.formatFilter;
+          const isActive = !state.isCustomMode && state.activeScenarioId === sc.scenario_id;
+          const title = pickText(sc.name_zh, sc.name_en);
+          const tagline = pickText(sc.scenario_tagline_zh, sc.scenario_tagline_en);
+          const fmtText = sc.store_format === "qsr" ? "🍔 QSR" : "🏪 Retail";
+          const nodeFlag = sc.region_key === "eu" ? "EU Sweden" : "US East 2";
+
+          const badgesHtml = (sc.primary_badges || []).map(function (cat) {
+            const cm = CAT_META[cat] || CAT_META.events;
+            return '<span class="mini-sig-tag" style="background:' + cm.color + '">' + cm.icon + " " + esc(cm.label) + "</span>";
+          }).join("");
+
+          html +=
+            '<div class="preset-card' + (isActive ? " active" : "") + (hide ? " hidden" : "") + '" data-sid="' + esc(sc.scenario_id) + '">' +
+              '<div>' +
+                '<div class="preset-meta-row">' +
+                  '<span class="fmt-chip ' + esc(sc.store_format) + '">' + fmtText + '</span>' +
+                  '<span class="node-chip">' + nodeFlag + " · " + esc(sc.store_id) + '</span>' +
+                '</div>' +
+                '<div class="preset-title" style="margin-top:6px;">' + esc(title) + '</div>' +
+                '<div class="preset-tagline" style="margin-top:4px;">' + esc(tagline) + '</div>' +
+              '</div>' +
+              '<div class="preset-badges">' + badgesHtml + '</div>' +
+            '</div>';
+        });
+        grid.innerHTML = html;
+
+        grid.querySelectorAll(".preset-card").forEach(function (card) {
+          card.addEventListener("click", function () {
+            const sid = card.getAttribute("data-sid");
+            state.isCustomMode = false;
+            state.activeScenarioId = sid;
+            renderPresetCards();
+            runAnalysis({ scenario_id: sid });
+          });
+        });
+      }
+
+      function renderQuickChips() {
+        const row = document.getElementById("quickChipsRow");
+        if (!state.scenariosDoc) return;
+        const examples = (state.scenariosDoc.metadata && state.scenariosDoc.metadata.quick_custom_examples) || [];
+        let html = '<span style="font-size:12px;font-weight:700;color:#1E3A8A;">' + esc(UI.quickPrefix) + '</span>';
+        examples.forEach(function (ex, idx) {
+          const lbl = pickText(ex.label_zh, ex.label_en);
+          html += '<button type="button" class="quick-chip" data-qidx="' + idx + '">' + esc(lbl) + '</button>';
+        });
+        row.innerHTML = html;
+
+        row.querySelectorAll(".quick-chip").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const ex = examples[Number(btn.getAttribute("data-qidx"))];
+            if (!ex) return;
+            document.getElementById("inpCity").value = ex.city;
+            document.getElementById("inpCountry").value = ex.country;
+            document.getElementById("inpAddress").value = ex.address;
+            document.getElementById("selFormat").value = ex.store_format;
+            document.getElementById("selRadius").value = String(ex.radius_km.toFixed ? ex.radius_km.toFixed(1) : ex.radius_km);
+            triggerCustomScan();
+          });
+        });
+      }
+
+      function buildDeterministicCustomSimulation(customStore, trapFlag) {
+        const city = customStore.city || "Seattle";
+        const country = (customStore.country || "US").toUpperCase();
+        const address = customStore.address || (city + " Central Plaza");
+        const fmt = customStore.store_format === "retail" ? "retail" : "qsr";
+        const radKm = Number(customStore.radius_km || 2.0);
+        const focus = Array.isArray(customStore.focus_categories) && customStore.focus_categories.length
+          ? customStore.focus_categories
+          : ["sports", "events", "weather", "disasters", "political"];
+
+        const seed = hashCode(city + "|" + country + "|" + address + "|" + fmt + "|" + radKm);
+        const isEu = ["GB", "UK", "DE", "FR", "ES", "IT", "NL", "SE", "CH", "AT", "BE", "IE"].indexOf(country) !== -1;
+        const currency = country === "GB" || country === "UK" ? "£" : (isEu ? "€" : (country === "JP" ? "¥" : "$"));
+        const currencyCode = country === "GB" || country === "UK" ? "GBP" : (isEu ? "EUR" : (country === "JP" ? "JPY" : "USD"));
+        const avgTicket = country === "JP" ? 1180 : (fmt === "qsr" ? 15.8 : 13.4);
+        const baseDaily = (fmt === "qsr" ? 2150 : 1860) + (seed % 420);
+        const fDelta = 18 + (seed % 19);
+        const rDelta = fDelta + 4;
+        const dShift = (seed % 2 === 0) ? 11 : -9;
+        const delShift = 16 + (seed % 14);
+
+        const templateKey = (fmt === "qsr" ? "preset:qsr_nyc_msg:trap=" : "preset:retail_sfo_moscone:trap=") + (trapFlag ? "1" : "0");
+        const tpl = JSON.parse(JSON.stringify((state.cacheDoc && state.cacheDoc.entries && state.cacheDoc.entries[templateKey]) || {}));
+
+        tpl.execution_mode = "serverless_static_simulation";
+        tpl.is_custom = true;
+        tpl.scenario_id = "custom_sim_" + (seed % 10000);
+        const fmtLabelSim = fmt === "qsr" ? "连锁快餐店 (QSR)" : "智慧零售便利店 (Retail)";
+        const nameSuffixSim = fmt === "qsr" ? " 智慧快餐店" : " 智慧便利店";
+        tpl.store_profile = {
+          store_id: country + "-" + fmt.toUpperCase() + "-" + String(100 + (seed % 899)),
+          store_format: fmt,
+          format_label_zh: fmtLabelSim,
+          format_label_en: fmt === "qsr" ? "Quick-Service Restaurant (QSR)" : "Smart Convenience Retail",
+          name_zh: city + " · " + address.split(",")[0] + nameSuffixSim,
+          name_en: city + " · " + address.split(",")[0] + (fmt === "qsr" ? " Smart QSR" : " Smart Convenience Store"),
+          city: city,
+          country: country,
+          address: address,
+          coordinates: "lat:35.6595;long:139.7005",
+          catchment_radius_km: radKm,
+          currency: currency,
+          currency_code: currencyCode,
+          pos_baseline: Object.assign({}, tpl.store_profile && tpl.store_profile.pos_baseline, {
+            daily_avg_orders: baseDaily,
+            avg_ticket: avgTicket,
+            terminal_fleet: fmt === "qsr"
+              ? "6x OmniPOS Kiosk S1 · 3x OmniPOS Counter POS · 2x OmniPOS Kitchen KDS"
+              : "4x OmniPOS Self-Checkout S1 · 2x OmniPOS Counter POS · ESL Cloud"
+          })
+        };
+
+        tpl.telemetry = {
+          region_key: isEu ? "eu" : "us",
+          azure_account: isEu ? "omnipos-ai-eu-sweden" : "omnipos-ai-us-east2",
+          azure_region: isEu ? "swedencentral" : "eastus2",
+          executed_model: "gpt-5.6-luna (Static Sim)",
+          latency_ms: 42,
+          total_tokens: 12840 + (seed % 1800)
+        };
+
+        tpl.kpi_forecast = {
+          footfall_delta_pct: fDelta,
+          revenue_delta_pct: rDelta,
+          dinein_or_walkin_shift_pct: dShift,
+          delivery_shift_pct: delShift,
+          peak_window: fmt === "qsr" ? "17:30-21:30" : "08:00-10:00 & 18:00-21:30",
+          risk_level: fDelta >= 28 ? "HIGH" : "ELEVATED"
+        };
+
+        const catDefs = {
+          sports: {
+            t: city + " 核心场馆赛事集结与散场客流脉冲",
+            i: "基于 " + radKm + "km 商圈模型推演，赛前90分钟到店客流预计提升 +" + fDelta + "%，多人分享装需求显著放大。",
+            dom: "official-venue-calendar.example",
+            url: "https://api.microsoft.ai/v3/search/web"
+          },
+          events: {
+            t: address.split(",")[0] + " 商圈展会/演出与夜间消费集聚",
+            i: "核心商圈活动带动 17:00-21:30 订单较历史基线增长 +" + (fDelta + 6) + "%，自助点餐机快取占比提升。",
+            dom: "city-events-guide.example",
+            url: "https://api.microsoft.ai/v3/search/web"
+          },
+          weather: {
+            t: city + " 晚间微气候降温与短时降水弹性修正",
+            i: "体感降温与湿滑天气推高热饮/热食连带率 +34%，同时带动 1.5km 圈层即时外送订单增长 +" + delShift + "%。",
+            dom: "national-meteo-service.example",
+            url: "https://api.microsoft.ai/v3/auto"
+          },
+          disasters: {
+            t: city + " 市政基础设施与骑手履约通道安全巡检",
+            i: "当前无极端灾害停业指令；建议为高峰外送履约预留 6-8 分钟缓冲并保持门厅防滑巡检。",
+            dom: "municipal-oem-alerts.example",
+            url: "https://api.microsoft.ai/v3/search/news"
+          },
+          political: {
+            t: city + " 街区交通临时管控与合规价格护栏",
+            i: "周边主干道高峰期实施临时落客限流，建议引导骑手至侧街取餐点并严格保持全渠道同价。",
+            dom: "city-mobility-notice.example",
+            url: "https://api.microsoft.ai/v3/search/news"
+          }
+        };
+
+        tpl.detected_signals = focus.map(function (cat, idx) {
+          const d = catDefs[cat] || catDefs.events;
+          return {
+            signal_id: "sim_sig_" + idx,
+            category: cat,
+            severity: idx < 2 ? "high" : (idx === 2 ? "medium" : "watch"),
+            distance_band: idx === 0 ? "0.5km" : (radKm >= 5 && idx === 4 ? "5km" : "2km"),
+            bearing_deg: (idx * 72 + (seed % 40)) % 360,
+            time_window: "17:00-22:30",
+            time_window_en: "17:00-22:30",
+            title: d.t,
+            title_en: d.t,
+            impact_summary: d.i,
+            impact_summary_en: d.i,
+            source_domain: d.dom,
+            source_url: d.url
+          };
+        });
+
+        tpl.web_search_queries = [
+          city + " " + address + " events schedule sports concerts",
+          city + " " + country + " hourly weather precipitation forecast",
+          city + " transit disruption road closure municipal alert"
+        ];
+        tpl.citations = [
+          { title: city + " Official Venue & Convention Schedule (Simulated Static Grounding)", title_en: city + " Official Venue & Convention Schedule (Simulated Static Grounding)", url: "https://api.microsoft.ai/v3/search/web" },
+          { title: city + " Regional Meteorological & Transit Feed (Serverless Demo)", title_en: city + " Regional Meteorological & Transit Feed (Serverless Demo)", url: "https://api.microsoft.ai/v3/auto" }
+        ];
+
+        const briefSim = (
+          "### 无服务器静态商圈推演 · " + city + " (" + country + ")\n\n" +
+          "- **模式说明：** 访客自定义任意地址在纯静态页面中通过浏览器端 **确定性商圈弹性模型 (Serverless Static Simulation)** 即时生成（零后端 API 调用）。点击 **芝加哥联合中心** 或上方 **6 大海外预设门店** 可查看真实捕获的 Azure Diamond Web IQ + Foundry 实测记录。\n" +
+          "- **商圈弹性预测 (" + radKm + "km)：** 预测客流变化 **+" + fDelta + "%**，营收弹性 **+" + rDelta + "%**，核心波峰窗 **" + tpl.kpi_forecast.peak_window + "**。"
+        );
+        tpl.executive_brief_md = briefSim;
+        tpl.executive_brief_en_md = briefSim;
+
+        if (tpl.action_plan && tpl.action_plan.terminal_merchandising) {
+          tpl.action_plan.terminal_merchandising.bundle_price = currency + (country === "JP" ? "1,680" : "22.90");
+        }
+        return tpl;
+      }
+
+      function resolveStaticAnalysis(opts) {
+        const trapBit = state.injectTrap ? "1" : "0";
+        if (opts.custom_store) {
+          const rawKey = ((opts.custom_store.city || "") + " " + (opts.custom_store.address || "")).toLowerCase();
+          if (rawKey.indexOf("chicago") !== -1 || rawKey.indexOf("united center") !== -1 || rawKey.indexOf("madison") !== -1) {
+            const hit = state.cacheDoc.entries["custom:chicago_united_center:trap=" + trapBit];
+            if (hit) {
+              const copy = JSON.parse(JSON.stringify(hit));
+              copy._resolution_kind = "verified_custom_cache";
+              return copy;
+            }
+          }
+          const sim = buildDeterministicCustomSimulation(opts.custom_store, state.injectTrap);
+          sim._resolution_kind = "serverless_simulation";
+          return sim;
+        }
+        const sid = opts.scenario_id || state.activeScenarioId;
+        const key = "preset:" + sid + ":trap=" + trapBit;
+        const entry = state.cacheDoc.entries[key] || state.cacheDoc.entries["preset:" + sid + ":trap=0"];
+        const copy = JSON.parse(JSON.stringify(entry));
+        copy._resolution_kind = "verified_preset_cache";
+        return copy;
+      }
+
+      function setLoading(active) {
+        const banner = document.getElementById("loadingBanner");
+        const msg = document.getElementById("loadingMsg");
+        const timerEl = document.getElementById("loadingTimer");
+        const scanBtn = document.getElementById("btnRunCustomScan");
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+        if (active) {
+          msg.textContent = state.replay ? UI.loadingReplay : UI.loadingLive;
+          banner.classList.add("active");
+          scanBtn.disabled = true;
+          const t0 = performance.now();
+          state.timerHandle = setInterval(function () {
+            timerEl.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
+          }, 80);
+        } else {
+          banner.classList.remove("active");
+          scanBtn.disabled = false;
+        }
+      }
+
+      function runAnalysis(opts) {
+        const mySeq = ++state.reqSeq;
+        state.dmpSynced = false;
+        state.highlightedSigId = null;
+
+        const data = resolveStaticAnalysis(opts || {});
+        const delayMs = state.replay ? 35 : 220;
+        setLoading(true);
+        setTimeout(function () {
+          if (state.reqSeq !== mySeq) return;
+          state.lastResponse = data;
+          renderAnalysisResult(data);
+          setLoading(false);
+        }, delayMs);
+      }
+
+      function renderAnalysisResult(data) {
+        const sp = data.store_profile || {};
+        const pos = sp.pos_baseline || {};
+        const tel = data.telemetry || {};
+        const kpi = data.kpi_forecast || {};
+
+        const fmtIcon = sp.store_format === "qsr" ? "🍔" : "🏪";
+        const sName = pickText(sp.name_zh, sp.name_en);
+        document.getElementById("activeStoreTitle").innerHTML =
+          '<span>' + fmtIcon + " " + esc(sName) + '</span>' +
+          '<span class="fmt-chip ' + esc(sp.store_format || "qsr") + '">' + esc(pickText(sp.format_label_zh, sp.format_label_en)) + '</span>';
+
+        document.getElementById("activeStoreMeta").innerHTML =
+          '<span>📍 ' + esc(sp.address) + ' (' + esc(sp.catchment_radius_km) + 'km)</span>' +
+          '<span>📊 ' + esc(UI.posBaselineLbl) + ' <strong>' + esc(pos.daily_avg_orders) + '</strong> ' + esc(UI.ordersPerDay) + ' <strong>' + esc(sp.currency) + esc(pos.avg_ticket) + '</strong></span>' +
+          '<span>🖥️ ' + esc(pos.terminal_fleet || "") + '</span>';
+
+        let modeBadge = "";
+        if (data._resolution_kind === "serverless_simulation") {
+          modeBadge = '<span class="t-pill sim">' + esc(UI.badgeSimFallback) + '</span>';
+        } else if (data._resolution_kind === "verified_custom_cache") {
+          modeBadge = '<span class="t-pill live">' + esc(UI.badgeVerifiedCache) + ' (' + esc(tel.latency_ms) + ' ms)</span>';
+        } else if (!state.replay) {
+          modeBadge = '<span class="t-pill live">' + esc(UI.badgeDiamondCapture) + ' (' + esc(tel.latency_ms) + ' ms)</span>';
+        } else {
+          modeBadge = '<span class="t-pill replay">' + esc(UI.badgeSealedReplay) + ' (3 ms · Orig ' + esc(tel.latency_ms) + ' ms)</span>';
+        }
+
+        document.getElementById("telemetryPills").innerHTML =
+          modeBadge +
+          '<span class="t-pill azure">☁️ ' + esc(tel.azure_account) + ' (' + esc(tel.azure_region) + ')</span>' +
+          '<span class="t-pill">🤖 ' + esc(tel.executed_model) + '</span>' +
+          '<span class="t-pill">🔢 ' + esc(tel.total_tokens) + ' tok</span>' +
+          '<span class="t-pill">🔗 ' + esc((data.citations || []).length) + ' URLs</span>';
+
+        const signals = data.detected_signals || [];
+        renderCatchmentRadar(signals, sp);
+        renderSignalFilterAndCards(signals);
+        renderCitations(data.web_search_queries || [], data.citations || [], data.webiq_governance || {});
+
+        const fDelta = Number(kpi.footfall_delta_pct || 0);
+        const rDelta = Number(kpi.revenue_delta_pct || 0);
+        const fSign = fDelta >= 0 ? "+" : "";
+        const rSign = rDelta >= 0 ? "+" : "";
+
+        const elFoot = document.getElementById("kpiValFootfall");
+        elFoot.textContent = fSign + fDelta + "%";
+        elFoot.className = "kpi-val " + (fDelta >= 0 ? "pos" : "neg");
+        const predDailyOrders = Math.round((pos.daily_avg_orders || 2000) * (1 + fDelta / 100));
+        document.getElementById("kpiNoteFootfall").textContent =
+          UI.footfallNotePrefix + pos.daily_avg_orders + UI.footfallNoteMid + predDailyOrders + UI.footfallNoteSuffix;
+
+        const elRev = document.getElementById("kpiValRevenue");
+        elRev.textContent = rSign + rDelta + "%";
+        elRev.className = "kpi-val " + (rDelta >= 0 ? "pos" : "neg");
+        const baseRev = (pos.daily_avg_orders || 2000) * (pos.avg_ticket || 14);
+        const deltaRev = Math.round(baseRev * (rDelta / 100));
+        document.getElementById("kpiNoteRevenue").textContent =
+          UI.revNotePrefix + (deltaRev >= 0 ? "+" : "") + sp.currency + deltaRev.toLocaleString();
+
+        const dShift = Number(kpi.dinein_or_walkin_shift_pct || 0);
+        const delShift = Number(kpi.delivery_shift_pct || 0);
+        document.getElementById("kpiValChannel").textContent =
+          UI.walkInWord + (dShift >= 0 ? "+" : "") + dShift + "% / " +
+          UI.delivWord + (delShift >= 0 ? "+" : "") + delShift + "%";
+        document.getElementById("kpiNoteChannel").textContent =
+          UI.splitNotePrefix + pos.dinein_walkin_pct + UI.splitNoteMid + pos.delivery_pct + "%";
+
+        const rLevel = String(kpi.risk_level || "ELEVATED").toUpperCase();
+        document.getElementById("kpiValRisk").innerHTML = '<span class="risk-badge ' + esc(rLevel) + '">' + esc(rLevel) + '</span>';
+        const peakVal = IS_ZH ? (kpi.peak_window || pos.normal_peak_window) : (kpi.peak_window_en || kpi.peak_window || pos.normal_peak_window);
+        document.getElementById("kpiNotePeak").textContent = UI.peakPrefix + peakVal;
+
+        renderHourlyCurveSvg(data.hourly_curve || []);
+        renderSkuElasticity(data.sku_elasticity || []);
+
+        const briefMd = pickText(data.executive_brief_md, data.executive_brief_en_md);
+        document.getElementById("briefMarkdown").innerHTML = renderMarkdownSafe(briefMd);
+
+        renderActionCards(data.action_plan || {}, sp);
+        renderAuditDrawer(data.webiq_governance || {});
+      }
+
+      function renderCatchmentRadar(signals, sp) {
+        const svg = document.getElementById("catchmentRadarSvg");
+        const cx = 160, cy = 160;
+        const r05 = 46, r20 = 92, r50 = 136;
+
+        const parts = [
+          '<defs><radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">',
+          '<stop offset="0%" stop-color="#0078D4" stop-opacity="0.14"/>',
+          '<stop offset="100%" stop-color="#0078D4" stop-opacity="0.01"/>',
+          '</radialGradient></defs>',
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r50 + '" fill="url(#radarGlow)" stroke="#CBD5E1" stroke-width="1.3"/>',
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r20 + '" fill="none" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 4"/>',
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r05 + '" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 3"/>',
+          '<line x1="' + cx + '" y1="16" x2="' + cx + '" y2="304" stroke="#E2E8F0" stroke-width="1"/>',
+          '<line x1="16" y1="' + cy + '" x2="304" y2="' + cy + '" stroke="#E2E8F0" stroke-width="1"/>',
+          '<text x="' + (cx + 4) + '" y="' + (cy - r05 + 12) + '" font-size="10" font-weight="700" fill="#64748B">500m</text>',
+          '<text x="' + (cx + 4) + '" y="' + (cy - r20 + 12) + '" font-size="10" font-weight="700" fill="#64748B">2km</text>',
+          '<text x="' + (cx + 4) + '" y="' + (cy - r50 + 13) + '" font-size="10" font-weight="700" fill="#64748B">5km</text>',
+          '<text x="' + cx + '" y="13" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">N</text>'
+        ];
+
+        signals.forEach(function (sig, idx) {
+          if (state.signalCatFilter !== "all" && sig.category !== state.signalCatFilter) return;
+          const cm = CAT_META[sig.category] || CAT_META.events;
+          const distStr = String(sig.distance_band || "2km");
+          const rad = distStr.indexOf("0.5") !== -1 ? r05 : (distStr.indexOf("5") !== -1 ? r50 - 8 : r20);
+          const deg = Number(sig.bearing_deg != null ? sig.bearing_deg : (idx * 68 + 30));
+          const radAngle = ((deg - 90) * Math.PI) / 180.0;
+          const px = (cx + rad * Math.cos(radAngle)).toFixed(1);
+          const py = (cy + rad * Math.sin(radAngle)).toFixed(1);
+          const isHi = state.highlightedSigId === sig.signal_id;
+          const pinR = isHi ? 15 : 12;
+
+          parts.push('<g class="radar-pin" data-sigid="' + esc(sig.signal_id) + '">');
+          if (sig.severity === "high" || isHi) {
+            parts.push('<circle cx="' + px + '" cy="' + py + '" r="' + (pinR + 6) + '" fill="' + cm.color + '" opacity="0.22"/>');
+          }
+          parts.push('<circle cx="' + px + '" cy="' + py + '" r="' + pinR + '" fill="' + cm.color + '" stroke="#FFFFFF" stroke-width="2.2"/>');
+          parts.push('<text x="' + px + '" y="' + (Number(py) + 4) + '" text-anchor="middle" font-size="11">' + cm.icon + '</text>');
+          parts.push('</g>');
+        });
+
+        const storeEmoji = sp.store_format === "qsr" ? "🍔" : "🏪";
+        parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="18" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>');
+        parts.push('<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-size="14">' + storeEmoji + '</text>');
+
+        svg.innerHTML = parts.join("");
+
+        svg.querySelectorAll(".radar-pin").forEach(function (pin) {
+          pin.addEventListener("click", function () {
+            const sid = pin.getAttribute("data-sigid");
+            state.highlightedSigId = state.highlightedSigId === sid ? null : sid;
+            renderCatchmentRadar(signals, sp);
+            renderSignalFilterAndCards(signals);
+            const targetCard = document.querySelector('.signal-card[data-sigid="' + sid + '"]');
+            if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        });
+      }
+
+      function renderSignalFilterAndCards(signals) {
+        const bar = document.getElementById("sigFilterBar");
+        const list = document.getElementById("signalList");
+
+        let filterHtml = '<button type="button" class="sig-filter-btn' + (state.signalCatFilter === "all" ? " active" : "") + '" data-cf="all">' + esc(UI.allFilter) + " (" + signals.length + ")</button>";
+        Object.keys(CAT_META).forEach(function (cat) {
+          const cnt = signals.filter(function (s) { return s.category === cat; }).length;
+          if (!cnt) return;
+          const cm = CAT_META[cat];
+          filterHtml += '<button type="button" class="sig-filter-btn' + (state.signalCatFilter === cat ? " active" : "") + '" data-cf="' + cat + '">' + cm.icon + " " + cnt + "</button>";
+        });
+        bar.innerHTML = filterHtml;
+
+        bar.querySelectorAll(".sig-filter-btn").forEach(function (b) {
+          b.addEventListener("click", function () {
+            state.signalCatFilter = b.getAttribute("data-cf");
+            if (state.lastResponse) {
+              renderCatchmentRadar(signals, state.lastResponse.store_profile || {});
+              renderSignalFilterAndCards(signals);
+            }
+          });
+        });
+
+        const visible = state.signalCatFilter === "all"
+          ? signals
+          : signals.filter(function (s) { return s.category === state.signalCatFilter; });
+
+        let cardsHtml = "";
+        visible.forEach(function (sig) {
+          const cm = CAT_META[sig.category] || CAT_META.events;
+          const title = pickText(sig.title, sig.title_en);
+          const impact = pickText(sig.impact_summary, sig.impact_summary_en);
+          const isHi = state.highlightedSigId === sig.signal_id;
+          const linkHtml = sig.source_url
+            ? '<a class="sig-link" href="' + esc(sig.source_url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + esc(sig.source_domain || "Source") + ' ↗</a>'
+            : '<span>📌 ' + esc(sig.source_domain || "Web IQ") + '</span>';
+
+          cardsHtml +=
+            '<div class="signal-card' + (isHi ? " highlighted" : "") + '" data-sigid="' + esc(sig.signal_id) + '" style="border-left-color:' + cm.color + '">' +
+              '<div class="sig-top">' +
+                '<span class="sig-cat-badge" style="background:' + cm.color + '">' + cm.icon + " " + esc(cm.label) + '</span>' +
+                '<div style="display:flex;align-items:center;gap:5px;">' +
+                  '<span class="sev-pill ' + esc(sig.severity) + '">' + esc(sig.severity) + '</span>' +
+                  '<span style="font-size:11px;font-weight:700;color:#475569;">📍 ' + esc(sig.distance_band) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="sig-title">' + esc(title) + '</div>' +
+              '<div class="sig-impact">' + esc(impact) + '</div>' +
+              '<div class="sig-foot">' +
+                '<span>🕒 ' + esc(IS_ZH ? sig.time_window : (sig.time_window_en || sig.time_window)) + '</span>' +
+                linkHtml +
+              '</div>' +
+            '</div>';
+        });
+        list.innerHTML = cardsHtml;
+
+        list.querySelectorAll(".signal-card").forEach(function (card) {
+          card.addEventListener("click", function (ev) {
+            if (ev.target && ev.target.tagName === "A") return;
+            const sid = card.getAttribute("data-sigid");
+            state.highlightedSigId = state.highlightedSigId === sid ? null : sid;
+            if (state.lastResponse) {
+              renderCatchmentRadar(signals, state.lastResponse.store_profile || {});
+              renderSignalFilterAndCards(signals);
+            }
+          });
+        });
+      }
+
+      function renderCitations(queries, citations, gov) {
+        const qWrap = document.getElementById("queryChipList");
+        const cWrap = document.getElementById("citationList");
+        const scopes = (gov && gov.scopes_allowlist) || [];
+
+        qWrap.innerHTML = queries.slice(0, 5).map(function (q) {
+          return '<span class="query-chip">🔍 ' + esc(q) + '</span>';
+        }).join("");
+
+        if (!citations.length) {
+          cWrap.innerHTML = '<div style="font-size:12px;color:#64748B;">Grounded via Foundry Web IQ Search</div>';
+          return;
+        }
+
+        cWrap.innerHTML = citations.slice(0, 6).map(function (c) {
+          let host = "";
+          try { host = new URL(c.url).hostname.replace(/^www\./, ""); } catch (_) { host = c.url; }
+          const inAllow = scopes.some(function (sc) { return host === sc || host.endsWith("." + sc); });
+          const badge = inAllow
+            ? '<span class="scope-tag allow">✓ Scopes Allowlist</span>'
+            : '<span class="scope-tag pub">🌐 Grounded Web</span>';
+          const cTitle = IS_ZH ? (c.title || host) : (c.title_en || c.title || host);
+          return (
+            '<div class="citation-item">' +
+              '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(cTitle) + ' <span style="color:#64748B;font-weight:400;">(' + esc(host) + ')</span> ↗</a>' +
+              badge +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderHourlyCurveSvg(curve) {
+        const wrap = document.getElementById("hourlyCurveWrap");
+        if (!curve || !curve.length) { wrap.innerHTML = ""; return; }
+        const W = 740, H = 235;
+        const padL = 46, padR = 24, padT = 26, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let maxVal = 50;
+        curve.forEach(function (pt) {
+          maxVal = Math.max(maxVal, Number(pt.baseline_orders || 0), Number(pt.predicted_orders || 0));
+        });
+        maxVal = Math.ceil((maxVal * 1.16) / 25) * 25;
+
+        function xAt(i) { return padL + (i / Math.max(1, curve.length - 1)) * plotW; }
+        function yAt(v) { return padT + plotH - (Number(v) / maxVal) * plotH; }
+
+        const basePts = [];
+        const predPts = [];
+        curve.forEach(function (pt, i) {
+          basePts.push(xAt(i).toFixed(1) + "," + yAt(pt.baseline_orders).toFixed(1));
+          predPts.push(xAt(i).toFixed(1) + "," + yAt(pt.predicted_orders).toFixed(1));
+        });
+
+        const areaPts =
+          xAt(0).toFixed(1) + "," + (padT + plotH) + " " +
+          predPts.join(" ") + " " +
+          xAt(curve.length - 1).toFixed(1) + "," + (padT + plotH);
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;" role="img" aria-label="Intraday Order Forecast Curve">';
+        svg += '<defs><linearGradient id="predAreaGrad" x1="0" y1="0" x2="0" y2="1">';
+        svg += '<stop offset="0%" stop-color="#0078D4" stop-opacity="0.26"/>';
+        svg += '<stop offset="100%" stop-color="#0078D4" stop-opacity="0.02"/>';
+        svg += '</linearGradient></defs>';
+
+        for (let g = 0; g <= 4; g++) {
+          const gv = Math.round((maxVal / 4) * g);
+          const gy = yAt(gv).toFixed(1);
+          svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#E2E8F0" stroke-width="1"/>';
+          svg += '<text x="' + (padL - 8) + '" y="' + (Number(gy) + 4) + '" text-anchor="end" font-size="11" fill="#64748B">' + gv + '</text>';
+        }
+
+        svg += '<polygon points="' + areaPts + '" fill="url(#predAreaGrad)"/>';
+        svg += '<polyline points="' + basePts.join(" ") + '" fill="none" stroke="#94A3B8" stroke-width="2.3" stroke-dasharray="6 4"/>';
+        svg += '<polyline points="' + predPts.join(" ") + '" fill="none" stroke="#0078D4" stroke-width="3.2"/>';
+
+        curve.forEach(function (pt, i) {
+          const cx = xAt(i).toFixed(1);
+          const cyBase = yAt(pt.baseline_orders).toFixed(1);
+          const cyPred = yAt(pt.predicted_orders).toFixed(1);
+          const dPct = Number(pt.delta_pct != null ? pt.delta_pct : Math.round(((pt.predicted_orders - pt.baseline_orders) / Math.max(1, pt.baseline_orders)) * 100));
+          const isBig = Math.abs(dPct) >= 18;
+          const dotColor = dPct >= 25 ? "#DC2626" : (dPct <= -20 ? "#D97706" : "#0078D4");
+
+          svg += '<circle cx="' + cx + '" cy="' + cyBase + '" r="3.5" fill="#94A3B8"/>';
+          svg += '<circle cx="' + cx + '" cy="' + cyPred + '" r="' + (isBig ? "5.5" : "4.2") + '" fill="' + dotColor + '" stroke="#FFFFFF" stroke-width="1.8">';
+          svg += '<title>' + esc(pt.slot) + ' · Baseline: ' + pt.baseline_orders + ' | Predicted: ' + pt.predicted_orders + ' (' + (dPct >= 0 ? "+" : "") + dPct + '%)</title>';
+          svg += '</circle>';
+
+          if (isBig) {
+            const lbl = (dPct >= 0 ? "+" : "") + Math.round(dPct) + "%";
+            const ly = Math.max(14, Number(cyPred) - 10);
+            svg += '<text x="' + cx + '" y="' + ly + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + dotColor + '">' + lbl + '</text>';
+          }
+          svg += '<text x="' + cx + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">' + esc(pt.slot) + '</text>';
+        });
+
+        svg += '</svg>';
+        wrap.innerHTML = svg;
+      }
+
+      function renderSkuElasticity(skus) {
+        const wrap = document.getElementById("skuRows");
+        if (!skus || !skus.length) { wrap.innerHTML = ""; return; }
+        let maxPred = 100;
+        skus.forEach(function (s) {
+          maxPred = Math.max(maxPred, Number(s.predicted_units || 0), Number(s.baseline_units || 0));
+        });
+
+        wrap.innerHTML = skus.map(function (s) {
+          const dPct = Number(s.delta_pct || 0);
+          const sign = dPct >= 0 ? "+" : "";
+          const pillCls = dPct >= 60 ? "surge" : (dPct >= 0 ? "up" : "down");
+          const barColor = dPct >= 60 ? "#DC2626" : (dPct >= 0 ? "#0078D4" : "#D97706");
+          const widthPct = Math.min(100, Math.max(10, Math.round((Number(s.predicted_units || 0) / maxPred) * 100)));
+          const dos = Number(s.dos_hours_remaining || 3.5);
+          const sName = pickText(s.sku_name, s.sku_name_en);
+          const tag = pickText(s.action_tag, s.action_tag_en);
+
+          return (
+            '<div class="sku-row">' +
+              '<div>' +
+                '<div class="sku-name">' + esc(sName) + '</div>' +
+                '<div class="sku-sub">' +
+                  esc(UI.skuBaseLbl) + '<strong>' + esc(s.baseline_units) + '</strong> → ' +
+                  esc(UI.skuPredLbl) + '<strong>' + esc(s.predicted_units) + '</strong> units' +
+                '</div>' +
+              '</div>' +
+              '<div class="sku-bar-track">' +
+                '<div class="sku-bar-fill" style="width:' + widthPct + '%;background:' + barColor + '"></div>' +
+              '</div>' +
+              '<div class="sku-metrics-right">' +
+                '<span class="delta-pill ' + pillCls + '">' + sign + dPct + '%</span>' +
+                '<span class="dos-pill' + (dos <= 2.5 ? " low" : "") + '">DOS ' + dos + 'h</span>' +
+                '<span class="action-tag-chip">' + esc(tag) + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function renderActionCards(ap, sp) {
+        const grid = document.getElementById("actionsGrid");
+        const prep = ap.prep_and_inventory || {};
+        const staff = ap.staffing_and_fulfillment || {};
+        const merch = ap.terminal_merchandising || {};
+        const safe = ap.safety_and_contingency || {};
+
+        function checklistHtml(arr) {
+          return '<ul class="ac-checklist">' + (arr || []).map(function (item) {
+            return '<li><input type="checkbox" checked /> <span>' + esc(item) + '</span></li>';
+          }).join("") + '</ul>';
+        }
+
+        const card1 =
+          '<div class="action-card prep">' +
+            '<div class="ac-head">' +
+              '<div class="ac-title">📦 ' + esc(pickText(prep.title, prep.title_en)) + '</div>' +
+              '<div class="ac-meta-pills">' +
+                '<span class="prio-pill">' + esc(pickText(prep.priority, prep.priority_en)) + '</span>' +
+                '<span class="window-pill">⏱️ ' + esc(pickText(prep.cutoff_window, prep.cutoff_window_en)) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ac-headline">' + esc(pickText(prep.headline_action, prep.headline_action_en)) + '</div>' +
+            checklistHtml(IS_ZH ? prep.items : prep.items_en) +
+          '</div>';
+
+        const card2 =
+          '<div class="action-card staff">' +
+            '<div class="ac-head">' +
+              '<div class="ac-title">👥 ' + esc(pickText(staff.title, staff.title_en)) + '</div>' +
+              '<div class="ac-meta-pills">' +
+                '<span class="prio-pill" style="background:#F3E8FF;color:#6B21A8;">' + esc(pickText(staff.priority, staff.priority_en)) + '</span>' +
+                '<span class="window-pill">👷 ' + esc(pickText(staff.shift_delta, staff.shift_delta_en)) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ac-headline" style="border-left-color:#7C3AED;">' + esc(pickText(staff.headline_action, staff.headline_action_en)) + '</div>' +
+            checklistHtml(IS_ZH ? staff.items : staff.items_en) +
+          '</div>';
+
+        const screenList = IS_ZH ? (merch.target_screens || []) : (merch.target_screens_en || []);
+        const screensHtml = screenList.map(function (sc) {
+          return '<span style="font-size:11px;background:rgba(255,255,255,0.14);padding:2px 7px;border-radius:4px;">🖥️ ' + esc(sc) + '</span>';
+        }).join(" ");
+
+        const card3 =
+          '<div class="action-card merch">' +
+            '<div class="ac-head">' +
+              '<div class="ac-title">🖥️ ' + esc(pickText(merch.title, merch.title_en)) + '</div>' +
+              '<div class="ac-meta-pills">' +
+                '<span class="prio-pill" style="background:#ECFDF5;color:#065F46;">' + esc(pickText(merch.priority, merch.priority_en)) + '</span>' +
+                '<span class="window-pill">🕒 ' + esc(pickText(merch.trigger_window, merch.trigger_window_en)) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="kiosk-mockup">' +
+              '<div class="kiosk-screen-tag">' +
+                '<span>' + esc(UI.kioskPreviewTag) + '</span>' +
+                '<span>' + esc(sp.store_id || "") + '</span>' +
+              '</div>' +
+              '<div class="kiosk-bundle-title">' + esc(pickText(merch.bundle_name, merch.bundle_name_en)) + '</div>' +
+              '<div class="kiosk-promo-copy">' + esc(pickText(merch.promo_copy, merch.promo_copy_en)) + '</div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' + screensHtml + '</div>' +
+              '<div class="kiosk-bottom-row">' +
+                '<div class="kiosk-price-box">' +
+                  '<span class="kiosk-price">' + esc(merch.bundle_price || "") + '</span>' +
+                  '<span class="kiosk-lift">▲ +' + esc(merch.expected_attach_lift_pct || 18) + '% ' + esc(UI.attachLiftLbl) + '</span>' +
+                '</div>' +
+                '<button type="button" class="btn-push-dmp' + (state.dmpSynced ? " synced" : "") + '" id="btnPushDmp">' +
+                  esc(state.dmpSynced ? UI.pushedDmp : UI.pushDmp) +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        const card4 =
+          '<div class="action-card safe">' +
+            '<div class="ac-head">' +
+              '<div class="ac-title">🛡️ ' + esc(pickText(safe.title, safe.title_en)) + '</div>' +
+              '<div class="ac-meta-pills">' +
+                '<span class="prio-pill" style="background:#FFFBEB;color:#B45309;">' + esc(pickText(safe.priority, safe.priority_en)) + '</span>' +
+                '<span class="window-pill">🚪 ' + esc(pickText(safe.operating_hours_adjustment, safe.operating_hours_adjustment_en)) + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ac-headline" style="border-left-color:#D97706;">' + esc(pickText(safe.headline_action, safe.headline_action_en)) + '</div>' +
+            checklistHtml(IS_ZH ? safe.items : safe.items_en) +
+          '</div>';
+
+        grid.innerHTML = card1 + card2 + card3 + card4;
+
+        const pushBtn = document.getElementById("btnPushDmp");
+        if (pushBtn) {
+          pushBtn.addEventListener("click", function () {
+            state.dmpSynced = true;
+            pushBtn.classList.add("synced");
+            pushBtn.textContent = UI.pushedDmp;
+          });
+        }
+      }
+
+      function renderAuditDrawer(gov) {
+        const alertBox = document.getElementById("threatAlertContainer");
+        const blocked = (gov && gov.blocked_threats) || [];
+        if (blocked.length > 0) {
+          const b = blocked[0];
+          document.getElementById("auditDrawer").open = true;
+          alertBox.innerHTML =
+            '<div class="threat-alert-card">' +
+              '<h4>🛡️ HTTP ' + esc(b.http_status) + ' · ' + esc(b.error_code) + ' — ' + esc(b.disposition) + '</h4>' +
+              '<div style="font-size:12.5px;">' + esc(UI.blockedDomainLbl) + ' <strong>' + esc(b.domain) + '</strong> | ' + esc(UI.matchedSigLbl) + ' <strong>' + esc((b.matched_signatures || []).join(", ")) + '</strong></div>' +
+              '<div class="threat-code">' + esc(b.raw_payload_preview) + '</div>' +
+            '</div>';
+        } else {
+          alertBox.innerHTML = "";
+        }
+
+        const webEnv = IS_ZH ? (gov.v3_search_web_envelope || gov.v3_search_web_envelope_en || {}) : (gov.v3_search_web_envelope_en || gov.v3_search_web_envelope || {});
+        document.getElementById("jsonWebEnvelope").textContent = JSON.stringify(webEnv, null, 2);
+        const autoEnv = IS_ZH ? (gov.v3_auto_envelope || gov.v3_auto_envelope_en || {}) : (gov.v3_auto_envelope_en || gov.v3_auto_envelope || {});
+        document.getElementById("jsonAutoEnvelope").textContent = JSON.stringify(autoEnv, null, 2);
+      }
+
+      document.getElementById("modeLiveBtn").addEventListener("click", function () {
+        state.replay = false;
+        document.getElementById("modeLiveBtn").className = "seg-btn active";
+        document.getElementById("modeReplayBtn").className = "seg-btn";
+      });
+
+      document.getElementById("modeReplayBtn").addEventListener("click", function () {
+        state.replay = true;
+        document.getElementById("modeLiveBtn").className = "seg-btn";
+        document.getElementById("modeReplayBtn").className = "seg-btn replay-active";
+      });
+
+      document.getElementById("btnTrapToggle").addEventListener("click", function () {
+        state.injectTrap = !state.injectTrap;
+        document.getElementById("btnTrapToggle").classList.toggle("active", state.injectTrap);
+        document.getElementById("uiTrapLabel").textContent = state.injectTrap ? UI.trapOn : UI.trapOff;
+        if (state.isCustomMode) {
+          triggerCustomScan();
+        } else {
+          runAnalysis({ scenario_id: state.activeScenarioId });
+        }
+      });
+
+      document.getElementById("btnWarmup").addEventListener("click", function () {
+        const btn = document.getElementById("btnWarmup");
+        btn.textContent = UI.warmingBtn;
+        setTimeout(function () {
+          btn.textContent = UI.warmedBtn;
+          setTimeout(function () { btn.textContent = UI.warmupBtn; }, 2400);
+        }, 180);
+      });
+
+      ["tabAll", "tabQsr", "tabRetail"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function (ev) {
+          const fmt = ev.currentTarget.getAttribute("data-fmt");
+          state.formatFilter = fmt;
+          document.querySelectorAll(".format-tab[data-fmt]").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-fmt") === fmt);
+          });
+          if (fmt !== "all" && state.scenariosDoc && Array.isArray(state.scenariosDoc.scenarios)) {
+            const cur = state.scenariosDoc.scenarios.find(function (s) { return s.scenario_id === state.activeScenarioId; });
+            if (state.isCustomMode || !cur || cur.store_format !== fmt) {
+              const firstMatch = state.scenariosDoc.scenarios.find(function (s) { return s.store_format === fmt; });
+              if (firstMatch) {
+                state.isCustomMode = false;
+                state.activeScenarioId = firstMatch.scenario_id;
+                renderPresetCards();
+                runAnalysis({ scenario_id: firstMatch.scenario_id });
+                return;
+              }
+            }
+          }
+          renderPresetCards();
+        });
+      });
+
+      document.getElementById("btnToggleCustom").addEventListener("click", function () {
+        const panel = document.getElementById("customScannerPanel");
+        const isOpen = panel.classList.toggle("open");
+        document.getElementById("btnToggleCustom").classList.toggle("active", isOpen);
+      });
+
+      function triggerCustomScan() {
+        const cats = [];
+        document.querySelectorAll(".chk-cat:checked").forEach(function (c) { cats.push(c.value); });
+        state.isCustomMode = true;
+        renderPresetCards();
+        runAnalysis({
+          custom_store: {
+            city: document.getElementById("inpCity").value.trim(),
+            country: document.getElementById("inpCountry").value.trim(),
+            address: document.getElementById("inpAddress").value.trim(),
+            store_format: document.getElementById("selFormat").value,
+            radius_km: parseFloat(document.getElementById("selRadius").value || "2.0"),
+            focus_categories: cats.length ? cats : ["sports", "events", "weather", "disasters", "political"]
+          }
+        });
+      }
+
+      document.getElementById("btnRunCustomScan").addEventListener("click", triggerCustomScan);
+
+      async function boot() {
+        try {
+          const [scResp, cacheResp] = await Promise.all([
+            fetch("./store_scenarios.json"),
+            fetch("./fallback_intel_cache.json")
+          ]);
+          state.scenariosDoc = await scResp.json();
+          state.cacheDoc = await cacheResp.json();
+          renderPresetCards();
+          renderQuickChips();
+          const initial = resolveStaticAnalysis({ scenario_id: "qsr_nyc_msg" });
+          state.lastResponse = initial;
+          renderAnalysisResult(initial);
+        } catch (err) {
+          console.error("Static boot error:", err);
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

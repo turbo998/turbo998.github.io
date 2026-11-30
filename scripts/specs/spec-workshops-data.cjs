@@ -145,6 +145,38 @@ const DATA_SPECS = {
       ['Bridge Business Pain Directly to Technical Boundaries', '确保业务痛点与平台技术选型一一闭环对应', 'Every architectural layer justifies its existence via a concrete operational bottleneck.', '拒绝堆砌组件名词，每一层平台能力均紧扣具体的数据滞后、口径冲突或运维割裂痛点。'],
       ['Actionable Post-Workshop Handoff', '演示结束即可直接衔接客户数据盘点与定容', 'Equips partner engineers with concrete source-table and SKU-sizing checklists.', '为合作伙伴工程师提供现成的数据源盘点清单与容量评估工具，缩短售前转交付周期。']
     ]
+  ),
+  'workshops/diamond-demos/consumer-insights-ontology/index': entry(
+    'data-infra',
+    'NutriPulse Consumer Insights & Sales Workbench · Azure Databricks Genie Ontology, Metric Views & OntoRank',
+    'NutriPulse 消费者洞察与销售分析工作台 · Azure Databricks Genie Ontology、度量视图与 OntoRank 权威排序',
+    [
+      s('MODELED KNOWLEDGE', '受控建模知识层', 'Unity Catalog Domains, Metric Views & Pages', '统一目录业务域、认证度量视图与语义文档页', 'Binds structured sales KPIs, certified joins & governed table lineage in Unity Catalog', '在 Unity Catalog 中统一固化销售指标公式、认证关联键与表级血缘语义边界', 'fuses with', '融合习得知识'),
+      s('LEARNED KNOWLEDGE', '动态习得知识层', 'Ontology Snippets, Genie Search & BI Lineage', '高频问答知识片段、非结构化检索与外部 BI 血缘', 'Captures analyst feedback snippets, qualitative consumer research docs & dashboard lineage', '沉淀业务分析师纠偏片段、消费者定性调研文档与外部报表血缘上下文', 'ranked by OntoRank', '经权威度排序裁决'),
+      s('ONTORANK & ACL', '权威度排序与权限继承', 'Authority Scoring + Source Row/File ACL Gate', '认证知识优先裁决与源表/非结构化文档双重权限校验', 'Resolves conflicting metric definitions deterministically while enforcing caller ACLs', '当多源口径冲突时优先采信认证建模定义，并严格按调用者身份过滤底层行列与文档切片', 'grounds single turn', '单轮联合生成结论'),
+      s('UNIFIED SANDBOX', '结构化与非结构化联合问答', 'Governed SQL + Grounded Document Synthesis', '精准销售额归因与消费者洞察原声一轮对齐输出', 'Answers quantitative GMV shifts alongside qualitative shopper sentiment in one cited turn', '在同一轮问答中联合输出可审计的交易 SQL 明细与带出处引用的消费者调研洞察')
+    ],
+    [
+      ['Fuse Structured Metrics With Unstructured Voice-of-Customer', '在同一受控语义层打通交易指标与定性消费者原声', 'Genie Ontology joins Metric Views with Genie Search without brittle custom RAG glue.', '无需自行拼装割裂的双套检索管线，即可同时回答“掉了多少销量”与“消费者为什么流失”。'],
+      ['OntoRank Resolves Competing Business Definitions', '以显式权威度评分消解多部门同词异义冲突', 'Certified Unity Catalog Metric Views outrank ad-hoc analyst snippets on core financial KPIs.', '确保官方认证度量视图在核心财务与渠道指标上始终优先于零散历史问答片段。'],
+      ['Zero Privilege Escalation Across Hybrid Retrieval', '混合检索全链路严格继承源端表与文档访问控制', 'Every SQL query and document chunk executes strictly under the end-user identity ACL.', '结构化查询与非结构化片段召回均受调用者行级与文件级权限约束，杜绝越权信息泄露。']
+    ]
+  ),
+  'workshops/diamond-demos/consumer-insights-ontology/playbook': entry(
+    'data-infra',
+    'Azure Databricks Genie Ontology · 25-Min Solution Architect Q&A, GA Matrix & 4-Week PoC Playbook',
+    'Azure Databricks Genie Ontology · 25 分钟架构师应答指南、GA 能力矩阵与四周 PoC 实施手册',
+    [
+      s('25-MIN RUN OF SHOW', '二十五分钟标准演示节奏', 'Why Ontology → Live Sandbox → Ontology Manager', '从裸表幻觉痛点对比到双层知识治理实机走查', 'Structures executive & data-team pacing across structured SQL + unstructured VoC turns', '规划面向业务与数据负责人的分幕演示脚本，直观对比无本体与受控本体的归因差异', 'prepares deep Q&A', '衔接十二项深度质询'),
+      s('12 ARCHITECT Q&AS', '十二大高频架构质询应答', 'OntoRank, ACLs, Fabric Interop & Token Cost', '权限穿透、口径裁决、跨平台互操作与推理成本边界', 'Provides evidence-backed answers on Unity Catalog governance, latency & hybrid coexistence', '针对行级权限继承、非结构化索引更新延迟及与现有 BI 共存提供标准工程解答', 'verifies GA readiness', '核对生产可用度矩阵'),
+      s('GA / PREVIEW MATRIX', '功能生产就绪度边界表', 'Metric Views & Genie Search GA vs Preview Scope', '逐项拆解已正式商用能力与预览特性的投产建议', 'Separates GA production primitives from preview features requiring explicit pilot guardrails', '清晰区分可直接上生产的核心目录能力与建议在受控试点阶段评估的预览特性', 'scopes 4-week pilot', '收敛四周落地路径'),
+      s('4-WEEK POC PLAN', '四周受控概念验证蓝图', '1 Domain · 5 Metric Views · 50 VoC Docs MVP', '单业务域五核心指标与五十份调研报告最小闭环', 'Defines week-by-week milestones, accuracy acceptance gates & customer sign-off criteria', '明确每周交付里程碑、复杂跨模态问答准确率红线与转生产评估准则')
+    ],
+    [
+      ['Anchor Executive Buy-In With Side-by-Side Failure Contrast', '用同题正反对比直观建立业务语义本体投资共识', 'Showing raw NL2SQL join mistakes first makes governed Metric Views immediately compelling.', '先展示裸表自然语言查询常见的口径漂移，再切入认证度量视图，令治理价值一目了然。'],
+      ['Be Transparent on GA vs Public Preview Boundaries', '在售前架构评审中主动透明化各组件正式商用状态', 'Enterprise architects trust playbooks that explicitly flag preview limits and fallback paths.', '如实呈现各项子能力的正式发布节奏与替代兜底方案，规避交付期预期偏差。'],
+      ['Scope Pilots to High-Signal Cross-Modal Decisions', '首期概念验证聚焦高价值的“销量异动+客诉归因”闭环', 'Pick 5 executive KPIs and one curated research corpus to prove value inside four weeks.', '精选五个高频经营指标配对一批高质量市场调研文档，四周内即可交付可量化的业务洞察效果。']
+    ]
   )
 };
 

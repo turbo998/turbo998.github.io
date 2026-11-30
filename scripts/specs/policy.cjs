@@ -16,6 +16,10 @@ const NATIVE_INLINE = new Set([
   'workshops/diamond-demos/smart-retail-pos/index.en.html',
   'workshops/diamond-demos/smart-retail-pos/live-demo.html',
   'workshops/diamond-demos/smart-retail-pos/live-demo.en.html',
+  'workshops/diamond-demos/voice-ordering-kiosk/index.html',
+  'workshops/diamond-demos/voice-ordering-kiosk/index.en.html',
+  'workshops/diamond-demos/webiq-store-advisor/index.html',
+  'workshops/diamond-demos/webiq-store-advisor/index.en.html',
   'voice/voxcpm2-vs-azure-speech.html',
   'voice/voxcpm2-vs-azure-speech.en.html'
 ]);

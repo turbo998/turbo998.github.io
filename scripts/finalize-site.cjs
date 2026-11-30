@@ -51,6 +51,8 @@ function localeRegistry() {
   add('workshops/data-lab/index.en.html','workshops/data-lab/index.html');
   add('workshops/diamond-demos/smart-retail-pos/index.en.html','workshops/diamond-demos/smart-retail-pos/index.html');
   add('workshops/diamond-demos/smart-retail-pos/live-demo.en.html','workshops/diamond-demos/smart-retail-pos/live-demo.html');
+  add('workshops/diamond-demos/voice-ordering-kiosk/index.en.html','workshops/diamond-demos/voice-ordering-kiosk/index.html');
+  add('workshops/diamond-demos/webiq-store-advisor/index.en.html','workshops/diamond-demos/webiq-store-advisor/index.html');
   add('voice/voxcpm2-vs-azure-speech.en.html','voice/voxcpm2-vs-azure-speech.html');
   pairs.set('workshops/data-lab/live-demo.en.html',{en:'workshops/data-lab/index.en.html',zh:'workshops/data-lab/index.html'});
   pairs.set('workshops/data-lab/live-demo.html',{en:'workshops/data-lab/index.en.html',zh:'workshops/data-lab/index.html'});
@@ -98,7 +100,15 @@ function finalizeSite() {
     'workshops/diamond-demos/smart-retail-pos/index.html',
     'workshops/diamond-demos/smart-retail-pos/index.en.html',
     'workshops/diamond-demos/smart-retail-pos/live-demo.html',
-    'workshops/diamond-demos/smart-retail-pos/live-demo.en.html'
+    'workshops/diamond-demos/smart-retail-pos/live-demo.en.html',
+    'workshops/diamond-demos/voice-ordering-kiosk/index.html',
+    'workshops/diamond-demos/voice-ordering-kiosk/index.en.html',
+    'workshops/diamond-demos/webiq-store-advisor/index.html',
+    'workshops/diamond-demos/webiq-store-advisor/index.en.html',
+    'workshops/diamond-demos/consumer-insights-ontology/index.html',
+    'workshops/diamond-demos/consumer-insights-ontology/index.en.html',
+    'workshops/diamond-demos/consumer-insights-ontology/playbook.html',
+    'workshops/diamond-demos/consumer-insights-ontology/playbook.en.html'
   ]);
   const singleEditionSealed=new Set([
     'workshops/benchmarks/ai-cluster-optical-interconnect-selection-cards.html',

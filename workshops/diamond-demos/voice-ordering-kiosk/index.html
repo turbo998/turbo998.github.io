@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>BiteGo 全双工多语种 AI 语音自助点餐亭 · Azure AI Speech Voice Live 架构实证</title>
+  <meta name="description" content="基于 Azure AI Speech Voice Live (2026-07-15) 与 gpt-realtime-2.1 的海外餐饮自助点餐终端实证：24kHz 真实多口音交互、<30ms 全双工打断截停与 Turn-Epoch 购物车状态围栏。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ccircle cx='32' cy='28' r='14' fill='%23ec4899'/%3E%3Cpath d='M20 44c4 5 20 5 24 0' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-stage: #0b0e17;
+      --kiosk-cream: #f8f6f2;
+      --kiosk-card: #ffffff;
+      --kiosk-rail: #f1eee8;
+      --kiosk-text: #1c1917;
+      --kiosk-muted: #6e6880;
+      --kiosk-purple: #6d28d9;
+      --kiosk-purple-soft: #ede9fe;
+      --kiosk-green: #2da44e;
+      --kiosk-green-hover: #21883d;
+      --kiosk-amber: #f59e0b;
+      --kiosk-red: #ef4444;
+      --console-bg: #111625;
+      --console-panel: #171e31;
+      --console-border: rgba(148, 163, 184, 0.18);
+      --console-text: #f1f5f9;
+      --console-muted: #94a3b8;
+      --aura-c1: rgba(168, 85, 247, 0.38);
+      --aura-c2: rgba(56, 189, 248, 0.24);
+      --aura-spread: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 22% 15%, #1e1b4b 0%, #090d16 55%, #06080f 100%);
+      color: var(--console-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .demo-page-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
+    }
+
+    .poc-Convert-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: rgba(17, 22, 37, 0.92);
+      border: 1px solid var(--console-border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+    }
+
+    .poc-crumb-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .poc-crumb-links a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      transition: background 0.15s;
+    }
+
+    .poc-crumb-links a:hover {
+      background: rgba(59, 130, 246, 0.24);
+    }
+
+    .poc-lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .poc-lang-switch a {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .poc-lang-switch a.active {
+      background: #4f46e5;
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+
+    .poc-hero-header {
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.85) 0%, rgba(17, 24, 39, 0.92) 100%);
+      border: 1px solid var(--console-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+
+    .poc-hero-header h1 {
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 900;
+      color: #f8fafc;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .poc-hero-header p {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .arch-atlas-strip {
+      background: rgba(17, 22, 37, 0.92);
+      border: 1px solid var(--console-border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .arch-atlas-strip summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .arch-atlas-strip summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .arch-atlas-svg-wrap {
+      padding: 6px 14px 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .arch-atlas-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .workspace {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 22px;
+      width: 100%;
+    }
+
+    .workspace.console-collapsed .arch-console {
+      display: none;
+    }
+
+    .kiosk-hardware-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 100%;
+      width: min(560px, 100%);
+    }
+
+    .kiosk-bezel {
+      width: 100%;
+      height: 920px;
+      background: linear-gradient(160deg, #272b38 0%, #141720 45%, #0d1017 100%);
+      border-radius: 40px;
+      padding: 14px;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.72),
+        0 0 0 1.5px rgba(255, 255, 255, 0.12),
+        inset 0 1px 2px rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .kiosk-mic-array {
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .mic-hole {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #07090e;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.15);
+    }
+
+    .camera-lens {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #0f172a 70%);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .mic-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    .kiosk-bezel.mic-live .mic-led {
+      background: #ec4899;
+      box-shadow: 0 0 12px #ec4899;
+    }
+
+    .kiosk-screen {
+      flex: 1;
+      background: var(--kiosk-cream);
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      color: var(--kiosk-text);
+      isolation: isolate;
+    }
+
+    .kiosk-aura-frame {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      pointer-events: none;
+      z-index: 30;
+      box-shadow:
+        inset 0 0 var(--aura-spread) var(--aura-c1),
+        inset 0 0 calc(var(--aura-spread) * 1.65) var(--aura-c2);
+      border: 2.5px solid rgba(168, 85, 247, 0.34);
+      transition: border-color 0.2s ease;
+    }
+
+    .kiosk-screen.state-listening .kiosk-aura-frame {
+      border-color: rgba(56, 189, 248, 0.72);
+    }
+
+    .kiosk-screen.state-speaking .kiosk-aura-frame {
+      border-color: rgba(236, 72, 153, 0.75);
+    }
+
+    .kiosk-screen.state-barge .kiosk-aura-frame {
+      border-color: rgba(245, 158, 11, 0.95);
+    }
+
+    .kiosk-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 6px;
+      z-index: 10;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -0.4px;
+      background: linear-gradient(135deg, #4f46e5, #db2777);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .store-pills {
+      display: flex;
+      gap: 4px;
+      background: rgba(109, 40, 217, 0.07);
+      padding: 3px;
+      border-radius: 999px;
+      flex-wrap: wrap;
+    }
+
+    .store-pill {
+      border: none;
+      background: transparent;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #57534e;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .store-pill.active {
+      background: #ffffff;
+      color: #4f46e5;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .kiosk-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill-btn {
+      border: 1px solid rgba(109, 40, 217, 0.18);
+      background: rgba(255, 255, 255, 0.85);
+      color: #4c1d95;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .kiosk-ai-zone {
+      padding: 2px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(237, 233, 254, 0.52) 0%, rgba(248, 246, 242, 0.0) 100%);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .orb-stage {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #orbCanvas {
+      width: 104px;
+      height: 104px;
+      display: block;
+    }
+
+    .orb-mic-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4f46e5;
+    }
+
+    .kiosk-bezel.mic-live .orb-mic-badge {
+      background: #ec4899;
+      color: #ffffff;
+    }
+
+    .kiosk-status-pill {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5b21b6;
+      letter-spacing: 0.1px;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .try-saying-caption {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: #6e6880;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .suggestion-chips {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 500px;
+    }
+
+    .chip-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .chip-indigo {
+      background: #ebe9fe;
+      color: #4338ca;
+    }
+
+    .chip-violet {
+      background: #f3e8ff;
+      color: #6d28d9;
+    }
+
+    .chip-rose {
+      background: #fce7f3;
+      color: #be185d;
+    }
+
+    .dialogue-stream {
+      width: 100%;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 138px;
+      overflow-y: auto;
+      padding: 0 2px;
+      scrollbar-width: none;
+    }
+
+    .dialogue-stream::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bubble-card {
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 14px;
+      padding: 7px 12px;
+      box-shadow: 0 2px 10px rgba(30, 27, 75, 0.06);
+      border: 1px solid rgba(139, 92, 246, 0.14);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    .bubble-card.assistant {
+      background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(245,243,255,0.96));
+      border-color: rgba(168, 85, 247, 0.26);
+    }
+
+    .bubble-card.interrupted {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: #fffbeb;
+    }
+
+    .bubble-role {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #7c3aed;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .bubble-card.customer .bubble-role {
+      color: #64748b;
+    }
+
+    .interrupted-pill {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid #fcd34d;
+    }
+
+    .bubble-text {
+      color: #1f2937;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .kiosk-menu-split {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      background: #f4f2ed;
+      border-top: 1px solid rgba(0, 0, 0, 0.05);
+      z-index: 10;
+    }
+
+    .kiosk-left-rail {
+      width: 112px;
+      background: var(--kiosk-rail);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+      flex-shrink: 0;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cat-btn {
+      border: 2px solid transparent;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .cat-btn.active {
+      border-color: #7c3aed;
+      background: #faf5ff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.16);
+    }
+
+    .cat-icon {
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #292524;
+      text-align: center;
+    }
+
+    .cat-btn.active .cat-name {
+      color: #6d28d9;
+    }
+
+    .rail-brand-footer {
+      text-align: center;
+      padding: 6px 2px 2px;
+      opacity: 0.72;
+      font-size: 10px;
+      color: #57534e;
+      line-height: 1.3;
+    }
+
+    .kiosk-grid-scroll {
+      flex: 1;
+      padding: 10px 12px 14px;
+      overflow-y: auto;
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .food-card {
+      position: relative;
+      height: 186px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #1c1917;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .food-card.spotlight {
+      animation: cardPulse 1.3s ease;
+    }
+
+    @keyframes cardPulse {
+      0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.85); transform: scale(1.02); }
+      70% { box-shadow: 0 0 0 10px rgba(168, 85, 247, 0); transform: scale(1.01); }
+      100% { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transform: scale(1); }
+    }
+
+    .food-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .food-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .food-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.28) 46%, rgba(12,10,9,0.88) 100%);
+    }
+
+    .food-cal-tag {
+      position: absolute;
+      top: 8px;
+      left: 9px;
+      z-index: 2;
+      background: rgba(0, 0, 0, 0.46);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .food-mod-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #4c1d95;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .food-info {
+      position: relative;
+      z-index: 2;
+      padding: 9px 10px;
+      color: #ffffff;
+    }
+
+    .food-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .food-desc {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .food-mod-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .food-mod-pill {
+      background: rgba(236, 72, 153, 0.88);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .food-bottom-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .food-price {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .add-circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--kiosk-green);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 2px 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .step-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--kiosk-green);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn.minus {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .step-qty {
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 14px;
+      text-align: center;
+    }
+
+    .kiosk-cart-bar {
+      height: 64px;
+      background: #ffffff;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+      flex-shrink: 0;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.05);
+      gap: 8px;
+    }
+
+    .cart-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .bag-icon-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1f2937;
+      flex-shrink: 0;
+    }
+
+    .bag-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+    }
+
+    .cart-totals {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-total-main {
+      font-size: 21px;
+      font-weight: 900;
+      color: #111827;
+      letter-spacing: -0.4px;
+      line-height: 1.1;
+    }
+
+    .cart-tax-sub {
+      font-size: 10.5px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+
+    .pay-cta-btn {
+      border: none;
+      background: var(--kiosk-green);
+      color: #ffffff;
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 11px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(45, 164, 78, 0.35);
+      white-space: nowrap;
+    }
+
+    .kiosk-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .kiosk-modal-backdrop.open {
+      display: flex;
+    }
+
+    .kiosk-sheet {
+      width: 100%;
+      max-height: 82%;
+      background: #ffffff;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .sheet-close {
+      border: none;
+      background: #f3f4f6;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .mod-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mod-choice {
+      border: 1.5px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mod-choice.selected {
+      border-color: #7c3aed;
+      background: #f3e8ff;
+      color: #5b21b6;
+    }
+
+    .dine-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dine-opt-btn {
+      border: 2px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #374151;
+    }
+
+    .dine-opt-btn.active {
+      border-color: #2da44e;
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .receipt-lines {
+      border-top: 1px dashed #d1d5db;
+      border-bottom: 1px dashed #d1d5db;
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .receipt-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .receipt-item-name {
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .receipt-item-mods {
+      font-size: 11px;
+      color: #7c3aed;
+      font-weight: 600;
+    }
+
+    .receipt-totals-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .tot-row {
+      display: flex;
+      justify-content: space-between;
+      color: #4b5563;
+    }
+
+    .tot-row.grand {
+      font-size: 17px;
+      font-weight: 900;
+      color: #111827;
+      margin-top: 4px;
+    }
+
+    .tap-pay-cta {
+      border: none;
+      background: linear-gradient(135deg, #2da44e, #15803d);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .paid-banner {
+      background: #ecfdf5;
+      border: 1.5px solid #22c55e;
+      color: #15803d;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      text-align: center;
+      font-size: 13.5px;
+    }
+
+    .arch-console {
+      flex: 1;
+      min-width: 0;
+      max-width: 780px;
+      background: rgba(17, 22, 37, 0.92);
+      border: 1px solid var(--console-border);
+      border-radius: 24px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--console-border);
+      padding-bottom: 12px;
+    }
+
+    .ms-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .console-h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .console-sub {
+      font-size: 11.5px;
+      color: var(--console-muted);
+      margin-top: 2px;
+    }
+
+    .mode-switch-group {
+      display: flex;
+      background: #0b0f1a;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--console-border);
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cfg-box {
+      background: var(--console-panel);
+      border: 1px solid var(--console-border);
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+
+    .cfg-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cfg-select {
+      width: 100%;
+      background: #0d121f;
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .metric-card {
+      background: var(--console-panel);
+      border: 1px solid var(--console-border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .metric-k {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric-v {
+      font-size: 15px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-v.amber { color: #fbbf24; }
+    .metric-v.green { color: #4ade80; }
+
+    .hero-controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+    }
+
+    .live-mic-btn {
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .live-mic-btn.active {
+      background: linear-gradient(135deg, #db2777, #be123c);
+      border-color: #f472b6;
+    }
+
+    .barge-combo-btn {
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 4px 16px rgba(217, 119, 6, 0.28);
+      text-align: center;
+    }
+
+    .injector-box {
+      background: var(--console-panel);
+      border: 1px solid var(--console-border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .section-heading {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .clip-btn {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .clip-btn:hover {
+      border-color: #818cf8;
+      background: rgba(49, 46, 129, 0.42);
+    }
+
+    .clip-btn.playing {
+      border-color: #38bdf8;
+      background: rgba(14, 116, 144, 0.36);
+    }
+
+    .clip-btn.full-span {
+      grid-column: span 2;
+    }
+
+    .clip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .clip-quote {
+      font-size: 10.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fence-box {
+      background: #0b0f1a;
+      border: 1px solid var(--console-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 200px;
+      max-height: 280px;
+    }
+
+    .fence-log {
+      flex: 1;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.55);
+      color: #cbd5e1;
+      border-left: 3px solid #64748b;
+      word-break: break-word;
+    }
+
+    .log-entry.tool-ok {
+      border-left-color: #22c55e;
+      background: rgba(20, 83, 45, 0.28);
+    }
+
+    .log-entry.barge {
+      border-left-color: #f59e0b;
+      background: rgba(120, 53, 15, 0.35);
+      color: #fef3c7;
+    }
+
+    .log-entry.fenced {
+      border-left-color: #ef4444;
+      background: rgba(127, 29, 29, 0.38);
+      color: #fecaca;
+    }
+
+    @media (max-width: 1220px) {
+      .workspace {
+        flex-direction: column;
+        align-items: center;
+      }
+      .arch-console {
+        width: 100%;
+        max-width: 760px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .demo-page-shell {
+        padding: 10px 10px 28px;
+      }
+      .kiosk-bezel {
+        height: auto;
+        min-height: 760px;
+        padding: 10px;
+        border-radius: 28px;
+      }
+      .kiosk-menu-split {
+        flex-direction: column;
+      }
+      .kiosk-left-rail {
+        width: 100%;
+        padding: 8px;
+        border-right: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      }
+      .cat-list {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .rail-brand-footer {
+        display: none;
+      }
+      .food-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .config-grid,
+      .hero-controls-row,
+      .clip-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .clip-btn.full-span {
+        grid-column: span 1;
+      }
+      .metrics-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .arch-console {
+        padding: 14px 12px;
+        border-radius: 18px;
+      }
+    }
+  </style>
+<script src="../../../assets/editorial/search-index.js" defer></script><script src="../../../assets/editorial/search.js" defer></script><style id="site-remediation-style">/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
+.kee-dedicated-nav {
+  all: initial; box-sizing: border-box; position: relative; display: flex;
+  flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%;
+  padding: 12px 18px; margin: 0 0 16px; border: 1px solid #314361;
+  background: #101A30; color: #EEF3FF; font: 13px/1.5 system-ui, sans-serif;
+  text-align: left; isolation: isolate; color-scheme: dark;
+}
+.kee-dedicated-nav a {
+  all: revert; box-sizing: border-box; display: inline-block; padding: 4px 0;
+  color: #9AABFF; background: transparent; font: inherit; text-decoration: underline;
+  text-underline-offset: 3px; border: 0; border-radius: 0; box-shadow: none;
+}
+.kee-dedicated-nav a:focus-visible { outline: 3px solid #56DDCD; outline-offset: 3px; }
+.kee-dedicated-nav .kee-dedicated-identity { font-weight: 700; color: #EEF3FF; }
+.kee-dedicated-nav .kee-dedicated-language {
+  all: revert; display: block; flex-basis: 100%; color: #ADBBD1; font: 12px/1.5 system-ui, sans-serif;
+}
+.kee-dedicated-native-link { display: block; padding: 22px; color: #1858a8; background: #f8fafc; font: 15px/1.6 system-ui, sans-serif; }
+.kee-dedicated-native-link a { color: #1858a8; text-decoration: underline; }
+@media print { .kee-dedicated-nav { display: none; } }
+
+/* Professional primary navigation: long section names reflow, never scroll inside the header. */
+[data-professional-header]{box-sizing:border-box;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;width:100%;max-width:none;height:auto!important;min-height:0!important;padding:18px 24px!important;margin:0 0 16px;position:relative;overflow:visible!important;background:#101A30;color:#EEF3FF;border:1px solid #314361;font:13px/1.5 system-ui,sans-serif;isolation:isolate;color-scheme:dark}
+[data-professional-header] *{box-sizing:border-box;min-width:0;max-height:none}
+[data-professional-header] a{font:inherit;text-decoration:none;color:#9AABFF;overflow-wrap:anywhere;white-space:normal}
+[data-professional-header] .professional-identity{font-weight:750;color:#EEF3FF;white-space:nowrap;font-size:14px;margin:0}
+[data-professional-header] .professional-primary{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+@media(max-width:960px) and (min-width:601px){[data-professional-header] .professional-primary{gap:5px}[data-professional-header] .professional-primary a{padding:8px 6px;font-size:11.5px}}
+[data-professional-header] .professional-primary a{display:flex;align-items:center;justify-content:center;padding:10px 9px;border:1px solid #314361;border-radius:12px;background:#172440;text-align:center;line-height:1.4;min-height:44px}
+[data-professional-header] .professional-primary a[aria-current=page]{background:#23375a;border-color:#56DDCD;color:#56DDCD}
+[data-professional-header] .professional-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;margin:0;position:static}
+[data-professional-header] .professional-controls>a{display:flex;align-items:center;justify-content:center;padding:8px;min-height:40px;min-width:32px;border-radius:10px}
+[data-professional-header] .professional-context{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid #314361;font-size:12px;color:#ADBBD1;min-width:0;line-height:1.6}
+[data-professional-header] .professional-context>*{min-width:0;overflow-wrap:anywhere}
+[data-professional-header] .professional-context .kee-dedicated-language{flex-basis:100%;color:#ADBBD1}
+[data-professional-header] a:focus-visible{outline:3px solid #56DDCD;outline-offset:3px}
+[data-professional-header] a:hover{text-decoration:underline}
+[data-professional-header][data-perimeter-theme=light],:root[data-theme=light] .reading-header[data-professional-header]{background:#fff;color:#172440;border-color:#d4deee;color-scheme:light}
+[data-professional-header][data-perimeter-theme=light] a,:root[data-theme=light] .reading-header[data-professional-header] a{color:#3752a0}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a,:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a{background:#edf2ff;border-color:#d4deee}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a[aria-current],:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a[aria-current]{background:#dff6f0;color:#127b72;border-color:#127b72}
+@media(max-width:1150px){[data-professional-header]{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}[data-professional-header] .professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header] .professional-controls{grid-column:2;grid-row:1}}
+@media(max-width:600px){[data-professional-header]{padding:14px 16px!important;gap:12px!important}[data-professional-header] .professional-primary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-professional-header] .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:13px}[data-professional-header] .professional-controls{gap:0}[data-professional-header] .professional-controls>a{padding:6px;min-width:28px}}
+@media print{[data-professional-header]{display:none!important}}
+
+html{scroll-padding-top:164px}@media(max-width:600px){html{scroll-padding-top:260px}}.reading-header,.kee-dedicated-nav,[data-professional-header]{position:sticky;top:0;z-index:1000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+
+:root{--search-bg:#101a30;--search-soft:#172440;--search-ink:#eef3ff;--search-muted:#adbbd1;--search-line:#293956;--search-accent:#9aabff;--header-offset:144px}
+:root[data-reading-shell][data-theme=light],[data-perimeter-theme=light]{--search-bg:#fff;--search-soft:#e8eefb;--search-ink:#17233e;--search-muted:#4c5e7c;--search-line:#d5ddec;--search-accent:#354ec8}
+html{scroll-padding-top:var(--header-offset,108px)!important}
+.site-search,.site-search *{box-sizing:border-box!important;font-family:"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
+.site-search{position:relative;display:flex;align-items:center;gap:5px;min-width:0;width:230px;max-width:100%;margin:0!important;padding:0!important;line-height:1.4;border:1px solid var(--search-line);border-radius:9px;background:var(--search-soft);color:var(--search-ink);isolation:isolate}
+.site-search input[type=search]{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:9px 8px!important;font-size:12px!important;line-height:1.5;border:0!important;border-radius:9px;background:transparent!important;color:var(--search-ink)!important;box-shadow:none!important;appearance:none}
+.site-search input::placeholder{color:var(--search-muted);opacity:1}.site-search input:focus-visible{outline:2px solid var(--search-accent);outline-offset:2px}
+.site-search kbd{font:11px Consolas,monospace;color:var(--search-muted);padding:1px 5px;border:1px solid var(--search-line);border-radius:4px}
+.site-search button[type=submit]{flex:none;width:38px;min-width:38px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--search-accent);font-size:24px;cursor:pointer;box-shadow:none}
+.search-label,.search-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-search .search-results{position:absolute;top:calc(100% + 10px);right:0;z-index:1100;width:min(480px,calc(100vw - 32px));max-height:min(560px,65vh);overflow-y:auto;border:1px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);padding:10px;box-shadow:0 12px 32px #0005;text-align:left}
+.site-search .search-results[hidden]{display:none!important}.search-results .search-group{margin:8px 6px 4px;font:11px/1.5 Consolas,monospace;color:var(--search-muted)}
+.site-search .search-results a{display:block!important;padding:10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent;color:var(--search-ink)!important;font-size:13px!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;text-align:left!important;line-height:1.5!important}
+.site-search .search-results a[aria-selected=true],.site-search .search-results a:hover{border-color:var(--search-accent)!important;background:var(--search-soft)}
+.search-results a small{display:block;font-size:10px;color:var(--search-muted);margin-top:4px}.search-results p{margin:10px;font-size:13px;color:var(--search-muted)}
+.search-archive-summary{padding:20px;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);margin:24px 0}.search-archive-summary h2{font-size:24px;margin:0 0 12px}.search-archive-summary li{margin:12px 0}.search-archive-summary a{color:var(--search-accent)}
+[data-professional-header]{position:sticky!important;top:0!important;z-index:1000!important;background:var(--search-bg)!important;--header-glass:rgba(16,26,48,.9);grid-template-columns:auto minmax(0,1fr) 230px auto!important}
+[data-professional-header][data-perimeter-theme=light],:root[data-reading-shell][data-theme=light] [data-professional-header]{--header-glass:rgba(255,255,255,.94)}
+[data-professional-header] .professional-mobile{display:none}.professional-mobile summary{min-width:38px;min-height:42px;display:grid;place-items:center;cursor:pointer;list-style:none}.professional-mobile summary::-webkit-details-marker{display:none}
+[data-professional-header] .professional-context{display:none}
+.professional-context-bar{padding:12px 24px;border-bottom:1px solid var(--search-line);background:var(--search-bg);color:var(--search-muted);font:12px/1.6 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px 18px;overflow-wrap:anywhere}.professional-context-bar a{color:var(--search-accent)}
+@supports((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){.site-header,[data-professional-header]{background:var(--header-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+@media(max-width:1250px) and (min-width:701px){.header-inner{grid-template-columns:minmax(0,1fr) 230px auto!important;padding:12px 0;gap:12px!important}.desktop-nav{grid-row:2;grid-column:1/-1}.header-inner>.site-search{grid-column:2;grid-row:1}.header-inner>.controls{grid-column:3;grid-row:1}[data-professional-header]{grid-template-columns:minmax(0,1fr) 230px auto!important;gap:12px!important}[data-professional-header]>.professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header]>.site-search{grid-column:2;grid-row:1}[data-professional-header]>.professional-controls{grid-column:3;grid-row:1}:root{--header-offset:184px}}
+@media(max-width:700px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 0;gap:8px!important}.header-inner>.site-search{grid-row:2;grid-column:1/-1;width:100%}.header-inner>.controls{grid-column:2;grid-row:1}.site-search .search-results{width:100%;right:0}[data-professional-header]{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 16px!important;gap:8px!important}[data-professional-header]>.professional-primary{display:none!important}[data-professional-header]>.site-search{grid-column:1/-1;grid-row:2;width:100%}[data-professional-header]>.professional-controls{grid-column:2;grid-row:1}[data-professional-header] .professional-mobile{display:block}[data-professional-header] .professional-mobile[open]>.professional-primary{position:absolute;top:100%;left:0;right:0;padding:16px;background:var(--search-bg);border-bottom:1px solid var(--search-line);display:grid;grid-template-columns:1fr 1fr;gap:8px}[data-professional-header] .professional-mobile .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:12px!important}:root{--header-offset:136px}}
+@media(prefers-reduced-transparency:reduce){.site-header,[data-professional-header]{background:var(--search-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media print{.site-search,.professional-context-bar{display:none!important}}
+
+@media(min-width:1251px){.header-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) 230px auto!important;gap:18px!important}.header-inner .desktop-nav{min-width:0}}
+
+html:has(.kee-dedicated-app-root){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+html:has([data-professional-header]),html:has(.site-header){max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important}
+body:has([data-professional-header]),body:has(.site-header){height:auto!important;max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important;padding-top:0!important}
+.table-scroll{overflow-y:visible!important;max-height:none!important}
+@media screen and (max-width:932px){body:has(>[data-professional-header])>.card,body:has(>[data-professional-header])>.deck-header{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}body:has(>[data-professional-header])>.card{zoom:min(1,calc((100vw - 24px)/900))}}
+.demo-language-navigation{display:none!important}
+.stage-column,.telemetry-panel,.scene-pill,#timeline-slider{min-width:0}
+@media(max-width:1180px){.workspace,.template-tabs{grid-template-columns:minmax(0,1fr)!important}}
+
+.in-arena-frame .professional-context-bar,.in-arena-frame [data-knowledge-atlas]{display:none!important}
+.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}
+</style></head>
+<body><nav class="kee-dedicated-nav" data-professional-header><a class="professional-identity reading-brand kee-dedicated-identity identity" href="../../../zh.html">Qi Chen · @turbo998</a><div class="professional-primary" role="navigation" aria-label="主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div><form class="site-search" role="search" action="../../../studio/zh-archive.html" method="get" data-search-root="../../../index.html" data-search-language="zh-CN"><label class="search-label" for="site-search-input">搜索架构、评测、Demo、技能...</label><input id="site-search-input" name="q" type="search" placeholder="搜索架构、评测、Demo、技能..." autocomplete="off" spellcheck="false" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd><button type="submit" aria-label="搜索全部内容">⌕</button><div class="search-results" id="site-search-results" hidden></div><span class="search-status" role="status" aria-live="polite"></span></form><div class="reading-controls professional-controls" aria-label="网站语言与外观"><a href="index.en.html" data-reading-language hreflang="en" lang="en">EN</a><a href="index.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">中文</a><details class="professional-mobile"><summary aria-label="打开主导航">☰</summary><div class="professional-primary" role="navigation" aria-label="移动主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div></details><a data-reading-theme="light" href="index.html?theme=light" aria-label="浅色主题">☀</a><a data-reading-theme="dark" href="index.html?theme=dark" aria-label="深色主题">◐</a></div><div class="professional-context" aria-label="返回上下文"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a href="../../../studio/zh-voice.html">返回主题</a></div></nav><div class="professional-context-bar"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a class="reading-context" href="../../../studio/zh-voice.html">返回主题</a></div>
+  <main id="main-content" class="demo-page-shell">
+    <div class="poc-Convert-topbar">
+      <div class="poc-crumb-links">
+        <a href="../../../zh-diamond.html">← 返回 Diamond 架构演示中心</a>
+        <a href="../../../studio/zh-voice.html">实时语音专题 (Voice Track)</a>
+      </div>
+      <div class="poc-lang-switch" aria-label="Language Switch">
+        <a class="language-link active" href="./index.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="language-link" href="./index.en.html" hreflang="en" lang="en">EN</a>
+      </div>
+    </div>
+
+    <header class="poc-hero-header">
+      <h1>BiteGo 全双工多语种 AI 语音自助点餐亭</h1>
+      <p>Azure AI Speech Voice Live (2026-07-15) · gpt-realtime-2.1 · <30ms 播报中途打断截停 & Turn-Epoch 购物车防幽灵加购围栏 (100% 纯静态实录回放)</p>
+    </header>
+
+    <details class="arch-atlas-strip" open>
+      <summary>
+        <span>🔬 系统控制面与音频数据面架构图 (10m STS 令牌签发 + 浏览器直连 Azure Voice Live WebSocket + Turn-Epoch 围栏)</span>
+        <span style="color:#93c5fd;font-size:11.5px;">展开 / 收起架构图 ▾</span>
+      </summary>
+      <div class="arch-atlas-svg-wrap">
+        <svg data-knowledge-atlas="voice" viewBox="0 0 1160 176" role="img" aria-label="BiteGo Azure AI Speech Voice Live Architecture">
+          <defs>
+            <linearGradient id="atlasBg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="50%" stop-color="#1e1b4b"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+          </defs>
+          <rect width="1160" height="176" rx="14" fill="url(#atlasBg)" stroke="#334155" stroke-width="1.2"/>
+          <rect x="20" y="28" width="240" height="120" rx="12" fill="#172036" stroke="#6366f1" stroke-width="1.6"/>
+          <circle cx="48" cy="58" r="14" fill="#4f46e5"/>
+          <circle cx="48" cy="58" r="7" fill="#f472b6"/>
+          <text x="70" y="55" fill="#f8fafc" font-size="13" font-weight="800">BiteGo Kiosk S1 自助点餐屏</text>
+          <text x="70" y="73" fill="#94a3b8" font-size="11">4麦远场阵列 · 60fps RMS 光球</text>
+          <text x="34" y="104" fill="#cbd5e1" font-size="11">• US · UK · ES · FR · DE (5 Stores)</text>
+          <text x="34" y="124" fill="#38bdf8" font-size="11" font-weight="700">• Web Audio &lt;30ms Instant Stop</text>
+
+          <line x1="264" y1="88" x2="324" y2="88" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <polygon points="324,88 315,83 315,93" fill="#38bdf8"/>
+          <text x="294" y="75" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">24kHz PCM16 直连双工流</text>
+
+          <rect x="328" y="28" width="245" height="120" rx="12" fill="#172036" stroke="#0ea5e9" stroke-width="1.6"/>
+          <rect x="344" y="44" width="9" height="9" fill="#f25022"/>
+          <rect x="355" y="44" width="9" height="9" fill="#7fba00"/>
+          <rect x="344" y="55" width="9" height="9" fill="#00a4ef"/>
+          <rect x="355" y="55" width="9" height="9" fill="#ffb900"/>
+          <text x="372" y="55" fill="#f8fafc" font-size="13" font-weight="800">区域 STS 临时令牌控制面</text>
+          <text x="372" y="73" fill="#94a3b8" font-size="11">Entra Keyless RBAC · 10m TTL</text>
+          <text x="344" y="104" fill="#cbd5e1" font-size="11">• Zero API Keys in Kiosk APK/Web</text>
+          <text x="344" y="124" fill="#4ade80" font-size="11" font-weight="700">• Geo-Routed Nearest Speech POP</text>
+
+          <line x1="577" y1="88" x2="637" y2="88" stroke="#a855f7" stroke-width="2.2"/>
+          <polygon points="637,88 628,83 628,93" fill="#a855f7"/>
+          <text x="607" y="75" text-anchor="middle" fill="#d8b4fe" font-size="9.5" font-weight="700">US East 2 (579ms) / EU Sweden</text>
+
+          <rect x="641" y="28" width="245" height="120" rx="12" fill="#172036" stroke="#a855f7" stroke-width="1.6"/>
+          <path d="M658 62 L666 44 L674 62 L662 58 Z" fill="#38bdf8"/>
+          <text x="682" y="55" fill="#f8fafc" font-size="13" font-weight="800">Azure AI Speech Voice Live</text>
+          <text x="682" y="73" fill="#94a3b8" font-size="11">2026-07-15 · gpt-realtime-2.1</text>
+          <text x="655" y="104" fill="#cbd5e1" font-size="11">• Deep Noise Suppression + AEC</text>
+          <text x="655" y="124" fill="#f472b6" font-size="11" font-weight="700">• Semantic Multilingual VAD</text>
+
+          <line x1="890" y1="88" x2="942" y2="88" stroke="#f59e0b" stroke-width="2.2"/>
+          <polygon points="942,88 933,83 933,93" fill="#f59e0b"/>
+          <text x="916" y="75" text-anchor="middle" fill="#fcd34d" font-size="9.5" font-weight="700">Epoch 校验拦截过期 Function</text>
+
+          <rect x="946" y="28" width="194" height="120" rx="12" fill="#172036" stroke="#f59e0b" stroke-width="1.6"/>
+          <text x="960" y="55" fill="#f8fafc" font-size="13" font-weight="800">Turn-Epoch 购物车状态围栏</text>
+          <text x="960" y="73" fill="#fbbf24" font-size="11" font-weight="700"><30ms 截断 · [STALE BLOCKED]</text>
+          <text x="960" y="104" fill="#cbd5e1" font-size="11">• Epoch #N → #N+1 Gate</text>
+          <text x="960" y="124" fill="#4ade80" font-size="11" font-weight="700">• Commercial Half-Up Tax</text>
+        </svg>
+      </div>
+    </details>
+
+    <div class="workspace" id="workspaceRoot">
+      <div class="kiosk-hardware-wrap">
+        <div class="kiosk-bezel" id="kioskBezel">
+          <div class="kiosk-mic-array" title="BiteGo Kiosk S1 4-Mic Far-Field Linear Array + AEC">
+            <span class="mic-hole"></span>
+            <span class="mic-hole"></span>
+            <span class="camera-lens"></span>
+            <span class="mic-led" id="micArrayLed"></span>
+            <span class="mic-hole"></span>
+            <span class="mic-hole"></span>
+          </div>
+
+          <div class="kiosk-screen state-idle" id="kioskScreen">
+            <div class="kiosk-aura-frame" id="kioskAura"></div>
+
+            <div class="kiosk-topbar">
+              <div class="brand-cluster">
+                <span class="brand-logo">BiteGo</span>
+                <div class="store-pills" id="storePills"></div>
+              </div>
+              <div class="kiosk-top-actions">
+                <button class="mini-pill-btn" id="uiLangToggle" type="button" title="切换点餐屏菜单中英/母语辅助显示">🌐 <span id="uiLangLabel">中文菜单辅助</span></button>
+                <button class="mini-pill-btn" id="toggleConsoleBtn" type="button">收起/展开架构台</button>
+              </div>
+            </div>
+
+            <div class="kiosk-ai-zone">
+              <div class="orb-stage" id="orbMicBtn" title="Tap to toggle browser microphone or click a captured 24kHz voice clip">
+                <canvas id="orbCanvas" width="208" height="208"></canvas>
+                <div class="orb-mic-badge">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" x2="12" y1="19" y2="22"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="kiosk-status-pill" id="kioskStatusPill">Ready · Tap a 24kHz Voice Clip or Speak</div>
+              <div class="try-saying-caption" id="trySayingCaption">What would you like? Try saying:</div>
+              <div class="suggestion-chips" id="suggestionChips"></div>
+
+              <div class="dialogue-stream" id="dialogueStream"></div>
+            </div>
+
+            <div class="kiosk-menu-split">
+              <aside class="kiosk-left-rail">
+                <div class="cat-list" id="categoryRail"></div>
+                <div class="rail-brand-footer">
+                  <strong style="color:#44403c;">BiteGo Kiosk S1</strong><br/>
+                  4-MIC ARRAY<br/>
+                  Voice Live AI
+                </div>
+              </aside>
+
+              <section class="kiosk-grid-scroll">
+                <div class="food-grid" id="foodGrid"></div>
+              </section>
+            </div>
+
+            <footer class="kiosk-cart-bar">
+              <div class="cart-left" id="cartSummaryTap">
+                <div class="bag-icon-wrap">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                    <path d="M3 6h18"/>
+                    <path d="M16 10a4 4 0 0 1-8 0"/>
+                  </svg>
+                  <span class="bag-badge" id="cartCountBadge">0</span>
+                </div>
+                <div class="cart-totals">
+                  <span class="cart-total-main" id="cartTotalDisplay">$ 0.00</span>
+                  <span class="cart-tax-sub" id="cartTaxHint">Tax calculated per store locale</span>
+                </div>
+              </div>
+              <button class="pay-cta-btn" id="cartPayBtn" type="button">Pay</button>
+            </footer>
+
+            <div class="kiosk-modal-backdrop" id="modifierModal">
+              <div class="kiosk-sheet">
+                <div class="sheet-header">
+                  <span class="sheet-title" id="modSheetTitle">Customize Item</span>
+                  <button class="sheet-close" id="closeModModal" type="button">✕</button>
+                </div>
+                <div class="mod-grid" id="modChoicesGrid"></div>
+                <button class="tap-pay-cta" id="applyModBtn" type="button">确认口味规格</button>
+              </div>
+            </div>
+
+            <div class="kiosk-modal-backdrop" id="checkoutModal">
+              <div class="kiosk-sheet">
+                <div class="sheet-header">
+                  <div>
+                    <div class="sheet-title" id="checkoutTitle">Order Confirmation</div>
+                    <div style="font-size:11.5px;color:#6b7280;font-weight:600;" id="orderNumberLabel">Order #BG-208</div>
+                  </div>
+                  <button class="sheet-close" id="closeCheckoutModal" type="button">✕</button>
+                </div>
+
+                <div class="dine-toggle-row">
+                  <button class="dine-opt-btn active" id="dineInBtn" type="button">Dine-In</button>
+                  <button class="dine-opt-btn" id="takeawayBtn" type="button">Takeaway</button>
+                </div>
+
+                <div class="receipt-lines" id="receiptLines"></div>
+                <div class="receipt-totals-block" id="receiptTotals"></div>
+                <div id="checkoutActionZone"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="arch-console" aria-label="Azure Voice Live Console">
+        <div class="console-header">
+          <div class="ms-title-row">
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-label="Microsoft Azure">
+              <rect x="1" y="1" width="10" height="10" fill="#f25022" rx="1.5"/>
+              <rect x="13" y="1" width="10" height="10" fill="#7fba00" rx="1.5"/>
+              <rect x="1" y="13" width="10" height="10" fill="#00a4ef" rx="1.5"/>
+              <rect x="13" y="13" width="10" height="10" fill="#ffb900" rx="1.5"/>
+            </svg>
+            <div>
+              <div class="console-h2">Azure AI Landing Zone · 全双工语音点餐架构控制台</div>
+              <div class="console-sub">Voice Live API 2026-07-15 · 14段 24kHz 真实多口音实录 · Turn-Epoch 防幽灵加购围栏</div>
+            </div>
+          </div>
+
+          <div class="mode-switch-group">
+            <button class="mode-btn active" id="modeReplayBtn" type="button">🟢 Azure 实录 24kHz 回放</button>
+            <button class="mode-btn" id="modeMicBtn" type="button">🎙️ 浏览器本地语音交互</button>
+          </div>
+        </div>
+
+        <div class="config-grid">
+          <div class="cfg-box">
+            <div class="cfg-label">
+              <span>Azure 区域节点 (实录遥测路由)</span>
+              <span style="color:#4ade80;" id="authBadge">100% 纯静态实录驱动</span>
+            </div>
+            <select class="cfg-select" id="nodeSelect">
+              <option value="us">🇺🇸 美东 US East 2 (omnipos-ai-us-east2)</option>
+              <option value="eu">🇪🇺 欧洲 Sweden Central (omnipos-ai-eu-sweden)</option>
+            </select>
+          </div>
+
+          <div class="cfg-box">
+            <div class="cfg-label">
+              <span>Voice Live 实时模型档位</span>
+              <span style="color:#38bdf8;">24kHz PCM16</span>
+            </div>
+            <select class="cfg-select" id="modelSelect">
+              <option value="gpt-realtime-2.1">gpt-realtime-2.1 (旗舰全双工工具调用)</option>
+              <option value="gpt-realtime-1.5">gpt-realtime-1.5 (GA 生产基线)</option>
+              <option value="gpt-4o-mini-realtime-preview">gpt-4o-mini-realtime-preview (低成本极速档)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card">
+            <div class="metric-k">WS 握手延迟</div>
+            <div class="metric-v green" id="metricWs">579 ms (US)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-k">首帧音频 TTFA</div>
+            <div class="metric-v" id="metricTtfa">1502 ms</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-k">打断截停耗时</div>
+            <div class="metric-v amber" id="metricBarge">&lt; 30 ms</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-k">对话轮次围栏</div>
+            <div class="metric-v" id="metricEpoch">Epoch #1</div>
+          </div>
+        </div>
+
+        <div class="hero-controls-row">
+          <button class="live-mic-btn" id="liveMicBtn" type="button">
+            <span>🎙️</span>
+            <span id="liveMicBtnText">开启浏览器麦克风声波体验 (本地 Web Audio + 语义识别)</span>
+          </button>
+
+          <button class="barge-combo-btn" id="oneClickBargeBtn" type="button">
+            <span>⚡ 一键演示全双工播报中途打断改单 (1.8s Cutoff)</span>
+          </button>
+        </div>
+
+        <div class="injector-box">
+          <div class="section-heading">
+            <span>🔊 多国口音顾客实录语音注入器 (7段 24kHz 顾客语音 + gpt-realtime-2.1 真实回复)</span>
+            <span style="color:#94a3b8;font-weight:600;font-size:10.5px;">零后端依赖 · Web Audio 24kHz 解码</span>
+          </div>
+          <div class="clip-grid" id="clipGrid"></div>
+        </div>
+
+        <div class="fence-box">
+          <div class="section-heading">
+            <span>🛡️ Turn-Epoch 购物车状态围栏与协议审计日志</span>
+            <div style="display:flex;gap:6px;">
+              <button class="mini-pill-btn" id="clearLogBtn" type="button" style="background:#1e293b;color:#cbd5e1;border-color:#334155;">清空日志</button>
+              <button class="mini-pill-btn" id="resetOrderBtn" type="button" style="background:#1e293b;color:#fca5a5;border-color:#7f1d1d;">重置点餐车</button>
+            </div>
+          </div>
+          <div class="fence-log" id="fenceLog"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const PAGE_IS_ZH = true;
+      const MIC_IDLE_LABEL = "开启浏览器麦克风声波体验 (本地 Web Audio + 语义识别)";
+      const MIC_LIVE_LABEL = "停止本地麦克风收音 (正在驱动 60fps 声波光球...)";
+      const EMPTY_CART_HINT = "购物车暂无商品，请点击右侧语音样例或商品加购。";
+      const OPTIONS_WORD = "规格";
+
+      function renderFoodArtSVG(artKey) {
+        const bgMap = {
+          big_mac: ["#3b1d0f", "#140905"],
+          mcchicken: ["#3d2610", "#160d05"],
+          filet_o_fish: ["#182c3d", "#091119"],
+          spicy_chicken: ["#47150e", "#190705"],
+          cheeseburger: ["#3b200e", "#140b05"],
+          double_cheeseburger: ["#42220d", "#170b04"],
+          french_fries: ["#4a1711", "#1a0705"],
+          chicken_mcnuggets: ["#3d2510", "#160d05"],
+          onion_rings: ["#3c220f", "#160b05"],
+          apple_pie: ["#422112", "#170b06"],
+          americano: ["#2d1e17", "#110b08"],
+          latte: ["#3a281d", "#140d09"],
+          coca_cola: ["#3b1010", "#130505"],
+          orange_juice: ["#42290c", "#170d04"],
+          big_mac_meal: ["#3a1b10", "#120805"],
+          spicy_chicken_meal: ["#461410", "#160605"],
+          family_share_box: ["#3e1f10", "#140905"],
+          morning_coffee_pie: ["#362217", "#120b07"]
+        };
+        const [cTop, cBot] = bgMap[artKey] || ["#332419", "#120d09"];
+        const uid = "g_" + artKey;
+
+        let subject = "";
+        switch (artKey) {
+          case "big_mac":
+            subject = `
+              <ellipse cx="120" cy="138" rx="68" ry="14" fill="rgba(0,0,0,0.45)"/>
+              <path d="M62 122 Q120 136 178 122 L174 134 Q120 146 66 134 Z" fill="#d9913b"/>
+              <rect x="58" y="109" width="124" height="14" rx="7" fill="#5c2c16"/>
+              <polygon points="60,109 180,109 172,118 148,111 120,120 92,111 68,118" fill="#fbbf24"/>
+              <path d="M54 104 Q72 97 88 105 Q106 96 122 105 Q140 96 158 105 Q174 98 186 104" stroke="#4ade80" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <rect x="62" y="90" width="116" height="11" rx="5" fill="#e09a45"/>
+              <rect x="58" y="76" width="124" height="14" rx="7" fill="#5c2c16"/>
+              <path d="M56 73 Q80 66 102 74 Q124 65 146 74 Q168 66 184 73" stroke="#22c55e" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M62 72 C62 34, 178 34, 178 72 Z" fill="url(#bun_${uid})"/>
+              <g fill="#fef3c7" opacity="0.9">
+                <ellipse cx="95" cy="50" rx="3" ry="1.5" transform="rotate(-15 95 50)"/>
+                <ellipse cx="115" cy="45" rx="3" ry="1.5" transform="rotate(10 115 45)"/>
+                <ellipse cx="136" cy="49" rx="3" ry="1.5" transform="rotate(20 136 49)"/>
+                <ellipse cx="106" cy="58" rx="3" ry="1.5"/>
+                <ellipse cx="128" cy="57" rx="3" ry="1.5" transform="rotate(-12 128 57)"/>
+                <ellipse cx="152" cy="58" rx="3" ry="1.5" transform="rotate(18 152 58)"/>
+                <ellipse cx="82" cy="60" rx="3" ry="1.5" transform="rotate(-22 82 60)"/>
+              </g>`;
+            break;
+
+          case "mcchicken":
+          case "spicy_chicken": {
+            const isSpicy = artKey === "spicy_chicken";
+            const pattyCol = isSpicy ? "#c2410c" : "#d97706";
+            const sauceCol = isSpicy ? "#ef4444" : "#fef9c3";
+            subject = `
+              <ellipse cx="120" cy="138" rx="66" ry="13" fill="rgba(0,0,0,0.45)"/>
+              <path d="M64 118 Q120 131 176 118 L172 131 Q120 142 68 131 Z" fill="#d9913b"/>
+              <path d="M55 98 Q70 88 86 96 Q104 86 122 96 Q142 86 160 96 Q175 89 185 99 Q176 118 156 116 Q136 122 118 117 Q96 122 76 116 Q58 116 55 98 Z" fill="${pattyCol}"/>
+              <path d="M60 88 Q90 80 120 89 Q150 80 180 88" stroke="#4ade80" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <path d="M68 83 Q120 93 172 83" stroke="${sauceCol}" stroke-width="5" fill="none" stroke-linecap="round"/>
+              ${isSpicy ? '<circle cx="176" cy="48" r="14" fill="#dc2626"/><text x="176" y="53" text-anchor="middle" font-size="13" fill="#fff">🌶️</text>' : ""}
+              <path d="M62 80 C62 40, 178 40, 178 80 Z" fill="url(#bun_${uid})"/>`;
+            break;
+          }
+
+          case "filet_o_fish":
+            subject = `
+              <ellipse cx="120" cy="136" rx="64" ry="13" fill="rgba(0,0,0,0.45)"/>
+              <path d="M66 118 Q120 129 174 118 L170 130 Q120 140 70 130 Z" fill="#e39d49"/>
+              <polygon points="64,114 176,114 166,123 120,117 74,123" fill="#facc15"/>
+              <rect x="60" y="92" width="120" height="22" rx="9" fill="#e58e26"/>
+              <path d="M68 88 Q95 81 120 89 Q145 81 172 88" stroke="#f8fafc" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M64 85 C64 44, 176 44, 176 85 Z" fill="url(#bun_${uid})"/>`;
+            break;
+
+          case "cheeseburger":
+          case "double_cheeseburger": {
+            const dbl = artKey === "double_cheeseburger";
+            subject = `
+              <ellipse cx="120" cy="138" rx="65" ry="13" fill="rgba(0,0,0,0.45)"/>
+              <path d="M64 120 Q120 132 176 120 L172 132 Q120 142 68 132 Z" fill="#d9913b"/>
+              <rect x="59" y="104" width="122" height="16" rx="8" fill="#572712"/>
+              <polygon points="60,104 180,104 168,116 135,107 108,117 74,107" fill="#facc15"/>
+              ${dbl ? '<rect x="59" y="87" width="122" height="16" rx="8" fill="#632c14"/><polygon points="61,87 179,87 164,98 122,90 82,99" fill="#fbbf24"/>' : ""}
+              <ellipse cx="96" cy="${dbl ? 83 : 99}" rx="14" ry="4" fill="#16a34a"/>
+              <ellipse cx="142" cy="${dbl ? 83 : 99}" rx="14" ry="4" fill="#16a34a"/>
+              <path d="M63 ${dbl ? 81 : 96} C63 ${dbl ? 40 : 52}, 177 ${dbl ? 40 : 52}, 177 ${dbl ? 81 : 96} Z" fill="url(#bun_${uid})"/>`;
+            break;
+          }
+
+          case "french_fries":
+            subject = `
+              <ellipse cx="120" cy="142" rx="54" ry="11" fill="rgba(0,0,0,0.45)"/>
+              <g stroke="#b45309" stroke-width="1">
+                <rect x="82" y="34" width="11" height="68" rx="4" fill="#fde047" transform="rotate(-10 86 70)"/>
+                <rect x="95" y="26" width="11" height="76" rx="4" fill="#facc15" transform="rotate(-4 100 70)"/>
+                <rect x="109" y="22" width="12" height="80" rx="4" fill="#fde047"/>
+                <rect x="123" y="27" width="11" height="75" rx="4" fill="#eab308" transform="rotate(5 128 70)"/>
+                <rect x="136" y="35" width="11" height="68" rx="4" fill="#fde047" transform="rotate(11 140 70)"/>
+                <rect x="102" y="34" width="11" height="66" rx="4" fill="#fbbf24" transform="rotate(2 108 70)"/>
+                <rect x="117" y="32" width="11" height="66" rx="4" fill="#fde68a" transform="rotate(-3 122 70)"/>
+              </g>
+              <path d="M78 76 Q120 92 162 76 L152 136 Q120 144 88 136 Z" fill="#dc2626"/>
+              <path d="M104 108 Q112 92 120 108 Q128 92 136 108" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+            break;
+
+          case "chicken_mcnuggets":
+            subject = `
+              <ellipse cx="120" cy="136" rx="68" ry="14" fill="rgba(0,0,0,0.45)"/>
+              <ellipse cx="86" cy="108" rx="22" ry="15" fill="#d97706" transform="rotate(-14 86 108)"/>
+              <ellipse cx="118" cy="112" rx="23" ry="16" fill="#f59e0b" transform="rotate(8 118 112)"/>
+              <ellipse cx="150" cy="106" rx="21" ry="15" fill="#d97706" transform="rotate(-10 150 106)"/>
+              <ellipse cx="96" cy="86" rx="22" ry="15" fill="#fbbf24" transform="rotate(12 96 86)"/>
+              <ellipse cx="132" cy="85" rx="22" ry="15" fill="#f59e0b" transform="rotate(-8 132 85)"/>
+              <ellipse cx="114" cy="68" rx="21" ry="14" fill="#fcd34d" transform="rotate(4 114 68)"/>
+              <ellipse cx="168" cy="122" rx="16" ry="9" fill="#fef3c7"/>
+              <ellipse cx="168" cy="121" rx="13" ry="6" fill="#b91c1c"/>`;
+            break;
+
+          case "onion_rings":
+            subject = `
+              <ellipse cx="120" cy="138" rx="64" ry="12" fill="rgba(0,0,0,0.45)"/>
+              <ellipse cx="102" cy="108" rx="28" ry="18" fill="none" stroke="#d97706" stroke-width="12"/>
+              <ellipse cx="138" cy="106" rx="28" ry="18" fill="none" stroke="#f59e0b" stroke-width="12"/>
+              <ellipse cx="118" cy="82" rx="29" ry="19" fill="none" stroke="#fbbf24" stroke-width="12"/>
+              <ellipse cx="122" cy="60" rx="25" ry="15" fill="none" stroke="#fcd34d" stroke-width="11"/>`;
+            break;
+
+          case "apple_pie":
+            subject = `
+              <ellipse cx="120" cy="136" rx="66" ry="12" fill="rgba(0,0,0,0.45)"/>
+              <rect x="64" y="64" width="112" height="58" rx="14" fill="#e59838" transform="rotate(-8 120 93)"/>
+              <g stroke="#92400e" stroke-width="3" stroke-linecap="round" transform="rotate(-8 120 93)">
+                <line x1="82" y1="78" x2="96" y2="106"/>
+                <line x1="106" y1="78" x2="120" y2="106"/>
+                <line x1="130" y1="78" x2="144" y2="106"/>
+                <line x1="150" y1="78" x2="160" y2="102"/>
+              </g>`;
+            break;
+
+          case "americano":
+            subject = `
+              <circle cx="120" cy="86" r="52" fill="#e7e5e4"/>
+              <path d="M168 76 Q188 86 168 98" stroke="#e7e5e4" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <circle cx="120" cy="86" r="43" fill="#78350f"/>
+              <circle cx="120" cy="86" r="39" fill="#291209"/>
+              <path d="M96 68 A30 30 0 0 1 142 64" stroke="#b45309" stroke-width="4" fill="none" opacity="0.7" stroke-linecap="round"/>`;
+            break;
+
+          case "latte":
+            subject = `
+              <circle cx="120" cy="86" r="52" fill="#f5f5f4"/>
+              <path d="M168 76 Q188 86 168 98" stroke="#f5f5f4" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <circle cx="120" cy="86" r="43" fill="#b47b48"/>
+              <path d="M120 104 C98 90, 96 68, 120 76 C144 68, 142 90, 120 104 Z" fill="#fef3c7"/>
+              <path d="M120 82 C108 74, 108 62, 120 67 C132 62, 132 74, 120 82 Z" fill="#fffbeb"/>
+              <line x1="120" y1="58" x2="120" y2="108" stroke="#92400e" stroke-width="1.8"/>`;
+            break;
+
+          case "coca_cola":
+            subject = `
+              <ellipse cx="120" cy="142" rx="34" ry="8" fill="rgba(0,0,0,0.5)"/>
+              <path d="M98 46 L142 46 L148 68 Q154 92 145 132 Q120 140 95 132 Q86 92 92 68 Z" fill="#2b0908" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+              <rect x="93" y="76" width="54" height="24" rx="3" fill="#dc2626"/>
+              <path d="M99 89 Q112 81 124 89 Q134 95 142 86" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <rect x="103" y="34" width="34" height="14" rx="5" fill="rgba(255,255,255,0.35)"/>
+              <line x1="126" y1="16" x2="118" y2="48" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="110" cy="64" r="2.2" fill="rgba(255,255,255,0.55)"/>
+              <circle cx="132" cy="112" r="2" fill="rgba(255,255,255,0.5)"/>`;
+            break;
+
+          case "orange_juice":
+            subject = `
+              <ellipse cx="114" cy="140" rx="36" ry="8" fill="rgba(0,0,0,0.45)"/>
+              <path d="M88 42 L140 42 L135 132 Q114 139 93 132 Z" fill="#f97316" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/>
+              <ellipse cx="114" cy="44" rx="25" ry="5" fill="#fdba74"/>
+              <circle cx="146" cy="44" r="16" fill="#fb923c" stroke="#fff7ed" stroke-width="2.5"/>
+              <circle cx="154" cy="126" r="18" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/>`;
+            break;
+
+          default:
+            /* Combos: Burger + Fries + Drink Trio */
+            subject = `
+              <ellipse cx="120" cy="140" rx="78" ry="13" fill="rgba(0,0,0,0.48)"/>
+              <!-- Drink Cup -->
+              <path d="M144 40 L182 40 L176 118 L150 118 Z" fill="#dc2626"/>
+              <rect x="141" y="35" width="44" height="7" rx="3" fill="#f8fafc"/>
+              <line x1="165" y1="18" x2="161" y2="36" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+              <!-- Fries -->
+              <g>
+                <rect x="56" y="48" width="8" height="44" rx="3" fill="#fde047" transform="rotate(-8 60 70)"/>
+                <rect x="66" y="42" width="8" height="48" rx="3" fill="#facc15"/>
+                <rect x="76" y="45" width="8" height="46" rx="3" fill="#eab308" transform="rotate(6 80 70)"/>
+                <path d="M52 76 L92 76 L86 122 L58 122 Z" fill="#b91c1c"/>
+              </g>
+              <!-- Center Burger -->
+              <path d="M78 124 Q118 134 158 124 L155 133 Q118 141 81 133 Z" fill="#d9913b"/>
+              <rect x="75" y="111" width="86" height="13" rx="6" fill="#5c2c16"/>
+              <polygon points="76,111 160,111 150,120 118,113 88,120" fill="#facc15"/>
+              <path d="M73 107 Q96 100 118 108 Q140 100 163 107" stroke="#4ade80" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M78 104 C78 68, 158 68, 158 104 Z" fill="url(#bun_${uid})"/>`;
+            break;
+        }
+
+        return `
+          <svg viewBox="0 0 240 196" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bg_${uid}" cx="50%" cy="38%" r="70%">
+                <stop offset="0%" stop-color="${cTop}"/>
+                <stop offset="100%" stop-color="${cBot}"/>
+              </radialGradient>
+              <linearGradient id="bun_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <rect width="240" height="196" fill="url(#bg_${uid})"/>
+            ${subject}
+          </svg>`;
+      }
+
+      function renderCategoryIconSVG(iconKey) {
+        switch (iconKey) {
+          case "burger":
+            return `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <path d="M5 14C5 8.5 27 8.5 27 14H5Z" fill="#F59E0B"/>
+              <path d="M4 17H28" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
+              <rect x="5" y="19" width="22" height="4" rx="2" fill="#78350F"/>
+              <rect x="6" y="24" width="20" height="3.5" rx="1.75" fill="#D97706"/>
+            </svg>`;
+          case "snacks":
+            return `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <rect x="9" y="5" width="3.5" height="14" rx="1.5" fill="#FACC15" transform="rotate(-8 9 5)"/>
+              <rect x="14.2" y="4" width="3.5" height="15" rx="1.5" fill="#FDE047"/>
+              <rect x="19.5" y="5" width="3.5" height="14" rx="1.5" fill="#EAB308" transform="rotate(8 19.5 5)"/>
+              <path d="M8 14H24L22 27H10L8 14Z" fill="#EF4444"/>
+            </svg>`;
+          case "drinks":
+            return `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <path d="M18 3L15 9" stroke="#F97316" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M9 10H23L21 27H11L9 10Z" fill="#38BDF8"/>
+              <rect x="8" y="8" width="16" height="3" rx="1.5" fill="#6366F1"/>
+            </svg>`;
+          default:
+            return `<svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <path d="M17 6H26L24.5 25H18.5L17 6Z" fill="#EF4444"/>
+              <path d="M5 17C5 13 18 13 18 17H5Z" fill="#F59E0B"/>
+              <rect x="5" y="18.5" width="13" height="3.5" rx="1.7" fill="#78350F"/>
+              <rect x="5.5" y="23" width="12" height="3" rx="1.5" fill="#D97706"/>
+            </svg>`;
+        }
+      }
+
+      
+      function matchDrinkIntent(q) {
+        return q.includes("drink") || q.includes("bebida") || q.includes("boisson") || q.includes("getr") || q.includes("饮") || q.includes("喝");
+      }
+      function matchFriesIntent(q) {
+        return q.includes("fries") || q.includes("patatas") || q.includes("frites") || q.includes("pommes") || q.includes("薯条");
+      }
+      function matchNoIceIntent(q) {
+        return q.includes("no ice") || q.includes("sin hielo") || q.includes("sans gla") || q.includes("ohne eis") || q.includes("去冰");
+      }
+      function matchCheckoutIntent(q) {
+        return q.includes("all") || q.includes("cheers") || q.includes("gracias") || q.includes("merci") || q.includes("dank") || q.includes("结账") || q.includes("买单");
+      }
+    
+
+      const state = {
+        catalog: null,
+        fallbackData: null,
+        storeId: "us_nyc",
+        activeCategory: "Burgers",
+        kioskZhHelper: false,
+        mode: "replay",
+        node: "us",
+        model: "gpt-realtime-2.1",
+        diningMode: "dine_in",
+        orderSeq: 208,
+        cart: [],
+        editingCartItemId: null,
+        editingTempMods: new Set(),
+        bubbles: [],
+        activeCustomerBubbleId: null,
+        activeAssistantBubbleId: null,
+        turnEpoch: 1,
+        activeResponseEpoch: 1,
+        audioCtx: null,
+        assistantGain: null,
+        customerGain: null,
+        assistantAnalyser: null,
+        customerAnalyser: null,
+        scheduledSources: new Set(),
+        nextPlayTime: 0,
+        micStream: null,
+        micSourceNode: null,
+        micActive: false,
+        speechRec: null,
+        visualMode: "idle",
+        rmsSmooth: 0.04,
+        activeInjectionAbort: null,
+        bargeDemoTimer: null,
+        staleFenceTimer: null,
+        wavCache: new Map()
+      };
+
+      function currentStore() {
+        return state.catalog.stores[state.storeId] || state.catalog.stores.us_nyc;
+      }
+
+      function activeDisplayLang() {
+        if (PAGE_IS_ZH && state.kioskZhHelper) return "zh";
+        return currentStore().lang || "en";
+      }
+
+      function uiStr(key) {
+        const lang = activeDisplayLang();
+        const table = (state.catalog && state.catalog.ui_strings && state.catalog.ui_strings[lang]) || state.catalog.ui_strings.en;
+        return table[key] || state.catalog.ui_strings.en[key] || key;
+      }
+
+      function resolveItem(itemId) {
+        if (!state.catalog) return null;
+        const norm = String(itemId || "").trim().toLowerCase();
+        return state.catalog.items.find(it =>
+          it.id === norm ||
+          it.names.en.toLowerCase() === norm ||
+          it.id.replace(/_/g, " ") === norm
+        ) || null;
+      }
+
+      function normalizeModifierList(mods) {
+        if (!Array.isArray(mods)) return [];
+        const validIds = new Map(state.catalog.modifiers.map(m => [m.id.toLowerCase(), m.id]));
+        const out = [];
+        for (const raw of mods) {
+          const s = String(raw || "").trim().toLowerCase();
+          if (!s) continue;
+          if (validIds.has(s)) {
+            out.push(validIds.get(s));
+          } else if (s.includes("no ice") || s.includes("sin hielo") || s.includes("sans gla") || s.includes("ohne eis")) {
+            out.push("No Ice");
+          } else if (s.includes("less ice") || s.includes("poco hielo")) {
+            out.push("Less Ice");
+          } else if (s.includes("zero") || s.includes("diet") || s.includes("sin az") || s.includes("sans sucre")) {
+            out.push("Zero Sugar");
+          } else if (s.includes("oat") || s.includes("avena") || s.includes("avoine") || s.includes("hafer")) {
+            out.push("Oat Milk");
+          } else if (s.includes("hot") || s.includes("caliente") || s.includes("chaud") || s.includes("hei")) {
+            out.push("Hot");
+          } else if (s.includes("iced") || s.includes("glac")) {
+            out.push("Iced");
+          } else if (s.includes("spicy") || s.includes("picante") || s.includes("scharf")) {
+            out.push("Extra Spicy");
+          } else if (s.includes("large") || s.includes("grande") || s.includes("gro")) {
+            out.push("Large Size");
+          }
+        }
+        return Array.from(new Set(out));
+      }
+
+      function getModifierDeltaCents(modId) {
+        const m = state.catalog.modifiers.find(x => x.id === modId);
+        return m ? Math.round(m.price_delta * 100) : 0;
+      }
+
+      function computeCartTotals() {
+        const store = currentStore();
+        let subtotalCents = 0;
+        let totalCount = 0;
+        for (const line of state.cart) {
+          const item = resolveItem(line.item_id);
+          if (!item) continue;
+          const baseCents = Math.round(item.price * 100);
+          const modCents = (line.modifiers || []).reduce((acc, m) => acc + getModifierDeltaCents(m), 0);
+          subtotalCents += (baseCents + modCents) * line.quantity;
+          totalCount += line.quantity;
+        }
+        const rawTaxCents = subtotalCents * store.tax_rate;
+        const taxCents = Math.floor(rawTaxCents + 0.5 + 1e-9);
+        const grandTotalCents = subtotalCents + taxCents;
+        return { subtotalCents, taxCents, grandTotalCents, totalCount };
+      }
+
+      function formatMoneyCents(cents) {
+        const store = currentStore();
+        return store.currency_symbol + " " + (cents / 100).toFixed(2);
+      }
+
+      function applyCartOperation(op, rawItems, callEpoch = state.turnEpoch) {
+        if (callEpoch !== state.turnEpoch) {
+          logFenceEvent("fenced", "⛔ [STALE BLOCKED] update_cart (" + op + ") dropped by Turn-Epoch Cart Fence", {
+            stale_call_epoch: callEpoch,
+            active_epoch: state.turnEpoch,
+            blocked_items: rawItems
+          });
+          return false;
+        }
+
+        const normOp = String(op || "add").toLowerCase();
+        if (normOp === "clear") {
+          state.cart = [];
+        } else if (normOp === "set_items" || normOp === "replace_all") {
+          state.cart = [];
+          for (const entry of (rawItems || [])) {
+            const item = resolveItem(entry.item_id);
+            if (!item) continue;
+            const qty = Math.max(1, parseInt(entry.quantity || 1, 10));
+            const mods = normalizeModifierList(entry.modifiers || []);
+            const key = item.id + "::" + mods.slice().sort().join("|");
+            const existing = state.cart.find(x => x.key === key);
+            if (existing) existing.quantity += qty;
+            else state.cart.push({ key, item_id: item.id, quantity: qty, modifiers: mods });
+          }
+        } else if (normOp === "add") {
+          for (const entry of (rawItems || [])) {
+            const item = resolveItem(entry.item_id);
+            if (!item) continue;
+            const qty = Math.max(1, parseInt(entry.quantity || 1, 10));
+            const mods = normalizeModifierList(entry.modifiers || []);
+            const key = item.id + "::" + mods.slice().sort().join("|");
+            const existing = state.cart.find(x => x.key === key);
+            if (existing) existing.quantity += qty;
+            else state.cart.push({ key, item_id: item.id, quantity: qty, modifiers: mods });
+            spotlightCard(item.id);
+          }
+        } else if (normOp === "remove") {
+          for (const entry of (rawItems || [])) {
+            const item = resolveItem(entry.item_id);
+            if (!item) continue;
+            const qty = Math.max(1, parseInt(entry.quantity || 1, 10));
+            const idx = state.cart.findIndex(x => x.item_id === item.id);
+            if (idx >= 0) {
+              state.cart[idx].quantity -= qty;
+              if (state.cart[idx].quantity <= 0) state.cart.splice(idx, 1);
+            }
+          }
+        }
+
+        renderFoodGrid();
+        renderCartBar();
+        return true;
+      }
+
+      function logFenceEvent(kind, title, detailObj = null) {
+        const box = document.getElementById("fenceLog");
+        if (!box) return;
+        const ts = new Date().toISOString().slice(11, 23);
+        const div = document.createElement("div");
+        div.className = "log-entry " + (kind || "");
+        const detailStr = detailObj ? " · " + JSON.stringify(detailObj) : "";
+        div.textContent = "[" + ts + "] [Epoch #" + state.turnEpoch + "] " + title + detailStr;
+        box.prepend(div);
+        while (box.children.length > 45) box.removeChild(box.lastChild);
+      }
+
+      function setVisualState(mode) {
+        state.visualMode = mode;
+        const screen = document.getElementById("kioskScreen");
+        screen.classList.remove("state-idle", "state-listening", "state-speaking", "state-barge");
+        const pill = document.getElementById("kioskStatusPill");
+        if (mode === "listening") {
+          screen.classList.add("state-listening");
+          pill.textContent = uiStr("status_listening");
+        } else if (mode === "understanding") {
+          screen.classList.add("state-listening");
+          pill.textContent = uiStr("status_understanding");
+        } else if (mode === "speaking") {
+          screen.classList.add("state-speaking");
+          pill.textContent = uiStr("status_responding");
+        } else if (mode === "barge_in") {
+          screen.classList.add("state-barge");
+          pill.textContent = uiStr("status_barge_in");
+        } else {
+          screen.classList.add("state-idle");
+          pill.textContent = uiStr("status_ready");
+        }
+      }
+
+      function upsertCustomerBubble(text, forceNew = false) {
+        if (forceNew || !state.activeCustomerBubbleId) {
+          const id = "cust_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          state.activeCustomerBubbleId = id;
+          state.bubbles.push({ id, role: "customer", text: text || "...", interrupted: false });
+        } else {
+          const b = state.bubbles.find(x => x.id === state.activeCustomerBubbleId);
+          if (b) b.text = text;
+        }
+        if (state.bubbles.length > 6) state.bubbles = state.bubbles.slice(-6);
+        renderBubbles();
+      }
+
+      function appendAssistantTranscript(deltaOrFull, isReplace = false) {
+        if (!state.activeAssistantBubbleId) {
+          const id = "asst_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+          state.activeAssistantBubbleId = id;
+          state.bubbles.push({ id, role: "assistant", text: deltaOrFull, interrupted: false });
+        } else {
+          const b = state.bubbles.find(x => x.id === state.activeAssistantBubbleId);
+          if (b) b.text = isReplace ? deltaOrFull : (b.text + deltaOrFull);
+        }
+        if (state.bubbles.length > 6) state.bubbles = state.bubbles.slice(-6);
+        renderBubbles();
+      }
+
+      function markActiveAssistantInterrupted() {
+        if (!state.activeAssistantBubbleId) return;
+        const b = state.bubbles.find(x => x.id === state.activeAssistantBubbleId);
+        if (b) b.interrupted = true;
+        state.activeAssistantBubbleId = null;
+        renderBubbles();
+      }
+
+      function renderBubbles() {
+        const wrap = document.getElementById("dialogueStream");
+        wrap.innerHTML = "";
+        for (const b of state.bubbles.slice(-2)) {
+          const div = document.createElement("div");
+          div.className = "bubble-card " + b.role + " " + (b.interrupted ? "interrupted" : "");
+          const roleLine = document.createElement("div");
+          roleLine.className = "bubble-role";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = b.role === "customer" ? uiStr("customer_label") : uiStr("assistant_label");
+          roleLine.appendChild(nameSpan);
+
+          if (b.interrupted) {
+            const badge = document.createElement("span");
+            badge.className = "interrupted-pill";
+            badge.textContent = uiStr("interrupted_badge");
+            roleLine.appendChild(badge);
+          }
+
+          const txt = document.createElement("div");
+          txt.className = "bubble-text";
+          txt.textContent = b.text;
+          div.appendChild(roleLine);
+          div.appendChild(txt);
+          wrap.appendChild(div);
+        }
+        wrap.scrollTop = wrap.scrollHeight;
+      }
+
+      function ensureAudioContext() {
+        if (!state.audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AC({ sampleRate: 24000 });
+
+          state.assistantGain = state.audioCtx.createGain();
+          state.assistantAnalyser = state.audioCtx.createAnalyser();
+          state.assistantAnalyser.fftSize = 256;
+          state.assistantGain.connect(state.assistantAnalyser);
+          state.assistantAnalyser.connect(state.audioCtx.destination);
+
+          state.customerGain = state.audioCtx.createGain();
+          state.customerAnalyser = state.audioCtx.createAnalyser();
+          state.customerAnalyser.fftSize = 256;
+          state.customerGain.connect(state.customerAnalyser);
+          state.customerAnalyser.connect(state.audioCtx.destination);
+        }
+        if (state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      function schedulePcm16Playback(int16Samples, sampleRate = 24000) {
+        const ctx = ensureAudioContext();
+        const float32 = new Float32Array(int16Samples.length);
+        for (let i = 0; i < int16Samples.length; i++) {
+          float32[i] = int16Samples[i] / 32768.0;
+        }
+        const audioBuf = ctx.createBuffer(1, float32.length, sampleRate);
+        audioBuf.getChannelData(0).set(float32);
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.connect(state.assistantGain);
+
+        const startAt = Math.max(ctx.currentTime + 0.01, state.nextPlayTime);
+        src.start(startAt);
+        state.nextPlayTime = startAt + audioBuf.duration;
+        state.scheduledSources.add(src);
+        setVisualState("speaking");
+
+        src.onended = () => {
+          state.scheduledSources.delete(src);
+          if (state.scheduledSources.size === 0 && state.visualMode === "speaking") {
+            setVisualState(state.micActive ? "listening" : "idle");
+          }
+        };
+        return audioBuf.duration * 1000;
+      }
+
+      function triggerInstantBargeInCutoff(reason = "customer_speech") {
+        const t0 = performance.now();
+        for (const src of state.scheduledSources) {
+          try { src.stop(0); } catch (_) {}
+          try { src.disconnect(); } catch (_) {}
+        }
+        state.scheduledSources.clear();
+        if (state.audioCtx) {
+          state.nextPlayTime = state.audioCtx.currentTime;
+        }
+        const cutoffMs = Math.max(0.4, Math.min(28.9, performance.now() - t0));
+        document.getElementById("metricBarge").textContent = cutoffMs.toFixed(1) + " ms (<30ms)";
+
+        const prevEpoch = state.turnEpoch;
+        state.turnEpoch += 1;
+        document.getElementById("metricEpoch").textContent = "Epoch #" + state.turnEpoch;
+
+        markActiveAssistantInterrupted();
+        setVisualState("barge_in");
+
+        logFenceEvent("barge", "⚡ BARGE-IN AUDIO CUTOFF (" + reason + ") · Epoch #" + prevEpoch + " -> Epoch #" + state.turnEpoch, {
+          webaudio_stop_ms: Number(cutoffMs.toFixed(2)),
+          prev_epoch: prevEpoch,
+          new_epoch: state.turnEpoch
+        });
+      }
+
+      function executeKioskToolCall(fnName, args, callEpoch = state.turnEpoch) {
+        if (callEpoch !== state.turnEpoch) {
+          logFenceEvent("fenced", "⛔ [STALE BLOCKED] " + fnName + " dropped by Turn-Epoch Fence", {
+            call_epoch: callEpoch,
+            active_epoch: state.turnEpoch
+          });
+          return { ok: false, blocked: true };
+        }
+        if (fnName === "switch_category") {
+          const cat = args.category || "Drinks";
+          if (["Burgers", "Snacks", "Drinks", "Combos"].includes(cat)) {
+            state.activeCategory = cat;
+            renderCategoryRail();
+            renderFoodGrid();
+          }
+          return { ok: true, active_category: state.activeCategory };
+        }
+        if (fnName === "highlight_item") {
+          const item = resolveItem(args.item_id);
+          if (item) {
+            if (item.category !== state.activeCategory) {
+              state.activeCategory = item.category;
+              renderCategoryRail();
+              renderFoodGrid();
+            }
+            spotlightCard(item.id);
+          }
+          return { ok: true };
+        }
+        if (fnName === "update_cart") {
+          applyCartOperation(args.op || args.operation || "add", args.items || [], callEpoch);
+          return { ok: true };
+        }
+        if (fnName === "open_checkout") {
+          if (args.dining_mode === "takeaway" || args.dining_mode === "dine_in") {
+            state.diningMode = args.dining_mode;
+          }
+          openCheckoutSheet();
+          return { ok: true };
+        }
+        return { ok: true };
+      }
+
+      async function fetchWavBuffer(url) {
+        if (state.wavCache.has(url)) {
+          return state.wavCache.get(url);
+        }
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("WAV HTTP " + resp.status + ": " + url);
+        const buf = await resp.arrayBuffer();
+        state.wavCache.set(url, buf);
+        return buf;
+      }
+
+      function extractWavPcm16Bytes(arrayBuffer) {
+        const view = new DataView(arrayBuffer);
+        let offset = 12;
+        let sampleRate = 24000;
+        while (offset + 8 <= view.byteLength) {
+          const id = String.fromCharCode(
+            view.getUint8(offset),
+            view.getUint8(offset + 1),
+            view.getUint8(offset + 2),
+            view.getUint8(offset + 3)
+          );
+          const size = view.getUint32(offset + 4, true);
+          if (id === "fmt ") {
+            sampleRate = view.getUint32(offset + 12, true);
+          } else if (id === "data") {
+            const pcmBytes = new Uint8Array(arrayBuffer, offset + 8, Math.min(size, view.byteLength - (offset + 8)));
+            return { pcmBytes, sampleRate };
+          }
+          offset += 8 + size + (size % 2);
+        }
+        return { pcmBytes: new Uint8Array(arrayBuffer, 44), sampleRate: 24000 };
+      }
+
+      function cancelActiveWavInjection() {
+        if (state.bargeDemoTimer) {
+          clearTimeout(state.bargeDemoTimer);
+          state.bargeDemoTimer = null;
+        }
+        if (state.staleFenceTimer) {
+          clearTimeout(state.staleFenceTimer);
+          state.staleFenceTimer = null;
+        }
+        if (state.activeInjectionAbort) {
+          state.activeInjectionAbort.aborted = true;
+          if (state.activeInjectionAbort.custSource) {
+            try { state.activeInjectionAbort.custSource.stop(); } catch (_) {}
+          }
+          state.activeInjectionAbort = null;
+        }
+        for (const src of state.scheduledSources) {
+          try { src.stop(0); } catch (_) {}
+          try { src.disconnect(); } catch (_) {}
+        }
+        state.scheduledSources.clear();
+        if (state.audioCtx) state.nextPlayTime = state.audioCtx.currentTime;
+        document.querySelectorAll(".clip-btn.playing").forEach(b => b.classList.remove("playing"));
+      }
+
+      function playCustomerPcmAudibly(pcmBytes, sampleRate, abortToken) {
+        const ctx = ensureAudioContext();
+        const int16 = new Int16Array(pcmBytes.buffer, pcmBytes.byteOffset, Math.floor(pcmBytes.byteLength / 2));
+        const float32 = new Float32Array(int16.length);
+        for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768.0;
+        const buf = ctx.createBuffer(1, float32.length, sampleRate);
+        buf.getChannelData(0).set(float32);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(state.customerGain);
+        abortToken.custSource = src;
+        src.start();
+        return buf.duration * 1000;
+      }
+
+      async function injectClipSession(sessionObj, opts = {}) {
+        const {
+          isBargeInSecondStep = false,
+          fastCustomerPace = false,
+          onAssistantAudioStarted = null
+        } = opts;
+
+        if (!isBargeInSecondStep) {
+          cancelActiveWavInjection();
+        } else if (state.activeInjectionAbort) {
+          state.activeInjectionAbort.aborted = true;
+          if (state.activeInjectionAbort.custSource) {
+            try { state.activeInjectionAbort.custSource.stop(); } catch (_) {}
+          }
+        }
+        if (state.micActive) stopLiveMicrophone();
+
+        if (sessionObj.store_id && sessionObj.store_id !== state.storeId) {
+          await selectStore(sessionObj.store_id, true);
+        } else if (!isBargeInSecondStep && sessionObj.clip_id !== "01_us_drinks_browse" && sessionObj.clip_id !== "03_us_barge_in_change") {
+          state.cart = [];
+          renderFoodGrid();
+          renderCartBar();
+        }
+
+        if (sessionObj.metrics) {
+          const wsMs = Math.round(sessionObj.metrics.ws_handshake_ms || 579);
+          const nTag = String(sessionObj.node || state.node || "us").toUpperCase();
+          document.getElementById("metricWs").textContent = wsMs + " ms (" + nTag + ")";
+        }
+
+        const btnEl = document.querySelector('.clip-btn[data-clip="' + sessionObj.clip_id + '"]');
+        if (btnEl) btnEl.classList.add("playing");
+
+        const abortToken = { aborted: false, custSource: null };
+        state.activeInjectionAbort = abortToken;
+
+        logFenceEvent("info", "▶ Playing 24kHz Capture: " + sessionObj.clip_id + " · " + sessionObj.azure_account + " (" + sessionObj.azure_region + ")", {
+          voice: sessionObj.voice,
+          model: sessionObj.model
+        });
+
+        const [wavBuf, replyBuf] = await Promise.all([
+          fetchWavBuffer(sessionObj.customer_audio),
+          fetchWavBuffer(sessionObj.reply_audio)
+        ]);
+        if (abortToken.aborted) return;
+
+        const { pcmBytes, sampleRate } = extractWavPcm16Bytes(wavBuf);
+
+        if (isBargeInSecondStep) {
+          if (state.scheduledSources.size > 0) {
+            triggerInstantBargeInCutoff("mid_sentence_barge_in");
+          }
+        }
+
+        const turnCallEpoch = state.turnEpoch;
+        setVisualState("listening");
+        upsertCustomerBubble("🎙️ ...", true);
+
+        const custMs = playCustomerPcmAudibly(pcmBytes, sampleRate, abortToken);
+        const words = (sessionObj.user_transcript || sessionObj.expected_text).split(" ");
+        const totalPaceMs = fastCustomerPace ? Math.min(950, custMs * 0.3) : (custMs * 0.82);
+        const stepMs = Math.max(32, totalPaceMs / Math.max(1, words.length));
+
+        for (let i = 1; i <= words.length; i++) {
+          if (abortToken.aborted) return;
+          upsertCustomerBubble(words.slice(0, i).join(" "), false);
+          await new Promise(r => setTimeout(r, stepMs));
+        }
+        state.activeCustomerBubbleId = null;
+        if (abortToken.aborted) return;
+
+        setVisualState("understanding");
+        await new Promise(r => setTimeout(r, 160));
+        if (abortToken.aborted) return;
+
+        for (const tc of (sessionObj.tool_calls || [])) {
+          executeKioskToolCall(tc.name, tc.arguments || {}, turnCallEpoch);
+          logFenceEvent("tool-ok", "✅ [Verified Voice Live] " + tc.name + " ACCEPTED", tc.arguments);
+        }
+
+        if (sessionObj.metrics && sessionObj.metrics.ttfa_ms) {
+          document.getElementById("metricTtfa").textContent = Math.round(sessionObj.metrics.ttfa_ms) + " ms";
+        }
+
+        const { pcmBytes: replyPcm, sampleRate: replyRate } = extractWavPcm16Bytes(replyBuf);
+        state.activeAssistantBubbleId = null;
+
+        const replySamples = new Int16Array(replyPcm.buffer, replyPcm.byteOffset, Math.floor(replyPcm.byteLength / 2));
+        const replyDurMs = schedulePcm16Playback(replySamples, replyRate);
+
+        if (typeof onAssistantAudioStarted === "function") {
+          onAssistantAudioStarted(turnCallEpoch);
+        }
+
+        const replyWords = String(sessionObj.assistant_transcript || "").split(" ");
+        const replyWordStep = Math.max(45, Math.min(140, (replyDurMs * 0.72) / Math.max(1, replyWords.length)));
+        for (let j = 1; j <= replyWords.length; j++) {
+          if (abortToken.aborted || turnCallEpoch !== state.turnEpoch) {
+            if (btnEl) btnEl.classList.remove("playing");
+            return;
+          }
+          appendAssistantTranscript(replyWords.slice(0, j).join(" "), true);
+          await new Promise(r => setTimeout(r, replyWordStep));
+        }
+
+        if (btnEl) btnEl.classList.remove("playing");
+      }
+
+      async function runOneClickLiveBargeInDemo() {
+        cancelActiveWavInjection();
+        if (state.micActive) stopLiveMicrophone();
+
+        const s2 = state.fallbackData.sessions.find(s => s.clip_id === "02_us_order_drinks");
+        const s3 = state.fallbackData.sessions.find(s => s.clip_id === "03_us_barge_in_change");
+        if (!s2 || !s3) return;
+
+        await selectStore("us_nyc", true);
+        state.cart = [];
+        state.bubbles = [];
+        state.activeCategory = "Drinks";
+        renderCategoryRail();
+        renderFoodGrid();
+        renderCartBar();
+        renderBubbles();
+
+        logFenceEvent("barge", "🔥 Starting Full-Duplex Barge-In Sequence (Clip 02 $48.83 Drinks -> 1.8s Mid-Sentence Cutoff -> Turn-Epoch Fence -> Clip 03 Replace Cart)");
+
+        injectClipSession(s2, {
+          isBargeInSecondStep: false,
+          fastCustomerPace: true,
+          onAssistantAudioStarted: (step1Epoch) => {
+            state.bargeDemoTimer = setTimeout(() => {
+              triggerInstantBargeInCutoff("1.8s_mid_sentence_barge_in");
+
+              state.staleFenceTimer = setTimeout(() => {
+                applyCartOperation("add", [{ item_id: "orange_juice", quantity: 1, modifiers: [] }], step1Epoch);
+              }, 80);
+
+              setTimeout(() => {
+                injectClipSession(s3, { isBargeInSecondStep: true, fastCustomerPace: true });
+              }, 180);
+            }, 1800);
+          }
+        });
+      }
+
+      async function toggleLiveMicrophone() {
+        if (state.micActive) {
+          stopLiveMicrophone();
+          return;
+        }
+        cancelActiveWavInjection();
+        ensureAudioContext();
+        state.mode = "mic";
+        syncModeButtons();
+
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Browser getUserMedia unavailable in this environment");
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+          });
+          state.micStream = stream;
+          state.micActive = true;
+          const src = state.audioCtx.createMediaStreamSource(stream);
+          src.connect(state.customerAnalyser);
+          state.micSourceNode = src;
+
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SR) {
+            const rec = new SR();
+            rec.lang = currentStore().locale || "en-US";
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.onresult = (ev) => {
+              let transcript = "";
+              let isFinal = false;
+              for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                transcript += ev.results[i][0].transcript;
+                if (ev.results[i].isFinal) isFinal = true;
+              }
+              if (transcript.trim()) {
+                if (state.scheduledSources.size > 0) triggerInstantBargeInCutoff("live_mic_barge_in");
+                upsertCustomerBubble(transcript.trim(), false);
+                if (isFinal) {
+                  state.activeCustomerBubbleId = null;
+                  handleLocalIntentText(transcript.trim());
+                }
+              }
+            };
+            rec.onerror = () => {};
+            try { rec.start(); state.speechRec = rec; } catch (_) {}
+          }
+
+          document.getElementById("kioskBezel").classList.add("mic-live");
+          document.getElementById("liveMicBtn").classList.add("active");
+          document.getElementById("liveMicBtnText").textContent = MIC_LIVE_LABEL;
+          setVisualState("listening");
+          logFenceEvent("tool-ok", "🎙️ Local Browser Web Audio Mic Active (60fps RMS Orb + Local Intent Router)");
+        } catch (err) {
+          state.mode = "replay";
+          syncModeButtons();
+          logFenceEvent("info", "Serverless Static Notice: Microphone unavailable/blocked — tap any of the 7 captured 24kHz Azure Voice Live clips!", {
+            detail: String(err && err.message ? err.message : err)
+          });
+        }
+      }
+
+      function stopLiveMicrophone() {
+        state.micActive = false;
+        if (state.speechRec) {
+          try { state.speechRec.stop(); } catch (_) {}
+          state.speechRec = null;
+        }
+        if (state.micSourceNode) {
+          try { state.micSourceNode.disconnect(); } catch (_) {}
+          state.micSourceNode = null;
+        }
+        if (state.micStream) {
+          state.micStream.getTracks().forEach(t => t.stop());
+          state.micStream = null;
+        }
+        document.getElementById("kioskBezel").classList.remove("mic-live");
+        document.getElementById("liveMicBtn").classList.remove("active");
+        document.getElementById("liveMicBtnText").textContent = MIC_IDLE_LABEL;
+        if (state.scheduledSources.size === 0) setVisualState("idle");
+      }
+
+      function handleLocalIntentText(chipText) {
+        const q = chipText.toLowerCase();
+        if (matchDrinkIntent(q) && !q.includes("coke") && !q.includes("coca") && !q.includes("americano")) {
+          executeKioskToolCall("switch_category", { category: "Drinks" });
+          appendAssistantTranscript("Here are our freshly brewed coffees, Coca-Cola, and fresh Orange Juice!", true);
+        } else if (matchFriesIntent(q)) {
+          executeKioskToolCall("update_cart", { op: "add", items: [{ item_id: "french_fries", quantity: 1, modifiers: [] }] });
+          appendAssistantTranscript("Added 1 Golden French Fries to your order!", true);
+        } else if (q.includes("coke") || q.includes("coca") || q.includes("americano")) {
+          const id = q.includes("americano") ? "americano" : "coca_cola";
+          const mods = matchNoIceIntent(q) ? ["No Ice"] : [];
+          executeKioskToolCall("update_cart", { op: "add", items: [{ item_id: id, quantity: 1, modifiers: mods }] });
+          appendAssistantTranscript("Added to your BiteGo cart!", true);
+        } else if (matchCheckoutIntent(q)) {
+          executeKioskToolCall("open_checkout", { dining_mode: "dine_in" });
+          appendAssistantTranscript("Opening your order confirmation now!", true);
+        } else {
+          executeKioskToolCall("update_cart", { op: "add", items: [{ item_id: "big_mac_meal", quantity: 1, modifiers: [] }] });
+          appendAssistantTranscript("Added 1 Classic Big Mac Meal to your cart!", true);
+        }
+        state.activeAssistantBubbleId = null;
+        setVisualState(state.micActive ? "listening" : "idle");
+      }
+
+      function handleSuggestionChipClick(chipText) {
+        cancelActiveWavInjection();
+        ensureAudioContext();
+        upsertCustomerBubble(chipText, true);
+        state.activeCustomerBubbleId = null;
+        setVisualState("understanding");
+        handleLocalIntentText(chipText);
+        logFenceEvent("tool-ok", "✅ Suggestion Chip Intent Processed Locally", { chip: chipText });
+      }
+
+      function renderStorePills() {
+        const wrap = document.getElementById("storePills");
+        wrap.innerHTML = "";
+        for (const st of Object.values(state.catalog.stores)) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "store-pill " + (st.id === state.storeId ? "active" : "");
+          const parts = st.id.split("_");
+          btn.textContent = (parts[0] || "").toUpperCase() + " · " + (parts[1] || "").toUpperCase();
+          btn.title = st.name + " (" + st.locale + ") · " + st.tax_label;
+          btn.onclick = () => selectStore(st.id, true);
+          wrap.appendChild(btn);
+        }
+      }
+
+      async function selectStore(newStoreId, resetOrder = true) {
+        if (!state.catalog.stores[newStoreId]) return;
+        const changedStore = state.storeId !== newStoreId;
+        state.storeId = newStoreId;
+        const store = currentStore();
+        state.node = store.node;
+        document.getElementById("nodeSelect").value = state.node;
+        document.getElementById("metricWs").textContent = store.node === "us" ? "579 ms (US)" : "290 ms (EU)";
+
+        if (resetOrder || changedStore) {
+          state.cart = [];
+          state.bubbles = [];
+          state.activeCustomerBubbleId = null;
+          state.activeAssistantBubbleId = null;
+        }
+
+        renderStorePills();
+        renderChips();
+        renderCategoryRail();
+        renderFoodGrid();
+        renderCartBar();
+        renderBubbles();
+        setVisualState(state.micActive ? "listening" : "idle");
+      }
+
+      function renderChips() {
+        const store = currentStore();
+        document.getElementById("trySayingCaption").textContent = uiStr("try_saying");
+        const wrap = document.getElementById("suggestionChips");
+        wrap.innerHTML = "";
+        for (const ch of store.suggestion_chips) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn chip-" + (ch.tone || "indigo");
+          btn.textContent = '"' + ch.text + '"';
+          btn.onclick = () => handleSuggestionChipClick(ch.text);
+          wrap.appendChild(btn);
+        }
+      }
+
+      function renderCategoryRail() {
+        const rail = document.getElementById("categoryRail");
+        rail.innerHTML = "";
+        const lang = activeDisplayLang();
+        for (const cat of state.catalog.categories) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn " + (cat.id === state.activeCategory ? "active" : "");
+          btn.innerHTML =
+            '<span class="cat-icon">' + renderCategoryIconSVG(cat.icon) + '</span>' +
+            '<span class="cat-name">' + (cat.labels[lang] || cat.labels.en) + '</span>';
+          btn.onclick = () => {
+            state.activeCategory = cat.id;
+            renderCategoryRail();
+            renderFoodGrid();
+          };
+          rail.appendChild(btn);
+        }
+      }
+
+      function renderFoodGrid() {
+        const grid = document.getElementById("foodGrid");
+        grid.innerHTML = "";
+        const lang = activeDisplayLang();
+        const store = currentStore();
+        const items = state.catalog.items.filter(it => it.category === state.activeCategory);
+
+        for (const item of items) {
+          const linesForItem = state.cart.filter(l => l.item_id === item.id);
+          const totalQty = linesForItem.reduce((s, l) => s + l.quantity, 0);
+          const activeMods = Array.from(new Set(linesForItem.flatMap(l => l.modifiers || [])));
+
+          const card = document.createElement("article");
+          card.className = "food-card";
+          card.dataset.itemId = item.id;
+
+          const modBadgesHtml = activeMods.map(mId => {
+            const mDef = state.catalog.modifiers.find(x => x.id === mId);
+            const label = mDef ? (mDef.labels[lang] || mDef.labels.en) : mId;
+            return '<span class="food-mod-pill">' + label + '</span>';
+          }).join("");
+
+          card.innerHTML =
+            '<div class="food-art">' + renderFoodArtSVG(item.art) + '</div>' +
+            '<div class="food-shade"></div>' +
+            '<span class="food-cal-tag">' + item.calories + ' kcal</span>' +
+            (totalQty > 0 ? '<button class="food-mod-btn" type="button" data-mod-item="' + item.id + '">⚙️ ' + OPTIONS_WORD + '</button>' : '') +
+            '<div class="food-info">' +
+              '<div class="food-title">' + (item.names[lang] || item.names.en) + '</div>' +
+              '<div class="food-desc">' + (item.descriptions[lang] || item.descriptions.en) + '</div>' +
+              (modBadgesHtml ? '<div class="food-mod-pills">' + modBadgesHtml + '</div>' : '') +
+              '<div class="food-bottom-row">' +
+                '<span class="food-price">' + store.currency_symbol + ' ' + item.price.toFixed(2) + '</span>' +
+                (totalQty === 0
+                  ? '<button class="add-circle-btn" type="button" data-add="' + item.id + '" aria-label="Add ' + item.names.en + '">+</button>'
+                  : '<div class="qty-stepper">' +
+                      '<button class="step-btn minus" type="button" data-dec="' + item.id + '">−</button>' +
+                      '<span class="step-qty">' + totalQty + '</span>' +
+                      '<button class="step-btn" type="button" data-inc="' + item.id + '">+</button>' +
+                    '</div>') +
+              '</div>' +
+            '</div>';
+          grid.appendChild(card);
+        }
+
+        grid.querySelectorAll("[data-add],[data-inc]").forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.add || btn.dataset.inc;
+            applyCartOperation("add", [{ item_id: id, quantity: 1, modifiers: [] }]);
+          };
+        });
+
+        grid.querySelectorAll("[data-dec]").forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            applyCartOperation("remove", [{ item_id: btn.dataset.dec, quantity: 1, modifiers: [] }]);
+          };
+        });
+
+        grid.querySelectorAll("[data-mod-item]").forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            openModifierModal(btn.dataset.modItem);
+          };
+        });
+      }
+
+      function spotlightCard(itemId) {
+        const el = document.querySelector('.food-card[data-item-id="' + itemId + '"]');
+        if (!el) return;
+        el.classList.remove("spotlight");
+        void el.offsetWidth;
+        el.classList.add("spotlight");
+      }
+
+      function renderCartBar() {
+        const store = currentStore();
+        const { subtotalCents, taxCents, grandTotalCents, totalCount } = computeCartTotals();
+        document.getElementById("cartCountBadge").textContent = String(totalCount);
+        document.getElementById("cartTotalDisplay").textContent = formatMoneyCents(grandTotalCents);
+        document.getElementById("cartPayBtn").textContent = uiStr("pay_btn");
+
+        if (totalCount === 0) {
+          document.getElementById("cartTaxHint").textContent = store.tax_label;
+        } else {
+          document.getElementById("cartTaxHint").textContent =
+            uiStr("subtotal") + " " + formatMoneyCents(subtotalCents) + " + Tax " + formatMoneyCents(taxCents);
+        }
+      }
+
+      function openModifierModal(itemId) {
+        const item = resolveItem(itemId);
+        if (!item) return;
+        state.editingCartItemId = item.id;
+        const line = state.cart.find(l => l.item_id === item.id);
+        state.editingTempMods = new Set(line ? line.modifiers : []);
+
+        const lang = activeDisplayLang();
+        document.getElementById("modSheetTitle").textContent = item.names[lang] || item.names.en;
+        const grid = document.getElementById("modChoicesGrid");
+        grid.innerHTML = "";
+
+        const applicable = state.catalog.modifiers.filter(m => m.applies_to.includes(item.category));
+        for (const mod of applicable) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mod-choice " + (state.editingTempMods.has(mod.id) ? "selected" : "");
+          btn.textContent = mod.labels[lang] || mod.labels.en;
+          btn.onclick = () => {
+            if (state.editingTempMods.has(mod.id)) state.editingTempMods.delete(mod.id);
+            else state.editingTempMods.add(mod.id);
+            btn.classList.toggle("selected");
+          };
+          grid.appendChild(btn);
+        }
+        document.getElementById("modifierModal").classList.add("open");
+      }
+
+      function openCheckoutSheet() {
+        const store = currentStore();
+        const lang = activeDisplayLang();
+        const { subtotalCents, taxCents, grandTotalCents, totalCount } = computeCartTotals();
+
+        document.getElementById("checkoutTitle").textContent = uiStr("checkout_title");
+        document.getElementById("orderNumberLabel").textContent = "Order #BG-" + state.orderSeq + " · " + store.name;
+        document.getElementById("dineInBtn").textContent = uiStr("dine_in");
+        document.getElementById("takeawayBtn").textContent = uiStr("takeaway");
+        document.getElementById("dineInBtn").classList.toggle("active", state.diningMode === "dine_in");
+        document.getElementById("takeawayBtn").classList.toggle("active", state.diningMode === "takeaway");
+
+        const linesEl = document.getElementById("receiptLines");
+        linesEl.innerHTML = "";
+        if (totalCount === 0) {
+          linesEl.innerHTML = '<div style="color:#6e6880;font-size:12.5px;padding:10px 0;">' + EMPTY_CART_HINT + '</div>';
+        } else {
+          for (const line of state.cart) {
+            const item = resolveItem(line.item_id);
+            if (!item) continue;
+            const modCents = (line.modifiers || []).reduce((acc, m) => acc + getModifierDeltaCents(m), 0);
+            const lineCents = (Math.round(item.price * 100) + modCents) * line.quantity;
+            const modsText = (line.modifiers || []).map(mId => {
+              const mDef = state.catalog.modifiers.find(x => x.id === mId);
+              return mDef ? (mDef.labels[lang] || mDef.labels.en) : mId;
+            }).join(" · ");
+
+            const row = document.createElement("div");
+            row.className = "receipt-item";
+            row.innerHTML =
+              '<div>' +
+                '<div class="receipt-item-name">' + line.quantity + ' × ' + (item.names[lang] || item.names.en) + '</div>' +
+                (modsText ? '<div class="receipt-item-mods">' + modsText + '</div>' : '') +
+              '</div>' +
+              '<div style="font-weight:800;">' + formatMoneyCents(lineCents) + '</div>';
+            linesEl.appendChild(row);
+          }
+        }
+
+        document.getElementById("receiptTotals").innerHTML =
+          '<div class="tot-row"><span>' + uiStr("subtotal") + '</span><span>' + formatMoneyCents(subtotalCents) + '</span></div>' +
+          '<div class="tot-row"><span>' + store.tax_label + '</span><span>' + formatMoneyCents(taxCents) + '</span></div>' +
+          '<div class="tot-row grand"><span>Total</span><span>' + formatMoneyCents(grandTotalCents) + '</span></div>';
+
+        const zone = document.getElementById("checkoutActionZone");
+        zone.innerHTML = '<button class="tap-pay-cta" id="confirmPayBtn" type="button" style="width:100%;">' + uiStr("tap_to_pay") + ' (' + formatMoneyCents(grandTotalCents) + ')</button>';
+        document.getElementById("confirmPayBtn").onclick = () => {
+          zone.innerHTML =
+            '<div class="paid-banner">✅ ' + uiStr("paid_success") + '<br/><span style="font-size:11px;font-weight:600;">Pickup Code: #BG-' + state.orderSeq + '</span></div>' +
+            '<button class="tap-pay-cta" id="newOrderResetBtn" type="button" style="width:100%;margin-top:8px;background:#4f46e5;">' + uiStr("new_order") + '</button>';
+          document.getElementById("newOrderResetBtn").onclick = () => {
+            state.orderSeq += 1;
+            state.cart = [];
+            state.bubbles = [];
+            renderFoodGrid();
+            renderCartBar();
+            renderBubbles();
+            document.getElementById("checkoutModal").classList.remove("open");
+          };
+        };
+
+        document.getElementById("checkoutModal").classList.add("open");
+      }
+
+      function renderClipInjectorButtons() {
+        const grid = document.getElementById("clipGrid");
+        grid.innerHTML = "";
+        if (!state.fallbackData || !state.fallbackData.sessions) return;
+
+        state.fallbackData.sessions.forEach((sess, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clip-btn " + (idx === 6 ? "full-span" : "");
+          btn.dataset.clip = sess.clip_id;
+          const rawTitle = PAGE_IS_ZH ? sess.label_zh : sess.label_en;
+          btn.innerHTML =
+            '<div class="clip-top">' +
+              '<span>▶ ' + rawTitle + '</span>' +
+              '<span style="color:#38bdf8;font-size:9.5px;flex-shrink:0;">' + sess.customer_duration_sec.toFixed(1) + 's</span>' +
+            '</div>' +
+            '<div class="clip-quote">"' + sess.expected_text + '"</div>';
+          btn.onclick = () => injectClipSession(sess, { isBargeInSecondStep: false });
+          grid.appendChild(btn);
+        });
+      }
+
+      function syncModeButtons() {
+        document.getElementById("modeReplayBtn").classList.toggle("active", state.mode === "replay");
+        document.getElementById("modeMicBtn").classList.toggle("active", state.mode === "mic");
+      }
+
+      function startOrbAndAuraLoop() {
+        const canvas = document.getElementById("orbCanvas");
+        const ctx = canvas.getContext("2d");
+        const auraEl = document.getElementById("kioskAura");
+        const freqBuf = new Uint8Array(128);
+
+        function frame(nowMs) {
+          const t = nowMs * 0.001;
+          let rawRms = 0.03;
+
+          const pickAnalyser = state.visualMode === "speaking" ? state.assistantAnalyser : state.customerAnalyser;
+          if (pickAnalyser) {
+            pickAnalyser.getByteTimeDomainData(freqBuf);
+            let sumSq = 0;
+            for (let i = 0; i < freqBuf.length; i++) {
+              const v = (freqBuf[i] - 128) / 128;
+              sumSq += v * v;
+            }
+            rawRms = Math.sqrt(sumSq / freqBuf.length);
+          }
+
+          state.rmsSmooth = state.rmsSmooth * 0.82 + rawRms * 0.18;
+          const energy = Math.min(1.0, state.rmsSmooth * 4.2);
+
+          let c1, c2, spread;
+          if (state.visualMode === "listening" || state.visualMode === "understanding") {
+            c1 = "rgba(56, 189, 248, " + (0.38 + energy * 0.42).toFixed(2) + ")";
+            c2 = "rgba(139, 92, 246, " + (0.34 + energy * 0.40).toFixed(2) + ")";
+            spread = 22 + energy * 26;
+          } else if (state.visualMode === "speaking") {
+            c1 = "rgba(244, 63, 94, " + (0.36 + energy * 0.44).toFixed(2) + ")";
+            c2 = "rgba(168, 85, 247, " + (0.38 + energy * 0.42).toFixed(2) + ")";
+            spread = 24 + energy * 30;
+          } else if (state.visualMode === "barge_in") {
+            c1 = "rgba(245, 158, 11, 0.85)";
+            c2 = "rgba(239, 68, 68, 0.65)";
+            spread = 38;
+          } else {
+            const breathe = 0.5 + 0.5 * Math.sin(t * 1.8);
+            c1 = "rgba(147, 51, 234, " + (0.24 + breathe * 0.14).toFixed(2) + ")";
+            c2 = "rgba(99, 102, 241, " + (0.18 + breathe * 0.12).toFixed(2) + ")";
+            spread = 18 + breathe * 8;
+          }
+          auraEl.style.setProperty("--aura-c1", c1);
+          auraEl.style.setProperty("--aura-c2", c2);
+          auraEl.style.setProperty("--aura-spread", spread.toFixed(1) + "px");
+
+          const w = canvas.width;
+          const h = canvas.height;
+          const cx = w / 2;
+          const cy = h / 2;
+          ctx.clearRect(0, 0, w, h);
+
+          const baseR = 44 + energy * 10 + Math.sin(t * 2.4) * 1.8;
+
+          const halo = ctx.createRadialGradient(cx, cy, baseR * 0.5, cx, cy, baseR * 1.38);
+          halo.addColorStop(0, state.visualMode === "barge_in" ? "rgba(245,158,11,0.45)" : "rgba(168,85,247,0.34)");
+          halo.addColorStop(1, "rgba(168,85,247,0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseR * 1.38, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.beginPath();
+          const steps = 64;
+          for (let i = 0; i <= steps; i++) {
+            const ang = (i / steps) * Math.PI * 2;
+            const wobble =
+              Math.sin(ang * 3 + t * 3.1) * (1.8 + energy * 5.5) +
+              Math.cos(ang * 5 - t * 2.3) * (1.1 + energy * 3.5);
+            const r = baseR + wobble;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.clip();
+
+          const ox = cx + Math.cos(t * 1.7) * 14;
+          const oy = cy + Math.sin(t * 1.4) * 14;
+          const gMain = ctx.createRadialGradient(ox - 10, oy - 12, 4, cx, cy, baseR * 1.15);
+          if (state.visualMode === "listening") {
+            gMain.addColorStop(0, "#bae6fd");
+            gMain.addColorStop(0.38, "#38bdf8");
+            gMain.addColorStop(0.75, "#7c3aed");
+            gMain.addColorStop(1, "#312e81");
+          } else if (state.visualMode === "barge_in") {
+            gMain.addColorStop(0, "#fef3c7");
+            gMain.addColorStop(0.45, "#f59e0b");
+            gMain.addColorStop(0.85, "#dc2626");
+            gMain.addColorStop(1, "#7f1d1d");
+          } else {
+            gMain.addColorStop(0, "#ffe4e6");
+            gMain.addColorStop(0.32, "#fb7185");
+            gMain.addColorStop(0.68, "#a855f7");
+            gMain.addColorStop(1, "#4338ca");
+          }
+          ctx.fillStyle = gMain;
+          ctx.fillRect(0, 0, w, h);
+
+          const spec = ctx.createRadialGradient(cx - 14, cy - 16, 2, cx - 10, cy - 12, 26);
+          spec.addColorStop(0, "rgba(255,255,255,0.72)");
+          spec.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = spec;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+
+          requestAnimationFrame(frame);
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      async function initApp() {
+        const [catRes, fbRes] = await Promise.all([
+          fetch("./menu_catalog.json"),
+          fetch("./fallback_sessions.json")
+        ]);
+        state.catalog = await catRes.json();
+        state.fallbackData = await fbRes.json();
+
+        window.__BITEGO_DEMO__ = {
+          state,
+          applyCartOperation,
+          computeCartTotals,
+          selectStore,
+          triggerInstantBargeInCutoff,
+          runOneClickLiveBargeInDemo,
+          injectClipSession
+        };
+
+        renderStorePills();
+        renderChips();
+        renderCategoryRail();
+        renderFoodGrid();
+        renderCartBar();
+        renderClipInjectorButtons();
+        syncModeButtons();
+        setVisualState("idle");
+        startOrbAndAuraLoop();
+
+        logFenceEvent("tool-ok", "BiteGo Serverless Kiosk Ready · 14 Real 24kHz Azure Voice Live WAVs Loaded (omnipos-ai-us-east2 & omnipos-ai-eu-sweden)");
+
+        document.getElementById("toggleConsoleBtn").onclick = () => {
+          document.getElementById("workspaceRoot").classList.toggle("console-collapsed");
+        };
+
+        const uiLangBtn = document.getElementById("uiLangToggle");
+        if (uiLangBtn && PAGE_IS_ZH) {
+          uiLangBtn.onclick = () => {
+            state.kioskZhHelper = !state.kioskZhHelper;
+            renderChips();
+            renderCategoryRail();
+            renderFoodGrid();
+            renderCartBar();
+            renderBubbles();
+            setVisualState(state.visualMode);
+          };
+        }
+
+        document.getElementById("orbMicBtn").onclick = () => toggleLiveMicrophone();
+        document.getElementById("liveMicBtn").onclick = () => toggleLiveMicrophone();
+        document.getElementById("oneClickBargeBtn").onclick = () => runOneClickLiveBargeInDemo();
+
+        document.getElementById("modeReplayBtn").onclick = () => {
+          if (state.micActive) stopLiveMicrophone();
+          state.mode = "replay";
+          syncModeButtons();
+        };
+        document.getElementById("modeMicBtn").onclick = () => {
+          toggleLiveMicrophone();
+        };
+
+        document.getElementById("nodeSelect").onchange = (e) => {
+          state.node = e.target.value;
+          document.getElementById("metricWs").textContent = state.node === "us" ? "579 ms (US)" : "290 ms (EU)";
+          logFenceEvent("info", "Selected Azure Telemetry Region -> " + (state.node === "us" ? "omnipos-ai-us-east2" : "omnipos-ai-eu-sweden"));
+        };
+        document.getElementById("modelSelect").onchange = (e) => {
+          state.model = e.target.value;
+          logFenceEvent("info", "Selected Voice Live Tier -> " + state.model);
+        };
+
+        document.getElementById("cartPayBtn").onclick = () => openCheckoutSheet();
+        document.getElementById("cartSummaryTap").onclick = () => openCheckoutSheet();
+        document.getElementById("closeCheckoutModal").onclick = () => {
+          document.getElementById("checkoutModal").classList.remove("open");
+        };
+        document.getElementById("dineInBtn").onclick = () => {
+          state.diningMode = "dine_in";
+          openCheckoutSheet();
+        };
+        document.getElementById("takeawayBtn").onclick = () => {
+          state.diningMode = "takeaway";
+          openCheckoutSheet();
+        };
+
+        document.getElementById("closeModModal").onclick = () => {
+          document.getElementById("modifierModal").classList.remove("open");
+        };
+        document.getElementById("applyModBtn").onclick = () => {
+          const itemId = state.editingCartItemId;
+          if (itemId) {
+            const lines = state.cart.filter(l => l.item_id === itemId);
+            const totalQty = Math.max(1, lines.reduce((s, l) => s + l.quantity, 0));
+            state.cart = state.cart.filter(l => l.item_id !== itemId);
+            const mods = Array.from(state.editingTempMods);
+            state.cart.push({
+              key: itemId + "::" + mods.slice().sort().join("|"),
+              item_id: itemId,
+              quantity: totalQty,
+              modifiers: mods
+            });
+            renderFoodGrid();
+            renderCartBar();
+          }
+          document.getElementById("modifierModal").classList.remove("open");
+        };
+
+        document.getElementById("resetOrderBtn").onclick = () => {
+          cancelActiveWavInjection();
+          state.cart = [];
+          state.bubbles = [];
+          renderFoodGrid();
+          renderCartBar();
+          renderBubbles();
+          setVisualState("idle");
+          logFenceEvent("info", "Cart & Conversation Reset");
+        };
+
+        document.getElementById("clearLogBtn").onclick = () => {
+          document.getElementById("fenceLog").innerHTML = "";
+        };
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>

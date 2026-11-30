@@ -85,7 +85,11 @@ const diamondPages = [
   {path:'workshops/diamond-demos/smart-retail-pos/index.en.html',role:'article',title:'OmniPOS Global Smart Retail × Azure AI Speech & Foundry · US & EU Store Terminal AI Architecture Portal',tracks:['data-infra','voice','commerce'],language:{declared:'en'},supplemental:true},
   {path:'workshops/diamond-demos/smart-retail-pos/index.html',role:'article',title:'寰宇智店 (OmniPOS) × Azure AI Speech & Foundry · 美欧跨国智慧门店终端 AI 交互式方案门户',tracks:['data-infra','voice','commerce'],language:{declared:'zh-CN'},supplemental:true},
   {path:'workshops/diamond-demos/smart-retail-pos/live-demo.en.html',role:'demo',title:'OmniPOS Global Smart Retail · 3-Act Serverless Live Demo Workbench (STS + Store FinOps + Web IQ)',tracks:['data-infra','voice','commerce'],language:{declared:'en'},supplemental:true},
-  {path:'workshops/diamond-demos/smart-retail-pos/live-demo.html',role:'demo',title:'寰宇智店 (OmniPOS) · 三幕无服务器智慧门店 AI 实测演示工作台 (STS + 门店 FinOps + Web IQ)',tracks:['data-infra','voice','commerce'],language:{declared:'zh-CN'},supplemental:true}
+  {path:'workshops/diamond-demos/smart-retail-pos/live-demo.html',role:'demo',title:'寰宇智店 (OmniPOS) · 三幕无服务器智慧门店 AI 实测演示工作台 (STS + 门店 FinOps + Web IQ)',tracks:['data-infra','voice','commerce'],language:{declared:'zh-CN'},supplemental:true},
+  {path:'workshops/diamond-demos/voice-ordering-kiosk/index.en.html',role:'demo',title:'BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk · Azure Voice Live PoC',tracks:['voice','commerce','data-infra'],language:{declared:'en'},supplemental:true},
+  {path:'workshops/diamond-demos/voice-ordering-kiosk/index.html',role:'demo',title:'BiteGo 海外快餐多语种全双工 AI 语音点餐机 · Azure Voice Live 架构验证台',tracks:['voice','commerce','data-infra'],language:{declared:'zh-CN'},supplemental:true},
+  {path:'workshops/diamond-demos/webiq-store-advisor/index.en.html',role:'demo',title:'OmniPOS x Microsoft Web IQ · Store Surroundings & Operations Advisor (5-Signal Catchment Radar & POS Elasticity)',tracks:['commerce','data-infra'],language:{declared:'en'},supplemental:true},
+  {path:'workshops/diamond-demos/webiq-store-advisor/index.html',role:'demo',title:'OmniPOS × Microsoft Web IQ · 海外智慧门店周边感知与智能经营参谋 (五维商圈雷达与 POS 归因)',tracks:['commerce','data-infra'],language:{declared:'zh-CN'},supplemental:true}
 ];
 const infraPages = [
   {path:'workshops/azure-agent-infra/benchmark-cards.en.html',role:'report',title:'Azure Agent Sandbox & Six-Runtime Hosting 7-Card Benchmark Report (EN)',tracks:['infra'],language:{declared:'en'},supplemental:true}
