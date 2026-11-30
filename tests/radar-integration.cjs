@@ -11108,6 +11108,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r940File),'utf8');
       assert.ok(txt.includes('5,600.00')&&txt.includes('4,520.00')&&txt.includes('10,120.00')&&txt.includes('92.00')&&txt.includes('238.00')&&txt.includes('330.00')&&txt.includes('9,790.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r940File+': contains exact 11-30 R15 R940 mydb+caldrinsearch+agntxhunter+blueprint closed-form parameters');
     }
+    // 2026-11-30 Night Round 16 (R941: langchain-samples/Persistent-Agent + machinepulse-ai/karpo-browser + CybeDefend/cybedefend + replit/amuse) verification
+    const r941PathA=5450.00+44.2*100.00;
+    assert.equal(r941PathA.toFixed(2),'9870.00','11-30 R16 R941 Path A total');
+    const r941PathC=88.00+2.32*100.00;
+    assert.equal(r941PathC.toFixed(2),'320.00','11-30 R16 R941 Path C total');
+    assert.equal((r941PathA-r941PathC).toFixed(2),'9550.00','11-30 R16 R941 savings vs Path A');
+    assert.equal(((r941PathA-r941PathC)/r941PathA*100).toFixed(2),'96.76','11-30 R16 R941 pct savings vs Path A');
+    for(const r941File of ['workshops/github-trending-radar/docs/persistentagent-karpobrowser-cybedefend-replitamuse-selection-faq.md','workshops/github-trending-radar/docs/persistentagent-karpobrowser-cybedefend-replitamuse-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r16-r941-persistentagent-karpobrowser-cybedefend-replitamuse.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r941File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,420.00')&&txt.includes('9,870.00')&&txt.includes('88.00')&&txt.includes('232.00')&&txt.includes('320.00')&&txt.includes('9,550.00')&&txt.includes('96.76%')&&txt.includes('not_measured'),r941File+': contains exact 11-30 R16 R941 persistentagent+karpobrowser+cybedefend+replitamuse closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
