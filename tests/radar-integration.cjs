@@ -11053,6 +11053,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r935File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,650.00')&&txt.includes('10,150.00')&&txt.includes('95.00')&&txt.includes('240.00')&&txt.includes('335.00')&&txt.includes('9,815.00')&&txt.includes('96.70%')&&txt.includes('not_measured'),r935File+': contains exact 11-30 R10 R935 agentsim+artexcc+apexcluster+captae closed-form parameters');
     }
+    // 2026-11-30 Night Round 11 (R936: nexu-io/opengame + xikhar/papercraft + danielwh2/sprite-stacking + blotato/contentskills) verification
+    const r936PathA=5300.00+42.5*100.00;
+    assert.equal(r936PathA.toFixed(2),'9550.00','11-30 R11 R936 Path A total');
+    const r936PathC=90.00+2.35*100.00;
+    assert.equal(r936PathC.toFixed(2),'325.00','11-30 R11 R936 Path C total');
+    assert.equal((r936PathA-r936PathC).toFixed(2),'9225.00','11-30 R11 R936 savings vs Path A');
+    assert.equal(((r936PathA-r936PathC)/r936PathA*100).toFixed(2),'96.60','11-30 R11 R936 pct savings vs Path A');
+    for(const r936File of ['workshops/github-trending-radar/docs/opengame-papercraft-spritestacking-contentskills-selection-faq.md','workshops/github-trending-radar/docs/opengame-papercraft-spritestacking-contentskills-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r11-r936-opengame-papercraft-spritestacking-contentskills.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r936File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,250.00')&&txt.includes('9,550.00')&&txt.includes('90.00')&&txt.includes('235.00')&&txt.includes('325.00')&&txt.includes('9,225.00')&&txt.includes('96.60%')&&txt.includes('not_measured'),r936File+': contains exact 11-30 R11 R936 opengame+papercraft+spritestacking+contentskills closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
