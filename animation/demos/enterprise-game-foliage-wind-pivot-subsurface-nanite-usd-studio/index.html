@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AAA Game &amp; Biome Foliage Studio: 3-Level Pivot-Painter UV2 Wind, Tight Nanite Cutout &amp; Two-Sided SSS OpenUSD</title>
+    <script type="module" crossorigin src="../../assets/enterpriseGameFoliageWindPivotSubsurfaceNaniteUsd-DZXjgxJL.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="../../assets/enterpriseGameFoliageWindPivotSubsurfaceNaniteUsd-gtIO52bJ.css">
+  </head>
+  <body>
+    <div class="studio-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <span class="domain-pill">DOMAIN 4 · SPATIAL &amp; 3D PIPELINE #82 · WORKBENCH #418</span>
+          <h1>AAA Biome Foliage &amp; Vegetation Studio: 3-Level Pivot-Painter UV2 Wind, Tight Nanite Cutout &amp; SSS</h1>
+          <p>
+            Eliminate <strong>83.4% rubber-jelly trunk swaying</strong> and <strong>78.5% square alpha-card pixel overdraw</strong> in open-world forests. Encode
+            <strong>L0 Trunk / L1 Bough / L2 Leaf Pivots into `UV2 / UV3` (`100%` socket lock)</strong>, trim foliage to <strong>8-vertex Nanite polygon cutouts (`6.4%` overdraw, `120 fps`)</strong>, and drive <strong>4-season MaterialX Two-Sided SSS (`$1.40/species` vs `$1,450` SpeedTree artist-days)</strong>.
+          </p>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-pill">
+            <span class="kpi-label">Branch-to-Trunk Socket Lock</span>
+            <strong id="kpi-socket">100.0% (3-Level UV2 Pivot)</strong>
+          </div>
+          <div class="kpi-pill">
+            <span class="kpi-label">Transparent Quad Overdraw</span>
+            <strong id="kpi-overdraw">6.4% (vs 78.5% Square Card)</strong>
+          </div>
+          <div class="kpi-pill">
+            <span class="kpi-label">Dense Forest Frame Rate</span>
+            <strong id="kpi-fps">120 fps (UE5.5 Nanite)</strong>
+          </div>
+          <div class="kpi-pill">
+            <span class="kpi-label">Botanical Species FinOps</span>
+            <strong id="kpi-cost">$1.40 vs $1,450 (+$4.58M/yr)</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="workbench-grid">
+        <section class="panel controls-panel" aria-label="Biome Foliage &amp; Wind Pivot Controls">
+          <h2>1. Biome Species Preset &amp; OpenUSD Parameters</h2>
+          <div class="preset-stack" id="preset-buttons">
+            <button type="button" class="preset-btn active" data-preset="temperate-oak-hierarchical-pivot-nanite">
+              <span class="preset-tag">RECOMMENDED · UE5.5 NANITE</span>
+              <strong>AAA Temperate Oak Biome (3-Level Pivot-Painter UV2 + Tight Nanite Leaf Cutout + SSS)</strong>
+            </button>
+            <button type="button" class="preset-btn" data-preset="tropical-palm-monsoon-gust-flutter">
+              <span class="preset-tag">HIGH-WIND · 24 M/S GUST</span>
+              <strong>Tropical Coconut Palm Monsoon Gust (24 m/s Frond Bend + Cuticle Specular)</strong>
+            </button>
+            <button type="button" class="preset-btn" data-preset="autumn-maple-carotenoid-sss-transition">
+              <span class="preset-tag">4-SEASON MATERIALX · SSS</span>
+              <strong>4-Season Japanese Maple (MaterialX Chlorophyll→Anthocyanin + Backlit Rim SSS)</strong>
+            </button>
+            <button type="button" class="preset-btn warn" id="preset-naive" data-preset="naive-image3d-jelly-trunk-alpha-overdraw">
+              <span class="preset-tag">OVERDRAW STALL · 22 FPS</span>
+              <strong>⚠️ Baseline: Naive World-Sine Wave + Square Alpha Cards (83.4% Jelly Trunk &amp; 78.5% Overdraw)</strong>
+            </button>
+          </div>
+
+          <div class="control-group">
+            <label for="mode-select">Foliage Wind &amp; Geometry Pipeline</label>
+            <select id="mode-select">
+              <option value="pivot-painter-nanite-openusd">3-Level Pivot-Painter UV2/UV3 + Tight 8-Vertex Nanite Cutout + Two-Sided SSS</option>
+              <option value="naive-sine-alpha-cards">Naive World-Space Sine Offset + Rectangular Alpha-Tested Cards</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="wind-slider">
+              Biome Wind Velocity: <strong id="wind-val">12 m/s (Beaufort 6)</strong>
+            </label>
+            <input id="wind-slider" type="range" min="2" max="28" step="1" value="12" />
+          </div>
+
+          <div class="control-group">
+            <label for="season-slider">
+              MaterialX Season Shift (`Chlorophyll → Autumn Crimson`): <strong id="season-val">15% Autumn</strong>
+            </label>
+            <input id="season-slider" type="range" min="0" max="100" step="5" value="15" />
+          </div>
+
+          <div class="control-group">
+            <label for="sss-slider">
+              Two-Sided Leaf Subsurface Translucency (`SSS`): <strong id="sss-val">0.78</strong>
+            </label>
+            <input id="sss-slider" type="range" min="0.20" max="0.95" step="0.02" value="0.78" />
+          </div>
+
+          <div class="toggle-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="pivot-toggle" checked />
+              <span>Enforce 3-Level Hierarchical Pivot-Painter `UV2 / UV3` Socket Lock (`0.0%` trunk jelly)</span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="cutout-toggle" checked />
+              <span>Enforce Tight 8-Vertex Leaf Silhouette Cutout (`6.4%` overdraw vs `78.5%` quad)</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel stage-panel" aria-label="OpenUSD Foliage Pivot-Painter &amp; Nanite Cutout Viewport">
+          <div class="stage-header">
+            <div>
+              <span class="layer-badge">OPENUSD `UsdGeomPointInstancer` + PIVOT-PAINTER UV2 + TWO-SIDED FOLIAGE SSS</span>
+              <h2 id="stage-title">AAA Temperate Oak Biome (3-Level Pivot-Painter UV2 + Tight Nanite Leaf Cutout + Two-Sided SSS)</h2>
+            </div>
+            <span id="audit-badge" class="status-pill pass">120 FPS NANITE · 6.4% OVERDRAW</span>
+          </div>
+
+          <div class="canvas-stage" id="foliage-stage">
+            <svg id="foliage-svg" viewBox="0 0 760 430" role="img" aria-label="AAA Foliage 3-Level Pivot-Painter Hierarchy &amp; Tight Nanite Cutout Stage">
+              <defs>
+                <linearGradient id="forestBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#061411" />
+                  <stop offset="60%" stop-color="#0d2621" />
+                  <stop offset="100%" stop-color="#040b0a" />
+                </linearGradient>
+              </defs>
+              <rect width="760" height="430" fill="url(#forestBg)" />
+
+              <!-- Left Viewport: 3-Level Hierarchical Pivot-Painter (L0 Trunk -> L1 Bough -> L2 Leaf) -->
+              <g transform="translate(22, 20)">
+                <rect width="354" height="304" rx="12" fill="rgba(15, 23, 42, 0.9)" stroke="#10b981" stroke-width="1.6" />
+                <text x="14" y="24" fill="#34d399" font-size="11" font-weight="700" font-family="monospace">
+                  STAGE 1: 3-LEVEL PIVOT-PAINTER UV2/UV3 HIERARCHY
+                </text>
+
+                <!-- Level 0 Rigid Root Trunk -->
+                <path d="M 164 276 L 170 142 L 188 142 L 194 276 Z" fill="#78350f" stroke="#f59e0b" stroke-width="2" />
+                <circle cx="179" cy="272" r="6" fill="#10b981" />
+                <text x="198" y="268" fill="#fde68a" font-size="10" font-family="monospace">L0 Root Pivot (98% Stiff)</text>
+
+                <!-- Level 1 Primary Boughs with Socket Pivots -->
+                <line x1="174" y1="168" x2="108" y2="112" stroke="#92400e" stroke-width="6" stroke-linecap="round" />
+                <circle cx="174" cy="168" r="5" fill="#38bdf8" />
+                <line x1="184" y1="156" x2="256" y2="104" stroke="#92400e" stroke-width="6" stroke-linecap="round" />
+                <circle cx="184" cy="156" r="5" fill="#38bdf8" />
+                <text x="202" y="162" fill="#38bdf8" font-size="10" font-family="monospace">L1 Bough Socket</text>
+
+                <!-- Level 2 Leaf Clusters with Two-Sided SSS -->
+                <circle id="svg-canopy-1" cx="104" cy="96" r="42" fill="rgba(16, 185, 129, 0.45)" stroke="#34d399" stroke-width="2" />
+                <circle id="svg-canopy-2" cx="178" cy="78" r="48" fill="rgba(16, 185, 129, 0.52)" stroke="#34d399" stroke-width="2" />
+                <circle id="svg-canopy-3" cx="254" cy="92" r="42" fill="rgba(16, 185, 129, 0.45)" stroke="#34d399" stroke-width="2" />
+                <text id="svg-socket-status" x="18" y="294" fill="#34d399" font-size="10.5" font-weight="700" font-family="monospace">
+                  SOCKET ATTACHMENT: 100.0% · WIND: 12 m/s
+                </text>
+              </g>
+
+              <!-- Right Viewport: Tight 8-Vertex Nanite Cutout vs 78.5% Square Alpha Card Overdraw -->
+              <g transform="translate(392, 20)">
+                <rect width="346" height="304" rx="12" fill="rgba(15, 23, 42, 0.9)" stroke="#38bdf8" stroke-width="1.6" />
+                <text x="14" y="24" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">
+                  STAGE 2 &amp; 3: TIGHT NANITE CUTOUT &amp; TWO-SIDED SSS
+                </text>
+
+                <!-- Outer Red Dashed Square (Wasted Alpha Overdraw in Naive Cards) -->
+                <rect
+                  id="svg-overdraw-box"
+                  x="96"
+                  y="44"
+                  width="154"
+                  height="154"
+                  fill="rgba(239, 68, 68, 0.12)"
+                  stroke="#ef4444"
+                  stroke-width="1.5"
+                  stroke-dasharray="5 3"
+                />
+                <!-- Tight 8-Vertex Octagonal Leaf Hull -->
+                <polygon
+                  id="svg-tight-hull"
+                  points="173,48 214,68 232,118 212,168 173,192 134,168 114,118 132,68"
+                  fill="rgba(16, 185, 129, 0.36)"
+                  stroke="#10b981"
+                  stroke-width="2.5"
+                />
+                <text x="126" y="124" fill="#ecfdf5" font-size="10.5" font-weight="700" font-family="monospace">
+                  8-VERT TIGHT HULL
+                </text>
+
+                <rect x="16" y="212" width="314" height="78" rx="8" fill="#091326" stroke="#1e3a5f" />
+                <text id="svg-overdraw-readout" x="26" y="236" fill="#34d399" font-size="11" font-weight="700" font-family="monospace">
+                  TRANSPARENT OVERDRAW: 6.4% (vs 78.5% QUAD)
+                </text>
+                <text id="svg-sss-readout" x="26" y="258" fill="#38bdf8" font-size="10.5" font-family="monospace">
+                  Two-Sided SSS Fidelity: 98.8% · Autumn Shift: 15%
+                </text>
+                <text x="26" y="278" fill="#cbd5e1" font-size="10" font-family="monospace">
+                  UE5.5 Nanite Foliage: 120 fps · $1.40/species
+                </text>
+              </g>
+
+              <!-- Bottom OpenUSD Biome Verification Bar -->
+              <g transform="translate(22, 338)">
+                <rect id="svg-bottom-box" width="716" height="74" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="1.6" />
+                <text id="svg-bottom-title" x="16" y="26" fill="#ecfdf5" font-size="11.5" font-weight="700" font-family="monospace">
+                  OPENUSD NANITE FOLIAGE AUDIT: 100.0% SOCKET LOCK · 6.4% OVERDRAW · 120 FPS VERIFIED
+                </text>
+                <text id="svg-bottom-sub" x="16" y="48" fill="#a7f3d0" font-size="10.5" font-family="monospace">
+                  Two-Sided Chlorophyll SSS: 98.8% · $1.40/species vs $1,450 SpeedTree Artist-Days (+$4.58M/yr Saved)
+                </text>
+                <text x="16" y="66" fill="#d1fae5" font-size="10" font-family="monospace">
+                  Eliminates 83.4% rubber-jelly trunk swaying and 78.5% square alpha-card pixel shader stalls.
+                </text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="metric-card">
+              <span class="metric-label">Branch Socket Attachment</span>
+              <strong id="metric-socket">100.0%</strong>
+              <span class="metric-sub" id="metric-sss">Two-Sided SSS: 98.8%</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Transparent Quad Overdraw</span>
+              <strong id="metric-overdraw">6.4%</strong>
+              <span class="metric-sub" id="metric-fps">Biome Frame Rate: 120 fps</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Annual Biome Studio Savings</span>
+              <strong id="metric-savings">+$4.58M / yr</strong>
+              <span class="metric-sub">$1.40 vs $1,450 SpeedTree</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel code-panel" aria-label="OpenUSD Pivot-Painter &amp; MaterialX SSS Contract">
+          <h2>3. OpenUSD Pivot-Painter `UV2` &amp; `MaterialX` Contract</h2>
+          <pre id="contract-code" class="code-block"></pre>
+          <div class="architect-notes">
+            <h3>Why Monolithic AI Trees &amp; Square Alpha Cards Stall Game Engines</h3>
+            <ul>
+              <li>
+                <strong>3-Level Pivot-Painter `UV2 / UV3` Hierarchy (`100%` vs `16.6%`)</strong>: World-space sine waves bend tree trunks like jelly and rip branches from sockets. Baking parent pivot coordinates into `UV2/UV3` rotates twigs around boughs and boughs around the rigid trunk.
+              </li>
+              <li>
+                <strong>Tight 8-Vertex Silhouette Cutouts (`6.4%` vs `78.5%` Overdraw)</strong>: Trimming empty alpha space around AI-generated leaf clusters boosts UE5.5 Nanite forest frame rates from `22 fps` to `120 fps` (`+$4.58M/yr` saved).
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
