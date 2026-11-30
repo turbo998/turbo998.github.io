@@ -11141,6 +11141,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r943File),'utf8');
       assert.ok(txt.includes('5,080.00')&&txt.includes('4,140.00')&&txt.includes('9,220.00')&&txt.includes('81.00')&&txt.includes('217.00')&&txt.includes('298.00')&&txt.includes('8,922.00')&&txt.includes('96.77%')&&txt.includes('not_measured'),r943File+': contains exact 11-30 R18 R943 oilslide+lumreels+ytbeditkit+orchard closed-form parameters');
     }
+    // 2026-11-30 Night Round 19 (R944: es-ine/mcp + heep-ai/restaurant-ai-skills + AyushRajSinghParihar/weaponized-curiosity + qianyiai/KuroCat) verification
+    const r944PathA=4920.00+40.3*100.00;
+    assert.equal(r944PathA.toFixed(2),'8950.00','11-30 R19 R944 Path A total');
+    const r944PathC=77.00+2.15*100.00;
+    assert.equal(r944PathC.toFixed(2),'292.00','11-30 R19 R944 Path C total');
+    assert.equal((r944PathA-r944PathC).toFixed(2),'8658.00','11-30 R19 R944 savings vs Path A');
+    assert.equal(((r944PathA-r944PathC)/r944PathA*100).toFixed(2),'96.74','11-30 R19 R944 pct savings vs Path A');
+    for(const r944File of ['workshops/github-trending-radar/docs/esinemcp-restaurantskills-weaponizedcuriosity-kurocat-selection-faq.md','workshops/github-trending-radar/docs/esinemcp-restaurantskills-weaponizedcuriosity-kurocat-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r19-r944-esinemcp-restaurantskills-weaponizedcuriosity-kurocat.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r944File),'utf8');
+      assert.ok(txt.includes('4,920.00')&&txt.includes('4,030.00')&&txt.includes('8,950.00')&&txt.includes('77.00')&&txt.includes('215.00')&&txt.includes('292.00')&&txt.includes('8,658.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r944File+': contains exact 11-30 R19 R944 esinemcp+restaurantskills+weaponizedcuriosity+kurocat closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
