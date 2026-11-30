@@ -11119,6 +11119,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r941File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,420.00')&&txt.includes('9,870.00')&&txt.includes('88.00')&&txt.includes('232.00')&&txt.includes('320.00')&&txt.includes('9,550.00')&&txt.includes('96.76%')&&txt.includes('not_measured'),r941File+': contains exact 11-30 R16 R941 persistentagent+karpobrowser+cybedefend+replitamuse closed-form parameters');
     }
+    // 2026-11-30 Night Round 17 (R942: KaelLee335/enterprise-support-agent-v2 + plannotator/talkto + imuratalpay/ui-diff + yiyihuohuo/WMPFWorkbench-go) verification
+    const r942PathA=5180.00+41.7*100.00;
+    assert.equal(r942PathA.toFixed(2),'9350.00','11-30 R17 R942 Path A total');
+    const r942PathC=82.00+2.23*100.00;
+    assert.equal(r942PathC.toFixed(2),'305.00','11-30 R17 R942 Path C total');
+    assert.equal((r942PathA-r942PathC).toFixed(2),'9045.00','11-30 R17 R942 savings vs Path A');
+    assert.equal(((r942PathA-r942PathC)/r942PathA*100).toFixed(2),'96.74','11-30 R17 R942 pct savings vs Path A');
+    for(const r942File of ['workshops/github-trending-radar/docs/supportagentv2-talkto-uidiff-wmpfworkbench-selection-faq.md','workshops/github-trending-radar/docs/supportagentv2-talkto-uidiff-wmpfworkbench-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r17-r942-supportagentv2-talkto-uidiff-wmpfworkbench.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r942File),'utf8');
+      assert.ok(txt.includes('5,180.00')&&txt.includes('4,170.00')&&txt.includes('9,350.00')&&txt.includes('82.00')&&txt.includes('223.00')&&txt.includes('305.00')&&txt.includes('9,045.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r942File+': contains exact 11-30 R17 R942 supportagentv2+talkto+uidiff+wmpfworkbench closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
