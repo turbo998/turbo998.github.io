@@ -10987,6 +10987,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r929File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,600.00')&&txt.includes('9,800.00')&&txt.includes('75.00')&&txt.includes('245.00')&&txt.includes('320.00')&&txt.includes('9,480.00')&&txt.includes('96.73%')&&txt.includes('not_measured'),r929File+': contains exact 11-30 R4 R929 agyfast+100xengineer+stitchskills+autoclip closed-form parameters');
     }
+    // 2026-11-30 Night Round 5 (R930: toeverything/AFFiNE + JimLiu/open-artifact + w01fb0ss/PiBot + sybil-solutions/skill-distill) verification
+    const r930PathA=4800.00+42.0*100.00;
+    assert.equal(r930PathA.toFixed(2),'9000.00','11-30 R5 R930 Path A total');
+    const r930PathC=85.00+2.15*100.00;
+    assert.equal(r930PathC.toFixed(2),'300.00','11-30 R5 R930 Path C total');
+    assert.equal((r930PathA-r930PathC).toFixed(2),'8700.00','11-30 R5 R930 savings vs Path A');
+    assert.equal(((r930PathA-r930PathC)/r930PathA*100).toFixed(2),'96.67','11-30 R5 R930 pct savings vs Path A');
+    for(const r930File of ['workshops/github-trending-radar/docs/affine-openartifact-pibot-skilldistill-selection-faq.md','workshops/github-trending-radar/docs/affine-openartifact-pibot-skilldistill-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r5-r930-affine-openartifact-pibot-skilldistill.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r930File),'utf8');
+      assert.ok(txt.includes('4,800.00')&&txt.includes('4,200.00')&&txt.includes('9,000.00')&&txt.includes('85.00')&&txt.includes('215.00')&&txt.includes('300.00')&&txt.includes('8,700.00')&&txt.includes('96.67%')&&txt.includes('not_measured'),r930File+': contains exact 11-30 R5 R930 affine+openartifact+pibot+skilldistill closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
