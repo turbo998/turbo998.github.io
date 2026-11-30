@@ -10998,6 +10998,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r930File),'utf8');
       assert.ok(txt.includes('4,800.00')&&txt.includes('4,200.00')&&txt.includes('9,000.00')&&txt.includes('85.00')&&txt.includes('215.00')&&txt.includes('300.00')&&txt.includes('8,700.00')&&txt.includes('96.67%')&&txt.includes('not_measured'),r930File+': contains exact 11-30 R5 R930 affine+openartifact+pibot+skilldistill closed-form parameters');
     }
+    // 2026-11-30 Night Round 6 (R931: erkamyaman/safe-anything + ThreatDefence/agentic-attack-detections + Root0ne/gguf-radar + EL4CTEO/shrink-anything) verification
+    const r931PathA=5400.00+45.0*100.00;
+    assert.equal(r931PathA.toFixed(2),'9900.00','11-30 R6 R931 Path A total');
+    const r931PathC=70.00+2.3*100.00;
+    assert.equal(r931PathC.toFixed(2),'300.00','11-30 R6 R931 Path C total');
+    assert.equal((r931PathA-r931PathC).toFixed(2),'9600.00','11-30 R6 R931 savings vs Path A');
+    assert.equal(((r931PathA-r931PathC)/r931PathA*100).toFixed(2),'96.97','11-30 R6 R931 pct savings vs Path A');
+    for(const r931File of ['workshops/github-trending-radar/docs/safeanything-agenticdetections-ggufradar-shrinkanything-selection-faq.md','workshops/github-trending-radar/docs/safeanything-agenticdetections-ggufradar-shrinkanything-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r6-r931-safeanything-agenticdetections-ggufradar-shrinkanything.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r931File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,500.00')&&txt.includes('9,900.00')&&txt.includes('70.00')&&txt.includes('230.00')&&txt.includes('300.00')&&txt.includes('9,600.00')&&txt.includes('96.97%')&&txt.includes('not_measured'),r931File+': contains exact 11-30 R6 R931 safeanything+agenticdetections+ggufradar+shrinkanything closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
