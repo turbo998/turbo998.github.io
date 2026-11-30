@@ -10954,6 +10954,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r926File),'utf8');
       assert.ok(txt.includes('5,100.00')&&txt.includes('4,500.00')&&txt.includes('9,600.00')&&txt.includes('70.00')&&txt.includes('240.00')&&txt.includes('310.00')&&txt.includes('9,290.00')&&txt.includes('96.77%')&&txt.includes('not_measured'),r926File+': contains exact 11-30 R1 R926 bughunter+opensre+mobiletesters+appcompliance closed-form parameters');
     }
+    // 2026-11-30 Night Round 2 (R927: erkamyaman/rust-anything + EL4CTEO/fast-anything + HKUDS/CLI-Anything + obra/superpowers) verification
+    const r927PathA=5300.00+47.0*100.00;
+    assert.equal(r927PathA.toFixed(2),'10000.00','11-30 R2 R927 Path A total');
+    const r927PathC=80.00+2.5*100.00;
+    assert.equal(r927PathC.toFixed(2),'330.00','11-30 R2 R927 Path C total');
+    assert.equal((r927PathA-r927PathC).toFixed(2),'9670.00','11-30 R2 R927 savings vs Path A');
+    assert.equal(((r927PathA-r927PathC)/r927PathA*100).toFixed(2),'96.70','11-30 R2 R927 pct savings vs Path A');
+    for(const r927File of ['workshops/github-trending-radar/docs/rustanything-fastanything-clianything-superpowers-selection-faq.md','workshops/github-trending-radar/docs/rustanything-fastanything-clianything-superpowers-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r2-r927-rustanything-fastanything-clianything-superpowers.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r927File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,700.00')&&txt.includes('10,000.00')&&txt.includes('80.00')&&txt.includes('250.00')&&txt.includes('330.00')&&txt.includes('9,670.00')&&txt.includes('96.70%')&&txt.includes('not_measured'),r927File+': contains exact 11-30 R2 R927 rustanything+fastanything+clianything+superpowers closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
