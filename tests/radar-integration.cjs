@@ -10926,6 +10926,34 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r925File),'utf8');
       assert.ok(txt.includes('5,180.00')&&txt.includes('4,600.00')&&txt.includes('9,780.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,480.00')&&txt.includes('96.93%')&&txt.includes('not_measured'),r925File+': contains exact 11-25 R43 R925 nanobot+zeroclaw+9router+eliza closed-form parameters');
     }
+    // 2026-11-30 Track A/B Raw Evidence & Night Round 1 (R926: elementalsouls/Claude-BugHunter + Tracer-Cloud/opensre + pierridotite/mobile-agent-testers + mjmirza/app-store-compliance) verification
+    const rawHtml1130=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','trending-daily-2026-11-30-raw.html'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawHtml1130),'a20c02164a7b3330af9473391a84c626547c27f62e0b0583424873664e89a8d0','2026-11-30 raw HTML LF sha256');
+    const rawSearch1130Str=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','search-new-repos-2026-11-30-raw.json'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawSearch1130Str),'7fb557a38145cbd3e37777489d76da37bd4b136decddc93ab0b8e19ebca222d3','2026-11-30 raw Search API JSON LF sha256');
+    const rawSearch1130=JSON.parse(rawSearch1130Str);
+    const rawSearch1130Map=new Map(rawSearch1130.items.map(it=>[it.full_name,it]));
+    for(const item of reportJson.fastest_rising_leaderboard_2026_11_30.track_a_24h_star_surge){
+      assert.equal(item.provenance,'measured',item.full_name+': 11-30 Track A provenance');
+      assert.ok(rawHtml1130.includes(`href="/${item.full_name}"`),item.full_name+': present in 11-30 raw HTML');
+      assert.ok(rawHtml1130.includes(`${item.stars_today.toLocaleString('en-US')} stars today`),item.full_name+': exact stars_today in 11-30 raw HTML');
+    }
+    for(const item of reportJson.fastest_rising_leaderboard_2026_11_30.track_b_new_repo_breakout_slope){
+      assert.equal(item.stars_today,'not_measured',item.full_name+': 11-30 Track B stars_today must be not_measured');
+      assert.ok(rawSearch1130Map.has(item.full_name),item.full_name+': present in 11-30 Search API JSON');
+      assert.equal(item.stars_total_search_api,rawSearch1130Map.get(item.full_name).stargazers_count,item.full_name+': matches 11-30 Search API stargazers_count');
+      assert.equal(item.stars_per_day,Math.round(item.stars_total/item.age_days),item.full_name+': 11-30 stars_per_day closed-form');
+    }
+    const r926PathA=5100.00+45.0*100.00;
+    assert.equal(r926PathA.toFixed(2),'9600.00','11-30 R1 R926 Path A total');
+    const r926PathC=70.00+2.4*100.00;
+    assert.equal(r926PathC.toFixed(2),'310.00','11-30 R1 R926 Path C total');
+    assert.equal((r926PathA-r926PathC).toFixed(2),'9290.00','11-30 R1 R926 savings vs Path A');
+    assert.equal(((r926PathA-r926PathC)/r926PathA*100).toFixed(2),'96.77','11-30 R1 R926 pct savings vs Path A');
+    for(const r926File of ['workshops/github-trending-radar/docs/bughunter-opensre-mobiletesters-appcompliance-selection-faq.md','workshops/github-trending-radar/docs/bughunter-opensre-mobiletesters-appcompliance-selection-faq.en.md','assets/github-ai-radar-2026-11-30-r1-r926-bughunter-opensre-mobiletesters-appcompliance.svg','assets/github-ai-radar-2026-11-30.svg','workshops/github-trending-radar/evidence/trending-daily-2026-11-30-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r926File),'utf8');
+      assert.ok(txt.includes('5,100.00')&&txt.includes('4,500.00')&&txt.includes('9,600.00')&&txt.includes('70.00')&&txt.includes('240.00')&&txt.includes('310.00')&&txt.includes('9,290.00')&&txt.includes('96.77%')&&txt.includes('not_measured'),r926File+': contains exact 11-30 R1 R926 bughunter+opensre+mobiletesters+appcompliance closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
