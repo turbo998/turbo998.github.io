@@ -11499,6 +11499,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r974File),'utf8');
       assert.ok(txt.includes('5,040.00')&&txt.includes('4,160.00')&&txt.includes('9,200.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r974File+': contains exact 12-01 R30 R974 pagecraft+manekivfx+nanobanana+agentgauge closed-form parameters');
     }
+    const r975PathA = 5260.00 + 43.4 * 100.00;
+    assert.equal(r975PathA.toFixed(2),'9600.00','12-01 R31 R975 Path A total');
+    const r975PathC = 62.00 + 2.38 * 100.00;
+    assert.equal(r975PathC.toFixed(2),'300.00','12-01 R31 R975 Path C total');
+    assert.equal((r975PathA-r975PathC).toFixed(2),'9300.00','12-01 R31 R975 savings vs Path A');
+    assert.equal(((r975PathA-r975PathC)/r975PathA*100).toFixed(2),'96.88','12-01 R31 R975 pct savings vs Path A');
+    for(const r975File of ['workshops/github-trending-radar/docs/agentinputlab-vulndog-fxs-cammagpie-selection-faq.md','workshops/github-trending-radar/docs/agentinputlab-vulndog-fxs-cammagpie-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r31-r975-agentinputlab-vulndog-fxs-cammagpie.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r975File),'utf8');
+      assert.ok(txt.includes('5,260.00')&&txt.includes('4,340.00')&&txt.includes('9,600.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r975File+': contains exact 12-01 R31 R975 agentinputlab+vulndog+fxs+cammagpie closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
