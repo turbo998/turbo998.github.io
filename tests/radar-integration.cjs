@@ -11579,6 +11579,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r982File),'utf8');
       assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r982File+': contains exact 12-01 R38 R982 milo+wayluse+aiwatchdogs+aiclipper closed-form parameters');
     }
+    const r983PathA = 5220.00 + 42.8 * 100.00;
+    assert.equal(r983PathA.toFixed(2),'9500.00','12-01 R39 R983 Path A total');
+    const r983PathC = 58.00 + 2.32 * 100.00;
+    assert.equal(r983PathC.toFixed(2),'290.00','12-01 R39 R983 Path C total');
+    assert.equal((r983PathA-r983PathC).toFixed(2),'9210.00','12-01 R39 R983 savings vs Path A');
+    assert.equal(((r983PathA-r983PathC)/r983PathA*100).toFixed(2),'96.95','12-01 R39 R983 pct savings vs Path A');
+    for(const r983File of ['workshops/github-trending-radar/docs/fleetlayer-aisavepoint-agyremote-seoagenttools-selection-faq.md','workshops/github-trending-radar/docs/fleetlayer-aisavepoint-agyremote-seoagenttools-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r39-r983-fleetlayer-aisavepoint-agyremote-seoagenttools.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r983File),'utf8');
+      assert.ok(txt.includes('5,220.00')&&txt.includes('4,280.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r983File+': contains exact 12-01 R39 R983 fleetlayer+aisavepoint+agyremote+seoagenttools closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
