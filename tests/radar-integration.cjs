@@ -11224,6 +11224,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r949File),'utf8');
       assert.ok(txt.includes('5,040.00')&&txt.includes('4,310.00')&&txt.includes('9,350.00')&&txt.includes('64.00')&&txt.includes('238.00')&&txt.includes('302.00')&&txt.includes('9,048.00')&&txt.includes('96.77%')&&txt.includes('not_measured'),r949File+': contains exact 12-01 R5 R949 sourcebook+trellis+slopsquat+wechatnotify closed-form parameters');
     }
+    // 2026-12-01 Night Round 6 (R950 Milestone: OpenSAE/EverResearch + meka-im/google-trends-for-agent + xintu1314/screenbench + PenglinChina/footgun-guard) verification
+    const r950PathA=5160.00+43.4*100.00;
+    assert.equal(r950PathA.toFixed(2),'9500.00','12-01 R6 R950 Path A total');
+    const r950PathC=65.00+2.35*100.00;
+    assert.equal(r950PathC.toFixed(2),'300.00','12-01 R6 R950 Path C total');
+    assert.equal((r950PathA-r950PathC).toFixed(2),'9200.00','12-01 R6 R950 savings vs Path A');
+    assert.equal(((r950PathA-r950PathC)/r950PathA*100).toFixed(2),'96.84','12-01 R6 R950 pct savings vs Path A');
+    for(const r950File of ['workshops/github-trending-radar/docs/everresearch-gtrends-screenbench-footgunguard-selection-faq.md','workshops/github-trending-radar/docs/everresearch-gtrends-screenbench-footgunguard-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r6-r950-everresearch-gtrends-screenbench-footgunguard.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r950File),'utf8');
+      assert.ok(txt.includes('5,160.00')&&txt.includes('4,340.00')&&txt.includes('9,500.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r950File+': contains exact 12-01 R6 R950 everresearch+gtrends+screenbench+footgunguard closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
