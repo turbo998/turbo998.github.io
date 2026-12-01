@@ -11559,6 +11559,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r980File),'utf8');
       assert.ok(txt.includes('5,320.00')&&txt.includes('4,380.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r980File+': contains exact 12-01 R36 R980 reaanything+learnmcp+real2simlab+motionvideo closed-form parameters');
     }
+    const r981PathA = 5240.00 + 42.6 * 100.00;
+    assert.equal(r981PathA.toFixed(2),'9500.00','12-01 R37 R981 Path A total');
+    const r981PathC = 58.00 + 2.32 * 100.00;
+    assert.equal(r981PathC.toFixed(2),'290.00','12-01 R37 R981 Path C total');
+    assert.equal((r981PathA-r981PathC).toFixed(2),'9210.00','12-01 R37 R981 savings vs Path A');
+    assert.equal(((r981PathA-r981PathC)/r981PathA*100).toFixed(2),'96.95','12-01 R37 R981 pct savings vs Path A');
+    for(const r981File of ['workshops/github-trending-radar/docs/gitontology-filament-fixslop-failtrace-selection-faq.md','workshops/github-trending-radar/docs/gitontology-filament-fixslop-failtrace-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r37-r981-gitontology-filament-fixslop-failtrace.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r981File),'utf8');
+      assert.ok(txt.includes('5,240.00')&&txt.includes('4,260.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r981File+': contains exact 12-01 R37 R981 gitontology+filament+fixslop+failtrace closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
