@@ -11152,6 +11152,34 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r944File),'utf8');
       assert.ok(txt.includes('4,920.00')&&txt.includes('4,030.00')&&txt.includes('8,950.00')&&txt.includes('77.00')&&txt.includes('215.00')&&txt.includes('292.00')&&txt.includes('8,658.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r944File+': contains exact 11-30 R19 R944 esinemcp+restaurantskills+weaponizedcuriosity+kurocat closed-form parameters');
     }
+    // 2026-12-01 Track A/B Raw Evidence & Night Round 1 (R945: sherwinvishesh/clara + firecrawl/yoji + itsthecsguy/ratchet + ankurmans/vertov-screen-recorder) verification
+    const rawHtml1201=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','trending-daily-2026-12-01-raw.html'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawHtml1201),'1600a5b95e4512a046c73df4d946e689fde823dde0a78c8a07956bfac45629a0','2026-12-01 raw HTML LF sha256');
+    const rawSearch1201Str=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','search-new-repos-2026-12-01-raw.json'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawSearch1201Str),'6fa3b50c6de4cb651c1361cd31dc7b4ad71d8373b50cdfdcd83c78ea86defec0','2026-12-01 raw Search API JSON LF sha256');
+    const rawSearch1201=JSON.parse(rawSearch1201Str);
+    const rawSearch1201Map=new Map(rawSearch1201.items.map(it=>[it.full_name,it]));
+    for(const item of reportJson.fastest_rising_leaderboard_2026_12_01.track_a_24h_star_surge){
+      assert.equal(item.provenance,'measured',item.full_name+': 12-01 Track A provenance');
+      assert.ok(rawHtml1201.includes(`href="/${item.full_name}"`),item.full_name+': present in 12-01 raw HTML');
+      assert.ok(rawHtml1201.includes(`${item.stars_today.toLocaleString('en-US')} stars today`),item.full_name+': exact stars_today in 12-01 raw HTML');
+    }
+    for(const item of reportJson.fastest_rising_leaderboard_2026_12_01.track_b_new_repo_breakout_slope){
+      assert.equal(item.stars_today,'not_measured',item.full_name+': 12-01 Track B stars_today must be not_measured');
+      assert.ok(rawSearch1201Map.has(item.full_name),item.full_name+': present in 12-01 Search API JSON');
+      assert.equal(item.stars_total_search_api,rawSearch1201Map.get(item.full_name).stargazers_count,item.full_name+': matches 12-01 Search API stargazers_count');
+      assert.equal(item.stars_per_day,Math.round(item.stars_total/item.age_days),item.full_name+': 12-01 stars_per_day closed-form');
+    }
+    const r945PathA=4950.00+44.0*100.00;
+    assert.equal(r945PathA.toFixed(2),'9350.00','12-01 R1 R945 Path A total');
+    const r945PathC=65.00+2.4*100.00;
+    assert.equal(r945PathC.toFixed(2),'305.00','12-01 R1 R945 Path C total');
+    assert.equal((r945PathA-r945PathC).toFixed(2),'9045.00','12-01 R1 R945 savings vs Path A');
+    assert.equal(((r945PathA-r945PathC)/r945PathA*100).toFixed(2),'96.74','12-01 R1 R945 pct savings vs Path A');
+    for(const r945File of ['workshops/github-trending-radar/docs/clara-yoji-ratchet-vertov-selection-faq.md','workshops/github-trending-radar/docs/clara-yoji-ratchet-vertov-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r1-r945-clara-yoji-ratchet-vertov.svg','assets/github-ai-radar-2026-12-01.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r945File),'utf8');
+      assert.ok(txt.includes('4,950.00')&&txt.includes('4,400.00')&&txt.includes('9,350.00')&&txt.includes('65.00')&&txt.includes('240.00')&&txt.includes('305.00')&&txt.includes('9,045.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r945File+': contains exact 12-01 R1 R945 clara+yoji+ratchet+vertov closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
