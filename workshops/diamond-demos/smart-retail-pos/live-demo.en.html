@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230284c7'/%3E%3Crect x='16' y='18' width='32' height='28' rx='6' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2334d399'/%3E%3C/svg%3E" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'self';" />
   <title>OmniPOS Global Smart Retail · 3-Act Interactive Live Demo Workbench | Microsoft Foundry</title>
   <meta name="description" content="100% serverless interactive benchmark workbench for US & EU smart retail terminals: Azure AI Speech multi-accent ASR + 10m regional STS direct WebSocket, multi-tier Store POS FinOps with 99.8% prompt caching, and Web IQ domain-allowlist grounding." />
@@ -503,6 +504,307 @@
       .region-toggle, .store-grid, .kpi-row { grid-template-columns: 1fr; }
       .brand-title { font-size: 15px; }
     }
+  
+    /* =========================================================================
+       PRESENTER PLAYBOOK, SLIDE-OVER MANUAL DRAWER & SUBTITLED VIDEO MODAL
+       ========================================================================= */
+    .portal-link-btn { text-decoration: none !important; }
+    .icon-btn.video-top-btn {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      border-color: rgba(244, 114, 182, 0.55);
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    .self-guide-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .self-guide-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .self-guide-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .guide-playbook-badge {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .guide-prog-badge {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .self-guide-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .guide-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary) !important;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none !important;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .guide-pill:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+    .guide-pill.primary {
+      background: linear-gradient(135deg, #0078d4, #0284c7);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff !important;
+      box-shadow: 0 2px 10px rgba(0, 120, 212, 0.3);
+    }
+    .guide-pill.video {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      border-color: rgba(244, 114, 182, 0.55);
+      color: #ffffff !important;
+      box-shadow: 0 2px 12px rgba(124, 58, 237, 0.32);
+    }
+    .guide-pill.download {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: var(--accent-emerald) !important;
+    }
+    .guide-pill.download:hover {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff !important;
+    }
+
+    .self-guide-body { margin-top: 12px; }
+    .self-guide-body.collapsed { display: none; }
+    .self-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 1120px) {
+      .self-guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .self-guide-grid { grid-template-columns: 1fr; }
+    }
+    .guide-step-card {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-cyan);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .guide-step-card[data-guide-step="2"] { border-top-color: var(--accent-emerald); }
+    .guide-step-card[data-guide-step="3"] { border-top-color: var(--accent-rose); }
+    .guide-step-card[data-guide-step="4"] { border-top-color: var(--accent-indigo); }
+    .guide-step-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.25);
+    }
+    .guide-step-card.active-step {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 1.5px var(--accent-cyan), 0 8px 22px rgba(2, 132, 199, 0.22);
+    }
+    .guide-step-card.done-step .guide-step-num {
+      background: var(--accent-emerald);
+      color: #ffffff;
+    }
+    .guide-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .guide-step-heading {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .guide-step-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-cyan);
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .guide-step-cta {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .guide-cue-list { display: flex; flex-direction: column; gap: 4px; }
+    .guide-cue-row { display: flex; align-items: baseline; gap: 6px; font-size: 11.3px; line-height: 1.42; color: var(--text-secondary); }
+    .cue-tag { font-size: 9.8px; font-weight: 800; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+    .cue-tag.click { background: rgba(56, 189, 248, 0.18); color: var(--accent-cyan); }
+    .cue-tag.watch { background: rgba(16, 185, 129, 0.18); color: var(--accent-emerald); }
+    .cue-tag.pitch { background: rgba(245, 158, 11, 0.18); color: var(--accent-amber); }
+
+    .self-guide-crosslinks {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .self-guide-crosslinks a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-cyan) !important;
+      text-decoration: none !important;
+      font-weight: 600;
+      font-size: 11.5px;
+      transition: all 0.15s ease;
+    }
+    .self-guide-crosslinks a:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .presenter-spotlight-pulse {
+      outline: 2.5px solid var(--accent-cyan) !important;
+      outline-offset: 4px !important;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.22), 0 12px 30px rgba(2, 132, 199, 0.3) !important;
+      transition: box-shadow 0.25s ease !important;
+    }
+
+    .manual-drawer-backdrop {
+      position: fixed; inset: 0; z-index: 2500;
+      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(5px);
+      display: none; justify-content: flex-end;
+    }
+    .manual-drawer-backdrop.open { display: flex; }
+    .manual-drawer,
+    .manual-drawer-panel {
+      width: min(780px, 96vw); height: 100vh;
+      background: var(--bg-surface); color: var(--text-primary);
+      border-left: 1px solid var(--border-strong);
+      display: flex; flex-direction: column;
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.55);
+    }
+    .manual-drawer-hdr {
+      padding: 14px 18px; background: var(--bg-code); color: #f8fafc;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .manual-drawer-title { font-size: 14.5px; font-weight: 800; color: #f8fafc; }
+    .manual-drawer-body {
+      flex: 1; overflow-y: auto; padding: 20px 24px 40px;
+      font-size: 13.5px; line-height: 1.68; color: var(--text-primary);
+    }
+    .manual-drawer-body h1 { font-size: 19px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-azure); }
+    .manual-drawer-body h2 { font-size: 15.5px; color: var(--accent-cyan); margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-subtle); }
+    .manual-drawer-body h3, .manual-drawer-body h4 { font-size: 13.5px; margin: 14px 0 6px; }
+    .manual-drawer-body p { margin: 7px 0; color: var(--text-secondary); }
+    .manual-drawer-body ul, .manual-drawer-body ol { margin: 6px 0 10px 20px; color: var(--text-secondary); }
+    .manual-drawer-body li { margin: 4px 0; }
+    .manual-drawer-body blockquote { margin: 10px 0; padding: 9px 13px; background: rgba(0, 120, 212, 0.12); border-left: 3px solid var(--accent-cyan); border-radius: 6px; }
+    .manual-drawer-body code { font-family: var(--font-mono); font-size: 12px; background: var(--bg-elevated); color: var(--accent-cyan); padding: 1px 5px; border-radius: 4px; }
+    .manual-drawer-body pre { background: var(--bg-code); color: #e2e8f0; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 11px 13px; overflow-x: auto; margin: 10px 0; }
+    .manual-drawer-body pre code { background: transparent; color: #e2e8f0; padding: 0; }
+    .manual-drawer-body .md-table-wrap { overflow-x: auto; margin: 10px 0; }
+    .manual-drawer-body table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .manual-drawer-body th { background: var(--bg-elevated); color: var(--text-primary); text-align: left; padding: 7px 9px; border: 1px solid var(--border-subtle); }
+    .manual-drawer-body td { padding: 6px 9px; border: 1px solid var(--border-subtle); color: var(--text-secondary); vertical-align: top; }
+
+    .demo-video-backdrop {
+      position: fixed; inset: 0; z-index: 2600;
+      background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .demo-video-backdrop.open { display: flex; }
+    .demo-video-dialog {
+      width: min(1040px, 96vw); background: #0b1120;
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 16px;
+      overflow: hidden; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      display: flex; flex-direction: column;
+    }
+    .demo-video-hdr {
+      padding: 12px 18px; background: #020617;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .demo-video-title { font-size: 14px; font-weight: 800; color: #f8fafc; }
+    .demo-video-stage { background: #000; position: relative; aspect-ratio: 16 / 9; width: 100%; }
+    .demo-video-stage video { width: 100%; height: 100%; display: block; background: #000; }
+    .demo-video-foot {
+      padding: 10px 18px; background: #0f172a; color: #cbd5e1; font-size: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
   </style>
 <script src="../../../assets/editorial/search-index.js" defer></script><script src="../../../assets/editorial/search.js" defer></script><style id="site-remediation-style">/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
 .kee-dedicated-nav {
@@ -653,6 +955,7 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
           <span id="txt-eu">omnipos-ai-eu-sweden (312ms STS)</span>
         </div>
         <button class="icon-btn" id="btn-warmup" type="button">⚡ Warmup / Refresh STS Token & Prompt Cache</button>
+        <button class="icon-btn video-top-btn" id="btn-open-top-video" type="button">🎬 Subtitled Video</button>
         <button class="icon-btn" id="btn-open-top-manual" type="button">📖 Manual</button>
         <a class="portal-link-btn" href="./operation-manual.en.md" download="OmniPOS-3Act-Workbench-Manual.en.md">⬇ Download Manual (.md)</a>
         <button class="icon-btn" id="btn-theme" type="button">☀️ Light Mode</button>
@@ -701,64 +1004,75 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       </svg>
     </div>
 
-    <section class="self-guide-banner" id="selfGuideBanner" aria-label="Self-Service Operation Guide">
+        <section class="self-guide-banner" id="selfGuideBanner" aria-label="3-Act Presenter Playbook">
       <div class="self-guide-hdr">
         <div class="self-guide-title">
-          <span>🧭</span>
-          <span>3-Act Self-Service Operation Guide (Click Any Step to Switch Act &amp; Run Live Telemetry)</span>
+          <span class="guide-playbook-badge">🎙️ 3-ACT PRESENTER PLAYBOOK</span>
+          <span>4-Step Edge STS, Tiered FinOps &amp; Web IQ Guardrail Flow (Click any card to jump &amp; execute)</span>
+          <span class="guide-prog-badge" id="guideProgBadge">Step 0/4</span>
         </div>
         <div class="self-guide-btns">
-          <button class="guide-pill primary" id="btn-open-manual" type="button">📖 Read Full Manual</button>
-          <a class="guide-pill download" href="./operation-manual.en.md" download="OmniPOS-3Act-Workbench-Manual.en.md">⬇ Download Manual (.md)</a>
-          <a class="guide-pill download" href="../operation-manual.en.md" download="Smart-Retail-Live-Demos-Master-Manual.en.md">⬇ Master Manual (.md)</a>
+          <button class="guide-pill video" id="btn-open-video-modal" type="button">🎬 Subtitled Video</button>
+          <button class="guide-pill primary" id="btn-next-guide-step" type="button">⏭ Next Step</button>
+          <button class="guide-pill" id="btn-open-manual" type="button">📖 Read Manual</button>
+          <a class="guide-pill download" href="./operation-manual.en.md" download="OmniPOS-3Act-Workbench-Manual.en.md">⬇ Manual (.md)</a>
+          <a class="guide-pill download" href="../operation-manual.en.md" download="Smart-Retail-Live-Demos-Master-Manual.en.md">⬇ Master (.md)</a>
           <button class="guide-pill" id="btn-toggle-guide" type="button">Collapse</button>
         </div>
       </div>
-
       <div class="self-guide-body" id="selfGuideBody">
         <div class="self-guide-grid">
           <button class="guide-step-card" type="button" data-guide-step="1">
             <div class="guide-step-top">
-              <span class="guide-step-num">Act 1 · 10m STS + Phrase List</span>
-              <span class="guide-step-cta">▶ Run Step</span>
+              <span class="guide-step-heading"><span class="guide-step-num">1</span> ACT 01 · 10m STS &amp; Hotwords</span>
+              <span class="guide-step-cta">▶ Run Act 1</span>
             </div>
-            <div class="guide-step-desc">Switch to Act 01, issue a 10m Regional STS direct token (285ms vs 590ms -51.7%), and verify dynamic Phrase List entity boosting.</div>
+            <div class="guide-cue-list">
+              <div class="guide-cue-row"><span class="cue-tag click">CLICK</span><span>Click this card to run 10m STS Direct vs Relay + Fast Transcription</span></div>
+              <div class="guide-cue-row"><span class="cue-tag watch">WATCH</span><span>Latency drops 54.6% (1120ms→508ms); Phrase List hits 99% confidence</span></div>
+              <div class="guide-cue-row"><span class="cue-tag pitch">PITCH</span><span>"Zero static keys on POS — 10-minute scoped STS tokens connect directly."</span></div>
+            </div>
           </button>
-
           <button class="guide-step-card" type="button" data-guide-step="2">
             <div class="guide-step-top">
-              <span class="guide-step-num">Act 2 · 3-Tier FinOps Funnel</span>
-              <span class="guide-step-cta">💰 Core Highlight</span>
+              <span class="guide-step-heading"><span class="guide-step-num">2</span> ACT 02 · 63% FinOps Routing</span>
+              <span class="guide-step-cta">💰 Run Funnel</span>
             </div>
-            <div class="guide-step-desc">Switch to Act 02 and run the L1 Luna -&gt; L2 Terra -&gt; L3 Sol side-by-side funnel, verifying 99.8% prompt cache hit &amp; -63.2% cost savings.</div>
+            <div class="guide-cue-list">
+              <div class="guide-cue-row"><span class="cue-tag click">CLICK</span><span>Click this card to switch to Act 2 &amp; run Small→Medium→Large funnel</span></div>
+              <div class="guide-cue-row"><span class="cue-tag watch">WATCH</span><span>70%/22%/8% split cuts monthly spend from $10,000 down to $3,680</span></div>
+              <div class="guide-cue-row"><span class="cue-tag pitch">PITCH</span><span>"SQL pre-aggregation + prefix caching funds 2.7x global store expansion."</span></div>
+            </div>
           </button>
-
           <button class="guide-step-card" type="button" data-guide-step="3">
             <div class="guide-step-top">
-              <span class="guide-step-num">Act 3 · Web IQ Allowlist Guard</span>
-              <span class="guide-step-cta">🛡️ Run Step</span>
+              <span class="guide-step-heading"><span class="guide-step-num">3</span> ACT 03 · Web IQ Allowlist</span>
+              <span class="guide-step-cta">🛡️ Test Guard</span>
             </div>
-            <div class="guide-step-desc">Switch to Act 03 with regulatory allowlist + poisoned recall trap enabled, verifying 403 ScopeDomainBlocked quarantine &amp; clean action plan.</div>
+            <div class="guide-cue-list">
+              <div class="guide-cue-row"><span class="cue-tag click">CLICK</span><span>Click this card to switch to Act 3 &amp; test poisoned prompt injection</span></div>
+              <div class="guide-cue-row"><span class="cue-tag watch">WATCH</span><span>Hostile override blocked; official weather &amp; EU 1169/2011 cited</span></div>
+              <div class="guide-cue-row"><span class="cue-tag pitch">PITCH</span><span>"Domain allowlists keep smart scales and kiosks immune to web poisoning."</span></div>
+            </div>
           </button>
-
           <button class="guide-step-card" type="button" data-guide-step="4">
             <div class="guide-step-top">
-              <span class="guide-step-num">Step 4 · US/EU STS Warmup</span>
-              <span class="guide-step-cta">⚡ Refresh</span>
+              <span class="guide-step-heading"><span class="guide-step-num">4</span> Dual-Region Warmup Probe</span>
+              <span class="guide-step-cta">⚡ Probe Live</span>
             </div>
-            <div class="guide-step-desc">Trigger dual-region (US East 2 / EU Sweden Central) STS JWT &amp; Prompt Cache refresh, confirming disableLocalAuth: true keyless posture.</div>
+            <div class="guide-cue-list">
+              <div class="guide-cue-row"><span class="cue-tag click">CLICK</span><span>Click this card to probe US East 2 &amp; EU Sweden Central endpoints</span></div>
+              <div class="guide-cue-row"><span class="cue-tag watch">WATCH</span><span>Warmup strip displays TLS/STS RTTs and keyless RBAC attestation</span></div>
+              <div class="guide-cue-row"><span class="cue-tag pitch">PITCH</span><span>"Dual DataZone pools stay warm; toggle Light Mode anytime for projectors."</span></div>
+            </div>
           </button>
         </div>
-
         <div class="self-guide-crosslinks">
-          <span>🔗 Companion Standalone Live Demos &amp; Manuals:</span>
-          <a href="../voice-ordering-kiosk/index.en.html">🎙️ BiteGo Voice Ordering Kiosk</a>
-          <span>·</span>
-          <a href="../voice-ordering-kiosk/operation-manual.en.md" download="BiteGo-Voice-Ordering-Kiosk-Manual.en.md">Voice Kiosk Manual (.md)</a>
-          <span>·</span>
-          <a href="../webiq-store-advisor/index.en.html">🛰️ Web IQ Store Advisor</a>
-          <span>·</span>
-          <a href="../webiq-store-advisor/operation-manual.en.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.en.md">Store Advisor Manual (.md)</a>
+          <span>🔗 <strong>Companion Standalone Showcases:</strong></span>
+          <a href="../voice-ordering-kiosk/index.en.html">🎙️ 01 Full-Duplex Voice Kiosk</a>
+          <a href="../voice-ordering-kiosk/operation-manual.en.md" download="BiteGo-Voice-Ordering-Kiosk-Manual.en.md">⬇ Kiosk Manual (.md)</a>
+          <a href="../webiq-store-advisor/index.en.html">🌍 02 Web IQ Store Advisor</a>
+          <a href="../webiq-store-advisor/operation-manual.en.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.en.md">⬇ Advisor Manual (.md)</a>
         </div>
       </div>
     </section>
@@ -974,6 +1288,33 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       <div class="manual-drawer-body" id="manualDrawerBody">Loading operation manual...</div>
     </div>
   </div>
+
+  <!-- Subtitled Demo Video Modal -->
+  <div class="demo-video-backdrop" id="demoVideoBackdrop" role="dialog" aria-modal="true" aria-labelledby="demoVideoTitle">
+    <div class="demo-video-dialog">
+      <div class="demo-video-hdr">
+        <div class="demo-video-title" id="demoVideoTitle">
+          🎬 OmniPOS x Microsoft Foundry 3-Act Smart Retail Workbench — Subtitled Walkthrough (1080p)
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <a class="guide-pill download" href="./demo-walkthrough.en.mp4" download="OmniPOS-3Act-Workbench-Walkthrough.mp4">⬇ Download Video (.mp4)</a>
+          <a class="guide-pill" href="./demo-walkthrough.en.vtt" download>⬇ Captions (.vtt)</a>
+          <button class="guide-pill" id="btn-close-demo-video" type="button">✕ Close</button>
+        </div>
+      </div>
+      <div class="demo-video-stage">
+        <video id="demoWalkthroughVideo" controls playsinline preload="metadata">
+          <source src="./demo-walkthrough.en.mp4" type="video/mp4" />
+          <track kind="subtitles" src="./demo-walkthrough.en.vtt" srclang="en" label="English Subtitles (CC)" />
+        </video>
+      </div>
+      <div class="demo-video-foot">
+        <span>💡 Full 3-Act walkthrough: 10m STS edge direct + Phrase List ASR, 63.2% FinOps model routing, and Web IQ domain allowlist shield.</span>
+        <span>1920×1080 · H.264 AAC</span>
+      </div>
+    </div>
+  </div>
+  <!-- /Subtitled Demo Video Modal -->
 
   <script>
     (function () {
@@ -1725,6 +2066,31 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         }
       }
 
+            function pulseSpotlight(selector) {
+        const el = document.querySelector(selector);
+        if (!el) return;
+        el.classList.remove('presenter-spotlight-pulse');
+        void el.offsetWidth;
+        el.classList.add('presenter-spotlight-pulse');
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => el.classList.remove('presenter-spotlight-pulse'), 2400);
+      }
+
+      function openDemoVideoModal() {
+        const bd = document.getElementById('demoVideoBackdrop');
+        const vid = document.getElementById('demoWalkthroughVideo');
+        if (!bd) return;
+        bd.classList.add('open');
+        if (vid) { vid.currentTime = 0; vid.play().catch(() => {}); }
+      }
+
+      function closeDemoVideoModal() {
+        const bd = document.getElementById('demoVideoBackdrop');
+        const vid = document.getElementById('demoWalkthroughVideo');
+        if (vid) vid.pause();
+        if (bd) bd.classList.remove('open');
+      }
+
       (function initManualAndGuide() {
         const openBtn = document.getElementById('btn-open-manual');
         const openTopBtn = document.getElementById('btn-open-top-manual');
@@ -1732,6 +2098,12 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         const backdrop = document.getElementById('manualDrawerBackdrop');
         const toggleBtn = document.getElementById('btn-toggle-guide');
         const guideBody = document.getElementById('selfGuideBody');
+        const nextBtn = document.getElementById('btn-next-guide-step');
+        const progBadge = document.getElementById('guideProgBadge');
+        const openVidBtn = document.getElementById('btn-open-video-modal');
+        const openVidTopBtn = document.getElementById('btn-open-top-video');
+        const closeVidBtn = document.getElementById('btn-close-demo-video');
+        const vidBackdrop = document.getElementById('demoVideoBackdrop');
 
         if (openBtn) openBtn.addEventListener('click', openManualDrawer);
         if (openTopBtn) openTopBtn.addEventListener('click', openManualDrawer);
@@ -1741,9 +2113,18 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
             if (ev.target === backdrop) backdrop.classList.remove('open');
           });
         }
+        if (openVidBtn) openVidBtn.addEventListener('click', openDemoVideoModal);
+        if (openVidTopBtn) openVidTopBtn.addEventListener('click', openDemoVideoModal);
+        if (closeVidBtn) closeVidBtn.addEventListener('click', closeDemoVideoModal);
+        if (vidBackdrop) {
+          vidBackdrop.addEventListener('click', (ev) => {
+            if (ev.target === vidBackdrop) closeDemoVideoModal();
+          });
+        }
         document.addEventListener('keydown', (ev) => {
-          if (ev.key === 'Escape' && backdrop && backdrop.classList.contains('open')) {
-            backdrop.classList.remove('open');
+          if (ev.key === 'Escape') {
+            if (backdrop) backdrop.classList.remove('open');
+            closeDemoVideoModal();
           }
         });
         if (toggleBtn && guideBody) {
@@ -1753,42 +2134,53 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
           });
         }
 
-        document.querySelectorAll('[data-guide-step]').forEach((card) => {
-          card.addEventListener('click', () => {
-            document.querySelectorAll('[data-guide-step]').forEach((c) => c.classList.remove('active-step'));
-            card.classList.add('active-step');
-            const step = card.getAttribute('data-guide-step');
+        const doneSteps = new Set();
+        let cursor = 0;
 
-            if (step === '1') {
-              switchAct(1);
-              selectAsrRegion('us');
-              const chkBoost = document.getElementById('chk-hotword-boost');
-              if (chkBoost) chkBoost.checked = true;
-              runStsDirect();
-              runFastTranscribe();
-              const sec1 = document.getElementById('act-1');
-              if (sec1) sec1.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } else if (step === '2') {
-              switchAct(2);
-              runLlmAnalyze(true);
-              const sec2 = document.getElementById('act-2');
-              if (sec2) sec2.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } else if (step === '3') {
-              switchAct(3);
-              const chkAllow = document.getElementById('chk-allowlist-guard');
-              const chkTrap = document.getElementById('chk-inject-trap');
-              if (chkAllow) chkAllow.checked = true;
-              if (chkTrap) chkTrap.checked = true;
-              runWebIqGround();
-              const sec3 = document.getElementById('act-3');
-              if (sec3) sec3.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } else if (step === '4') {
-              runWarmup();
-              const ws = document.getElementById('warmup-strip');
-              if (ws) ws.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+        function executeStep(step) {
+          cursor = Number(step);
+          doneSteps.add(String(step));
+          document.querySelectorAll('[data-guide-step]').forEach((c) => {
+            const s = c.getAttribute('data-guide-step');
+            c.classList.toggle('active-step', s === String(step));
+            c.classList.toggle('done-step', doneSteps.has(s));
+            const cta = c.querySelector('.guide-step-cta');
+            if (cta && doneSteps.has(s)) cta.textContent = '✓ Done';
           });
+          if (progBadge) progBadge.textContent = `Step ${doneSteps.size}/4`;
+
+          if (step === '1') {
+            switchAct(1);
+            selectAsrRegion('us');
+            const chkBoost = document.getElementById('chk-hotword-boost');
+            if (chkBoost) chkBoost.checked = true;
+            runStsDirect();
+            runFastTranscribe();
+            pulseSpotlight('#sts-output-body');
+          } else if (step === '2') {
+            switchAct(2);
+            runLlmAnalyze(true);
+            pulseSpotlight('#llm-output-body');
+          } else if (step === '3') {
+            switchAct(3);
+            const chkAllow = document.getElementById('chk-allowlist-guard');
+            const chkTrap = document.getElementById('chk-inject-trap');
+            if (chkAllow) chkAllow.checked = true;
+            if (chkTrap) chkTrap.checked = true;
+            runWebIqGround();
+            pulseSpotlight('#webiq-output-body');
+          } else if (step === '4') {
+            runWarmup();
+            pulseSpotlight('#warmup-strip');
+          }
+        }
+
+        document.querySelectorAll('[data-guide-step]').forEach((card) => {
+          card.addEventListener('click', () => executeStep(card.getAttribute('data-guide-step')));
         });
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => executeStep(String((cursor % 4) + 1)));
+        }
       })();
 
       boot();

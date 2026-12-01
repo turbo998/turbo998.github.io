@@ -57,3 +57,10 @@ Use the **4-Step Self-Service Operation Guide** banner at the top of the workspa
 | **Prompt-Injection Defense** | `Web IQ Scopes` Allowlist + Pre-Synthesis Sanitizer | Blocks untrusted SEO domains from corrupting POS pricing |
 | **US & EU Data Residency** | `omnipos-ai-us-east2` (US) / `omnipos-ai-eu-sweden` (EU) | Keeps European store telemetry inside the EU Data Boundary |
 | **Commercial Flexibility** | Zero `$10k/mo` floor · 100% Azure MACC eligible | Scales economically from 10-store pilots to 10,000+ locations |
+
+---
+
+## Appendix: In-Page Presenter Playbook & Subtitled Walkthrough Video
+
+1. **3-Row Presenter Playbook (Native Visual Design)**: Each live demo embeds a 4-step interactive playbook structured around **`CLICK` (what to trigger) -> `WATCH` (which telemetry/UI region to observe) -> `PITCH` (key architectural takeaway)**, complete with a **`Next Step`** auto-stepper and target spotlight pulse.
+2. **1080p Subtitled Walkthrough Video**: Click **`Subtitled Video`** in the top bar or playbook header to watch the recorded 1080p H.264 walkthrough with synchronized burned-in captions and WebVTT tracks, or download `./demo-walkthrough.en.mp4` for offline briefings.

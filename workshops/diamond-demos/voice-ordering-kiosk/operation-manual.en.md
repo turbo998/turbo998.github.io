@@ -73,3 +73,10 @@ If your device has an active microphone, you can speak directly to the kiosk wit
 | **Barge-In Audio Cutoff** | `< 30 ms` Web Audio `stop(0)` | Natural mid-sentence corrections even in 70dB noisy dining rooms |
 | **Cart State Consistency** | Monotonic `Turn-Epoch` Fence | Blocks 100% of out-of-order tool calls during rapid order changes |
 | **Privacy & Data Residency** | EUDB Sweden Central + Zero Voiceprint Storage | Satisfies EU GDPR residency and US BIPA biometric exemptions |
+
+---
+
+## Appendix: In-Page Presenter Playbook & Subtitled Walkthrough Video
+
+1. **3-Row Presenter Playbook (Native Visual Design)**: Each live demo embeds a 4-step interactive playbook structured around **`CLICK` (what to trigger) -> `WATCH` (which telemetry/UI region to observe) -> `PITCH` (key architectural takeaway)**, complete with a **`Next Step`** auto-stepper and target spotlight pulse.
+2. **1080p Subtitled Walkthrough Video**: Click **`Subtitled Video`** in the top bar or playbook header to watch the recorded 1080p H.264 walkthrough with synchronized burned-in captions and WebVTT tracks, or download `./demo-walkthrough.en.mp4` for offline briefings.

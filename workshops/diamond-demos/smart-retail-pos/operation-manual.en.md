@@ -54,3 +54,10 @@ Use the **4-Step Self-Service Operation Guide** banner at the top of the workben
 | **Noise-Resilient Store ASR** | `Azure AI Speech` + Dynamic `Phrase List` | Clean WER `1.7%–2.0%` · 70dB noisy store `5.1%` |
 | **3-Tier Store FinOps** | SQL Pre-Aggregation + `Luna / Terra / Sol` + Cache | `99.8%` cache hit (`2,249/2,252`) · `-63.2%` cost |
 | **Regulatory Grounding** | `Microsoft Web IQ v3 Scopes` Allowlist | `GDSAT 79.05 #1` · `P95 164 ms` · `403` trap block |
+
+---
+
+## Appendix: In-Page Presenter Playbook & Subtitled Walkthrough Video
+
+1. **3-Row Presenter Playbook (Native Visual Design)**: Each live demo embeds a 4-step interactive playbook structured around **`CLICK` (what to trigger) -> `WATCH` (which telemetry/UI region to observe) -> `PITCH` (key architectural takeaway)**, complete with a **`Next Step`** auto-stepper and target spotlight pulse.
+2. **1080p Subtitled Walkthrough Video**: Click **`Subtitled Video`** in the top bar or playbook header to watch the recorded 1080p H.264 walkthrough with synchronized burned-in captions and WebVTT tracks, or download `./demo-walkthrough.en.mp4` for offline briefings.

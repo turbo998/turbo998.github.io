@@ -72,3 +72,10 @@ Follow this sequence to evaluate customer-facing voice UX, store-manager operati
    - **No.** Every workbench ships with sealed 24kHz multi-accent WAV captures and verified US East 2 / EU Sweden Central Azure telemetry snapshots so every feature works out of the box. If a microphone is connected, you can optionally switch to Browser Local Mic mode in Demo 01 and Demo 03.
 3. **How do I download the manuals for offline team review?**
    - Click **Download Manual (`.md`)** in the top bar, Self-Service Guide, or Slide-Over Manual Drawer on any page to save the standalone Markdown file directly to your local folder.
+
+---
+
+## Appendix: In-Page Presenter Playbook & Subtitled Walkthrough Video
+
+1. **3-Row Presenter Playbook (Native Visual Design)**: Each live demo embeds a 4-step interactive playbook structured around **`CLICK` (what to trigger) -> `WATCH` (which telemetry/UI region to observe) -> `PITCH` (key architectural takeaway)**, complete with a **`Next Step`** auto-stepper and target spotlight pulse.
+2. **1080p Subtitled Walkthrough Video**: Click **`Subtitled Video`** in the top bar or playbook header to watch the recorded 1080p H.264 walkthrough with synchronized burned-in captions and WebVTT tracks, or download `./demo-walkthrough.en.mp4` for offline briefings.
