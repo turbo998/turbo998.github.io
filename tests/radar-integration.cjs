@@ -11356,6 +11356,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r961File),'utf8');
       assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,100.00')&&txt.includes('96.81%')&&txt.includes('not_measured'),r961File+': contains exact 12-01 R17 R961 antigravitytheme+garimpo+keshin2d+pxc closed-form parameters');
     }
+    // 2026-12-01 Night Round 18 (R962: zhukunpenglinyutong/nengyong-bot + julisman/founder-id + gokayfem/anyvfx + caglarsu/ai-coders-library) verification
+    const r962PathA=4980.00+40.2*100.00;
+    assert.equal(r962PathA.toFixed(2),'9000.00','12-01 R18 R962 Path A total');
+    const r962PathC=60.00+2.30*100.00;
+    assert.equal(r962PathC.toFixed(2),'290.00','12-01 R18 R962 Path C total');
+    assert.equal((r962PathA-r962PathC).toFixed(2),'8710.00','12-01 R18 R962 savings vs Path A');
+    assert.equal(((r962PathA-r962PathC)/r962PathA*100).toFixed(2),'96.78','12-01 R18 R962 pct savings vs Path A');
+    for(const r962File of ['workshops/github-trending-radar/docs/nengyongbot-founderid-anyvfx-aicoderslib-selection-faq.md','workshops/github-trending-radar/docs/nengyongbot-founderid-anyvfx-aicoderslib-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r18-r962-nengyongbot-founderid-anyvfx-aicoderslib.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r962File),'utf8');
+      assert.ok(txt.includes('4,980.00')&&txt.includes('4,020.00')&&txt.includes('9,000.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('8,710.00')&&txt.includes('96.78%')&&txt.includes('not_measured'),r962File+': contains exact 12-01 R18 R962 nengyongbot+founderid+anyvfx+aicoderslib closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
