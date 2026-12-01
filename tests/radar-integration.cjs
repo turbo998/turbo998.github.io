@@ -11589,6 +11589,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r983File),'utf8');
       assert.ok(txt.includes('5,220.00')&&txt.includes('4,280.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r983File+': contains exact 12-01 R39 R983 fleetlayer+aisavepoint+agyremote+seoagenttools closed-form parameters');
     }
+    const r984PathA = 5280.00 + 43.2 * 100.00;
+    assert.equal(r984PathA.toFixed(2),'9600.00','12-01 R40 R984 Path A total');
+    const r984PathC = 60.00 + 2.4 * 100.00;
+    assert.equal(r984PathC.toFixed(2),'300.00','12-01 R40 R984 Path C total');
+    assert.equal((r984PathA-r984PathC).toFixed(2),'9300.00','12-01 R40 R984 savings vs Path A');
+    assert.equal(((r984PathA-r984PathC)/r984PathA*100).toFixed(2),'96.88','12-01 R40 R984 pct savings vs Path A');
+    for(const r984File of ['workshops/github-trending-radar/docs/aaaworld-blockoutbench-minigameskills-plan4d-selection-faq.md','workshops/github-trending-radar/docs/aaaworld-blockoutbench-minigameskills-plan4d-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r40-r984-aaaworld-blockoutbench-minigameskills-plan4d.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r984File),'utf8');
+      assert.ok(txt.includes('5,280.00')&&txt.includes('4,320.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r984File+': contains exact 12-01 R40 R984 aaaworld+blockoutbench+minigameskills+plan4d closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
