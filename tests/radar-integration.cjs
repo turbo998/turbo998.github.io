@@ -11235,6 +11235,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r950File),'utf8');
       assert.ok(txt.includes('5,160.00')&&txt.includes('4,340.00')&&txt.includes('9,500.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r950File+': contains exact 12-01 R6 R950 everresearch+gtrends+screenbench+footgunguard closed-form parameters');
     }
+    // 2026-12-01 Night Round 7 (R951: skillland-io/skills + andylizf/open-daytona + nagisanzenin/nonhuman + narmi924/slipwing) verification
+    const r951PathA=5320.00+43.8*100.00;
+    assert.equal(r951PathA.toFixed(2),'9700.00','12-01 R7 R951 Path A total');
+    const r951PathC=66.00+2.34*100.00;
+    assert.equal(r951PathC.toFixed(2),'300.00','12-01 R7 R951 Path C total');
+    assert.equal((r951PathA-r951PathC).toFixed(2),'9400.00','12-01 R7 R951 savings vs Path A');
+    assert.equal(((r951PathA-r951PathC)/r951PathA*100).toFixed(2),'96.91','12-01 R7 R951 pct savings vs Path A');
+    for(const r951File of ['workshops/github-trending-radar/docs/skillland-opendaytona-nonhuman-slipwing-selection-faq.md','workshops/github-trending-radar/docs/skillland-opendaytona-nonhuman-slipwing-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r7-r951-skillland-opendaytona-nonhuman-slipwing.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r951File),'utf8');
+      assert.ok(txt.includes('5,320.00')&&txt.includes('4,380.00')&&txt.includes('9,700.00')&&txt.includes('66.00')&&txt.includes('234.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r951File+': contains exact 12-01 R7 R951 skillland+opendaytona+nonhuman+slipwing closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
