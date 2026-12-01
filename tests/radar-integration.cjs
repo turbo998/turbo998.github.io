@@ -11477,6 +11477,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r972File),'utf8');
       assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r972File+': contains exact 12-01 R28 R972 onebrain+imozurux+paperdecon+willow closed-form parameters');
     }
+    // 2026-12-01 Night Round 29 (R973: Alucard0x1/pulupulu-motion + batanus/lip-dictation + Sensrey/windows-computer-use-pro + poliucode/antigravity-codex-mcp) verification
+    const r973PathA=5200.00+42.0*100.00;
+    assert.equal(r973PathA.toFixed(2),'9400.00','12-01 R29 R973 Path A total');
+    const r973PathC=58.00+2.32*100.00;
+    assert.equal(r973PathC.toFixed(2),'290.00','12-01 R29 R973 Path C total');
+    assert.equal((r973PathA-r973PathC).toFixed(2),'9110.00','12-01 R29 R973 savings vs Path A');
+    assert.equal(((r973PathA-r973PathC)/r973PathA*100).toFixed(2),'96.91','12-01 R29 R973 pct savings vs Path A');
+    for(const r973File of ['workshops/github-trending-radar/docs/pulupulu-lipdictation-wincuapro-agycodexmcp-selection-faq.md','workshops/github-trending-radar/docs/pulupulu-lipdictation-wincuapro-agycodexmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r29-r973-pulupulu-lipdictation-wincuapro-agycodexmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r973File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r973File+': contains exact 12-01 R29 R973 pulupulu+lipdictation+wincuapro+agycodexmcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
