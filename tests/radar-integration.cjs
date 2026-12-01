@@ -11279,6 +11279,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r954File),'utf8');
       assert.ok(txt.includes('5,180.00')&&txt.includes('4,320.00')&&txt.includes('9,500.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r954File+': contains exact 12-01 R10 R954 magi2+codexcubridge+phoneconnector+memorycurator closed-form parameters');
     }
+    // 2026-12-01 Night Round 11 (R955: NVIDIA/AutoFA + AlexjComeau/marmalade + tornikeo/declaude + Larusajs/Handoff-Check) verification
+    const r955PathA=5140.00+43.6*100.00;
+    assert.equal(r955PathA.toFixed(2),'9500.00','12-01 R11 R955 Path A total');
+    const r955PathC=62.00+2.38*100.00;
+    assert.equal(r955PathC.toFixed(2),'300.00','12-01 R11 R955 Path C total');
+    assert.equal((r955PathA-r955PathC).toFixed(2),'9200.00','12-01 R11 R955 savings vs Path A');
+    assert.equal(((r955PathA-r955PathC)/r955PathA*100).toFixed(2),'96.84','12-01 R11 R955 pct savings vs Path A');
+    for(const r955File of ['workshops/github-trending-radar/docs/autofa-marmalade-declaude-handoffcheck-selection-faq.md','workshops/github-trending-radar/docs/autofa-marmalade-declaude-handoffcheck-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r11-r955-autofa-marmalade-declaude-handoffcheck.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r955File),'utf8');
+      assert.ok(txt.includes('5,140.00')&&txt.includes('4,360.00')&&txt.includes('9,500.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r955File+': contains exact 12-01 R11 R955 autofa+marmalade+declaude+handoffcheck closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
