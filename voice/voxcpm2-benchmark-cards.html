@@ -1,970 +1,1018 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
-<link rel="alternate" hreflang="en" href="voxcpm2-benchmark-cards.en.html" />
-<link rel="alternate" hreflang="zh-CN" href="voxcpm2-benchmark-cards.zh-CN.html" />
-<title>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark — Qi Chen</title>
-<meta name="description" content="7-Card 4:5 benchmark report auditing OpenBMB VoxCPM2 (2B) vs. Microsoft Azure AI Speech across 11-WAV 48 kHz Welch FFT forensics, FSQ ablation, latency, and TCO." />
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #eef2f6;
-    color: #0f172a;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-    padding: 0 0 64px;
-    -webkit-font-smoothing: antialiased;
-  }
-  .deck-toolbar {
-    width: min(900px, calc(100% - 24px));
-    margin: 16px auto 20px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    padding: 12px 18px;
-    font-size: 13px;
-  }
-  .deck-toolbar-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .deck-toolbar a {
-    color: #1d4ed8;
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .deck-toolbar a:hover { text-decoration: underline; }
-  .lang-switch {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    background: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid #cbd5e1;
-  }
-  .lang-switch a[aria-current="page"] {
-    color: #0f172a;
-    font-weight: 800;
-    pointer-events: none;
-  }
-  .deck { width: min(900px, calc(100% - 24px)); margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 32px; }
-  .card {
-    width: 100%;
-    max-width: 900px;
-    min-height: 1125px;
-    background: #ffffff;
-    border-radius: 14px;
-    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid #e2e8f0;
-  }
-  .card-accent-bar {
-    height: 5px;
-    width: 100%;
-    background: linear-gradient(90deg, #0284c7 0%, #2563eb 50%, #0d9488 100%);
-    flex-shrink: 0;
-  }
-  .card-inner { padding: 42px 46px 34px; display: flex; flex-direction: column; flex: 1; }
-  .card-header { margin-bottom: 22px; }
-  .card-eyebrow {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: #0284c7;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .card-headline {
-    font-size: 29px;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: #0f172a;
-    margin-bottom: 10px;
-  }
-  .grad-text {
-    background: linear-gradient(90deg, #0284c7, #2563eb);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .card-subtitle { font-size: 15px; color: #475569; line-height: 1.5; }
-  .card-canvas { flex: 1; display: flex; flex-direction: column; gap: 15px; justify-content: space-between; }
-  .wb-frame {
-    border: 1px solid #cbd5e1;
-    border-radius: 12px;
-    background: #f8fafc;
-    overflow: hidden;
-  }
-  .wb-topbar {
-    padding: 10px 16px;
-    background: #f1f5f9;
-    border-bottom: 1px solid #e2e8f0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: #334155;
-  }
-  .wb-status {
-    background: #dcfce7;
-    color: #166534;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 700;
-  }
-  .wb-grid {
-    display: grid;
-    grid-template-columns: 220px 1fr 270px;
-    gap: 12px;
-    padding: 14px;
-  }
-  .wb-col {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .wb-label {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #64748b;
-  }
-  .wb-scen-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #334155; }
-  .wb-scen-list li { padding: 5px 8px; border-radius: 5px; background: #f8fafc; border: 1px solid #f1f5f9; }
-  .wb-scen-list li.active { background: #eff6ff; color: #1d4ed8; font-weight: 700; border-color: #bfdbfe; }
-  .wb-note { font-size: 11.5px; color: #475569; line-height: 1.45; background: #f8fafc; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; }
-  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
-  .metric-pill {
-    font-size: 11px;
-    font-weight: 600;
-    background: #f1f5f9;
-    color: #1e293b;
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid #cbd5e1;
-  }
-  .quote-box {
-    background: #f8fafc;
-    border-left: 4px solid #0284c7;
-    padding: 13px 16px;
-    border-radius: 0 8px 8px 0;
-    font-size: 13.5px;
-    color: #1e293b;
-    line-height: 1.5;
-  }
-  .dec-stack { display: flex; flex-direction: column; gap: 12px; }
-  .dec-card {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 14px 16px;
-    background: #ffffff;
-  }
-  .dec-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-  .dec-field { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; color: #334155; }
-  .type-tag {
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: #e0f2fe;
-    color: #0369a1;
-    margin-left: 6px;
-  }
-  .act-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
-  .act-auto { background: #dcfce7; color: #166534; }
-  .act-confirm { background: #fef3c7; color: #92400e; }
-  .act-human { background: #fee2e2; color: #991b1b; }
-  .dec-q { font-size: 13px; color: #475569; margin-bottom: 4px; }
-  .dec-ans { font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
-  .bar-rows { display: flex; flex-direction: column; gap: 5px; }
-  .bar-row { display: grid; grid-template-columns: 195px 1fr 56px; align-items: center; gap: 8px; font-size: 11.5px; color: #334155; }
-  .bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; background: #0284c7; border-radius: 999px; }
-  .bar-fill-muted { height: 100%; background: #94a3b8; border-radius: 999px; }
-  .bar-fill-warn { height: 100%; background: #ef4444; border-radius: 999px; }
-  .clean-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  .clean-table th {
-    text-align: left;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #64748b;
-    padding: 9px 8px;
-    border-bottom: 2px solid #cbd5e1;
-  }
-  .clean-table td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; line-height: 1.4; }
-  .clean-table .num-col { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .miss-mark { color: #dc2626; font-weight: 800; margin-left: 4px; }
-  .rob-main { font-weight: 700; color: #0f172a; }
-  .rob-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
-  .code-block {
-    background: #0f172a;
-    color: #e2e8f0;
-    padding: 16px 18px;
-    border-radius: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-    border: 1px solid #1e293b;
-  }
-  .flow-arrow { text-align: center; font-size: 13px; font-weight: 700; color: #0284c7; letter-spacing: 0.04em; }
-  .hl-key { color: #7dd3fc; }
-  .hl-val { color: #86efac; }
-  .hl-warn { color: #fcd34d; }
-  .lat-list { display: flex; flex-direction: column; gap: 18px; padding: 8px 0; }
-  .lat-group { display: flex; flex-direction: column; gap: 7px; }
-  .lat-title { font-size: 13.5px; font-weight: 700; color: #0f172a; }
-  .lat-row { display: grid; grid-template-columns: 165px 1fr 86px; align-items: center; gap: 10px; font-size: 12.5px; }
-  .lat-tag { color: #475569; font-weight: 600; }
-  .lat-track { background: #f1f5f9; border-radius: 6px; height: 18px; overflow: hidden; border: 1px solid #e2e8f0; }
-  .lat-bar { height: 100%; border-radius: 5px; }
-  .lat-blue { background: #3b82f6; }
-  .lat-gray { background: #cbd5e1; }
-  .lat-val { text-align: right; font-variant-numeric: tabular-nums; color: #0f172a; }
-  .fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .fit-card { border-radius: 12px; padding: 18px 20px; border: 1px solid; }
-  .fit-good { background: #f0fdf4; border-color: #86efac; }
-  .fit-bad { background: #fef2f2; border-color: #fecaca; }
-  .fit-head { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-  .fit-good .fit-head { color: #166534; }
-  .fit-bad .fit-head { color: #991b1b; }
-  .fit-badge-ok { background: #166534; color: #ffffff; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; }
-  .fit-badge-no { background: #991b1b; color: #ffffff; font-size: 10.5px; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; }
-  .fit-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 13px; line-height: 1.48; color: #1e293b; }
-  .callout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .callout-box {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 13px 16px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #334155;
-  }
-  .callout-box strong { color: #0f172a; }
-  .dark-footer-box {
-    background: #0f172a;
-    color: #cbd5e1;
-    border-radius: 10px;
-    padding: 16px 20px;
-    font-size: 12.5px;
-    line-height: 1.55;
-  }
-  .dark-repo { color: #7dd3fc; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-top: 6px; font-size: 12px; }
-  .card-footer {
-    margin-top: 20px;
-    padding-top: 14px;
-    border-top: 1px solid #e2e8f0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    color: #64748b;
-  }
-  details.raw-deck-data {
-    width: min(900px, calc(100% - 24px));
-    margin: 28px auto 0;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 12px 16px;
-    font-size: 12.5px;
-  }
-  details.raw-deck-data summary { cursor: pointer; font-weight: 700; color: #334155; }
-  details.raw-deck-data pre {
-    margin-top: 12px;
-    background: #0f172a;
-    color: #e2e8f0;
-    padding: 14px;
-    border-radius: 8px;
-    overflow-x: auto;
-    font-size: 11.5px;
-    line-height: 1.45;
-  }
-  @media (max-width: 820px) {
-    .card { min-height: auto; }
-    .card-inner { padding: 24px 16px; }
-    .card-headline { font-size: 21px; }
-    .wb-grid, .fit-grid, .callout-grid { grid-template-columns: 1fr; }
-    .bar-row, .lat-row { grid-template-columns: 118px 1fr 56px; font-size: 11px; }
-    .clean-table { display: block; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; font-size: 11.5px; }
-    .clean-table .sc-col, .clean-table .num-col { white-space: normal; }
-    .code-block { font-size: 11px; padding: 12px; }
-  }
-</style>
-<style id="site-remediation-style">/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
-.kee-dedicated-nav {
-  all: initial; box-sizing: border-box; position: relative; display: flex;
-  flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%;
-  padding: 12px 18px; margin: 0 0 16px; border: 1px solid #314361;
-  background: #101A30; color: #EEF3FF; font: 13px/1.5 system-ui, sans-serif;
-  text-align: left; isolation: isolate; color-scheme: dark;
-}
-.kee-dedicated-nav a {
-  all: revert; box-sizing: border-box; display: inline-block; padding: 4px 0;
-  color: #9AABFF; background: transparent; font: inherit; text-decoration: underline;
-  text-underline-offset: 3px; border: 0; border-radius: 0; box-shadow: none;
-}
-.kee-dedicated-nav a:focus-visible { outline: 3px solid #56DDCD; outline-offset: 3px; }
-.kee-dedicated-nav .kee-dedicated-identity { font-weight: 700; color: #EEF3FF; }
-.kee-dedicated-nav .kee-dedicated-language {
-  all: revert; display: block; flex-basis: 100%; color: #ADBBD1; font: 12px/1.5 system-ui, sans-serif;
-}
-.kee-dedicated-native-link { display: block; padding: 22px; color: #1858a8; background: #f8fafc; font: 15px/1.6 system-ui, sans-serif; }
-.kee-dedicated-native-link a { color: #1858a8; text-decoration: underline; }
-@media print { .kee-dedicated-nav { display: none; } }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+  <title>OpenBMB VoxCPM2 vs. Azure AI Speech · 7-Card 4:5 Benchmark Report</title>
+  <style>
+    :root {
+      --bg-page: #0B1120;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --border-light: #E2E8F0;
+      --blue-primary: #2563EB;
+      --blue-bar: #3B82F6;
+      --slate-bar: #CBD5E1;
+      --green-bg: #ECFDF5;
+      --green-border: #A7F3D0;
+      --green-text: #065F46;
+      --amber-bg: #FFFBEB;
+      --amber-border: #FDE68A;
+      --amber-text: #92400E;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --red-text: #991B1B;
+      --dark-panel: #0F172A;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-page);
+      color: #F8FAFC;
+      min-height: 100vh;
+      padding: 20px 16px 64px;
+    }
+    .mode-radio {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .topbar {
+      max-width: 1920px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+    .topbar-left, .topbar-right, .view-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      color: #93C5FD;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(37, 99, 235, 0.14);
+    }
+    .nav-btn:hover { background: rgba(37, 99, 235, 0.28); color: #FFFFFF; }
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #F8FAFC;
+      letter-spacing: -0.01em;
+    }
+    .tab-lbl {
+      background: #1E293B;
+      color: #CBD5E1;
+      border: 1px solid #334155;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tab-lbl:hover { border-color: #60A5FA; color: #FFFFFF; }
+    #v-all:checked ~ .topbar label[for="v-all"],
+    #v-1:checked ~ .topbar label[for="v-1"],
+    #v-2:checked ~ .topbar label[for="v-2"],
+    #v-3:checked ~ .topbar label[for="v-3"],
+    #v-4:checked ~ .topbar label[for="v-4"],
+    #v-5:checked ~ .topbar label[for="v-5"],
+    #v-6:checked ~ .topbar label[for="v-6"],
+    #v-7:checked ~ .topbar label[for="v-7"] {
+      background: #2563EB;
+      border-color: #3B82F6;
+      color: #FFFFFF;
+    }
+    .deck {
+      max-width: 1920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 24px;
+      justify-items: center;
+    }
+    #v-1:checked ~ .deck,
+    #v-2:checked ~ .deck,
+    #v-3:checked ~ .deck,
+    #v-4:checked ~ .deck,
+    #v-5:checked ~ .deck,
+    #v-6:checked ~ .deck,
+    #v-7:checked ~ .deck {
+      display: flex;
+      justify-content: center;
+    }
+    #v-1:checked ~ .deck .b-card:not(.c1),
+    #v-2:checked ~ .deck .b-card:not(.c2),
+    #v-3:checked ~ .deck .b-card:not(.c3),
+    #v-4:checked ~ .deck .b-card:not(.c4),
+    #v-5:checked ~ .deck .b-card:not(.c5),
+    #v-6:checked ~ .deck .b-card:not(.c6),
+    #v-7:checked ~ .deck .b-card:not(.c7) {
+      display: none;
+    }
+    .b-card {
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 4 / 5;
+      min-height: 1125px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 20px;
+      padding: 34px 38px 30px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #E2E8F0;
+    }
+    #v-all:checked ~ .deck .b-card {
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+    @media (min-width: 960px) {
+      #v-all:checked ~ .deck {
+        grid-template-columns: repeat(auto-fit, minmax(620px, 1fr));
+      }
+      #v-all:checked ~ .deck .b-card {
+        aspect-ratio: 4 / 5;
+      }
+    }
+    .c-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid #F1F5F9;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--blue-primary);
+    }
+    .step-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .headline {
+      font-size: 27px;
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+      margin-bottom: 8px;
+    }
+    .grad {
+      background: linear-gradient(90deg, #1D4ED8, #0284C7, #0F766E);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .wb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+    .wb-col {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .wb-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #475569;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 6px;
+    }
+    .kv-item {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .kv-item strong { display: block; color: #0F172A; margin-bottom: 2px; font-size: 12.5px; }
+    .kv-item span { color: #64748B; font-size: 11.5px; }
+    .code-mini {
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.48;
+      padding: 11px;
+      border-radius: 10px;
+      overflow-x: auto;
+      flex: 1;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .pill-blue { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+    .pill-green { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .pill-red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+    .pill-slate { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+    .quote-box {
+      background: #F8FAFC;
+      border-left: 4px solid #2563EB;
+      border-top: 1px solid #E2E8F0;
+      border-right: 1px solid #E2E8F0;
+      border-bottom: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #1E293B;
+    }
+    .stack-list { display: flex; flex-direction: column; gap: 12px; flex: 1; margin-bottom: 14px; }
+    .d-card {
+      border: 1px solid #E2E8F0;
+      border-radius: 13px;
+      padding: 13px 15px;
+      background: #FFFFFF;
+    }
+    .d-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+    .d-name { font-size: 13.5px; font-weight: 800; color: #0F172A; }
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      background: #F1F5F9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 7px 0 6px;
+      border: 1px solid #E2E8F0;
+    }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #0EA5E9); border-radius: 999px; }
+    .bar-fill.amber { background: linear-gradient(90deg, #D97706, #F59E0B); }
+    .d-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #475569;
+    }
+    .m-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .m-table th {
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      background: #F8FAFC;
+      padding: 9px 10px;
+      border-bottom: 2px solid #CBD5E1;
+    }
+    .m-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: top;
+      color: #1E293B;
+      line-height: 1.4;
+    }
+    .miss-row { background: #FFFBEB; }
+    .miss-x {
+      display: inline-block;
+      font-weight: 900;
+      color: #DC2626;
+      margin-right: 4px;
+    }
+    .dual-callout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .callout-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.48;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+    }
+    .callout-box strong { display: block; margin-bottom: 4px; color: #0F172A; font-size: 12.5px; }
+    .dark-code {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 13px;
+      padding: 14px 16px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 11.4px;
+      line-height: 1.5;
+      border: 1px solid #1E293B;
+      overflow-x: auto;
+    }
+    .code-hdr {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #93C5FD;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1E293B;
+    }
+    .flow-arrow {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #2563EB;
+      padding: 6px 0;
+    }
+    .lat-group {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      flex: 1;
+      margin-bottom: 12px;
+    }
+    .lat-item {
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 10px 13px;
+      background: #F8FAFC;
+    }
+    .lat-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .lat-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 78px;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+    }
+    .lat-bar-wrap {
+      background: #E2E8F0;
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .lat-bar-opt { height: 100%; background: var(--blue-bar); border-radius: 6px; }
+    .lat-bar-base { height: 100%; background: var(--slate-bar); border-radius: 6px; }
+    .lat-val { font-weight: 800; text-align: right; color: #0F172A; }
+    .fit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      margin-bottom: 14px;
+    }
+    .fit-card {
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .fit-good { background: var(--green-bg); border: 1.5px solid var(--green-border); color: var(--green-text); }
+    .fit-bad { background: var(--red-bg); border: 1.5px solid var(--red-border); color: var(--red-text); }
+    .fit-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+    }
+    .fit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.2px;
+      line-height: 1.45;
+      color: #1E293B;
+    }
+    .fit-list li strong { color: #0F172A; }
+    .prov-footer {
+      background: var(--dark-panel);
+      color: #E2E8F0;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .prov-footer strong { color: #FFFFFF; }
+    @media (max-width: 760px) {
+      .wb-grid, .dual-callout, .fit-grid { grid-template-columns: 1fr; }
+      .b-card { padding: 22px 18px; min-height: 0; aspect-ratio: auto; }
+      .headline { font-size: 21px; }
+      .lat-row { grid-template-columns: 130px 1fr 68px; }
+    }
+  </style>
+</head>
+<body>
+  <input class="mode-radio" type="radio" name="deck-view" id="v-all" checked />
+  <input class="mode-radio" type="radio" name="deck-view" id="v-1" />
+  <input class="mode-radio" type="radio" name="deck-view" id="v-2" />
+  <input class="mode-radio" type="radio" name="deck-view" id="v-3" />
+  <input class="mode-radio" type="radio" name="deck-view" id="v-4" />
+  <input class="mode-radio" type="radio" name="deck-view" id="v-5" />
+  <input class="mode-radio" type="radio" name="deck-view" id="v-6" />
+  <input class="mode-radio" type="radio" name="deck-view" id="v-7" />
 
-/* Professional primary navigation: long section names reflow, never scroll inside the header. */
-[data-professional-header]{box-sizing:border-box;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;width:100%;max-width:none;height:auto!important;min-height:0!important;padding:18px 24px!important;margin:0 0 16px;position:relative;overflow:visible!important;background:#101A30;color:#EEF3FF;border:1px solid #314361;font:13px/1.5 system-ui,sans-serif;isolation:isolate;color-scheme:dark}
-[data-professional-header] *{box-sizing:border-box;min-width:0;max-height:none}
-[data-professional-header] a{font:inherit;text-decoration:none;color:#9AABFF;overflow-wrap:anywhere;white-space:normal}
-[data-professional-header] .professional-identity{font-weight:750;color:#EEF3FF;white-space:nowrap;font-size:14px;margin:0}
-[data-professional-header] .professional-primary{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
-@media(max-width:960px) and (min-width:601px){[data-professional-header] .professional-primary{gap:5px}[data-professional-header] .professional-primary a{padding:8px 6px;font-size:11.5px}}
-[data-professional-header] .professional-primary a{display:flex;align-items:center;justify-content:center;padding:10px 9px;border:1px solid #314361;border-radius:12px;background:#172440;text-align:center;line-height:1.4;min-height:44px}
-[data-professional-header] .professional-primary a[aria-current=page]{background:#23375a;border-color:#56DDCD;color:#56DDCD}
-[data-professional-header] .professional-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;margin:0;position:static}
-[data-professional-header] .professional-controls>a{display:flex;align-items:center;justify-content:center;padding:8px;min-height:40px;min-width:32px;border-radius:10px}
-[data-professional-header] .professional-context{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid #314361;font-size:12px;color:#ADBBD1;min-width:0;line-height:1.6}
-[data-professional-header] .professional-context>*{min-width:0;overflow-wrap:anywhere}
-[data-professional-header] .professional-context .kee-dedicated-language{flex-basis:100%;color:#ADBBD1}
-[data-professional-header] a:focus-visible{outline:3px solid #56DDCD;outline-offset:3px}
-[data-professional-header] a:hover{text-decoration:underline}
-[data-professional-header][data-perimeter-theme=light],:root[data-theme=light] .reading-header[data-professional-header]{background:#fff;color:#172440;border-color:#d4deee;color-scheme:light}
-[data-professional-header][data-perimeter-theme=light] a,:root[data-theme=light] .reading-header[data-professional-header] a{color:#3752a0}
-[data-professional-header][data-perimeter-theme=light] .professional-primary a,:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a{background:#edf2ff;border-color:#d4deee}
-[data-professional-header][data-perimeter-theme=light] .professional-primary a[aria-current],:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a[aria-current]{background:#dff6f0;color:#127b72;border-color:#127b72}
-@media(max-width:1150px){[data-professional-header]{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}[data-professional-header] .professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header] .professional-controls{grid-column:2;grid-row:1}}
-@media(max-width:600px){[data-professional-header]{padding:14px 16px!important;gap:12px!important}[data-professional-header] .professional-primary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-professional-header] .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:13px}[data-professional-header] .professional-controls{gap:0}[data-professional-header] .professional-controls>a{padding:6px;min-width:28px}}
-@media print{[data-professional-header]{display:none!important}}
-
-html{scroll-padding-top:164px}@media(max-width:600px){html{scroll-padding-top:260px}}.reading-header,.kee-dedicated-nav,[data-professional-header]{position:sticky;top:0;z-index:1000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-
-:root{--search-bg:#101a30;--search-soft:#172440;--search-ink:#eef3ff;--search-muted:#adbbd1;--search-line:#293956;--search-accent:#9aabff;--header-offset:144px}
-:root[data-reading-shell][data-theme=light],[data-perimeter-theme=light]{--search-bg:#fff;--search-soft:#e8eefb;--search-ink:#17233e;--search-muted:#4c5e7c;--search-line:#d5ddec;--search-accent:#354ec8}
-html{scroll-padding-top:var(--header-offset,108px)!important}
-.site-search,.site-search *{box-sizing:border-box!important;font-family:"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
-.site-search{position:relative;display:flex;align-items:center;gap:5px;min-width:0;width:230px;max-width:100%;margin:0!important;padding:0!important;line-height:1.4;border:1px solid var(--search-line);border-radius:9px;background:var(--search-soft);color:var(--search-ink);isolation:isolate}
-.site-search input[type=search]{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:9px 8px!important;font-size:12px!important;line-height:1.5;border:0!important;border-radius:9px;background:transparent!important;color:var(--search-ink)!important;box-shadow:none!important;appearance:none}
-.site-search input::placeholder{color:var(--search-muted);opacity:1}.site-search input:focus-visible{outline:2px solid var(--search-accent);outline-offset:2px}
-.site-search kbd{font:11px Consolas,monospace;color:var(--search-muted);padding:1px 5px;border:1px solid var(--search-line);border-radius:4px}
-.site-search button[type=submit]{flex:none;width:38px;min-width:38px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--search-accent);font-size:24px;cursor:pointer;box-shadow:none}
-.search-label,.search-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.site-search .search-results{position:absolute;top:calc(100% + 10px);right:0;z-index:1100;width:min(480px,calc(100vw - 32px));max-height:min(560px,65vh);overflow-y:auto;border:1px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);padding:10px;box-shadow:0 12px 32px #0005;text-align:left}
-.site-search .search-results[hidden]{display:none!important}.search-results .search-group{margin:8px 6px 4px;font:11px/1.5 Consolas,monospace;color:var(--search-muted)}
-.site-search .search-results a{display:block!important;padding:10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent;color:var(--search-ink)!important;font-size:13px!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;text-align:left!important;line-height:1.5!important}
-.site-search .search-results a[aria-selected=true],.site-search .search-results a:hover{border-color:var(--search-accent)!important;background:var(--search-soft)}
-.search-results a small{display:block;font-size:10px;color:var(--search-muted);margin-top:4px}.search-results p{margin:10px;font-size:13px;color:var(--search-muted)}
-.search-archive-summary{padding:20px;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);margin:24px 0}.search-archive-summary h2{font-size:24px;margin:0 0 12px}.search-archive-summary li{margin:12px 0}.search-archive-summary a{color:var(--search-accent)}
-[data-professional-header]{position:sticky!important;top:0!important;z-index:1000!important;background:var(--search-bg)!important;--header-glass:rgba(16,26,48,.9);grid-template-columns:auto minmax(0,1fr) 230px auto!important}
-[data-professional-header][data-perimeter-theme=light],:root[data-reading-shell][data-theme=light] [data-professional-header]{--header-glass:rgba(255,255,255,.94)}
-[data-professional-header] .professional-mobile{display:none}.professional-mobile summary{min-width:38px;min-height:42px;display:grid;place-items:center;cursor:pointer;list-style:none}.professional-mobile summary::-webkit-details-marker{display:none}
-[data-professional-header] .professional-context{display:none}
-.professional-context-bar{padding:12px 24px;border-bottom:1px solid var(--search-line);background:var(--search-bg);color:var(--search-muted);font:12px/1.6 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px 18px;overflow-wrap:anywhere}.professional-context-bar a{color:var(--search-accent)}
-@supports((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){.site-header,[data-professional-header]{background:var(--header-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
-@media(max-width:1250px) and (min-width:701px){.header-inner{grid-template-columns:minmax(0,1fr) 230px auto!important;padding:12px 0;gap:12px!important}.desktop-nav{grid-row:2;grid-column:1/-1}.header-inner>.site-search{grid-column:2;grid-row:1}.header-inner>.controls{grid-column:3;grid-row:1}[data-professional-header]{grid-template-columns:minmax(0,1fr) 230px auto!important;gap:12px!important}[data-professional-header]>.professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header]>.site-search{grid-column:2;grid-row:1}[data-professional-header]>.professional-controls{grid-column:3;grid-row:1}:root{--header-offset:184px}}
-@media(max-width:700px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 0;gap:8px!important}.header-inner>.site-search{grid-row:2;grid-column:1/-1;width:100%}.header-inner>.controls{grid-column:2;grid-row:1}.site-search .search-results{width:100%;right:0}[data-professional-header]{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 16px!important;gap:8px!important}[data-professional-header]>.professional-primary{display:none!important}[data-professional-header]>.site-search{grid-column:1/-1;grid-row:2;width:100%}[data-professional-header]>.professional-controls{grid-column:2;grid-row:1}[data-professional-header] .professional-mobile{display:block}[data-professional-header] .professional-mobile[open]>.professional-primary{position:absolute;top:100%;left:0;right:0;padding:16px;background:var(--search-bg);border-bottom:1px solid var(--search-line);display:grid;grid-template-columns:1fr 1fr;gap:8px}[data-professional-header] .professional-mobile .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:12px!important}:root{--header-offset:136px}}
-@media(prefers-reduced-transparency:reduce){.site-header,[data-professional-header]{background:var(--search-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
-@media print{.site-search,.professional-context-bar{display:none!important}}
-
-@media(min-width:1251px){.header-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) 230px auto!important;gap:18px!important}.header-inner .desktop-nav{min-width:0}}
-
-html:has(.kee-dedicated-app-root){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
-html:has([data-professional-header]),html:has(.site-header){max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important}
-body:has([data-professional-header]),body:has(.site-header){height:auto!important;max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important;padding-top:0!important}
-.table-scroll{overflow-y:visible!important;max-height:none!important}
-@media screen and (max-width:932px){body:has(>[data-professional-header])>.card,body:has(>[data-professional-header])>.deck-header{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}body:has(>[data-professional-header])>.card{zoom:min(1,calc((100vw - 24px)/900))}}
-.demo-language-navigation{display:none!important}
-.stage-column,.telemetry-panel,.scene-pill,#timeline-slider{min-width:0}
-@media(max-width:1180px){.workspace,.template-tabs{grid-template-columns:minmax(0,1fr)!important}}
-
-.in-arena-frame .professional-context-bar,.in-arena-frame [data-knowledge-atlas]{display:none!important}
-.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}
-</style></head>
-<body><nav class="kee-dedicated-nav" data-professional-header><a class="professional-identity reading-brand kee-dedicated-identity identity" href="../index.html">Qi Chen · @turbo998</a><div class="professional-primary" role="navigation" aria-label="Primary sections"><a href="../studio/index.html" data-section="hub" data-nav-en-href="../studio/index.html" data-nav-zh-href="../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../diamond.html" data-section="diamond" data-nav-en-href="../diamond.html" data-nav-zh-href="../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示">Diamond Live Demos</a><a href="../benchmarks.html" data-section="benchmarks" data-nav-en-href="../benchmarks.html" data-nav-zh-href="../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心" aria-current="page">Benchmarks &amp; Evaluation</a><a href="../github-radar.html" data-section="radar" data-nav-en-href="../github-radar.html" data-nav-zh-href="../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI Radar</a><a href="../openrouter.html" data-section="routing" data-nav-en-href="../openrouter.html" data-nav-zh-href="../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">Model Routing &amp; Telemetry</a><a href="../about.html" data-section="profile" data-nav-en-href="../about.html" data-nav-zh-href="../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div><form class="site-search" role="search" action="../studio/archive.html" method="get" data-search-root="../index.html" data-search-language="en"><label class="search-label" for="site-search-input">Search architecture, benchmarks, demos...</label><input id="site-search-input" name="q" type="search" placeholder="Search architecture, benchmarks, demos..." autocomplete="off" spellcheck="false" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd><button type="submit" aria-label="Search all content">⌕</button><div class="search-results" id="site-search-results" hidden></div><span class="search-status" role="status" aria-live="polite"></span></form><div class="reading-controls professional-controls" aria-label="Site language and appearance"><a href="voxcpm2-benchmark-cards.html" hreflang="en" lang="en" aria-current="page">EN</a><a href="voxcpm2-benchmark-cards.zh-CN.html" data-reading-language hreflang="zh-CN" lang="zh-CN">中文</a><details class="professional-mobile"><summary aria-label="Open navigation">☰</summary><div class="professional-primary" role="navigation" aria-label="Mobile navigation"><a href="../studio/index.html" data-section="hub" data-nav-en-href="../studio/index.html" data-nav-zh-href="../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../diamond.html" data-section="diamond" data-nav-en-href="../diamond.html" data-nav-zh-href="../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示">Diamond Live Demos</a><a href="../benchmarks.html" data-section="benchmarks" data-nav-en-href="../benchmarks.html" data-nav-zh-href="../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心" aria-current="page">Benchmarks &amp; Evaluation</a><a href="../github-radar.html" data-section="radar" data-nav-en-href="../github-radar.html" data-nav-zh-href="../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI Radar</a><a href="../openrouter.html" data-section="routing" data-nav-en-href="../openrouter.html" data-nav-zh-href="../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">Model Routing &amp; Telemetry</a><a href="../about.html" data-section="profile" data-nav-en-href="../about.html" data-nav-zh-href="../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div></details><a data-reading-theme="light" href="voxcpm2-benchmark-cards.html?theme=light" aria-label="Light theme">☀</a><a data-reading-theme="dark" href="voxcpm2-benchmark-cards.html?theme=dark" aria-label="Dark theme">◐</a></div><div class="professional-context" aria-label="Back to context"><a href="../studio/index.html">← Engineering Hub</a> · <a href="../studio/voice.html">Parent topic</a></div></nav><div class="professional-context-bar"><a href="../studio/index.html">← Engineering Hub</a> · <a class="reading-context" href="../studio/voice.html">Parent topic</a></div>
-  <div class="deck-toolbar" role="navigation" aria-label="Benchmark deck navigation">
-    <div class="deck-toolbar-links">
-      <a href="../benchmarks.html">← Benchmark &amp; Eval Foundry</a>
-      <span>·</span>
-      <a href="../studio/voice.html">Voice Engineering Track</a>
-      <span>·</span>
-      <a href="voxcpm2-vs-azure-speech.en.html">SA Architecture &amp; Interactive TCO Guide →</a>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="nav-btn" href="./index.html">Back to Presales Portal</a>
+      <a class="nav-btn" href="./voxcpm2-workbench.html">Interactive Hybrid Router &amp; TCO Workbench</a>
+      <a class="nav-btn" href="./voxcpm2-benchmark-cards.zh-CN.html">中文版 7-Card 报告</a>
+      <span class="topbar-title">OpenBMB VoxCPM2 (2B) vs. Azure AI Speech · 7-Card 4:5 Benchmark Deck</span>
     </div>
-    <div class="lang-switch" aria-label="Language switcher">
-      <a href="voxcpm2-benchmark-cards.en.html" hreflang="en" lang="en" aria-current="page">EN</a>
-      <span>/</span>
-      <a href="voxcpm2-benchmark-cards.zh-CN.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+    <div class="view-tabs">
+      <label class="tab-lbl" for="v-all">All 7 Cards</label>
+      <label class="tab-lbl" for="v-1">1/7</label>
+      <label class="tab-lbl" for="v-2">2/7</label>
+      <label class="tab-lbl" for="v-3">3/7</label>
+      <label class="tab-lbl" for="v-4">4/7</label>
+      <label class="tab-lbl" for="v-5">5/7</label>
+      <label class="tab-lbl" for="v-6">6/7</label>
+      <label class="tab-lbl" for="v-7">7/7</label>
     </div>
-  </div>
+  </header>
 
   <main class="deck">
     <!-- CARD 1 -->
-    <article class="report-card card" id="card-1">
-      <div class="card-accent-bar"></div>
-      <div class="card-inner">
-        <header class="card-header">
-          <div class="card-eyebrow">1 / 7 · HANDS-ON · SPEECH &amp; TTS</div>
-          <h1 class="card-headline">#1 zero-shot speaker similarity in 22/24 langs, <span class="grad-text">complementing Azure Speech SLA controls</span></h1>
-          <p class="card-subtitle">Source-code audit of OpenBMB VoxCPM2 (2B, arXiv:2606.06928) + 1024-pt Hann Welch FFT forensics across 11 official WAVs vs. Microsoft Azure AI Speech.</p>
-        </header>
-        <div class="card-canvas">
-          <div class="wb-frame">
-            <div class="wb-topbar">
-              <span>OpenBMB VoxCPM2 (2B) vs. Azure AI Speech · Sealed Evaluation Workbench</span>
-              <span class="wb-status">11 WAVs Measured · SHA-256 Locked</span>
-            </div>
-            <div class="wb-grid">
-              <div class="wb-col">
-                <div class="wb-label">Evaluation Scenarios</div>
-                <ul class="wb-scen-list">
-                  <li class="active">S01 · 16k->48k Super-Res FFT</li>
-                  <li>S02 · Whisper FSQ Residual Ablation</li>
-                  <li>S03 · 24-Lang Zero-Shot SIM</li>
-                  <li>S04 · Seed-TTS Hard Articulation</li>
-                  <li>S05 · SSML / 0.1ms Viseme Lock</li>
-                  <li>S06 · vLLM-Omni RTF &amp; TCO</li>
-                </ul>
-                <div class="wb-note">Routing gates: >=0.80 Act automatically · 0.55-0.79 Confirm w/ guardrails · <0.55 / NOUL route to deterministic Azure Speech SLA.</div>
-              </div>
-              <div class="wb-col">
-                <div class="wb-label">Structured Routing Contract</div>
-                <div class="wb-note" style="font-family:ui-monospace,Consolas,monospace;font-size:11px;">{
-  "model": "openbmb/VoxCPM2 (2B, Apache-2.0)",
-  "backbone": "MiniCPM-4 28L + 8L RALM + LocDiT",
-  "bottleneck": "Internal FSQ(dim=512, scale=9)",
-  "codec": "AudioVAE V2 (16kHz in -> 48kHz out)",
-  "patch_step": "6.25 Hz (160 ms exact multiple)",
-  "enterprise_baseline": "Azure DragonHDOmni"
-}</div>
-                <div class="wb-label" style="margin-top:4px;">Measured &amp; Reported Telemetry</div>
-                <div class="pill-row">
-                  <span class="metric-pill">42,802 Stars · Apache-2.0</span>
-                  <span class="metric-pill">48 kHz · 17.7 kHz BW (measured)</span>
-                  <span class="metric-pill">EN SIM: 85.4% vs 61.3% 11Labs</span>
-                  <span class="metric-pill">Seed-TTS ZH: 0.97% CER</span>
-                  <span class="metric-pill">vLLM-Omni: RTF 0.13 (~135ms)</span>
-                  <span class="metric-pill">Whisper SDR: 50.88 dB</span>
-                </div>
-              </div>
-              <div class="wb-col">
-                <div class="wb-label">Primary Routing Decisions</div>
-                <div class="wb-note">
-                  <strong>Expressive Cloning &amp; SEA Media</strong><br/>
-                  <span class="act-pill act-auto" style="display:inline-block;margin:4px 0;">Act automatically · 0.89</span><br/>
-                  Self-host VoxCPM2 on vLLM-Omni above 25M chars/mo; cuts TCO 60%-85%.
-                </div>
-                <div class="wb-note">
-                  <strong>Regulated IVR &amp; 0.1ms Visemes</strong><br/>
-                  <span class="act-pill act-human" style="display:inline-block;margin:4px 0;">Send to a human / Azure · 0.18</span><br/>
-                  Zero SSML, viseme, or native watermark; route to Azure AI Speech.
-                </div>
-              </div>
-            </div>
+    <section class="b-card c1">
+      <div>
+        <div class="c-hdr">
+          <span class="eyebrow">HANDS-ON · SPEECH &amp; TTS</span>
+          <span class="step-pill">1 / 7</span>
+        </div>
+        <h1 class="headline">
+          <span class="grad">VoxCPM2 (2B)</span> delivers +44.4 dB super-wideband 48 kHz gain and #1 zero-shot SIM in 22/24 languages, while Azure AI Speech retains deterministic SSML, Viseme, and compliance superiority
+        </h1>
+        <p class="sub">
+          Empirical 1024-pt Welch FFT audit across 11 official WAVs + source audit of <code>voxcpm2.py</code> vs. Microsoft Azure AI Speech (<code>DragonHDOmni</code> / Standard Neural) and 2026 commercial TTS systems.
+        </p>
+      </div>
+
+      <div class="wb-grid">
+        <div class="wb-col">
+          <div class="wb-title">Scenarios &amp; Routing Bands</div>
+          <div class="kv-item">
+            <strong>Band A · Self-Hosted VoxCPM2</strong>
+            <span>&gt;25M chars/mo, 48kHz creative narration, 22/24-lang zero-shot cloning, SEA scripts</span>
           </div>
-          <div class="callout-box">
-            <strong>Architectural reality behind "Tokenizer-Free" claims:</strong>
-            VoxCPM2 eliminates external pre-trained RVQ codecs, yet voxcpm2.py:258 retains an internal differentiable Finite Scalar Quantization layer (dim=512, scale=9) for AR stability while bypassing unquantized continuous residuals into RALM + LocDiT.
+          <div class="kv-item">
+            <strong>Band B · Guarded Streaming</strong>
+            <span>vLLM-Omni (~135ms TTFA) + watchdog circuit breaker (retry_badcase disabled)</span>
+          </div>
+          <div class="kv-item">
+            <strong>Band C · Azure AI Speech</strong>
+            <span>Regulated BFSI/Health SSML, 0.1ms Avatar Visemes, AR/HI/Yue zero-shot, 99.9% SLA</span>
+          </div>
+          <div class="pill-row">
+            <span class="pill pill-green">Apache-2.0</span>
+            <span class="pill pill-blue">6.25 Hz Patch</span>
           </div>
         </div>
-        <footer class="card-footer">
-          <span><strong>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark</strong> · measured + reported</span>
-          <span>1 / 7</span>
-        </footer>
+
+        <div class="wb-col">
+          <div class="wb-title">Structured Architecture Contract</div>
+          <pre class="code-mini">{
+  "encoder_sr_hz": 16000,
+  "decoder_sr_hz": 48000,
+  "patch_step_s": 0.16,
+  "speaker_slot": "[103, ref_feats, 104]",
+  "bottleneck": "FSQ(dim=512, scale=9)",
+  "acoustic_head": "LocDiT 10-step CFM",
+  "upsampler": "AudioVAE V2 (3x Asymmetric)",
+  "streaming_retry": false
+}</pre>
+          <div class="pill-row">
+            <span class="pill pill-slate">voxcpm2.py:258,345,667</span>
+            <span class="pill pill-slate">arXiv:2606.06928</span>
+          </div>
+        </div>
+
+        <div class="wb-col">
+          <div class="wb-title">Latency, TCO &amp; Top Findings</div>
+          <div class="kv-item">
+            <strong>~135 ms TTFA · RTF 0.13</strong>
+            <span>RTX 4090 + vLLM-Omni (vs. 55ms Cartesia, 180ms Azure Neural, 260ms Azure HD)</span>
+          </div>
+          <div class="kv-item">
+            <strong>+34.76 dB Whisper SDR</strong>
+            <span>50.88 dB continuous FSQ+CFM vs. 16.12 dB discrete-only bottleneck</span>
+          </div>
+          <div class="kv-item">
+            <strong>~25M Chars/Mo Break-Even</strong>
+            <span>~$450/mo 1x GPU pool saves 68% at 50M chars vs. $1,400/mo Azure HD</span>
+          </div>
+          <div class="pill-row">
+            <span class="pill pill-green">9/9 Exact 160ms Grid</span>
+            <span class="pill pill-amber">GGUF Q8 RTF 1.76</span>
+          </div>
+        </div>
       </div>
-    </article>
+
+      <div class="prov-footer">
+        <div><strong>Provenance:</strong> <code>measured</code> (11 official WAVs 1024-pt Hann Welch PSD + quantization SDR via <code>run_benchmark.py</code>) + <code>reported</code> (<code>arXiv:2606.06928</code> Tables 3–14).</div>
+        <span class="pill pill-blue">Hybrid Router Pattern</span>
+      </div>
+    </section>
 
     <!-- CARD 2 -->
-    <article class="report-card card" id="card-2">
-      <div class="card-accent-bar"></div>
-      <div class="card-inner">
-        <header class="card-header">
-          <div class="card-eyebrow">2 / 7 · SCENARIO: 48KHZ ACOUSTIC &amp; WHISPER CLONING</div>
-          <h2 class="card-headline">16 kHz encoder input to 48 kHz studio output: +44.4 dB high-band gain</h2>
-          <p class="card-subtitle">1024-pt Hann-windowed Welch PSD (46.875 Hz bin spacing @ 48 kHz) on official uncompressed reference vs. cloned whisper WAVs.</p>
-        </header>
-        <div class="card-canvas">
-          <div class="quote-box">Forensic prompt: Since voxcpm2.py resamples reference audio to 16 kHz (8 kHz Nyquist ceiling) before encoding, does the 48 kHz decoder synthesize genuine 16-24 kHz studio air or empty upsampled padding?</div>
-          <div class="dec-stack">
-            <div class="dec-card">
-              <div class="dec-top">
-                <div><span class="dec-field">f01_neural_bandwidth_extension</span><span class="type-tag">score</span></div>
-                <span class="act-pill act-auto">Act automatically · 0.96</span>
-              </div>
-              <div class="dec-q">16-24 kHz studio-air PSD &amp; -52 dB effective upper bandwidth (measured)</div>
-              <div class="dec-ans">17,672 Hz effective BW (-47.64 dB @ 16-24 kHz vs -92.08 dB on VoxCPM1.5)</div>
-              <div class="bar-rows">
-                <div class="bar-row"><span>VoxCPM2 Whisper (17.67 kHz)</span><div class="bar-track"><div class="bar-fill" style="width:73.6%"></div></div><strong>73.6%</strong></div>
-                <div class="bar-row"><span>Input Prompt 24k (11.63 kHz)</span><div class="bar-track"><div class="bar-fill-muted" style="width:48.4%"></div></div><strong>48.4%</strong></div>
-                <div class="bar-row"><span>VoxCPM1.5 44.1k (10.03 kHz)</span><div class="bar-track"><div class="bar-fill-warn" style="width:41.8%"></div></div><strong>41.8%</strong></div>
-              </div>
-            </div>
+    <section class="b-card c2">
+      <div>
+        <div class="c-hdr">
+          <span class="eyebrow">SCENARIO: 48KHZ ACOUSTIC &amp; WHISPER CLONING</span>
+          <span class="step-pill">2 / 7</span>
+        </div>
+        <h2 class="headline">
+          Single-case deep dive: 24 kHz reference upsampled to 48 kHz studio output with -47.64 dB air PSD and 50.88 dB whisper SDR
+        </h2>
+        <p class="sub">
+          Auditing <code>style_prompt1.wav</code> (24 kHz, 6.538s) into <code>style_result1_1.wav</code> (48 kHz, 2.880s = exact 18 &times; 160 ms patches) under decoupled Controllable Cloning.
+        </p>
 
-            <div class="dec-card">
-              <div class="dec-top">
-                <div><span class="dec-field">f02_isolated_reference_timbre</span><span class="type-tag">choice</span></div>
-                <span class="act-pill act-auto">Act automatically · 0.854</span>
-              </div>
-              <div class="dec-q">Does [103, ref_feats, 104] decouple speaker timbre from prompt prosody without leakage?</div>
-              <div class="dec-ans">Verified: calm Mandarin prompt steers cleanly into Whisper (20.8% breath frames) &amp; Sichuanese</div>
-              <div class="bar-rows">
-                <div class="bar-row"><span>VoxCPM2 EN Zero-Shot SIM</span><div class="bar-track"><div class="bar-fill" style="width:85.4%"></div></div><strong>85.4%</strong></div>
-                <div class="bar-row"><span>Fish Audio S2 (4B) SIM</span><div class="bar-track"><div class="bar-fill-muted" style="width:79.7%"></div></div><strong>79.7%</strong></div>
-                <div class="bar-row"><span>ElevenLabs Multilingual SIM</span><div class="bar-track"><div class="bar-fill-muted" style="width:61.3%"></div></div><strong>61.3%</strong></div>
-              </div>
-            </div>
+        <div class="quote-box">
+          <strong>Input Trace:</strong> Reference <code>style_prompt1.wav</code> (24 kHz &rarr; downsampled to 16 kHz / 8 kHz Nyquist inside AudioVAE V2 encoder, wrapped in isolated tokens <code>103..104</code>) + style instruction <code>[Soft urgent whisper, independent rhythm]</code> &rarr; 48 kHz PCM waveform output.
+        </div>
+      </div>
 
-            <div class="dec-card">
-              <div class="dec-top">
-                <div><span class="dec-field">f03_frame_exact_dubbing_lock</span><span class="type-tag">noul</span></div>
-                <span class="act-pill act-human">Send to a human · 0.16</span>
-              </div>
-              <div class="dec-q">Can VoxCPM2 lock exact millisecond dubbing duration or drive 0.1 ms 3D avatar visemes?</div>
-              <div class="dec-ans">NOUL — All 9 VoxCPM2 WAV durations quantize strictly to N x 0.160s patches; zero viseme stream</div>
-              <div class="bar-rows">
-                <div class="bar-row"><span>Route to Azure Viseme / Index2</span><div class="bar-track"><div class="bar-fill-warn" style="width:84.0%"></div></div><strong>84.0%</strong></div>
-                <div class="bar-row"><span>Sub-160ms frame lock support</span><div class="bar-track"><div class="bar-fill-muted" style="width:16.0%"></div></div><strong>16.0%</strong></div>
-              </div>
+      <div class="stack-list">
+        <div class="d-card">
+          <div class="d-top">
+            <span class="d-name">1. Generative Super-Wideband Extension (16–24 kHz PSD)</span>
+            <div class="pill-row">
+              <span class="pill pill-blue">score</span>
+              <span class="pill pill-green">Act automatically</span>
             </div>
           </div>
-          <div class="callout-box">
-            <strong>Normalized Nyquist coordinate basis:</strong>
-            Top bar widths map measured -52 dB effective bandwidth linearly against the 24,000 Hz Nyquist ceiling of 48 kHz audio (17,672 / 24,000 = 73.6%, 11,625 / 24,000 = 48.4%, 10,034 / 24,000 = 41.8%).
+          <div class="bar-track"><div class="bar-fill" style="width: 89.2%;"></div></div>
+          <div class="d-meta">
+            <span>Measured: <strong>-47.64 dB</strong> (f_eff <strong>17,672 Hz</strong> at -52 dB floor)</span>
+            <span>+44.44 dB over VoxCPM1.5 (-92.08 dB)</span>
           </div>
         </div>
-        <footer class="card-footer">
-          <span><strong>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark</strong> · measured (11-WAV Welch PSD)</span>
-          <span>2 / 7</span>
-        </footer>
+
+        <div class="d-card">
+          <div class="d-top">
+            <span class="d-name">2. Unvoiced Whisper Fidelity (FSQ + Continuous CFM Residual)</span>
+            <div class="pill-row">
+              <span class="pill pill-blue">score</span>
+              <span class="pill pill-green">Act automatically</span>
+            </div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width: 87.8%;"></div></div>
+          <div class="d-meta">
+            <span>Measured Whisper SDR: <strong>50.88 dB</strong> (vs. 16.12 dB discrete-only)</span>
+            <span>+34.76 dB quantization-free gain</span>
+          </div>
+        </div>
+
+        <div class="d-card">
+          <div class="d-top">
+            <span class="d-name">3. Live Streaming Safety &amp; Content Provenance Gate</span>
+            <div class="pill-row">
+              <span class="pill pill-slate">noul</span>
+              <span class="pill pill-amber">Confirm</span>
+            </div>
+          </div>
+          <div class="bar-track"><div class="bar-fill amber" style="width: 58.0%;"></div></div>
+          <div class="d-meta">
+            <span><code>streaming=True</code> disables <code>retry_badcase</code> (<code>voxcpm2.py:667</code>)</span>
+            <span>Add watchdog + watermarking before prod</span>
+          </div>
+        </div>
       </div>
-    </article>
+
+      <div class="prov-footer">
+        <div><strong>Architectural Insight:</strong> AudioVAE V2 is asymmetric (16 kHz in &rarr; 48 kHz out); 8–24 kHz harmonics are synthesized generatively by LocDiT + Snake-activated ConvNeXt decoder, not copied from the reference file.</div>
+      </div>
+    </section>
 
     <!-- CARD 3 -->
-    <article class="report-card card" id="card-3">
-      <div class="card-accent-bar"></div>
-      <div class="card-inner">
-        <header class="card-header">
-          <div class="card-eyebrow">3 / 7 · WHAT I TESTED</div>
-          <h2 class="card-headline">8 acoustic &amp; production gates: 5 pass, 3 require Azure Speech or guardrails</h2>
-          <p class="card-subtitle">Combining sealed 11-WAV DSP measurements with reported Seed-TTS, Minimax-MLS, and InstructTTSEval benchmarks.</p>
-        </header>
-        <div class="card-canvas">
-          <table class="clean-table">
-            <thead>
-              <tr>
-                <th>SCENARIO</th>
-                <th>QUESTION / TASK</th>
-                <th>MODEL ANSWER</th>
-                <th>ACTION</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>A01 · 48kHz Super-Res</strong></td>
-                <td>Effective -52 dB BW from 16 kHz ref (measured)</td>
-                <td>17.67 kHz (whisper) · 17.58 kHz (grief) · +44.4 dB</td>
-                <td><span class="act-pill act-auto">Act automatically</span></td>
-              </tr>
-              <tr>
-                <td><strong>A02 · Zero-Shot SIM</strong></td>
-                <td>Minimax-MLS 24-language speaker SIM (reported)</td>
-                <td>#1 in 22/24 langs (EN 85.4%, ZH 82.5%, FI 89.0%)</td>
-                <td><span class="act-pill act-auto">Act automatically</span></td>
-              </tr>
-              <tr>
-                <td><strong>A03 · Clean ZH / EN</strong></td>
-                <td>Seed-TTS clean ZH CER / EN WER &amp; 30-lang ASR</td>
-                <td>0.97% ZH CER (0.92% int.) · 1.84% EN WER · 1.68% avg</td>
-                <td><span class="act-pill act-auto">Act automatically</span></td>
-              </tr>
-              <tr>
-                <td><strong>A04 · SEA Low-Resource</strong></td>
-                <td>Burmese / Lao / Khmer CER vs Fish S2 (reported)</td>
-                <td>1.42% MY / 1.90% LO / 2.05% KM (vs 75%-87% Fish)</td>
-                <td><span class="act-pill act-auto">Act automatically</span></td>
-              </tr>
-              <tr>
-                <td><strong>A05 · Voice Design</strong></td>
-                <td>InstructTTSEval zero-ref voice design (reported)</td>
-                <td>EN 84.2 APS / 83.2 DSD / 71.4 RP (#1); 1-3 retries</td>
-                <td><span class="act-pill act-confirm">Confirm</span></td>
-              </tr>
-              <tr>
-                <td><strong>A06 · Hard Tongue-Twister</strong></td>
-                <td>Seed-TTS test-Hard rare-char &amp; tongue-twisters</td>
-                <td>8.13% CER (trails CosyVoice3 5.83% &amp; v1.5 7.74%)<span class="miss-mark">✕</span></td>
-                <td><span class="act-pill act-confirm">Confirm</span></td>
-              </tr>
-              <tr>
-                <td><strong>A07 · Zero-Shot AR / HI / YUE</strong></td>
-                <td>Minimax-MLS zero-shot Arabic, Hindi &amp; Cantonese</td>
-                <td>AR 13.05% · HI 19.70% · YUE 38.58% CER<span class="miss-mark">✕</span></td>
-                <td><span class="act-pill act-human">Send to a human</span></td>
-              </tr>
-              <tr>
-                <td><strong>A08 · SSML / Viseme / SLA</strong></td>
-                <td>Deterministic SSML, 0.1ms visemes &amp; watermark</td>
-                <td>None (N x 160ms patch floor; no retry in stream)<span class="miss-mark">✕</span></td>
-                <td><span class="act-pill act-human">Send to a human</span></td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="callout-grid">
-            <div class="callout-box">
-              <strong>Threshold gating discipline:</strong>
-              Expressive cloning and SEA scripts pass autonomous quality gates; Voice Design and dense tongue-twisters require ASR-verified retry gating.
-            </div>
-            <div class="callout-box">
-              <strong>Failure boundary analysis (✕):</strong>
-              Coarse 6.25 Hz patch autoregression trades off rare-phoneme alignment and lacks W3C SSML, Viseme streams, and built-in consent watermarks.
-            </div>
-          </div>
+    <section class="b-card c3">
+      <div>
+        <div class="c-hdr">
+          <span class="eyebrow">WHAT I TESTED</span>
+          <span class="step-pill">3 / 7</span>
         </div>
-        <footer class="card-footer">
-          <span><strong>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark</strong> · measured + reported</span>
-          <span>3 / 7</span>
-        </footer>
+        <h2 class="headline">
+          4 of 7 enterprise tracks pass autonomously; tongue-twisters, under-covered zero-shot scripts, and SSML/Viseme tracks require Azure routing
+        </h2>
+        <p class="sub">
+          7-scenario evaluation scorecard combining measured 11-WAV spectral forensics, source-code boundaries, and published multi-benchmark results.
+        </p>
+
+        <table class="m-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">SCENARIO</th>
+              <th style="width: 31%;">QUESTION / TASK</th>
+              <th style="width: 29%;">MODEL ANSWER</th>
+              <th style="width: 18%;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>S1 · 48kHz Studio Air</strong></td>
+              <td>16kHz encoder input &rarr; 48kHz super-wideband PSD</td>
+              <td>-47.64 dB PSD · f_eff 17,672 Hz (9/9 48kHz WAVs)</td>
+              <td><span class="pill pill-green">Act automatically</span></td>
+            </tr>
+            <tr>
+              <td><strong>S2 · Zero-Shot SIM</strong></td>
+              <td>MiniMax-MLS-Test 24-language speaker similarity</td>
+              <td>Rank #1 in 22/24 langs · EN 85.4% vs. 61.3% 11Labs</td>
+              <td><span class="pill pill-green">Act automatically</span></td>
+            </tr>
+            <tr>
+              <td><strong>S3 · Style &amp; Vocal</strong></td>
+              <td>Decoupled <code>[103..104]</code> style control &amp; singing</td>
+              <td>71.4% EN Role-Play (#1) · Whisper/Vocal verified</td>
+              <td><span class="pill pill-green">Act automatically</span></td>
+            </tr>
+            <tr>
+              <td><strong>S4 · SEA Scripts</strong></td>
+              <td>Burmese / Lao / Khmer script intelligibility</td>
+              <td>1.42% / 1.90% / 2.05% WER (vs. 75–87% Fish S2)</td>
+              <td><span class="pill pill-green">Act automatically</span></td>
+            </tr>
+            <tr class="miss-row">
+              <td><strong>S5 · Hard &amp; Stream</strong></td>
+              <td>Seed-TTS test-ZH-Hard CER &amp; live streaming retry</td>
+              <td><span class="miss-x">&#10005;</span>8.13% CER (Cosy3 5.83%) · retry_badcase off</td>
+              <td><span class="pill pill-amber">Confirm</span></td>
+            </tr>
+            <tr class="miss-row">
+              <td><strong>S6 · AR / HI / Yue</strong></td>
+              <td>Zero-shot Arabic, Hindi &amp; MLS Cantonese CER/WER</td>
+              <td><span class="miss-x">&#10005;</span>AR 13.05% · HI 19.70% · MLS Yue 38.58%</td>
+              <td><span class="pill pill-red">Send to a human</span></td>
+            </tr>
+            <tr class="miss-row">
+              <td><strong>S7 · SSML &amp; Viseme</strong></td>
+              <td>Regulated <code>&lt;say-as&gt;</code>, 0.1ms Visemes &amp; frame lock</td>
+              <td><span class="miss-x">&#10005;</span>160ms patch grid · No SSML/Viseme stream</td>
+              <td><span class="pill pill-red">Send to a human</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </article>
+
+      <div class="dual-callout">
+        <div class="callout-box">
+          <strong>Threshold Gating Policy</strong>
+          Auto-route creative narration, game NPCs, and SEA scripts to VoxCPM2 when CER/WER &lt; 3% and SSML/Viseme flags are absent; enforce duration/ASR watchdog on streaming turns.
+        </div>
+        <div class="callout-box">
+          <strong>Root-Cause Failure Analysis</strong>
+          Zero-shot degradation on AR/HI/Yue stems from pretraining corpus skew; S7 misses are structural to pure end-to-end diffusion-AR without phoneme-level duration predictors.
+        </div>
+      </div>
+    </section>
 
     <!-- CARD 4 -->
-    <article class="report-card card" id="card-4">
-      <div class="card-accent-bar"></div>
-      <div class="card-inner">
-        <header class="card-header">
-          <div class="card-eyebrow">4 / 7 · UNDER THE HOOD</div>
-          <h2 class="card-headline">Internal FSQ(dim=512, s=9) anchor + asymmetric 16k->48k AudioVAE contract</h2>
-          <p class="card-subtitle">Top: audited forward/streaming invariants in voxcpm2.py &amp; audiovae_v2.py. Bottom: deterministic 1024-pt Welch PSD verifier output.</p>
-        </header>
-        <div class="card-canvas knowledge-atlas">
-          <pre class="code-block"><span class="hl-key"># src/voxcpm/model/voxcpm2.py (lines 258, 345, 667) &amp; audiovae_v2.py</span>
-<span class="hl-key">ref_wave_16k</span> = torchaudio.functional.resample(ref_wav, orig_sr, <span class="hl-val">16000</span>)
-<span class="hl-key">z_25hz</span>       = audio_vae_v2.encode(ref_wave_16k)          <span class="hl-val"># hop=640 -&gt; 25 Hz, dim=64</span>
-<span class="hl-key">patches</span>      = patchify(z_25hz, patch_size=<span class="hl-val">4</span>)             <span class="hl-val"># 6.25 Hz (160 ms / step)</span>
-<span class="hl-key">seq_input</span>    = concat([<span class="hl-val">103</span>, loc_enc(ref_patches), <span class="hl-val">104</span>], text_tokens)
+    <section class="b-card c4">
+      <div>
+        <div class="c-hdr">
+          <span class="eyebrow">UNDER THE HOOD</span>
+          <span class="step-pill">4 / 7</span>
+        </div>
+        <h2 class="headline">
+          Isolated reference tokens [103..104] + semi-discrete FSQ(scale=9) prevent prompt leakage while preserving continuous breath residuals
+        </h2>
+        <p class="sub">
+          Source-verified execution contract in <code>src/voxcpm/model/voxcpm2.py</code> paired with deterministic 1024-pt Welch PSD &amp; Hybrid Router verification.
+        </p>
+      </div>
 
-<span class="hl-key">h_tslm</span>       = base_lm_28L(seq_input)
-<span class="hl-warn">h_fsq</span>        = torch.round(torch.tanh(proj(h_tslm)) * <span class="hl-val">9</span>) / <span class="hl-val">9</span>  <span class="hl-warn"># Internal FSQ(512, s=9)</span>
-<span class="hl-key">h_ralm</span>       = residual_lm_8L(h_fsq + loc_enc_unquantized_bypass)
-<span class="hl-key">pred_patch</span>   = loc_dit.sample_cfm(h_ralm, steps=<span class="hl-val">10</span>, cfg_value=<span class="hl-val">2.0</span>)
-<span class="hl-key">pcm_48k</span>      = streaming_vae_decoder.decode(pred_patch)   <span class="hl-val"># strides [8,6,5,2,2,2]=1920 -&gt; 48 kHz</span>
-<span class="hl-warn">if streaming: retry_badcase = False</span>                       <span class="hl-warn"># Anti-babble retry disabled in stream!</span></pre>
-          <div class="flow-arrow">↓ Verified by run_benchmark.py (1024-pt Hann Welch PSD + 20ms ZCR SDR Verifier) ↓</div>
-          <pre class="code-block"><span class="hl-val">&lt;answer&gt;</span> {
-  <span class="hl-key">"source_sha256"</span>: <span class="hl-val">"c2349f63044c35cf..."</span>,
-  <span class="hl-key">"patch_grid_forensics"</span>: {
-    <span class="hl-key">"voxcpm2_48khz_samples_checked"</span>: <span class="hl-val">9</span>,
-    <span class="hl-key">"durations_s"</span>: [<span class="hl-val">2.88, 4.32, 7.36, 9.12, 12.0, 12.64, 20.64, 25.6</span>],
-    <span class="hl-key">"exact_160ms_integer_multiples"</span>: <span class="hl-val">"9 / 9 (100%)"</span>
+      <div class="dark-code">
+        <div class="code-hdr">
+          <span>1. Input Contract &amp; Semi-Discrete Diffusion-AR Forward Path</span>
+          <span>voxcpm2.py:258,345,667</span>
+        </div>
+<pre>{
+  "routing_request": {
+    "text": "(Soft urgent whisper) Account OTP expires in 30 seconds.",
+    "reference_wav": "style_prompt1.wav (resampled -&gt; 16kHz encoder)",
+    "requires_ssml_lexicon": false,
+    "requires_viseme_blendshapes": false,
+    "streaming": true
   },
-  <span class="hl-key">"style_result1_1_whisper_48k"</span>: {
-    <span class="hl-key">"band_16_24khz_db"</span>: <span class="hl-val">-47.64</span>, <span class="hl-key">"vs_voxcpm15_db"</span>: <span class="hl-val">"+44.44 dB"</span>, <span class="hl-key">"effective_bw_hz"</span>: <span class="hl-val">17672</span>,
-    <span class="hl-key">"whisper_sdr_discrete_only_db"</span>: <span class="hl-warn">16.12</span>, <span class="hl-key">"whisper_sdr_fsq_continuous_db"</span>: <span class="hl-val">50.88</span>
-  }
-} <span class="hl-val">&lt;/answer&gt;</span></pre>
-          <div class="callout-box">
-            <strong>Why enterprise gateways must wrap streaming inference:</strong>
-            Because voxcpm2.py:667 forces retry_badcase=False during streaming, production gateways must monitor patch_to_char_ratio in real time and fail over to Azure Speech Standard on runaway loops.
-          </div>
-        </div>
-        <footer class="card-footer">
-          <span><strong>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark</strong> · measured</span>
-          <span>4 / 7</span>
-        </footer>
-      </div>
-    </article>
-
-    <!-- CARD 5 -->
-    <article class="report-card card" id="card-5">
-      <div class="card-accent-bar"></div>
-      <div class="card-inner">
-        <header class="card-header">
-          <div class="card-eyebrow">5 / 7 · ROBUSTNESS CHECK</div>
-          <h2 class="card-headline">Stripping continuous residual drops whisper SDR 34.8 dB; hard text &amp; scripts diverge</h2>
-          <p class="card-subtitle">Comparing FSQ + continuous residual vs. discrete-only quantization (measured) and clean vs. perturbed linguistic regimes (reported).</p>
-        </header>
-        <div class="card-canvas">
-          <table class="clean-table">
-            <thead>
-              <tr>
-                <th>QUESTION / PERTURBATION</th>
-                <th class="num-col">ORIGINAL</th>
-                <th class="num-col">PERTURBED</th>
-                <th class="num-col">CHANGE</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div class="rob-main">R01 · style_result1_1.wav Whisper Frames (ZCR &gt; 0.16)</div>
-                  <div class="rob-sub">Whisper/breath frame SDR: FSQ+continuous vs discrete-only (measured)</div>
-                </td>
-                <td class="num-col">50.88 dB</td>
-                <td class="num-col">16.12 dB</td>
-                <td class="num-col">-34.76 dB</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="rob-main">R02 · style_result1_1.wav Breath vs. Voiced Gap</div>
-                  <div class="rob-sub">Voiced vowel SDR vs quiet whisper SDR under discrete bottleneck (measured)</div>
-                </td>
-                <td class="num-col">23.25 dB</td>
-                <td class="num-col">16.12 dB</td>
-                <td class="num-col">-7.13 dB</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="rob-main">R03 · dongbei.wav Dialect Breath Frames</div>
-                  <div class="rob-sub">Northeastern dialect high-ZCR breath frames (18.4% ratio, measured)</div>
-                </td>
-                <td class="num-col">39.95 dB</td>
-                <td class="num-col">5.20 dB</td>
-                <td class="num-col">-34.75 dB</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="rob-main">R04 · vd_acoustic_asmr.wav Close-Mic ASMR</div>
-                  <div class="rob-sub">Close-mic ASMR voice design continuous residual ablation (measured)</div>
-                </td>
-                <td class="num-col">55.74 dB</td>
-                <td class="num-col">21.05 dB</td>
-                <td class="num-col">-34.69 dB</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="rob-main">R05 · Seed-TTS test-ZH -&gt; test-Hard Perturbation</div>
-                  <div class="rob-sub">Standard Mandarin CER vs tongue-twister &amp; rare-character subset (reported)</div>
-                </td>
-                <td class="num-col">0.97%</td>
-                <td class="num-col">8.13%</td>
-                <td class="num-col">+7.16 pt</td>
-              </tr>
-              <tr>
-                <td>
-                  <div class="rob-main">R06 · Burmese (SEA) -&gt; Zero-Shot Arabic Regime</div>
-                  <div class="rob-sub">Internal Burmese CER vs Minimax-MLS zero-shot Arabic WER (reported)</div>
-                </td>
-                <td class="num-col">1.42%</td>
-                <td class="num-col">13.05%</td>
-                <td class="num-col">+11.63 pt</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="callout-box">
-            <strong>Signal-level robustness takeaway:</strong>
-            Fixed-grid discrete codebooks disproportionately crush low-amplitude, high-ZCR (>0.16) whisper and inhalation frames (5.90-7.13 dB worse than vowels; >14.6 dB INT8 floor penalty), proving why VoxCPM2 routes unquantized LocEnc latents directly into RALM + LocDiT.
-          </div>
-        </div>
-        <footer class="card-footer">
-          <span><strong>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark</strong> · measured + reported</span>
-          <span>5 / 7</span>
-        </footer>
-      </div>
-    </article>
-
-    <!-- CARD 6 -->
-    <article class="report-card card" id="card-6">
-      <div class="card-accent-bar"></div>
-      <div class="card-inner">
-        <header class="card-header">
-          <div class="card-eyebrow">6 / 7 · LATENCY</div>
-          <h2 class="card-headline">vLLM-Omni accelerates GPU synthesis 2.31x (RTF 0.13), rendering 30s audio in 3.9s</h2>
-          <p class="card-subtitle">End-to-end synthesis wall time on RTX 4090: vLLM-Omni PagedAttention (blue, RTF 0.13) vs. native PyTorch eager (gray, RTF 0.30), 10,000 ms full scale.</p>
-        </header>
-        <div class="card-canvas">
-          <div class="lat-list">
-            <div class="lat-group">
-              <div class="lat-title">First Chunk TTFA + 1s Short Turn (~135 ms vs ~225 ms TTFA)</div>
-              <div class="lat-row">
-                <span class="lat-tag">vLLM-Omni (RTF 0.13)</span>
-                <div class="lat-track"><div class="lat-bar lat-blue" style="width:2.7%"></div></div>
-                <strong class="lat-val">265 ms</strong>
-              </div>
-              <div class="lat-row">
-                <span class="lat-tag">PyTorch Eager (0.30)</span>
-                <div class="lat-track"><div class="lat-bar lat-gray" style="width:5.3%"></div></div>
-                <strong class="lat-val">525 ms</strong>
-              </div>
-            </div>
-
-            <div class="lat-group">
-              <div class="lat-title">5s Conversational Turn (31 x 160 ms patches)</div>
-              <div class="lat-row">
-                <span class="lat-tag">vLLM-Omni (RTF 0.13)</span>
-                <div class="lat-track"><div class="lat-bar lat-blue" style="width:6.5%"></div></div>
-                <strong class="lat-val">650 ms</strong>
-              </div>
-              <div class="lat-row">
-                <span class="lat-tag">PyTorch Eager (0.30)</span>
-                <div class="lat-track"><div class="lat-bar lat-gray" style="width:15.0%"></div></div>
-                <strong class="lat-val">1500 ms</strong>
-              </div>
-            </div>
-
-            <div class="lat-group">
-              <div class="lat-title">15s Podcast Paragraph (94 x 160 ms patches)</div>
-              <div class="lat-row">
-                <span class="lat-tag">vLLM-Omni (RTF 0.13)</span>
-                <div class="lat-track"><div class="lat-bar lat-blue" style="width:19.5%"></div></div>
-                <strong class="lat-val">1950 ms</strong>
-              </div>
-              <div class="lat-row">
-                <span class="lat-tag">PyTorch Eager (0.30)</span>
-                <div class="lat-track"><div class="lat-bar lat-gray" style="width:45.0%"></div></div>
-                <strong class="lat-val">4500 ms</strong>
-              </div>
-            </div>
-
-            <div class="lat-group">
-              <div class="lat-title">30s Audiobook Narration (188 x 160 ms patches)</div>
-              <div class="lat-row">
-                <span class="lat-tag">vLLM-Omni (RTF 0.13)</span>
-                <div class="lat-track"><div class="lat-bar lat-blue" style="width:39.0%"></div></div>
-                <strong class="lat-val">3900 ms</strong>
-              </div>
-              <div class="lat-row">
-                <span class="lat-tag">PyTorch Eager (0.30)</span>
-                <div class="lat-track"><div class="lat-bar lat-gray" style="width:90.0%"></div></div>
-                <strong class="lat-val">9000 ms</strong>
-              </div>
-            </div>
-          </div>
-          <div class="callout-box">
-            <strong>Cross-provider TTFA ladder &amp; edge hardware boundary (reported):</strong>
-            Sub-90 ms telephony duplex remains led by Cartesia Sonic 3.6 (~55 ms) and ElevenLabs Flash v2.5 (~75 ms). Bounded by its 160 ms patch size, VoxCPM2 posts ~135 ms TTFA on single-stream 4090 vLLM-Omni (~230 ms under batched H100 serving), beating Azure DragonHDOmni (~260 ms), while Apple M4 Pro llama.cpp-omni Q8_0 runs slower than real time at RTF 1.76.
-          </div>
-        </div>
-        <footer class="card-footer">
-          <span><strong>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark</strong> · reported (OpenBMB / Azure / Cartesia)</span>
-          <span>6 / 7</span>
-        </footer>
-      </div>
-    </article>
-
-    <!-- CARD 7 -->
-    <article class="report-card card" id="card-7">
-      <div class="card-accent-bar"></div>
-      <div class="card-inner">
-        <header class="card-header">
-          <div class="card-eyebrow">7 / 7 · MY TAKE</div>
-          <h2 class="card-headline">Self-host VoxCPM2 above 25M chars/mo for cloning; keep Azure Speech for SLA &amp; visemes</h2>
-          <p class="card-subtitle">Production recommendation: deploy a Hybrid Dual-Track Speech Router pairing vLLM-Omni GPU pools with Azure AI Speech.</p>
-        </header>
-        <div class="card-canvas">
-          <div class="fit-grid">
-            <div class="fit-card fit-good">
-              <div class="fit-head"><span class="fit-badge-ok">PASS</span><span>Good fit</span></div>
-              <ul>
-                <li>Expressive audiobooks, podcasts &amp; game NPCs: native 48 kHz output (17.7 kHz BW) preserves whispers, sobs, laughter, and 9 Chinese dialects.</li>
-                <li>Private voice IP cloning under clean Apache-2.0 weights: #1 speaker similarity in 22/24 languages plus 5-10 min LoRA adaptation.</li>
-                <li>SEA multilingual localization: 1.42% Burmese, 1.90% Lao, and 2.05% Khmer CER where competing open models fail (75%-87%).</li>
-                <li>High-volume TCO optimization (>25M chars/mo): cuts unit cost 60%-85% vs cloud HD ($12.8k/mo Azure HD vs ~$3.2k/mo GPU cluster @ 850M chars/mo).</li>
-              </ul>
-            </div>
-
-            <div class="fit-card fit-bad">
-              <div class="fit-head"><span class="fit-badge-no">BOUNDARY</span><span>Not for</span></div>
-              <ul>
-                <li>Regulated banking, healthcare &amp; IVR transactions: lacks SSML <phoneme>/<say-as>, custom lexicons, and 99.9% SLA; route to Azure AI Speech.</li>
-                <li>Real-time 3D avatar lip-sync &amp; frame-locked dubbing: N x 160 ms patch quantization and zero visemes require Azure Speech (0.1 ms Viseme) or IndexTTS-2.</li>
-                <li>Sub-90 ms telephony barge-in loops: 160 ms patch floor (~135 ms TTFA) trails Cartesia Sonic 3.6 (~55 ms) and ElevenLabs Flash (~75 ms).</li>
-                <li>Ungated public voice cloning endpoints: zero built-in consent check or watermark; mandate live consent phrases + AudioSeal + FIDO2 anti-spoofing.</li>
-              </ul>
-            </div>
-          </div>
-          <div class="dark-footer-box">
-            <p>Provenance &amp; Governance: 11-WAV spectral &amp; SDR ablation metrics are locally measured (SHA-256: c2349f63044c35cf); public leaderboard &amp; RTF figures are reported from arXiv:2606.06928 (Apache-2.0) and vendor documentation. Zero fabricated coordinates.</p>
-            <p class="dark-repo">github.com/turbo998/voice-agent-lab · turbo998.github.io/voice/voxcpm2-vs-azure-speech.en.html</p>
-          </div>
-        </div>
-        <footer class="card-footer">
-          <span><strong>VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark</strong> · Apache-2.0 / Commercial Cloud Audit</span>
-          <span>7 / 7</span>
-        </footer>
-      </div>
-    </article>
-  </main>
-
-  <details class="raw-deck-data">
-    <summary>Exact card deck data</summary>
-    <pre>{
-  &quot;benchmark_id&quot;: &quot;voxcpm2-vs-azure-speech-2026-11&quot;,
-  &quot;title&quot;: &quot;VoxCPM2 vs. Azure Speech: Acoustic Architecture &amp; TTS Benchmark&quot;,
-  &quot;provenance&quot;: {
-    &quot;acoustic_fft_11wav&quot;: &quot;measured (11 official WAVs, 1024-pt Hann Welch PSD, SHA-256 c2349f63044c35cf)&quot;,
-    &quot;quantization_ablation&quot;: &quot;measured (style_result1_1.wav, dongbei.wav, vd_acoustic_asmr.wav)&quot;,
-    &quot;public_leaderboards_and_rtf&quot;: &quot;reported (OpenBMB/VoxCPM arXiv:2606.06928, Seed-TTS-eval, Minimax-MLS-test, Azure AI Speech docs)&quot;
-  },
-  &quot;cards&quot;: [
-    {
-      &quot;card&quot;: &quot;1 / 7&quot;,
-      &quot;eyebrow&quot;: &quot;HANDS-ON · SPEECH &amp; TTS&quot;,
-      &quot;headline&quot;: &quot;#1 zero-shot speaker similarity in 22/24 languages (85.4% EN SIM), complementing Azure Speech SLA controls&quot;,
-      &quot;metrics&quot;: [
-        &quot;42,802 GitHub Stars · Apache-2.0&quot;,
-        &quot;48 kHz AudioVAE V2 (17.7 kHz BW)&quot;,
-        &quot;Seed-TTS: 0.97% ZH / 1.84% EN / 8.13% Hard&quot;,
-        &quot;vLLM-Omni RTF 0.13 (~135 ms TTFA)&quot;,
-        &quot;Whisper SDR: 50.88 dB (FSQ + Residual)&quot;,
-        &quot;TCO Break-Even: ~25M chars/mo vs PAYG&quot;
-      ]
-    },
-    {
-      &quot;card&quot;: &quot;2 / 7&quot;,
-      &quot;eyebrow&quot;: &quot;SCENARIO: 48KHZ ACOUSTIC &amp; WHISPER CLONING&quot;,
-      &quot;headline&quot;: &quot;16 kHz encoder input yields 48 kHz output with +44.4 dB studio-air gain over VoxCPM1.5&quot;,
-      &quot;samples_audited&quot;: [
-        &quot;style_prompt1.wav (24kHz)&quot;,
-        &quot;style_result1_1.wav (48kHz)&quot;,
-        &quot;voxcpm_example.wav (44.1kHz)&quot;
-      ]
-    },
-    {
-      &quot;card&quot;: &quot;3 / 7&quot;,
-      &quot;eyebrow&quot;: &quot;WHAT I TESTED&quot;,
-      &quot;headline&quot;: &quot;8 acoustic, multilingual &amp; enterprise control gates: cloning leads, hard CER &amp; deterministic locks miss&quot;
-    },
-    {
-      &quot;card&quot;: &quot;4 / 7&quot;,
-      &quot;eyebrow&quot;: &quot;UNDER THE HOOD&quot;,
-      &quot;headline&quot;: &quot;Not quantization-free: internal FSQ(512, s=9) stabilizes AR while continuous residual restores breath&quot;
-    },
-    {
-      &quot;card&quot;: &quot;5 / 7&quot;,
-      &quot;eyebrow&quot;: &quot;ROBUSTNESS CHECK&quot;,
-      &quot;headline&quot;: &quot;Removing continuous residual drops whisper SDR by 34.8 dB; streaming=True disables retry_badcase&quot;
-    },
-    {
-      &quot;card&quot;: &quot;6 / 7&quot;,
-      &quot;eyebrow&quot;: &quot;LATENCY&quot;,
-      &quot;headline&quot;: &quot;vLLM-Omni cuts GPU synthesis wall time 2.31x (RTF 0.13 vs 0.30), rendering 30s audio in 3,900 ms&quot;,
-      &quot;scale_max_ms&quot;: 10000
-    },
-    {
-      &quot;card&quot;: &quot;7 / 7&quot;,
-      &quot;eyebrow&quot;: &quot;MY TAKE&quot;,
-      &quot;headline&quot;: &quot;Deploy VoxCPM2 above 25M chars/mo for expressive cloning; keep Azure Speech for SSML, visemes &amp; 99.9% SLA&quot;
-    }
+  "voxcpm2_internal_sequence": [
+    "[103 (ref_audio_start), ref_continuous_latents, 104 (ref_audio_end)]",
+    "LocEnc(P=4) -&gt; 24L Base LM (6.25 Hz / 160 ms patch step)",
+    "FSQ(dim=512, scale=9) -&gt; 8L Residual LM -&gt; LocDiT (10-step Euler CFG)",
+    "AudioVAE_V2.decode(strides=[5,3,2,2,2,2,2]=1920) -&gt; 48,000 Hz PCM"
   ]
 }</pre>
-  </details>
+      </div>
+
+      <div class="flow-arrow">&darr; Deterministic DSP Verifier &amp; Hybrid Router Decision &darr;</div>
+
+      <div class="dark-code">
+        <div class="code-hdr">
+          <span>2. Empirical Spectral Verifier &amp; Production Gate Output</span>
+          <span>run_benchmark.py --verify-sealed</span>
+        </div>
+<pre>&lt;verifier_trace wav="style_result1_1.wav" sr="48000" duration_s="2.880"&gt;
+  patches_0p16s        = 18.0000   # Exact integer multiple (rem = 0.000s)
+  psd_16_24khz_mean_db = -47.64    # +44.44 dB vs. VoxCPM1.5 (-92.08 dB)
+  effective_bw_52db_hz = 17672.0   # True super-wideband acoustic energy
+  whisper_sdr_gain_db  = +34.76    # 50.88 dB (FSQ+CFM) vs. 16.12 dB (Discrete)
+  streaming_guardrail  = "WARN: retry_badcase forced False at voxcpm2.py:667"
+&lt;/verifier_trace&gt;
+&lt;answer&gt;ROUTE: voxcpm2-vllm-omni (primary) + duration_watchdog -&gt; azure-dragonhd-omni (fallback)&lt;/answer&gt;</pre>
+      </div>
+
+      <div class="prov-footer">
+        <div><strong>Key Source Invariant:</strong> Every generated VoxCPM2 WAV duration equals <code>N &times; 0.160s</code> (1,920 samples &times; 4 = 7,680 samples at 48 kHz).</div>
+      </div>
+    </section>
+
+    <!-- CARD 5 -->
+    <section class="b-card c5">
+      <div>
+        <div class="c-hdr">
+          <span class="eyebrow">ROBUSTNESS CHECK</span>
+          <span class="step-pill">5 / 7</span>
+        </div>
+        <h2 class="headline">
+          Continuous CFM residuals recover +34.76 dB SDR on whispers, whereas zero-shot script shifts spike CER by +37.61 pts without LoRA
+        </h2>
+        <p class="sub">
+          Perturbation testing across quantization bottlenecks, cloning prompt formulations, streaming flags, and cross-lingual script shifts.
+        </p>
+
+        <table class="m-table">
+          <thead>
+            <tr>
+              <th style="width: 34%;">QUESTION / PERTURBATION AXIS</th>
+              <th style="width: 22%;">ORIGINAL</th>
+              <th style="width: 24%;">REVERSED / PERTURBED</th>
+              <th style="width: 20%;">CHANGE (PTS / DB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Discrete Grid on Voiced vs. Whisper</strong><br /><span>style_result1_1.wav 8-lvl quantization</span></td>
+              <td>23.25 dB SDR<br /><span>(Voiced frames)</span></td>
+              <td>16.12 dB SDR<br /><span>(Unvoiced whisper)</span></td>
+              <td><span class="pill pill-red">-7.13 dB</span></td>
+            </tr>
+            <tr>
+              <td><strong>Whisper Bottleneck Recovery</strong><br /><span>Discrete-only &rarr; FSQ + Continuous CFM</span></td>
+              <td>16.12 dB SDR<br /><span>(Discrete-only)</span></td>
+              <td>50.88 dB SDR<br /><span>(FSQ + CFM residual)</span></td>
+              <td><span class="pill pill-green">+34.76 dB</span></td>
+            </tr>
+            <tr>
+              <td><strong>Dialect Breath Frames (dongbei.wav)</strong><br /><span>Discrete-only &rarr; FSQ + Continuous CFM</span></td>
+              <td>5.20 dB SDR<br /><span>(Severe hiss loss)</span></td>
+              <td>39.95 dB SDR<br /><span>(Clean breath contour)</span></td>
+              <td><span class="pill pill-green">+34.75 dB</span></td>
+            </tr>
+            <tr>
+              <td><strong>Cloning Prompt Formulation</strong><br /><span>Audio-Text Cont. &rarr; Isolated [103..104]</span></td>
+              <td>8.16% CER<br /><span>(Seed-ZH-Hard Cont.)</span></td>
+              <td>6.85% CER<br /><span>(Decoupled Ref-Only)</span></td>
+              <td><span class="pill pill-green">-1.31 pts CER</span></td>
+            </tr>
+            <tr>
+              <td><strong>Zero-Shot Dialect Shift</strong><br /><span>Standard Mandarin &rarr; MLS Cantonese</span></td>
+              <td>0.97% CER<br /><span>(Seed-TTS test-ZH)</span></td>
+              <td>38.58% CER<br /><span>(Zero-shot MLS Yue)</span></td>
+              <td><span class="pill pill-red">+37.61 pts CER</span></td>
+            </tr>
+            <tr>
+              <td><strong>Inference Mode Toggle</strong><br /><span>Offline Batch &rarr; Live streaming=True</span></td>
+              <td>retry_badcase=On<br /><span>(Auto re-rolls loops)</span></td>
+              <td>retry_badcase=Off<br /><span>(voxcpm2.py:667)</span></td>
+              <td><span class="pill pill-amber">Watchdog Req.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prov-footer">
+        <div><strong>Engineering Takeaway:</strong> Never deploy zero-shot VoxCPM2 on Arabic, Hindi, or Cantonese without a 15–30 min LoRA SFT run (<code>scripts/train_voxcpm_finetune.py</code>) or Azure AI Speech routing.</div>
+      </div>
+    </section>
+
+    <!-- CARD 6 -->
+    <section class="b-card c6">
+      <div>
+        <div class="c-hdr">
+          <span class="eyebrow">LATENCY</span>
+          <span class="step-pill">6 / 7</span>
+        </div>
+        <h2 class="headline">
+          vLLM-Omni cuts VoxCPM2 TTFA to ~135 ms (0.13 RTF), beating Azure DragonHDOmni (~260 ms) while trailing Cartesia SSM (~55 ms)
+        </h2>
+        <p class="sub">
+          Paired comparison of optimized inference paths (<code>#3B82F6</code>) vs. eager/cloud/edge baselines (<code>#CBD5E1</code>) across serving tiers.
+        </p>
+
+        <div class="lat-group">
+          <div class="lat-item">
+            <div class="lat-title"><span>1. VoxCPM2 First-Chunk Streaming TTFA (RTX 4090)</span><span>-40% Latency</span></div>
+            <div class="lat-row">
+              <span>VoxCPM2 + vLLM-Omni</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-opt" style="width: 18%;"></div></div>
+              <span class="lat-val">135 ms</span>
+            </div>
+            <div class="lat-row">
+              <span>VoxCPM2 Eager PyTorch</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-base" style="width: 30%;"></div></div>
+              <span class="lat-val">225 ms</span>
+            </div>
+          </div>
+
+          <div class="lat-item">
+            <div class="lat-title"><span>2. 1-Second 48kHz Audio Compute Time (RTX 4090)</span><span>2.3&times; Faster</span></div>
+            <div class="lat-row">
+              <span>Nano-vLLM / vLLM-Omni (0.13 RTF)</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-opt" style="width: 17.3%;"></div></div>
+              <span class="lat-val">130 ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Standard PyTorch (0.30 RTF)</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-base" style="width: 40%;"></div></div>
+              <span class="lat-val">300 ms</span>
+            </div>
+          </div>
+
+          <div class="lat-item">
+            <div class="lat-title"><span>3. Studio 48kHz Streaming TTFA vs. Managed HD Cloud</span><span>1.9&times; Faster</span></div>
+            <div class="lat-row">
+              <span>VoxCPM2 vLLM-Omni (48 kHz)</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-opt" style="width: 18%;"></div></div>
+              <span class="lat-val">135 ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Azure DragonHDOmni (48 kHz)</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-base" style="width: 34.7%;"></div></div>
+              <span class="lat-val">260 ms</span>
+            </div>
+          </div>
+
+          <div class="lat-item">
+            <div class="lat-title"><span>4. Sub-100ms Duplex Voice Agent Cloud Comparison</span><span>SSM Leads</span></div>
+            <div class="lat-row">
+              <span>Cartesia Sonic 3.6 SSM</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-opt" style="width: 7.3%;"></div></div>
+              <span class="lat-val">55 ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Azure Standard Neural TTS</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-base" style="width: 24%;"></div></div>
+              <span class="lat-val">180 ms</span>
+            </div>
+          </div>
+
+          <div class="lat-item">
+            <div class="lat-title"><span>5. Consumer Laptop CPU/Metal Edge (1s Audio Synthesis)</span><span>Non-Real-Time</span></div>
+            <div class="lat-row">
+              <span>RTX 4090 Server (0.13 RTF)</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-opt" style="width: 7.4%;"></div></div>
+              <span class="lat-val">130 ms</span>
+            </div>
+            <div class="lat-row">
+              <span>Apple M4 Pro GGUF Q8 (1.76 RTF)</span>
+              <div class="lat-bar-wrap"><div class="lat-bar-base" style="width: 100%;"></div></div>
+              <span class="lat-val">1,760 ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prov-footer">
+        <div><strong>Scaling &amp; TCO Note:</strong> Single H100 (<code>vLLM-Omni</code>) sustains ~0.07 RTF; TCO crossover vs. Azure Speech occurs at <strong>~25M chars/mo</strong> ($450/mo GPU vs. $700/mo Azure HD).</div>
+      </div>
+    </section>
+
+    <!-- CARD 7 -->
+    <section class="b-card c7">
+      <div>
+        <div class="c-hdr">
+          <span class="eyebrow">MY TAKE</span>
+          <span class="step-pill">7 / 7</span>
+        </div>
+        <h2 class="headline">
+          Deploy VoxCPM2 + Azure AI Speech as a complementary Hybrid Router rather than a wholesale commercial TTS replacement
+        </h2>
+        <p class="sub">
+          Architectural fit boundaries, licensing readiness, and anti-spoofing governance checklist for enterprise production.
+        </p>
+      </div>
+
+      <div class="fit-grid">
+        <div class="fit-card fit-good">
+          <div class="fit-hdr">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="#059669" />
+              <path d="M6 10.3L8.6 12.9L14.2 7.3" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Good fit (VoxCPM2 Primary)</span>
+          </div>
+          <ul class="fit-list">
+            <li><strong>High-Volume 48kHz Content (&gt;25M chars/mo):</strong> Audiobooks, podcast synthesis, and game NPC voice pipelines saving 60%–85% over cloud HD APIs.</li>
+            <li><strong>Air-Gapped Timbre Sovereignty:</strong> Zero-shot / Controllable voice cloning where VIP reference audio cannot leave customer VPCs.</li>
+            <li><strong>Prompt-Driven Voice Design:</strong> Brand-new persona synthesis without reference recordings (71.4% EN Role-Play accuracy).</li>
+            <li><strong>SEA Regional Localization:</strong> Native Burmese (1.42% WER), Lao (1.90%), Khmer (2.05%), Thai, and Indonesian pipelines.</li>
+          </ul>
+        </div>
+
+        <div class="fit-card fit-bad">
+          <div class="fit-hdr">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" fill="#DC2626" />
+              <path d="M6.8 6.8L13.2 13.2M13.2 6.8L6.8 13.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <span>Not for (Keep Azure / Specialized Cloud)</span>
+          </div>
+          <ul class="fit-list">
+            <li><strong>Regulated BFSI / Healthcare IVR:</strong> Requires deterministic W3C SSML <code>&lt;say-as&gt;</code>, <code>&lt;phoneme&gt;</code>, custom lexicons, and 99.9% SLA.</li>
+            <li><strong>3D Digital Humans &amp; Frame-Locked Dubbing:</strong> Lacks 0.1ms Viseme blendshape streams and quantizes output to <code>N &times; 160ms</code> patches.</li>
+            <li><strong>Sub-80ms Duplex Barge-In Telephony:</strong> Cartesia Sonic 3.6 (~55ms) or ElevenLabs Flash v2.5 (~75ms) beat ~135ms TTFA.</li>
+            <li><strong>Low/Spiky Traffic (&lt;15M chars/mo) or Mobile CPU Edge:</strong> Idle GPU cost exceeds Azure PayGo; GGUF Q8 runs slower than real time (RTF 1.76).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="prov-footer">
+        <div>
+          <strong>Readiness &amp; Governance:</strong> Weights &amp; code under <strong>Apache-2.0</strong> (<code>OpenBMB/VoxCPM2</code>, <code>arXiv:2606.06928</code>). Zero built-in watermarking or consent gating — enforce cryptographic enrollment challenges + acoustic watermarks (AudioSeal/WavMark) + streaming duration watchdogs before exposing cloning APIs.
+        </div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
