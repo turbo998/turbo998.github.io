@@ -11569,6 +11569,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r981File),'utf8');
       assert.ok(txt.includes('5,240.00')&&txt.includes('4,260.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r981File+': contains exact 12-01 R37 R981 gitontology+filament+fixslop+failtrace closed-form parameters');
     }
+    const r982PathA = 5160.00 + 42.4 * 100.00;
+    assert.equal(r982PathA.toFixed(2),'9400.00','12-01 R38 R982 Path A total');
+    const r982PathC = 58.00 + 2.32 * 100.00;
+    assert.equal(r982PathC.toFixed(2),'290.00','12-01 R38 R982 Path C total');
+    assert.equal((r982PathA-r982PathC).toFixed(2),'9110.00','12-01 R38 R982 savings vs Path A');
+    assert.equal(((r982PathA-r982PathC)/r982PathA*100).toFixed(2),'96.91','12-01 R38 R982 pct savings vs Path A');
+    for(const r982File of ['workshops/github-trending-radar/docs/milo-wayluse-aiwatchdogs-aiclipper-selection-faq.md','workshops/github-trending-radar/docs/milo-wayluse-aiwatchdogs-aiclipper-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r38-r982-milo-wayluse-aiwatchdogs-aiclipper.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r982File),'utf8');
+      assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r982File+': contains exact 12-01 R38 R982 milo+wayluse+aiwatchdogs+aiclipper closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
