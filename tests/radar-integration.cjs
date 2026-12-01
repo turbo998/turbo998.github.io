@@ -11629,6 +11629,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r987File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,300.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r987File+': contains exact 12-01 R43 R987 analoglayout+so101+jobhuntagent+jarvisbase closed-form parameters');
     }
+    const r988PathA = 5020.00 + 40.8 * 100.00;
+    assert.equal(r988PathA.toFixed(2),'9100.00','12-01 R44 R988 Path A total');
+    const r988PathC = 56.00 + 2.24 * 100.00;
+    assert.equal(r988PathC.toFixed(2),'280.00','12-01 R44 R988 Path C total');
+    assert.equal((r988PathA-r988PathC).toFixed(2),'8820.00','12-01 R44 R988 savings vs Path A');
+    assert.equal(((r988PathA-r988PathC)/r988PathA*100).toFixed(2),'96.92','12-01 R44 R988 pct savings vs Path A');
+    for(const r988File of ['workshops/github-trending-radar/docs/dropdrawer-typestash-relais-athar-selection-faq.md','workshops/github-trending-radar/docs/dropdrawer-typestash-relais-athar-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r44-r988-dropdrawer-typestash-relais-athar.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r988File),'utf8');
+      assert.ok(txt.includes('5,020.00')&&txt.includes('4,080.00')&&txt.includes('9,100.00')&&txt.includes('56.00')&&txt.includes('224.00')&&txt.includes('280.00')&&txt.includes('8,820.00')&&txt.includes('96.92%')&&txt.includes('not_measured'),r988File+': contains exact 12-01 R44 R988 dropdrawer+typestash+relais+athar closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
