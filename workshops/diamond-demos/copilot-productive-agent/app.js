@@ -6,8 +6,11 @@
   const params = new URLSearchParams(window.location.search);
   const IS_CINEMA = params.get("cinema") === "1";
   const docLang = document.documentElement && document.documentElement.dataset ? document.documentElement.dataset.defaultLang : "";
-  const INITIAL_LANG = params.get("lang") || docLang || window.WORKBENCH_DEFAULT_LANG || window.DEFAULT_LANG || (D.IS_Enterprise ? "en" : "zh-cn");
-  const INITIAL_TAB = params.get("mode") || "chat";
+  const rawLang = String(params.get("lang") || docLang || window.WORKBENCH_DEFAULT_LANG || window.DEFAULT_LANG || (D.IS_PARTNER ? "en" : "zh-cn")).trim().toLowerCase();
+  const INITIAL_LANG = rawLang === "zh" || rawLang === "zh-hans" ? "zh-cn" : (rawLang === "zh-tw" || rawLang === "zh-hant" ? "zh-hk" : rawLang);
+  const VALID_TABS = ["brief", "chat", "cowork", "code", "autopilot", "matrix"];
+  const rawMode = params.get("mode");
+  const INITIAL_TAB = VALID_TABS.includes(rawMode) ? rawMode : (IS_CINEMA ? "chat" : "brief");
 
   if (IS_CINEMA) {
     document.body.classList.add("cinema-mode");
@@ -15,7 +18,7 @@
 
   const state = {
     lang: D.I18N[INITIAL_LANG] ? INITIAL_LANG : "en",
-    tab: INITIAL_TAB, // chat | cowork | code | autopilot | matrix
+    tab: INITIAL_TAB, // brief | chat | cowork | code | autopilot | matrix
     // Mode 1 (Chat) sub-states
     chatStage: IS_CINEMA ? 0 : 2, // 0: empty, 1: answer only, 2: answer + side-by-side Word checklist
     composerText: "",
@@ -39,11 +42,23 @@
     apQuoteRefreshed: false,
     // Mode 5 (Video Theater)
     videoChapter: "master",
-    videoAudioLang: D.IS_Enterprise ? "en" : (INITIAL_LANG === "en" ? "en" : (INITIAL_LANG === "zh-hk" ? "zh-hk" : "zh-cn"))
+    videoAudioLang: D.IS_PARTNER ? "en" : (INITIAL_LANG === "en" ? "en" : (INITIAL_LANG === "zh-hk" ? "zh-hk" : "zh-cn"))
   };
 
   function tObj() {
     return D.I18N[state.lang] || D.I18N.en;
+  }
+
+  function briefObj() {
+    return (D.SCENARIO_BRIEF && (D.SCENARIO_BRIEF[state.lang] || D.SCENARIO_BRIEF.en)) || null;
+  }
+
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   function isZh() {
@@ -102,32 +117,40 @@
   /* ================= RENDER TOP STAGE CONTROLLER ================= */
   function renderStageTopbar() {
     const L = tObj();
-    const tabsHtml = ["chat", "cowork", "code", "autopilot", "matrix"]
+    const tabsHtml = ["brief", "chat", "cowork", "code", "autopilot", "matrix"]
       .map((id) => {
         const meta = L.tabs[id];
+        if (!meta) return "";
         return `<button class="stage-tab ${state.tab === id ? "active" : ""}" data-stage-tab="${id}">
-          <span>${meta.label}</span>
-          <span class="mode-verb">${meta.verb}</span>
+          <span>${escHtml(meta.label)}</span>
+          <span class="mode-verb">${escHtml(meta.verb)}</span>
         </button>`;
       })
       .join("");
 
-    const langButtons = D.IS_Enterprise
+    const langButtons = D.IS_PARTNER
       ? [
           { id: "en", text: "EN" },
           { id: "zh-hk", text: "繁體 (HK)" },
           { id: "zh-cn", text: "简体" }
         ]
       : [
-          { id: "zh-cn", text: "中文" },
-          { id: "en", text: "EN" },
-          { id: "zh-hk", text: "繁體" }
+          { id: "zh-cn", text: "简体" },
+          { id: "zh-hk", text: "繁體" },
+          { id: "en", text: "EN" }
         ];
 
     const hubHref = state.lang === "en" ? "../../../diamond.html" : "../../../zh-diamond.html";
-    const backLinkHtml = !D.IS_Enterprise
-      ? `<a class="stage-backlink" href="${hubHref}">${L.backToHub}</a>`
+    const backLinkHtml = !D.IS_PARTNER
+      ? `<a class="stage-backlink" href="${hubHref}">${escHtml(L.backToHub)}</a>`
       : "";
+
+    const curMeta = L.tabs[state.tab] || L.tabs.chat;
+    const curCue = L.cues[state.tab] || L.cues.chat;
+    const quickBriefBtn =
+      state.tab !== "brief"
+        ? `<button class="cue-brief-btn" data-stage-tab="brief">📋 ${tr("Scenario & Workflow", "業務場景與工作流", "业务场景与工作流")}</button>`
+        : "";
 
     return `
       <header class="stage-topbar">
@@ -135,8 +158,8 @@
           ${backLinkHtml}
           <img src="assets/icons/copilot-ribbon.png" alt="Microsoft Copilot" />
           <div>
-            <div class="stage-brand-title">${L.brandTitle}</div>
-            <div class="stage-brand-sub">${L.brandSub}</div>
+            <h1 class="stage-brand-title" style="margin:0;">${escHtml(L.brandTitle)}</h1>
+            <div class="stage-brand-sub">${escHtml(L.brandSub)}</div>
           </div>
         </div>
         <nav class="stage-tabs" aria-label="Copilot Operating Modes">${tabsHtml}</nav>
@@ -152,9 +175,345 @@
         </div>
       </header>
       <div class="presenter-cue">
-        <div><strong>${L.tabs[state.tab].verb}:</strong> ${L.cues[state.tab]}</div>
-        <span class="presenter-cue-badge">${L.cueBadge}</span>
+        <div><strong>${escHtml(curMeta.verb)}:</strong> ${escHtml(curCue)}</div>
+        <div class="cue-right-group">
+          ${quickBriefBtn}
+          <span class="presenter-cue-badge">${escHtml(L.cueBadge)}</span>
+        </div>
       </div>
+    `;
+  }
+
+  /* ================= MODE 0: PRE-DEMO SCENARIO BRIEFING & WORKFLOW DIAGRAM ================= */
+  function renderRoleWorkflowSvg(B) {
+    const S = B.svg;
+    const colX = [208, 502, 796, 1090];
+    const colW = 272;
+    const centerXs = colX.map((x) => x + colW / 2);
+    const modeColors = [
+      { stroke: "#38bdf8", fill: "#0c2544", badgeBg: "#0369a1", text: "#7dd3fc" },
+      { stroke: "#2dd4bf", fill: "#0b2a37", badgeBg: "#0f766e", text: "#5eead4" },
+      { stroke: "#c084fc", fill: "#211844", badgeBg: "#6d28d9", text: "#d8b4fe" },
+      { stroke: "#fbbf24", fill: "#2b2113", badgeBg: "#b45309", text: "#fde68a" }
+    ];
+    const roleIcons = ["outlook.png", "teams.png", "power-platform.png", "outlook.png"];
+    const dataIcons = ["m365.png", "fabric.png", "power-platform.png", "copilot-studio.png"];
+
+    const govPills = [
+      tr("Entra User OBO + Purview Label", "Entra 用戶 OBO + 敏感度標籤", "Entra 用户 OBO + 敏感度标签"),
+      tr("Mandatory Outbound HITL Gate", "外發強制人工審批閘口", "外发强制人工审批闸口"),
+      tr("Managed Runtime · 12 HK Reps RBAC", "受管運行時 · 12 位銷售權限", "受管运行时 · 12 位销售权限"),
+      tr("Entra Agent ID + Hybrid USL/UBB", "獨立 Agent ID + USL/UBB 計量", "独立 Agent ID + USL/UBB 计量")
+    ];
+
+    const roleCardsSvg = S.roleNodes
+      .map((r, i) => {
+        const x = colX[i];
+        return `
+          <g transform="translate(${x}, 64)">
+            <rect width="${colW}" height="96" rx="11" fill="#10203d" stroke="rgba(148,163,184,0.34)" stroke-width="1.2" />
+            <image href="assets/icons/${roleIcons[i]}" x="12" y="12" width="20" height="20" />
+            <text x="38" y="27" fill="#f8fafc" font-size="12.5" font-weight="800">${escHtml(r.title)}</text>
+            <text x="14" y="54" fill="#cbd5e1" font-size="11.5" font-weight="600">${escHtml(r.line1)}</text>
+            <text x="14" y="76" fill="#93c5fd" font-size="11" font-weight="700">${escHtml(r.line2)}</text>
+          </g>
+        `;
+      })
+      .join("");
+
+    const modeCardsSvg = S.modeNodes
+      .map((m, i) => {
+        const x = colX[i];
+        const c = modeColors[i];
+        return `
+          <g class="svg-stage-node" data-stage-tab="${m.tab}" transform="translate(${x}, 189)">
+            <rect width="${colW}" height="158" rx="13" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.8" />
+            <rect x="12" y="11" width="${colW - 24}" height="22" rx="6" fill="${c.badgeBg}" opacity="0.9" />
+            <text x="20" y="26" fill="#ffffff" font-size="10.2" font-weight="800" letter-spacing="0.4">${escHtml(m.kicker)}</text>
+            <text x="14" y="54" fill="#ffffff" font-size="13.4" font-weight="800">${escHtml(m.title)}</text>
+            <text x="14" y="79" fill="#e2e8f0" font-size="11.4">${escHtml(m.line1)}</text>
+            <text x="14" y="99" fill="#cbd5e1" font-size="11.2">${escHtml(m.line2)}</text>
+            <rect x="12" y="116" width="${colW - 24}" height="28" rx="7" fill="rgba(8,18,37,0.78)" stroke="${c.stroke}" stroke-opacity="0.55" stroke-width="1" />
+            <text x="22" y="134" fill="${c.text}" font-size="11" font-weight="700">🛡 ${escHtml(m.gate)}</text>
+          </g>
+        `;
+      })
+      .join("");
+
+    const dataCardsSvg = S.dataNodes
+      .map((d, i) => {
+        const x = colX[i];
+        return `
+          <g transform="translate(${x}, 377)">
+            <rect width="${colW}" height="92" rx="11" fill="#0d1d38" stroke="rgba(94,234,212,0.3)" stroke-width="1.2" />
+            <image href="assets/icons/${dataIcons[i]}" x="12" y="14" width="20" height="20" />
+            <text x="38" y="29" fill="#5eead4" font-size="12.2" font-weight="800">${escHtml(d.title)}</text>
+            <text x="14" y="58" fill="#cbd5e1" font-size="11.3" font-weight="600">${escHtml(d.sub)}</text>
+          </g>
+        `;
+      })
+      .join("");
+
+    const verticalConnectorsSvg = centerXs
+      .map(
+        (cx) => `
+        <line x1="${cx}" y1="160" x2="${cx}" y2="187" stroke="#60a5fa" stroke-width="1.7" stroke-dasharray="3 3" marker-end="url(#wf-arrow-blue)" />
+        <line x1="${cx}" y1="347" x2="${cx}" y2="375" stroke="#2dd4bf" stroke-width="1.7" stroke-dasharray="3 3" marker-end="url(#wf-arrow-teal)" />
+        <line x1="${cx}" y1="469" x2="${cx}" y2="494" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="3 3" />
+      `
+      )
+      .join("");
+
+    const horizontalArrowsSvg = [0, 1, 2]
+      .map((i) => {
+        const x1 = colX[i] + colW + 2;
+        const x2 = colX[i + 1] - 4;
+        return `<line x1="${x1}" y1="268" x2="${x2}" y2="268" stroke="#93c5fd" stroke-width="2.4" marker-end="url(#wf-arrow-blue)" />`;
+      })
+      .join("");
+
+    const govSubPillsSvg = colX
+      .map(
+        (x, i) => `
+        <g transform="translate(${x + 10}, 538)">
+          <rect width="${colW - 20}" height="26" rx="6" fill="rgba(15,23,42,0.82)" stroke="rgba(167,139,250,0.38)" stroke-width="1" />
+          <text x="${(colW - 20) / 2}" y="17" text-anchor="middle" fill="#e9d5ff" font-size="10.8" font-weight="700">${escHtml(govPills[i])}</text>
+        </g>
+      `
+      )
+      .join("");
+
+    return `
+      <div class="workflow-svg-wrap">
+        <svg viewBox="0 0 1380 592" role="img" aria-label="${escHtml(B.diagramTitle)}">
+          <defs>
+            <marker id="wf-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa" />
+            </marker>
+            <marker id="wf-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf" />
+            </marker>
+          </defs>
+
+          <!-- Background Canvas -->
+          <rect x="2" y="2" width="1376" height="588" rx="14" fill="#071022" stroke="rgba(148,163,184,0.22)" />
+
+          <!-- Top Title Strip -->
+          <rect x="16" y="12" width="1348" height="34" rx="8" fill="#0e2040" stroke="rgba(96,165,250,0.32)" />
+          <image href="assets/icons/copilot-ribbon.png" x="28" y="19" width="20" height="20" />
+          <text x="56" y="34" fill="#f8fafc" font-size="11.8" font-weight="800" letter-spacing="0.4">${escHtml(S.headerTitle)}</text>
+          <text x="1350" y="34" text-anchor="end" fill="#5eead4" font-size="11" font-weight="800">${escHtml(S.headerRight)}</text>
+
+          <!-- Swimlane Backgrounds -->
+          <rect x="16" y="56" width="1348" height="112" rx="11" fill="rgba(15,29,56,0.52)" stroke="rgba(148,163,184,0.16)" />
+          <rect x="16" y="180" width="1348" height="176" rx="11" fill="rgba(17,36,68,0.68)" stroke="rgba(96,165,250,0.25)" />
+          <rect x="16" y="368" width="1348" height="110" rx="11" fill="rgba(13,29,54,0.56)" stroke="rgba(45,212,191,0.2)" />
+          <rect x="16" y="490" width="1348" height="88" rx="11" fill="rgba(26,20,56,0.58)" stroke="rgba(167,139,250,0.28)" />
+
+          <!-- Left Swimlane Headers -->
+          <g transform="translate(26, 72)">
+            <text x="0" y="20" fill="#93c5fd" font-size="11.5" font-weight="800">${escHtml(S.lanes[0].title)}</text>
+            <text x="0" y="42" fill="#94a3b8" font-size="10.8">${escHtml(S.lanes[0].sub)}</text>
+          </g>
+          <g transform="translate(26, 214)">
+            <image href="assets/icons/copilot-ribbon.png" x="0" y="0" width="22" height="22" />
+            <text x="0" y="40" fill="#5eead4" font-size="11.8" font-weight="800">${escHtml(S.lanes[1].title)}</text>
+            <text x="0" y="60" fill="#cbd5e1" font-size="10.8">${escHtml(S.lanes[1].sub)}</text>
+          </g>
+          <g transform="translate(26, 386)">
+            <image href="assets/icons/fabric.png" x="0" y="0" width="20" height="20" />
+            <text x="0" y="36" fill="#5eead4" font-size="11.5" font-weight="800">${escHtml(S.lanes[2].title)}</text>
+            <text x="0" y="55" fill="#94a3b8" font-size="10.8">${escHtml(S.lanes[2].sub)}</text>
+          </g>
+          <g transform="translate(26, 502)">
+            <image href="assets/icons/purview.png" x="0" y="0" width="20" height="20" />
+            <text x="0" y="35" fill="#d8b4fe" font-size="11.5" font-weight="800">${escHtml(S.lanes[3].title)}</text>
+            <text x="0" y="53" fill="#cbd5e1" font-size="10.6">${escHtml(S.lanes[3].sub)}</text>
+          </g>
+
+          <!-- Connectors -->
+          ${verticalConnectorsSvg}
+          ${horizontalArrowsSvg}
+
+          <!-- Swimlane 1, 2, 3 Nodes -->
+          ${roleCardsSvg}
+          ${modeCardsSvg}
+          ${dataCardsSvg}
+
+          <!-- Swimlane 4 Governance Banner -->
+          <rect x="208" y="498" width="1154" height="72" rx="10" fill="rgba(18,16,44,0.82)" stroke="rgba(167,139,250,0.4)" />
+          <image href="assets/icons/m365.png" x="222" y="508" width="18" height="18" />
+          <image href="assets/icons/entra.png" x="244" y="508" width="18" height="18" />
+          <image href="assets/icons/purview.png" x="266" y="508" width="18" height="18" />
+          <text x="292" y="522" fill="#f8fafc" font-size="10.8" font-weight="700">${escHtml(S.govBanner)}</text>
+          ${govSubPillsSvg}
+        </svg>
+      </div>
+    `;
+  }
+
+  function renderScenarioBriefing() {
+    const B = briefObj();
+    const L = tObj();
+    if (!B) return "";
+
+    const inlineLangSwitchHtml = `
+      <div class="lang-switch" aria-label="Briefing Language">
+        <button class="lang-btn ${state.lang === "zh-cn" ? "active" : ""}" data-lang="zh-cn">简体中文</button>
+        <button class="lang-btn ${state.lang === "zh-hk" ? "active" : ""}" data-lang="zh-hk">繁體中文 (HK)</button>
+        <button class="lang-btn ${state.lang === "en" ? "active" : ""}" data-lang="en">English</button>
+      </div>
+    `;
+
+    const kpisHtml = B.kpis
+      .map(
+        (k) => `
+        <div class="brief-kpi-box">
+          <div class="brief-kpi-label">${escHtml(k.label)}</div>
+          <div class="brief-kpi-val">${escHtml(k.val)}</div>
+          <div class="brief-kpi-sub">${escHtml(k.sub)}</div>
+        </div>
+      `
+      )
+      .join("");
+
+    const rolesHtml = B.roles
+      .map(
+        (r) => `
+        <article class="brief-role-card">
+          <div>
+            <div class="brief-role-top">
+              <div class="brief-role-ident">
+                <div class="brief-role-avatar ${escHtml(r.accent)}">${escHtml(r.code)}</div>
+                <div>
+                  <span class="brief-role-badge">${escHtml(r.badge)}</span>
+                  <div class="brief-role-name">${escHtml(r.name)}</div>
+                  <div class="brief-role-org">${escHtml(r.org)}</div>
+                </div>
+              </div>
+              <div class="brief-role-icons">
+                ${r.icons.map((ic) => `<img src="assets/icons/${ic}" alt="" />`).join("")}
+              </div>
+            </div>
+            <p class="brief-role-duty" style="margin:10px 0 0;">${escHtml(r.duty)}</p>
+          </div>
+          <div class="brief-role-stage">↳ ${escHtml(r.stages)}</div>
+        </article>
+      `
+      )
+      .join("");
+
+    const scenariosHtml = B.scenarios
+      .map(
+        (s, idx) => `
+        <article class="brief-scenario-card ${escHtml(s.accent)} ${idx === 4 ? "span-full" : ""}">
+          <div>
+            <div class="brief-scen-head">
+              <div class="brief-scen-pills">
+                <span class="brief-scen-num">${escHtml(s.num)}</span>
+                <span class="brief-scen-mode">${escHtml(s.mode)}</span>
+                <span class="brief-scen-verb">${escHtml(s.verb)}</span>
+              </div>
+              <div class="brief-role-icons">
+                ${s.icons.map((ic) => `<img src="assets/icons/${ic}" alt="" />`).join("")}
+              </div>
+            </div>
+            <h3 class="brief-scen-title">${escHtml(s.title)}</h3>
+            <div class="brief-scen-rows">
+              <div class="brief-scen-row">
+                <strong>${escHtml(B.labels.roles)}</strong>
+                <span>${escHtml(s.roles)}</span>
+              </div>
+              <div class="brief-scen-row">
+                <strong>${escHtml(B.labels.pain)}</strong>
+                <span>${escHtml(s.pain)}</span>
+              </div>
+              <div class="brief-scen-row">
+                <strong>${escHtml(B.labels.flow)}</strong>
+                <span>${escHtml(s.flow)}</span>
+              </div>
+              <div class="brief-scen-row">
+                <strong>${escHtml(B.labels.hitl)}</strong>
+                <span>${escHtml(s.hitl)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="brief-scen-foot">
+            <span class="brief-scen-outcome">✦ ${escHtml(B.labels.outcome)}: ${escHtml(s.outcome)}</span>
+            <button class="brief-scen-launch" data-stage-tab="${escHtml(s.tab)}">${escHtml(s.cta)}</button>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+
+    return `
+      <main class="scenario-briefing-view">
+        <!-- 1. Executive Storyline, KPIs & Before/After -->
+        <section class="brief-section-card brief-hero-card">
+          <div class="brief-top-row">
+            <p class="brief-eyebrow">${escHtml(B.eyebrow)}</p>
+            ${inlineLangSwitchHtml}
+          </div>
+          <h2 class="brief-hero-title">${escHtml(B.title)}</h2>
+          <p class="brief-lead">${escHtml(B.lead)}</p>
+
+          <div class="brief-cta-bar">
+            <div class="brief-cta-main">
+              <button class="brief-cta-primary" id="btn-start-guided-demo" data-stage-tab="chat">${escHtml(B.ctaStart)}</button>
+              <button class="brief-cta-secondary" data-stage-tab="matrix">${escHtml(B.ctaVideo)}</button>
+            </div>
+            <div class="brief-quick-jumps">
+              <span>${escHtml(B.quickJumpLabel)}</span>
+              <button class="brief-jump-pill" data-stage-tab="chat">${escHtml(L.tabs.chat.label)}</button>
+              <button class="brief-jump-pill" data-stage-tab="cowork">${escHtml(L.tabs.cowork.label)}</button>
+              <button class="brief-jump-pill" data-stage-tab="code">${escHtml(L.tabs.code.label)}</button>
+              <button class="brief-jump-pill" data-stage-tab="autopilot">${escHtml(L.tabs.autopilot.label)}</button>
+            </div>
+          </div>
+
+          <div class="brief-kpi-grid">${kpisHtml}</div>
+
+          <div class="brief-contrast-grid">
+            <div class="brief-contrast-box before">
+              <div class="brief-contrast-tag">✕ ${escHtml(B.beforeCard.tag)}</div>
+              <ul class="brief-contrast-list">
+                ${B.beforeCard.items.map((it) => `<li>${escHtml(it)}</li>`).join("")}
+              </ul>
+            </div>
+            <div class="brief-contrast-box after">
+              <div class="brief-contrast-tag">✓ ${escHtml(B.afterCard.tag)}</div>
+              <ul class="brief-contrast-list">
+                ${B.afterCard.items.map((it) => `<li>${escHtml(it)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. End-to-End Role & 4-Mode Workflow Schematic Diagram -->
+        <section class="brief-section-card">
+          <p class="brief-eyebrow">${escHtml(B.diagramEyebrow)}</p>
+          <h2 class="brief-section-title">${escHtml(B.diagramTitle)}</h2>
+          <p class="brief-sub">${escHtml(B.diagramSub)}</p>
+          ${renderRoleWorkflowSvg(B)}
+        </section>
+
+        <!-- 3. 6 Participating Roles & Digital Teammate -->
+        <section class="brief-section-card">
+          <p class="brief-eyebrow">${escHtml(B.rolesEyebrow)}</p>
+          <h2 class="brief-section-title">${escHtml(B.rolesTitle)}</h2>
+          <p class="brief-sub">${escHtml(B.rolesSub)}</p>
+          <div class="brief-roles-grid">${rolesHtml}</div>
+        </section>
+
+        <!-- 4. All 5 Demo Scenarios Playbook -->
+        <section class="brief-section-card">
+          <p class="brief-eyebrow">${escHtml(B.scenariosEyebrow)}</p>
+          <h2 class="brief-section-title">${escHtml(B.scenariosTitle)}</h2>
+          <p class="brief-sub">${escHtml(B.scenariosSub)}</p>
+          <div class="brief-scenarios-grid">${scenariosHtml}</div>
+        </section>
+      </main>
     `;
   }
 
@@ -479,6 +838,7 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
           <span><img src="assets/icons/excel.png" alt="" style="width:14px;vertical-align:middle;margin-right:5px;" /><strong>HarbourView_12SKU_Quote.xlsx</strong> · Sheet: <code>Bundle_Pricing</code></span>
           <span>Dynamic Formulas + XLOOKUP Verified</span>
         </div>
+        <div class="table-scroll-wrap">
         <table class="mini-table">
           <thead>
             <tr>
@@ -506,6 +866,7 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
               .join("")}
           </tbody>
         </table>
+        </div>
       </div>
     `;
   }
@@ -810,6 +1171,7 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
               <span style="color:#475569;font-size:11.5px;">Adjust Promo Discount % below to test live floor-margin guardrails</span>
             </div>
 
+            <div class="table-scroll-wrap">
             <table class="mini-table">
               <thead>
                 <tr>
@@ -850,6 +1212,7 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
                   .join("")}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
 
@@ -1002,51 +1365,65 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
     const L = tObj();
     const chapters = [
       { id: "master", title: tr("Full End-to-End Storyline (All 4 Modes)", "端到端完整串聯演示（四種模式全流程）", "端到端完整串联演示（四种模式全流程）"), dur: "Full HD 1080p", file: `videos/copilot-productive-agent-${state.videoAudioLang}.mp4`, fallback: "videos/copilot-productive-agent-en.mp4" },
-      { id: "act1", title: "Mode 1 · Copilot Chat (Assist — Context & Checklist)", dur: "Chapter 01", file: "videos/act1-chat.mp4", fallback: "videos/act1-chat.mp4" },
-      { id: "act2", title: "Mode 2 · Copilot Cowork (Delegate — 5-App Package)", dur: "Chapter 02", file: "videos/act2-cowork.mp4", fallback: "videos/act2-cowork.mp4" },
-      { id: "act3", title: "Mode 3 · Copilot Code (Build — Margin Calculator App)", dur: "Chapter 03", file: "videos/act3-code.mp4", fallback: "videos/act3-code.mp4" },
-      { id: "act4", title: "Mode 4 · Copilot Autopilot (Automate — 24/7 Teammate)", dur: "Chapter 04", file: "videos/act4-autopilot.mp4", fallback: "videos/act4-autopilot.mp4" }
+      { id: "act1", title: tr("Mode 1 · Copilot Chat (Assist — Context & Checklist)", "模式 1 · Copilot Chat（輔助 — 跨源整合與核對單）", "模式 1 · Copilot Chat（辅助 — 跨源整合与核对单）"), dur: "Chapter 01", file: "videos/act1-chat.mp4", fallback: "videos/act1-chat.mp4" },
+      { id: "act2", title: tr("Mode 2 · Copilot Cowork (Delegate — 5-App Package)", "模式 2 · Copilot Cowork（委派 — 跨五應用交付包）", "模式 2 · Copilot Cowork（委派 — 跨五应用交付包）"), dur: "Chapter 02", file: "videos/act2-cowork.mp4", fallback: "videos/act2-cowork.mp4" },
+      { id: "act3", title: tr("Mode 3 · Copilot Code (Build — Margin Calculator App)", "模式 3 · Copilot Code（構建 — 毛利紅線微應用）", "模式 3 · Copilot Code（构建 — 毛利红线微应用）"), dur: "Chapter 03", file: "videos/act3-code.mp4", fallback: "videos/act3-code.mp4" },
+      { id: "act4", title: tr("Mode 4 · Copilot Autopilot (Automate — 24/7 Teammate)", "模式 4 · Copilot Autopilot（自動推進 — 7×24 數碼隊友）", "模式 4 · Copilot Autopilot（自动推进 — 7×24 数字同事）"), dur: "Chapter 04", file: "videos/act4-autopilot.mp4", fallback: "videos/act4-autopilot.mp4" }
     ];
 
     const curChap = chapters.find((c) => c.id === state.videoChapter) || chapters[0];
 
-    const audioSelectorHtml = D.IS_Enterprise || state.lang === "en"
+    const audioSelectorHtml = state.lang === "en"
       ? `
         <div class="lang-switch">
           <button class="lang-btn ${state.videoAudioLang === "en" ? "active" : ""}" data-video-audio="en">🔊 English VO</button>
           <button class="lang-btn ${state.videoAudioLang === "zh-hk" ? "active" : ""}" data-video-audio="zh-hk">🔊 Cantonese VO</button>
           <button class="lang-btn ${state.videoAudioLang === "zh-cn" ? "active" : ""}" data-video-audio="zh-cn">🔊 Mandarin VO</button>
         </div>`
+      : state.lang === "zh-hk"
+      ? `
+        <div class="lang-switch">
+          <button class="lang-btn ${state.videoAudioLang === "zh-hk" ? "active" : ""}" data-video-audio="zh-hk">🔊 粵語旁白</button>
+          <button class="lang-btn ${state.videoAudioLang === "zh-cn" ? "active" : ""}" data-video-audio="zh-cn">🔊 普通話旁白</button>
+          <button class="lang-btn ${state.videoAudioLang === "en" ? "active" : ""}" data-video-audio="en">🔊 English VO</button>
+        </div>`
       : `
         <div class="lang-switch">
           <button class="lang-btn ${state.videoAudioLang === "zh-cn" ? "active" : ""}" data-video-audio="zh-cn">🔊 普通话旁白</button>
-          <button class="lang-btn ${state.videoAudioLang === "zh-hk" ? "active" : ""}" data-video-audio="zh-hk">🔊 粵語旁白</button>
+          <button class="lang-btn ${state.videoAudioLang === "zh-hk" ? "active" : ""}" data-video-audio="zh-hk">🔊 粤语旁白</button>
           <button class="lang-btn ${state.videoAudioLang === "en" ? "active" : ""}" data-video-audio="en">🔊 English VO</button>
         </div>`;
 
-    const enterpriseAdoptionSection = D.IS_Enterprise
+    const partnerEyebrow =
+      document.documentElement.getAttribute("data-partner-eyebrow") ||
+      "ENTERPRISE ADOPTION FRAMEWORK · 4-STAGE × 15-SERVICE COPILOT ADOPTION OFFERING";
+    const partnerHeading =
+      document.documentElement.getAttribute("data-partner-heading") ||
+      "Mapping the 4 Copilot Modes to the Customer Transformation Journey";
+
+    const enterpriseAdoptionSection = D.IS_PARTNER
       ? `
         <section class="hub-section-card">
-          <p class="hub-eyebrow">ENTERPRISE ADOPTION FRAMEWORK · 4-STAGE × 15-SERVICE COPILOT ADOPTION OFFERING</p>
-          <h3 class="hub-title">Mapping the 4 Copilot Modes to Enterprise Customer Transformation Journey</h3>
+          <p class="hub-eyebrow">${escHtml(partnerEyebrow)}</p>
+          <h3 class="hub-title">${escHtml(partnerHeading)}</h3>
           <div class="arch-layers-grid">
             <div class="arch-mode-card">
-              <div style="color:#38bdf8;font-size:11.5px;font-weight:700;">STAGE 1 · 0→1 LAUNCH (啟航)</div>
+              <div style="color:#38bdf8;font-size:11.5px;font-weight:700;">${tr("STAGE 1 · 0→1 LAUNCH", "階段 1 · 0→1 啟航", "阶段 1 · 0→1 启航")}</div>
               <div style="font-size:15px;font-weight:700;margin:4px 0 8px;">Readiness, Purview &amp; Chat Foundation</div>
               <div style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">Aligns to <strong>Mode 1 (Copilot Chat)</strong>: Tenant &amp; Purview sensitivity governance assessment, executive briefing, and frontline prompt workshops.</div>
             </div>
             <div class="arch-mode-card">
-              <div style="color:#5eead4;font-size:11.5px;font-weight:700;">STAGE 2 · PILOT ACTIVATION (試點激活)</div>
+              <div style="color:#5eead4;font-size:11.5px;font-weight:700;">${tr("STAGE 2 · PILOT ACTIVATION", "階段 2 · 試點激活", "阶段 2 · 试点激活")}</div>
               <div style="font-size:15px;font-weight:700;margin:4px 0 8px;">Multi-App Cowork Business Champions</div>
               <div style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">Aligns to <strong>Mode 2 (Cowork)</strong>: High-ROI BU scenario selection (Sales, Finance, Supply Chain), Fabric IQ data grounding, and KPI baseline measurement.</div>
             </div>
             <div class="arch-mode-card">
-              <div style="color:#c4b5fd;font-size:11.5px;font-weight:700;">STAGE 3 · SCALE EXPANSION (規模擴展)</div>
+              <div style="color:#c4b5fd;font-size:11.5px;font-weight:700;">${tr("STAGE 3 · SCALE EXPANSION", "階段 3 · 規模擴展", "阶段 3 · 规模扩展")}</div>
               <div style="font-size:15px;font-weight:700;margin:4px 0 8px;">Citizen App Building with Copilot Code</div>
               <div style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">Aligns to <strong>Mode 3 (Code)</strong>: Replace fragile departmental Excel macros with Entra-governed Managed Runtime micro-apps &amp; reusable prompt/template libraries.</div>
             </div>
             <div class="arch-mode-card">
-              <div style="color:#fcd34d;font-size:11.5px;font-weight:700;">STAGE 4 · ENTERPRISE AUTOPILOT (規模化轉型)</div>
+              <div style="color:#fcd34d;font-size:11.5px;font-weight:700;">${tr("STAGE 4 · ENTERPRISE AUTOPILOT", "階段 4 · 規模化轉型", "阶段 4 · 规模化转型")}</div>
               <div style="font-size:15px;font-weight:700;margin:4px 0 8px;">Agent 365 CoE &amp; USL+UBB FinOps</div>
               <div style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">Aligns to <strong>Mode 4 (Autopilot)</strong>: Microsoft 365 E7 + Agent 365 identity lifecycle, DLP/Audit for autonomous agents, and hybrid USL + UBB consumption governance.</div>
             </div>
@@ -1056,12 +1433,12 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
       : "";
 
     return `
-      <div class="architecture-hub-view">
+      <main class="architecture-hub-view">
         <section class="hub-section-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
             <div>
-              <p class="hub-eyebrow">${L.videoEyebrow}</p>
-              <h2 class="hub-title">${L.videoTitle}</h2>
+              <p class="hub-eyebrow">${escHtml(L.videoEyebrow)}</p>
+              <h2 class="hub-title">${escHtml(L.videoTitle)}</h2>
             </div>
             ${audioSelectorHtml}
           </div>
@@ -1075,78 +1452,82 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
                 .map(
                   (c) => `
                 <button class="chapter-btn ${state.videoChapter === c.id ? "active" : ""}" data-video-chap="${c.id}">
-                  <div style="font-size:11px;color:#5eead4;font-weight:700;">${c.dur}</div>
-                  <div style="font-size:13.5px;font-weight:700;margin-top:2px;">${c.title}</div>
+                  <div style="font-size:11px;color:#5eead4;font-weight:700;">${escHtml(c.dur)}</div>
+                  <div style="font-size:13.5px;font-weight:700;margin-top:2px;">${escHtml(c.title)}</div>
                 </button>`
                 )
                 .join("")}
               <div style="padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.2);font-size:12px;color:#94a3b8;line-height:1.5;">
-                💡 Tip: Switch to tabs <strong>1–4</strong> in the top bar anytime to click through the live interactive Copilot shell yourself!
+                ${tr(
+                  "💡 Tip: Open Tab 0 for the full business scenario & workflow diagram, or switch to Tabs 1–4 to operate the live Copilot shell!",
+                  "💡 提示：點擊頂部「0 · 業務場景與工作流」可查看完整角色泳道圖，或切換至「1–4」親手操作實機界面！",
+                  "💡 提示：点击顶部“0 · 业务场景与工作流”可查看完整角色泳道图，或切换至“1–4”亲手操作实机界面！"
+                )}
               </div>
             </div>
           </div>
         </section>
 
         <section class="hub-section-card">
-          <p class="hub-eyebrow">${L.matrixEyebrow}</p>
-          <h3 class="hub-title">${L.matrixTitle}</h3>
+          <p class="hub-eyebrow">${escHtml(L.matrixEyebrow)}</p>
+          <h2 class="hub-title">${escHtml(L.matrixTitle)}</h2>
           <div class="table-scroll-wrap">
             <table class="matrix-table">
-            <thead>
-              <tr>
-                <th>Dimension</th>
-                <th>1 · Copilot Chat (Assist)</th>
-                <th>2 · Copilot Cowork (Delegate)</th>
-                <th>3 · Copilot Code (Build)</th>
-                <th>4 · Autopilot (Automate)</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Trigger &amp; Interaction</strong></td>
-                <td>Synchronous turn-by-turn Q&amp;A + side-by-side Copilot Pages / Word co-editing</td>
-                <td>Goal-driven multi-step prompt; executes asynchronously across M365 apps</td>
-                <td>Conversational vibe-coding split-pane; builds live web apps &amp; workflows</td>
-                <td>Always-on event-driven (24/7 inbox, calendar &amp; Teams monitoring — zero prompt)</td>
-              </tr>
-              <tr>
-                <td><strong>Execution Runtime</strong></td>
-                <td>In-context M365 Graph + Work IQ grounding</td>
-                <td>Isolated cloud sandbox orchestrating Excel, PPT, Word, Outlook, Teams &amp; Fabric IQ</td>
-                <td>Copilot Managed Runtime (sandboxed React/Python web app + Entra OBO connectors)</td>
-                <td>Dedicated cloud agent workspace with own <strong>Entra Agent ID (Agent 365)</strong> &amp; persistent memory</td>
-              </tr>
-              <tr>
-                <td><strong>Frontline Sweet Spot</strong></td>
-                <td>Catch up on 14 emails + 45m meeting &amp; draft a checklist in 30 seconds</td>
-                <td>Assemble a 12-SKU Excel quote + 8-slide customer deck + sign-off invite in one go</td>
-                <td>Turn fragile v5 Excel calculators into team-shared margin guardrail apps without IT tickets</td>
-                <td>Overnight inbox triage, Finance sign-off nudges, clash resolution &amp; pre-call brief updates</td>
-              </tr>
-              <tr>
-                <td><strong>Human-in-the-Loop</strong></td>
-                <td>User reviews &amp; edits inline before sharing</td>
-                <td>Mandatory Approval Card before sending external emails or Teams posts</td>
-                <td>Creator previews &amp; tests guardrails before clicking <code>Publish</code> to Entra group</td>
-                <td><code>Needs your input</code> queue holds outbound nudges &amp; revised quotes for 1-click sign-off</td>
-              </tr>
-              <tr>
-                <td><strong>Commercial Model</strong></td>
-                <td>Included in <strong>M365 Copilot USL</strong> (Per-Seat)</td>
-                <td><strong>USL Baseline + UBB</strong> elastic cloud execution metering</td>
-                <td><strong>USL + UBB</strong> Managed Runtime compute metering</td>
-                <td><strong>M365 E7 / Agent 365 + UBB</strong> autonomous run capacity</td>
-              </tr>
-            </tbody>
-          </table>
+              <thead>
+                <tr>
+                  <th>${tr("Dimension", "評估維度", "评估维度")}</th>
+                  <th>${tr("1 · Copilot Chat (Assist)", "1 · Copilot Chat（輔助）", "1 · Copilot Chat（辅助）")}</th>
+                  <th>${tr("2 · Copilot Cowork (Delegate)", "2 · Copilot Cowork（委派）", "2 · Copilot Cowork（委派）")}</th>
+                  <th>${tr("3 · Copilot Code (Build)", "3 · Copilot Code（構建）", "3 · Copilot Code（构建）")}</th>
+                  <th>${tr("4 · Autopilot (Automate)", "4 · Autopilot（自動推進）", "4 · Autopilot（自动推进）")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>${tr("Trigger & Interaction", "觸發與交互方式", "触发与交互方式")}</strong></td>
+                  <td>${tr("Synchronous turn-by-turn Q&A + side-by-side Copilot Pages / Word co-editing", "同步多輪對話問答 + 右側並列開啟 Word / Pages 協同編輯", "同步多轮对话问答 + 右侧并列打开 Word / Pages 协同编辑")}</td>
+                  <td>${tr("Goal-driven multi-step prompt; executes asynchronously across M365 apps", "目標驅動單一指令；在雲端異步跨多個 M365 應用串聯執行", "目标驱动单一指令；在云端异步跨多个 M365 应用串联执行")}</td>
+                  <td>${tr("Conversational vibe-coding split-pane; builds live web apps & workflows", "對話式分屏零代碼開發；即時生成與迭代可交互 Web 應用", "对话式分屏零代码开发；实时生成与迭代可交互 Web 应用")}</td>
+                  <td>${tr("Always-on event-driven (24/7 inbox, calendar & Teams monitoring — zero prompt)", "7×24 全天候事件驅動（自動監聽電郵、日曆與 Teams，零提示詞觸發）", "7×24 全天候事件驱动（自动监听邮件、日历与 Teams，零提示词触发）")}</td>
+                </tr>
+                <tr>
+                  <td><strong>${tr("Execution Runtime", "執行與運行環境", "执行与运行环境")}</strong></td>
+                  <td>${tr("In-context M365 Graph + Work IQ grounding", "當前應用上下文 M365 Graph + Work IQ 語義檢索", "当前应用上下文 M365 Graph + Work IQ 语义检索")}</td>
+                  <td>${tr("Isolated cloud sandbox orchestrating Excel, PPT, Word, Outlook, Teams & Fabric IQ", "隔離雲端沙箱統一編排 Excel、PPT、Word、Outlook、Teams 與 Fabric IQ", "隔离云端沙箱统一编排 Excel、PPT、Word、Outlook、Teams 与 Fabric IQ")}</td>
+                  <td>${tr("Copilot Managed Runtime (sandboxed React/Python web app + Entra OBO connectors)", "Copilot 受管運行時（沙箱化 React/Python 應用 + Entra OBO 連接器）", "Copilot 受管运行时（沙箱化 React/Python 应用 + Entra OBO 连接器）")}</td>
+                  <td>${tr("Dedicated cloud agent workspace with own Entra Agent ID (Agent 365) & persistent memory", "專屬雲端工作區，具備獨立 Entra Agent ID（Agent 365）與長效記憶", "专属云端工作区，具备独立 Entra Agent ID（Agent 365）与持久化记忆")}</td>
+                </tr>
+                <tr>
+                  <td><strong>${tr("Frontline Sweet Spot", "一線業務最佳場景", "一线业务最佳场景")}</strong></td>
+                  <td>${tr("Catch up on 14 emails + 45m meeting & draft a checklist in 30 seconds", "30 秒追平 14 封電郵與 45 分鐘錄音，生成訂單缺口核對清單", "30 秒追平 14 封邮件与 45 分钟录音，生成订单缺口核对清单")}</td>
+                  <td>${tr("Assemble a 12-SKU Excel quote + 8-slide customer deck + sign-off invite in one go", "一次委派完成 12-SKU 報價表 + 8 頁提案 PPT + 跨部門評審邀約", "一次委派完成 12-SKU 报价表 + 8 页提案 PPT + 跨部门评审邀约")}</td>
+                  <td>${tr("Turn fragile v5 Excel calculators into team-shared margin guardrail apps without IT tickets", "免排 IT 工單，把易錯 Excel 表升級為團隊共用毛利紅線計算器", "免提 IT 工单，把易错 Excel 表升级为团队共享毛利红线计算器")}</td>
+                  <td>${tr("Overnight inbox triage, Finance sign-off nudges, clash resolution & pre-call brief updates", "夜間電郵分流、財務返利催簽、驗櫃撞期改期與清關後報價刷新", "夜间邮件分流、财务返利催签、验柜冲突改期与清关后报价刷新")}</td>
+                </tr>
+                <tr>
+                  <td><strong>${tr("Human-in-the-Loop", "人工把關機制 (HITL)", "人工把关机制 (HITL)")}</strong></td>
+                  <td>${tr("User reviews & edits inline before sharing", "專員在並列畫布即時審閱勾選後方分享", "专员在并列画布实时审阅勾选后方分享")}</td>
+                  <td>${tr("Mandatory Approval Card before sending external emails or Teams posts", "強制審批卡片攔截外發邀請與頻道帖文，批准後方發送", "强制审批卡片拦截外发邀请与频道帖文，批准后方发送")}</td>
+                  <td>${tr("Creator previews & tests guardrails before clicking Publish to Entra group", "構建者先實測紅線預警，再一鍵受控發佈至指定 Entra 群組", "构建者先实测红线预警，再一键受控发布至指定 Entra 群组")}</td>
+                  <td>${tr("Needs your input queue holds outbound nudges & revised quotes for 1-click sign-off", "Needs your input 待辦佇列統一呈報催簽與刷新包，一鍵核准", "Needs your input 待办队列统一呈报催签与刷新包，一键核准")}</td>
+                </tr>
+                <tr>
+                  <td><strong>${tr("Commercial Model", "授權與商務模式", "授权与商务模式")}</strong></td>
+                  <td>${tr("Included in M365 Copilot USL (Per-Seat)", "包含於 M365 Copilot USL 按坐席授權", "包含在 M365 Copilot USL 按坐席授权内")}</td>
+                  <td>${tr("USL Baseline + UBB elastic cloud execution metering", "USL 基礎坐席 + UBB 雲端異步執行彈性計量", "USL 基础坐席 + UBB 云端异步执行弹性计量")}</td>
+                  <td>${tr("USL + UBB Managed Runtime compute metering", "USL 基礎坐席 + UBB 受管運行時算力計量", "USL 基础坐席 + UBB 受管运行时算力计量")}</td>
+                  <td>${tr("M365 E7 / Agent 365 + UBB autonomous run capacity", "M365 E7 / Agent 365 身份授權 + UBB 自主運行容量", "M365 E7 / Agent 365 身份授权 + UBB 自主运行容量")}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
 
         ${enterpriseAdoptionSection}
 
         <section class="hub-section-card">
-          <p class="hub-eyebrow">${L.archEyebrow}</p>
-          <h3 class="hub-title">${L.archTitle}</h3>
+          <p class="hub-eyebrow">${escHtml(L.archEyebrow)}</p>
+          <h2 class="hub-title">${escHtml(L.archTitle)}</h2>
           <div class="sso-grid">
             <a class="sso-link-card" href="https://m365.cloud.microsoft/?domain_hint=${D.TENANT_DOMAIN}" target="_blank" rel="noopener noreferrer">
               <img src="assets/icons/copilot-ribbon.png" alt="" />
@@ -1178,7 +1559,7 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
             </a>
           </div>
         </section>
-      </div>
+      </main>
     `;
   }
 
@@ -1215,6 +1596,12 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
     if (!root) return;
 
     const topbarHtml = renderStageTopbar();
+
+    if (state.tab === "brief" && !IS_CINEMA) {
+      root.innerHTML = `${topbarHtml}${renderScenarioBriefing()}`;
+      bindEvents();
+      return;
+    }
 
     if (state.tab === "matrix" && !IS_CINEMA) {
       root.innerHTML = `${topbarHtml}${renderMatrixAndVideoHub()}`;
@@ -1253,10 +1640,14 @@ WHERE account_tier = 'Tier2_KeyAccount' AND promo_wave = 'FY27_Q3';
     document.querySelectorAll("[data-stage-tab]").forEach((el) => {
       el.addEventListener("click", () => {
         const nextTab = el.getAttribute("data-stage-tab");
+        const changed = state.tab !== nextTab;
         state.tab = nextTab;
         if (nextTab === "chat" && state.chatStage === 0) state.chatStage = 2;
         if (nextTab === "cowork" && state.coworkStage === 0) state.coworkStage = 5;
         render();
+        if (changed && !IS_CINEMA) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       });
     });
 

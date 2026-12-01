@@ -212,15 +212,16 @@ function diamondResources(zh) {
         'Zava 商业运营 × Microsoft 365 Copilot & Agent 365 · 四模式生产力智能体工作台（Chat · Cowork · Code · Autopilot）'
       ],
       finding: [
-        'Chat (Work IQ OBO) · Cowork (Multi-App Delegate) · Code (Margin Solver + Python Sandbox) · Autopilot (Agent 365 + Purview DLP) · 1080p EN/HK/CN Video',
-        'Chat（Work IQ 委托检索）· Cowork（跨应用编排）· Code（毛利求解器 + Python 沙箱）· Autopilot（Agent 365 数字员工 + Purview DLP）· 1080p 英粤普实录'
+        'Mode 0 Scenario & 4-Swimlane Role Workflow (EN/HK/CN) · Chat (Work IQ OBO) · Cowork · Code (Margin Solver) · Autopilot (Agent 365 + DLP)',
+        '0 · 简繁英业务场景与四泳道角色工作流 · Chat（Work IQ 委托检索）· Cowork（跨应用编排）· Code（毛利求解器）· Autopilot（Agent 365 + DLP）'
       ],
       description: [
-        'Frontline commercial key-account execution on Zava across four progressive agent operating modes: Chat (Assist · Work IQ OBO synthesis over 14 buyer emails & 45-min cold-chain call transcripts), Cowork (Delegate · multi-app orchestration across Excel, PowerPoint, Outlook & Teams), Code (Build · interactive gross-margin floor solver + isolated Python sandbox backed by Fabric IQ), and Autopilot (Automate · 24×7 Agent 365 digital worker under Entra Agent ID & Purview inline DLP), paired with 1080p English, Cantonese, and Mandarin showcase videos.',
-        '以 Zava 一线大客户商务专员视角串联演示企业生产力智能体四阶渐进运作模式：Chat（Assist 辅助 · Work IQ OBO 聚合 14 封买手邮件与 45 分钟仓储录音生成 Word 核对单）、Cowork（Delegate 委派 · 跨 Excel/PPT/Outlook/Teams 协同编排客户复盘方案）、Code（Build 构建 · 基于 Fabric IQ 的交互式毛利红线求解器与隔离 Python 沙箱）与 Autopilot（Automate 自动值守 · Agent 365 数字员工 + Entra Agent ID + Purview 内联 DLP），配套 1080p 英语、粤语、普通话三语实录。'
+        'Opens with a trilingual (Simplified Chinese, Traditional Chinese, English) Pre-Demo Business Scenario Briefing and interactive 4-swimlane role workflow diagram (6 roles × 5 demo scenarios) before walking through Zava commercial key-account execution across four progressive agent modes: Chat (Assist · Work IQ OBO synthesis over 14 buyer emails & 45-min cold-chain transcripts), Cowork (Delegate · multi-app orchestration across Excel, PowerPoint, Outlook & Teams), Code (Build · interactive 18% gross-margin floor solver + isolated Python sandbox backed by Fabric IQ), and Autopilot (Automate · 24×7 Agent 365 digital worker under Entra Agent ID & Purview inline DLP), plus 1080p EN/HK/CN videos.',
+        '开场内置简繁英三语《演示前业务场景说明》与交互式四泳道角色工作流示意图（涵盖 6 大参与角色与全部 5 个演示场景），帮助客户在演示前快速对齐业务全貌；随后以 Zava 一线大客户商务专员视角串联四阶生产力智能体模式：Chat（Assist 辅助 · Work IQ OBO 聚合 14 封买手邮件与 45 分钟仓储录音生成核对单）、Cowork（Delegate 委派 · 跨 Excel/PPT/Outlook/Teams 编排复盘方案）、Code（Build 构建 · 基于 Fabric IQ 的 18% 毛利红线求解器与隔离 Python 沙箱）与 Autopilot（Automate 自动值守 · Agent 365 数字员工 + Entra Agent ID + Purview 内联 DLP），配套 1080p 英粤普三语实录。'
       ],
       links: [
-        link(['Open 4-Mode Agent Workbench', '打开四模式生产力智能体工作台'], m365AgentUrl),
+        link(['0 · Scenario Briefing & Role Workflow', '0 · 简繁英业务场景与角色工作流'], m365AgentUrl),
+        link(['Mode 1–2 · Chat & Cowork', '模式一/二 · Chat 检索与 Cowork 编排'], `${m365AgentUrl}?mode=chat`),
         link(['Mode 3 · Margin Solver & Python Sandbox', '模式三 · 交互式毛利求解器与沙箱'], `${m365AgentUrl}?mode=code`),
         link(['Architecture Matrix & 1080p EN/HK/CN Video', '四模式架构矩阵与 1080p 英粤普实录'], `${m365AgentUrl}?mode=matrix`)
       ]
