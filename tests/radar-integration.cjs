@@ -11323,6 +11323,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r958File),'utf8');
       assert.ok(txt.includes('5,040.00')&&txt.includes('4,160.00')&&txt.includes('9,200.00')&&txt.includes('64.00')&&txt.includes('226.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r958File+': contains exact 12-01 R14 R958 godbot+vmbridge+drawcast+ippon closed-form parameters');
     }
+    // 2026-12-01 Night Round 15 (R959: Sun-0102/AgentCrew + cunninghamcard-bit/gemini-workspace + hustcsking/ibbd-benchmark + li-2132/zhuzhu-ppt-skill) verification
+    const r959PathA=5100.00+42.0*100.00;
+    assert.equal(r959PathA.toFixed(2),'9300.00','12-01 R15 R959 Path A total');
+    const r959PathC=62.00+2.28*100.00;
+    assert.equal(r959PathC.toFixed(2),'290.00','12-01 R15 R959 Path C total');
+    assert.equal((r959PathA-r959PathC).toFixed(2),'9010.00','12-01 R15 R959 savings vs Path A');
+    assert.equal(((r959PathA-r959PathC)/r959PathA*100).toFixed(2),'96.88','12-01 R15 R959 pct savings vs Path A');
+    for(const r959File of ['workshops/github-trending-radar/docs/agentcrew-geminiworkspace-ibbd-zhuzhuppt-selection-faq.md','workshops/github-trending-radar/docs/agentcrew-geminiworkspace-ibbd-zhuzhuppt-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r15-r959-agentcrew-geminiworkspace-ibbd-zhuzhuppt.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r959File),'utf8');
+      assert.ok(txt.includes('5,100.00')&&txt.includes('4,200.00')&&txt.includes('9,300.00')&&txt.includes('62.00')&&txt.includes('228.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r959File+': contains exact 12-01 R15 R959 agentcrew+geminiworkspace+ibbd+zhuzhuppt closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
