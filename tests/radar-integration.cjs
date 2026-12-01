@@ -11389,6 +11389,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r964File),'utf8');
       assert.ok(txt.includes('5,320.00')&&txt.includes('4,380.00')&&txt.includes('9,700.00')&&txt.includes('66.00')&&txt.includes('234.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r964File+': contains exact 12-01 R20 R964 jasmine+redwitness+agoramesh+mcpbench closed-form parameters');
     }
+    // 2026-12-01 Night Round 21 (R965 Milestone: MICAHFANG/agy-swarm-forge + ronyfadel/lochness + lxe/superharness + echoD886/dramacanva) verification
+    const r965PathA=5140.00+41.6*100.00;
+    assert.equal(r965PathA.toFixed(2),'9300.00','12-01 R21 R965 Path A total');
+    const r965PathC=62.00+2.28*100.00;
+    assert.equal(r965PathC.toFixed(2),'290.00','12-01 R21 R965 Path C total');
+    assert.equal((r965PathA-r965PathC).toFixed(2),'9010.00','12-01 R21 R965 savings vs Path A');
+    assert.equal(((r965PathA-r965PathC)/r965PathA*100).toFixed(2),'96.88','12-01 R21 R965 pct savings vs Path A');
+    for(const r965File of ['workshops/github-trending-radar/docs/agyswarm-lochness-superharness-dramacanva-selection-faq.md','workshops/github-trending-radar/docs/agyswarm-lochness-superharness-dramacanva-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r21-r965-agyswarm-lochness-superharness-dramacanva.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r965File),'utf8');
+      assert.ok(txt.includes('5,140.00')&&txt.includes('4,160.00')&&txt.includes('9,300.00')&&txt.includes('62.00')&&txt.includes('228.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r965File+': contains exact 12-01 R21 R965 agyswarm+lochness+superharness+dramacanva closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
