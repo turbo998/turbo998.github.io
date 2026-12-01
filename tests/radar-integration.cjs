@@ -11367,6 +11367,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r962File),'utf8');
       assert.ok(txt.includes('4,980.00')&&txt.includes('4,020.00')&&txt.includes('9,000.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('8,710.00')&&txt.includes('96.78%')&&txt.includes('not_measured'),r962File+': contains exact 12-01 R18 R962 nengyongbot+founderid+anyvfx+aicoderslib closed-form parameters');
     }
+    // 2026-12-01 Night Round 19 (R963: raycanvas-ai/paneloui + ClarkOhlenbusch/system-flow-diagrams + fus3r/margincue + pritamux/ui-perspective-shots) verification
+    const r963PathA=5080.00+41.2*100.00;
+    assert.equal(r963PathA.toFixed(2),'9200.00','12-01 R19 R963 Path A total');
+    const r963PathC=62.00+2.28*100.00;
+    assert.equal(r963PathC.toFixed(2),'290.00','12-01 R19 R963 Path C total');
+    assert.equal((r963PathA-r963PathC).toFixed(2),'8910.00','12-01 R19 R963 savings vs Path A');
+    assert.equal(((r963PathA-r963PathC)/r963PathA*100).toFixed(2),'96.85','12-01 R19 R963 pct savings vs Path A');
+    for(const r963File of ['workshops/github-trending-radar/docs/paneloui-sysflow-margincue-uiperspective-selection-faq.md','workshops/github-trending-radar/docs/paneloui-sysflow-margincue-uiperspective-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r19-r963-paneloui-sysflow-margincue-uiperspective.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r963File),'utf8');
+      assert.ok(txt.includes('5,080.00')&&txt.includes('4,120.00')&&txt.includes('9,200.00')&&txt.includes('62.00')&&txt.includes('228.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r963File+': contains exact 12-01 R19 R963 paneloui+sysflow+margincue+uiperspective closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
