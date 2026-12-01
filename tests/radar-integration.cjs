@@ -11345,6 +11345,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r960File),'utf8');
       assert.ok(txt.includes('5,220.00')&&txt.includes('4,280.00')&&txt.includes('9,500.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r960File+': contains exact 12-01 R16 R960 h3studio+openrobotics+sfxskill+lifestream closed-form parameters');
     }
+    // 2026-12-01 Night Round 17 (R961: nkjDSLcvanv/antigravity-codex-theme + matheusmongarde/garimpo + rotejin/Keshin2D + phil-haderer/pxc) verification
+    const r961PathA=5160.00+42.4*100.00;
+    assert.equal(r961PathA.toFixed(2),'9400.00','12-01 R17 R961 Path A total');
+    const r961PathC=64.00+2.36*100.00;
+    assert.equal(r961PathC.toFixed(2),'300.00','12-01 R17 R961 Path C total');
+    assert.equal((r961PathA-r961PathC).toFixed(2),'9100.00','12-01 R17 R961 savings vs Path A');
+    assert.equal(((r961PathA-r961PathC)/r961PathA*100).toFixed(2),'96.81','12-01 R17 R961 pct savings vs Path A');
+    for(const r961File of ['workshops/github-trending-radar/docs/antigravitytheme-garimpo-keshin2d-pxc-selection-faq.md','workshops/github-trending-radar/docs/antigravitytheme-garimpo-keshin2d-pxc-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r17-r961-antigravitytheme-garimpo-keshin2d-pxc.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r961File),'utf8');
+      assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,100.00')&&txt.includes('96.81%')&&txt.includes('not_measured'),r961File+': contains exact 12-01 R17 R961 antigravitytheme+garimpo+keshin2d+pxc closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
