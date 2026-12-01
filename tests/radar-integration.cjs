@@ -11422,6 +11422,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r967File),'utf8');
       assert.ok(txt.includes('5,060.00')&&txt.includes('4,140.00')&&txt.includes('9,200.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r967File+': contains exact 12-01 R23 R967 opencodeacp+geminiwebcli+egin+webairouter closed-form parameters');
     }
+    // 2026-12-01 Night Round 24 (R968: DandanITman/UltimateVibeController + EL4CTEO/godot-skills + NguyenQuocDat06-AI/kaggle-shell-mcp + droiddesk-cloudphone/android-phone-mcp) verification
+    const r968PathA=5180.00+42.2*100.00;
+    assert.equal(r968PathA.toFixed(2),'9400.00','12-01 R24 R968 Path A total');
+    const r968PathC=58.00+2.32*100.00;
+    assert.equal(r968PathC.toFixed(2),'290.00','12-01 R24 R968 Path C total');
+    assert.equal((r968PathA-r968PathC).toFixed(2),'9110.00','12-01 R24 R968 savings vs Path A');
+    assert.equal(((r968PathA-r968PathC)/r968PathA*100).toFixed(2),'96.91','12-01 R24 R968 pct savings vs Path A');
+    for(const r968File of ['workshops/github-trending-radar/docs/vibecontroller-godotskills-kaggleshell-androidmcp-selection-faq.md','workshops/github-trending-radar/docs/vibecontroller-godotskills-kaggleshell-androidmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r24-r968-vibecontroller-godotskills-kaggleshell-androidmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r968File),'utf8');
+      assert.ok(txt.includes('5,180.00')&&txt.includes('4,220.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r968File+': contains exact 12-01 R24 R968 vibecontroller+godotskills+kaggleshell+androidmcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
