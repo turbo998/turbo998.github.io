@@ -11246,6 +11246,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r951File),'utf8');
       assert.ok(txt.includes('5,320.00')&&txt.includes('4,380.00')&&txt.includes('9,700.00')&&txt.includes('66.00')&&txt.includes('234.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r951File+': contains exact 12-01 R7 R951 skillland+opendaytona+nonhuman+slipwing closed-form parameters');
     }
+    // 2026-12-01 Night Round 8 (R952: duyunzhoudyz/dyz-plain-talk-decoder + TalyxTerminal/TalyxTerminal + sthamann/awesome-agentic-commerce + Manimaran-tech/bridge) verification
+    const r952PathA=5420.00+42.8*100.00;
+    assert.equal(r952PathA.toFixed(2),'9700.00','12-01 R8 R952 Path A total');
+    const r952PathC=65.00+2.35*100.00;
+    assert.equal(r952PathC.toFixed(2),'300.00','12-01 R8 R952 Path C total');
+    assert.equal((r952PathA-r952PathC).toFixed(2),'9400.00','12-01 R8 R952 savings vs Path A');
+    assert.equal(((r952PathA-r952PathC)/r952PathA*100).toFixed(2),'96.91','12-01 R8 R952 pct savings vs Path A');
+    for(const r952File of ['workshops/github-trending-radar/docs/plaintalk-talyx-agenticcommerce-bridge-selection-faq.md','workshops/github-trending-radar/docs/plaintalk-talyx-agenticcommerce-bridge-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r8-r952-plaintalk-talyx-agenticcommerce-bridge.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r952File),'utf8');
+      assert.ok(txt.includes('5,420.00')&&txt.includes('4,280.00')&&txt.includes('9,700.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r952File+': contains exact 12-01 R8 R952 plaintalk+talyx+agenticcommerce+bridge closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
