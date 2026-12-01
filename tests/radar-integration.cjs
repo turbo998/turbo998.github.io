@@ -11411,6 +11411,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r966File),'utf8');
       assert.ok(txt.includes('5,020.00')&&txt.includes('4,080.00')&&txt.includes('9,100.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('8,810.00')&&txt.includes('96.81%')&&txt.includes('not_measured'),r966File+': contains exact 12-01 R22 R966 fleetnotch+codexcastor+lldskill+claudeleakcheck closed-form parameters');
     }
+    // 2026-12-01 Night Round 23 (R967: system1970/opencode-antigravity-acp + Krittof/gemini-web-bridge-cli + zaidmukaddam/egin + wanghuayu666/Web-AI-Router) verification
+    const r967PathA=5060.00+41.4*100.00;
+    assert.equal(r967PathA.toFixed(2),'9200.00','12-01 R23 R967 Path A total');
+    const r967PathC=60.00+2.30*100.00;
+    assert.equal(r967PathC.toFixed(2),'290.00','12-01 R23 R967 Path C total');
+    assert.equal((r967PathA-r967PathC).toFixed(2),'8910.00','12-01 R23 R967 savings vs Path A');
+    assert.equal(((r967PathA-r967PathC)/r967PathA*100).toFixed(2),'96.85','12-01 R23 R967 pct savings vs Path A');
+    for(const r967File of ['workshops/github-trending-radar/docs/opencodeacp-geminiwebcli-egin-webairouter-selection-faq.md','workshops/github-trending-radar/docs/opencodeacp-geminiwebcli-egin-webairouter-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r23-r967-opencodeacp-geminiwebcli-egin-webairouter.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r967File),'utf8');
+      assert.ok(txt.includes('5,060.00')&&txt.includes('4,140.00')&&txt.includes('9,200.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r967File+': contains exact 12-01 R23 R967 opencodeacp+geminiwebcli+egin+webairouter closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
