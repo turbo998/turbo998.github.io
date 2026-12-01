@@ -11619,6 +11619,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r986File),'utf8');
       assert.ok(txt.includes('5,080.00')&&txt.includes('4,120.00')&&txt.includes('9,200.00')&&txt.includes('56.00')&&txt.includes('224.00')&&txt.includes('280.00')&&txt.includes('8,920.00')&&txt.includes('96.96%')&&txt.includes('not_measured'),r986File+': contains exact 12-01 R42 R986 antipode+streamclipper+bol+jobagent closed-form parameters');
     }
+    const r987PathA = 5300.00 + 43.0 * 100.00;
+    assert.equal(r987PathA.toFixed(2),'9600.00','12-01 R43 R987 Path A total');
+    const r987PathC = 60.00 + 2.4 * 100.00;
+    assert.equal(r987PathC.toFixed(2),'300.00','12-01 R43 R987 Path C total');
+    assert.equal((r987PathA-r987PathC).toFixed(2),'9300.00','12-01 R43 R987 savings vs Path A');
+    assert.equal(((r987PathA-r987PathC)/r987PathA*100).toFixed(2),'96.88','12-01 R43 R987 pct savings vs Path A');
+    for(const r987File of ['workshops/github-trending-radar/docs/analoglayout-so101-jobhuntagent-jarvisbase-selection-faq.md','workshops/github-trending-radar/docs/analoglayout-so101-jobhuntagent-jarvisbase-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r43-r987-analoglayout-so101-jobhuntagent-jarvisbase.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r987File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,300.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r987File+': contains exact 12-01 R43 R987 analoglayout+so101+jobhuntagent+jarvisbase closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
