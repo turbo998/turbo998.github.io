@@ -1053,6 +1053,8 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         🛡️ <span id="uiTrapLabel">Poisoned Web Trap: OFF</span>
       </button>
 
+      <button class="btn-ghost-top" id="btnOpenTopManual" type="button">📖 Manual</button>
+      <a class="btn-ghost-top" href="./operation-manual.en.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.en.md" style="text-decoration:none;">⬇ Download Manual (.md)</a>
       <a class="btn-ghost-top" href="./index.html" hreflang="zh-CN" lang="zh-CN">ZH-CN Edition</a>
     </div>
   </header>
@@ -1078,6 +1080,55 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         <text x="928" y="53" font-size="11.5" font-weight="700" fill="#5B21B6">4. US & EU Foundry Synthesis</text>
         <text x="928" y="70" font-size="10.5" fill="#475569">US East 2 / EU Sweden · 4 Store Action Directives</text>
       </svg>
+    </section>
+
+    <section class="self-guide-banner" id="selfGuideBanner" aria-label="Self-Service Operation Guide">
+      <div class="self-guide-hdr">
+        <div class="self-guide-title">
+          <span>🧭</span>
+          <span>Self-Service Operation Guide (Click Any Step to Trigger Live on Page)</span>
+        </div>
+        <div class="self-guide-btns">
+          <button class="guide-btn primary" id="btnOpenManualDrawer" type="button">📖 Read Full Manual</button>
+          <a class="guide-btn download" href="./operation-manual.en.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.en.md">⬇ Download Manual (.md)</a>
+          <a class="guide-btn download" href="../operation-manual.en.md" download="Smart-Retail-Live-Demos-Master-Manual.en.md">⬇ Master Manual (.md)</a>
+          <button class="guide-btn" id="btnToggleGuideSteps" type="button">Collapse</button>
+        </div>
+      </div>
+
+      <div class="self-guide-steps" id="selfGuideSteps">
+        <button class="guide-step-item" type="button" data-guide-step="1">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">Step 1 · 6 Overseas Stores</span>
+            <span class="guide-step-cta">▶ Switch Store</span>
+          </div>
+          <div class="guide-step-text">Toggle across 6 QSR &amp; Retail presets (e.g., NYC Madison Sq Garden vs SFO Moscone Center) and inspect the 3-ring radar, 8-slot curve &amp; SKU DOS alerts.</div>
+        </button>
+
+        <button class="guide-step-item" type="button" data-guide-step="2">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">Step 2 · Push to Terminals</span>
+            <span class="guide-step-cta">🚀 Push Promo</span>
+          </div>
+          <div class="guide-step-text">Review prep/staffing/channel directives and click "Push Promo to OmniPOS Cloud" to sync Kiosk S1, Counter Display &amp; ESL tags.</div>
+        </button>
+
+        <button class="guide-step-item" type="button" data-guide-step="3">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">Step 3 · Anti-Poisoning Shield</span>
+            <span class="guide-step-cta">🛡️ Core Highlight</span>
+          </div>
+          <div class="guide-step-text">Inject a forged "$0.01 burger override" webpage and open the wire-envelope audit drawer to verify Scopes quarantine &amp; zero POS contamination.</div>
+        </button>
+
+        <button class="guide-step-item" type="button" data-guide-step="4">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">Step 4 · Custom Global Scanner</span>
+            <span class="guide-step-cta">🌍 Run Scan</span>
+          </div>
+          <div class="guide-step-text">Expand the Custom Global Store Scanner and run deterministic 5-dimension catchment attribution on any global landmark (e.g., Singapore Marina Bay).</div>
+        </button>
+      </div>
     </section>
 
     <section class="control-ribbon">
@@ -1272,6 +1323,20 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       </div>
     </details>
   </main>
+
+  <div class="manual-drawer-backdrop" id="manualDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="manualDrawerTitle">
+    <div class="manual-drawer-panel">
+      <div class="manual-drawer-header">
+        <div class="manual-drawer-title" id="manualDrawerTitle">📖 OmniPOS x Microsoft Web IQ Store Surroundings Advisor — Manual</div>
+        <div class="manual-drawer-actions">
+          <a class="guide-btn download" href="./operation-manual.en.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.en.md">⬇ Download Manual (.md)</a>
+          <a class="guide-btn download" href="../operation-manual.en.md" download="Smart-Retail-Live-Demos-Master-Manual.en.md">⬇ Master Manual (.md)</a>
+          <button class="manual-close-btn" id="btnCloseManualDrawer" type="button" aria-label="Close Manual">✕</button>
+        </div>
+      </div>
+      <div class="manual-drawer-body" id="manualDrawerBody">Loading operation manual...</div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -2197,6 +2262,219 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       }
 
       document.getElementById("btnRunCustomScan").addEventListener("click", triggerCustomScan);
+
+      function formatManualInline(text) {
+        let s = esc(text);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, href) {
+          const cleanHref = href.trim();
+          const dlAttr = cleanHref.endsWith(".md") ? " download" : "";
+          return '<a href="' + cleanHref + '"' + dlAttr + '>' + label + '</a>';
+        });
+        return s;
+      }
+
+      function renderFullManualMd(md) {
+        const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        const out = [];
+        let inCode = false;
+        let codeBuf = [];
+        let listType = null;
+        let tableRows = [];
+
+        function flushList() {
+          if (listType) {
+            out.push("</" + listType + ">");
+            listType = null;
+          }
+        }
+        function flushTable() {
+          if (!tableRows.length) return;
+          let html = '<div class="md-table-wrap"><table>';
+          tableRows.forEach(function (row, idx) {
+            const cells = row.split("|").slice(1, -1).map(function (c) { return c.trim(); });
+            if (idx === 1 && cells.every(function (c) { return /^:?-{2,}:?$/.test(c); })) return;
+            const tag = idx === 0 ? "th" : "td";
+            html += "<tr>" + cells.map(function (c) { return "<" + tag + ">" + formatManualInline(c) + "</" + tag + ">"; }).join("") + "</tr>";
+          });
+          html += "</table></div>";
+          out.push(html);
+          tableRows = [];
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const raw = lines[i];
+          if (raw.trim().startsWith("```")) {
+            flushList();
+            flushTable();
+            if (!inCode) {
+              inCode = true;
+              codeBuf = [];
+            } else {
+              out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>");
+              inCode = false;
+            }
+            continue;
+          }
+          if (inCode) {
+            codeBuf.push(raw);
+            continue;
+          }
+          const t = raw.trim();
+          if (t.startsWith("|") && t.endsWith("|")) {
+            flushList();
+            tableRows.push(t);
+            continue;
+          } else {
+            flushTable();
+          }
+          if (!t) {
+            flushList();
+            continue;
+          }
+          if (/^---+$/.test(t)) {
+            flushList();
+            out.push("<hr/>");
+            continue;
+          }
+          const hm = t.match(/^(#{1,4})\s+(.*)$/);
+          if (hm) {
+            flushList();
+            const lvl = hm[1].length;
+            out.push("<h" + lvl + ">" + formatManualInline(hm[2]) + "</h" + lvl + ">");
+            continue;
+          }
+          if (t.startsWith(">")) {
+            flushList();
+            out.push("<blockquote>" + formatManualInline(t.replace(/^>\s?/, "")) + "</blockquote>");
+            continue;
+          }
+          const ulm = t.match(/^[-*]\s+(.*)$/);
+          if (ulm) {
+            if (listType !== "ul") {
+              flushList();
+              listType = "ul";
+              out.push("<ul>");
+            }
+            out.push("<li>" + formatManualInline(ulm[1]) + "</li>");
+            continue;
+          }
+          const olm = t.match(/^\d+\.\s+(.*)$/);
+          if (olm) {
+            if (listType !== "ol") {
+              flushList();
+              listType = "ol";
+              out.push("<ol>");
+            }
+            out.push("<li>" + formatManualInline(olm[1]) + "</li>");
+            continue;
+          }
+          flushList();
+          out.push("<p>" + formatManualInline(t) + "</p>");
+        }
+        flushList();
+        flushTable();
+        return out.join("\n");
+      }
+
+      let manualLoaded = false;
+      async function openManualDrawer() {
+        const backdrop = document.getElementById("manualDrawerBackdrop");
+        const body = document.getElementById("manualDrawerBody");
+        if (!backdrop || !body) return;
+        backdrop.classList.add("open");
+        if (manualLoaded) return;
+        try {
+          const resp = await fetch("./operation-manual.en.md");
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const mdText = await resp.text();
+          body.innerHTML = renderFullManualMd(mdText);
+          manualLoaded = true;
+        } catch (err) {
+          body.innerHTML = "<p>Manual load note: open via HTTP/HTTPS or click Download Manual (.md) in the header to read locally.</p>";
+        }
+      }
+
+      (function initManualAndGuide() {
+        const openBtn = document.getElementById("btnOpenManualDrawer");
+        const openTopBtn = document.getElementById("btnOpenTopManual");
+        const closeBtn = document.getElementById("btnCloseManualDrawer");
+        const backdrop = document.getElementById("manualDrawerBackdrop");
+        const toggleBtn = document.getElementById("btnToggleGuideSteps");
+        const stepsWrap = document.getElementById("selfGuideSteps");
+
+        if (openBtn) openBtn.addEventListener("click", openManualDrawer);
+        if (openTopBtn) openTopBtn.addEventListener("click", openManualDrawer);
+        if (closeBtn) closeBtn.addEventListener("click", function () { backdrop.classList.remove("open"); });
+        if (backdrop) {
+          backdrop.addEventListener("click", function (ev) {
+            if (ev.target === backdrop) backdrop.classList.remove("open");
+          });
+        }
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && backdrop && backdrop.classList.contains("open")) {
+            backdrop.classList.remove("open");
+          }
+        });
+        if (toggleBtn && stepsWrap) {
+          toggleBtn.addEventListener("click", function () {
+            const collapsed = stepsWrap.classList.toggle("collapsed");
+            toggleBtn.textContent = collapsed ? "Expand" : "Collapse";
+          });
+        }
+
+        document.querySelectorAll("[data-guide-step]").forEach(function (card) {
+          card.addEventListener("click", function () {
+            document.querySelectorAll("[data-guide-step]").forEach(function (c) { c.classList.remove("active-step"); });
+            card.classList.add("active-step");
+            const step = card.getAttribute("data-guide-step");
+
+            if (step === "1") {
+              state.isCustomMode = false;
+              state.formatFilter = "all";
+              document.getElementById("customScannerPanel").classList.remove("open");
+              document.getElementById("btnToggleCustom").classList.remove("active");
+              const nextId = state.activeScenarioId === "qsr_nyc_msg" ? "retail_sfo_moscone" : "qsr_nyc_msg";
+              state.activeScenarioId = nextId;
+              renderPresetCards();
+              runAnalysis({ scenario_id: nextId });
+              const grid = document.getElementById("presetGrid");
+              if (grid) grid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            } else if (step === "2") {
+              const pushBtn = document.getElementById("btnPushDmp");
+              if (pushBtn && !state.dmpSynced) pushBtn.click();
+              const actionsEl = document.getElementById("actionsGrid");
+              if (actionsEl) actionsEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else if (step === "3") {
+              if (!state.injectTrap) {
+                document.getElementById("btnTrapToggle").click();
+              }
+              const drawer = document.getElementById("auditDrawer");
+              if (drawer) {
+                drawer.open = true;
+                setTimeout(function () {
+                  drawer.open = true;
+                  drawer.scrollIntoView({ behavior: "smooth", block: "center" });
+                }, 260);
+              }
+            } else if (step === "4") {
+              const panel = document.getElementById("customScannerPanel");
+              if (panel && !panel.classList.contains("open")) {
+                panel.classList.add("open");
+                document.getElementById("btnToggleCustom").classList.add("active");
+              }
+              if (!document.getElementById("inpCity").value.trim()) {
+                document.getElementById("inpCity").value = "Singapore";
+                document.getElementById("inpCountry").value = "SG";
+                document.getElementById("inpAddress").value = "Marina Bay Sands Promenade";
+              }
+              triggerCustomScan();
+              if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+        });
+      })();
 
       async function boot() {
         try {

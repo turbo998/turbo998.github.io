@@ -1490,9 +1490,13 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         <a href="../../../diamond.html">← Back to Diamond Demo Center</a>
         <a href="../../../studio/voice.html">Voice Studio Track</a>
       </div>
-      <div class="poc-lang-switch" aria-label="Language Switch">
-        <a class="language-link" href="./index.html" hreflang="zh-CN" lang="zh-CN">ZH</a>
-        <a class="language-link active" href="./index.en.html" hreflang="en" lang="en">EN</a>
+      <div class="topbar-manual-group">
+        <button class="guide-pill-btn primary" id="openManualTopBtn" type="button">📖 Operation Manual</button>
+        <a class="guide-pill-btn download" href="./operation-manual.en.md" download="BiteGo-Voice-Ordering-Kiosk-Manual.en.md">⬇ Download Manual (.md)</a>
+        <div class="poc-lang-switch" aria-label="Language Switch">
+          <a class="language-link" href="./index.html" hreflang="zh-CN" lang="zh-CN">ZH</a>
+          <a class="language-link active" href="./index.en.html" hreflang="en" lang="en">EN</a>
+        </div>
       </div>
     </div>
 
@@ -1696,6 +1700,57 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
           </div>
         </div>
 
+        <div class="self-guide-card" id="selfGuideCard">
+          <div class="self-guide-head">
+            <div class="self-guide-title">
+              <span>🧭</span>
+              <span>Self-Service Operation Guide (Click Any Step to Trigger Live on Page)</span>
+            </div>
+            <div class="self-guide-actions">
+              <button class="guide-pill-btn primary" id="openManualDrawerBtn" type="button">📖 Read Full Manual</button>
+              <a class="guide-pill-btn download" href="./operation-manual.en.md" download="BiteGo-Voice-Ordering-Kiosk-Manual.en.md">⬇ Download Manual (.md)</a>
+              <a class="guide-pill-btn download" href="../operation-manual.en.md" download="Smart-Retail-Live-Demos-Master-Manual.en.md">⬇ Master Manual (.md)</a>
+              <button class="guide-pill-btn" id="toggleGuideBodyBtn" type="button">Collapse</button>
+            </div>
+          </div>
+
+          <div class="self-guide-body" id="selfGuideBody">
+            <div class="self-guide-grid">
+              <button class="guide-step-card" type="button" data-guide-step="1">
+                <div class="guide-step-top">
+                  <span class="guide-step-num">Step 1 · Multi-Modifier Order</span>
+                  <span class="guide-step-run">▶ Run Step</span>
+                </div>
+                <div class="guide-step-desc">Play US English customer voice ordering 1 Americano + 2 Coke (one No Ice), verifying category switch, per-cup split &amp; NY 8.5% tax ($48.83).</div>
+              </button>
+
+              <button class="guide-step-card" type="button" data-guide-step="2">
+                <div class="guide-step-top">
+                  <span class="guide-step-num">Step 2 · 1.8s Barge-In Cutoff</span>
+                  <span class="guide-step-run">⚡ Core Highlight</span>
+                </div>
+                <div class="guide-step-desc">Interrupt assistant playback at 1.8s to cancel drinks &amp; swap to burger + fries; inspect &lt;30ms cutoff and [STALE BLOCKED] epoch fence log.</div>
+              </button>
+
+              <button class="guide-step-card" type="button" data-guide-step="3">
+                <div class="guide-step-top">
+                  <span class="guide-step-num">Step 3 · 5-Store Locale &amp; GDPR</span>
+                  <span class="guide-step-run">🌍 Run Step</span>
+                </div>
+                <div class="guide-step-desc">Switch to Madrid Gran Via and inject a Spanish voice order, validating EU Sweden Central routing, EUR (€) currency &amp; 10% IVA tax.</div>
+              </button>
+
+              <button class="guide-step-card" type="button" data-guide-step="4">
+                <div class="guide-step-top">
+                  <span class="guide-step-num">Step 4 · Touch + Voice Checkout</span>
+                  <span class="guide-step-run">🧾 Run Step</span>
+                </div>
+                <div class="guide-step-desc">Open the hybrid touch + voice Order Confirmation sheet, toggle Dine-In / Takeaway, and verify itemized modifiers &amp; tax totals.</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="config-grid">
           <div class="cfg-box">
             <div class="cfg-label">
@@ -1772,6 +1827,20 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       </section>
     </div>
   </main>
+
+  <div class="manual-drawer-backdrop" id="manualDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="manualDrawerTitle">
+    <div class="manual-drawer-panel">
+      <div class="manual-drawer-header">
+        <div class="manual-drawer-title" id="manualDrawerTitle">📖 BiteGo Full-Duplex Voice Ordering Kiosk — Self-Service Manual</div>
+        <div class="manual-drawer-actions">
+          <a class="guide-pill-btn download" href="./operation-manual.en.md" download="BiteGo-Voice-Ordering-Kiosk-Manual.en.md">⬇ Download Manual (.md)</a>
+          <a class="guide-pill-btn download" href="../operation-manual.en.md" download="Smart-Retail-Live-Demos-Master-Manual.en.md">⬇ Master Manual (.md)</a>
+          <button class="manual-close-btn" id="closeManualDrawerBtn" type="button" aria-label="Close Manual">✕</button>
+        </div>
+      </div>
+      <div class="manual-drawer-body" id="manualDrawerBody">Loading operation manual...</div>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -3304,6 +3373,208 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         document.getElementById("clearLogBtn").onclick = () => {
           document.getElementById("fenceLog").innerHTML = "";
         };
+
+        initManualAndGuide();
+      }
+
+      function escapeHtmlSafe(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatInlineMd(text) {
+        let s = escapeHtmlSafe(text);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+          const cleanHref = href.trim();
+          const dlAttr = cleanHref.endsWith(".md") ? ' download' : "";
+          return '<a href="' + cleanHref + '"' + dlAttr + '>' + label + '</a>';
+        });
+        return s;
+      }
+
+      function renderMarkdownToSafeHtml(md) {
+        const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        const out = [];
+        let inCode = false;
+        let codeBuf = [];
+        let listType = null;
+        let tableRows = [];
+
+        const flushList = () => {
+          if (listType) {
+            out.push("</" + listType + ">");
+            listType = null;
+          }
+        };
+        const flushTable = () => {
+          if (!tableRows.length) return;
+          let html = '<div class="md-table-wrap"><table>';
+          tableRows.forEach((row, idx) => {
+            const cells = row.split("|").slice(1, -1).map(c => c.trim());
+            if (idx === 1 && cells.every(c => /^:?-{2,}:?$/.test(c))) return;
+            const tag = idx === 0 ? "th" : "td";
+            html += "<tr>" + cells.map(c => "<" + tag + ">" + formatInlineMd(c) + "</" + tag + ">").join("") + "</tr>";
+          });
+          html += "</table></div>";
+          out.push(html);
+          tableRows = [];
+        };
+
+        for (const raw of lines) {
+          if (raw.trim().startsWith("```")) {
+            flushList();
+            flushTable();
+            if (!inCode) {
+              inCode = true;
+              codeBuf = [];
+            } else {
+              out.push("<pre><code>" + escapeHtmlSafe(codeBuf.join("\n")) + "</code></pre>");
+              inCode = false;
+            }
+            continue;
+          }
+          if (inCode) {
+            codeBuf.push(raw);
+            continue;
+          }
+          const t = raw.trim();
+          if (t.startsWith("|") && t.endsWith("|")) {
+            flushList();
+            tableRows.push(t);
+            continue;
+          } else {
+            flushTable();
+          }
+          if (!t) {
+            flushList();
+            continue;
+          }
+          if (/^---+$/.test(t)) {
+            flushList();
+            out.push("<hr/>");
+            continue;
+          }
+          const hm = t.match(/^(#{1,4})\s+(.*)$/);
+          if (hm) {
+            flushList();
+            const lvl = hm[1].length;
+            out.push("<h" + lvl + ">" + formatInlineMd(hm[2]) + "</h" + lvl + ">");
+            continue;
+          }
+          if (t.startsWith(">")) {
+            flushList();
+            out.push("<blockquote>" + formatInlineMd(t.replace(/^>\s?/, "")) + "</blockquote>");
+            continue;
+          }
+          const ulm = t.match(/^[-*]\s+(.*)$/);
+          if (ulm) {
+            if (listType !== "ul") {
+              flushList();
+              listType = "ul";
+              out.push("<ul>");
+            }
+            out.push("<li>" + formatInlineMd(ulm[1]) + "</li>");
+            continue;
+          }
+          const olm = t.match(/^\d+\.\s+(.*)$/);
+          if (olm) {
+            if (listType !== "ol") {
+              flushList();
+              listType = "ol";
+              out.push("<ol>");
+            }
+            out.push("<li>" + formatInlineMd(olm[1]) + "</li>");
+            continue;
+          }
+          flushList();
+          out.push("<p>" + formatInlineMd(t) + "</p>");
+        }
+        flushList();
+        flushTable();
+        return out.join("\n");
+      }
+
+      let manualLoaded = false;
+      async function openManualDrawer() {
+        const backdrop = document.getElementById("manualDrawerBackdrop");
+        const body = document.getElementById("manualDrawerBody");
+        if (!backdrop || !body) return;
+        backdrop.classList.add("open");
+        if (manualLoaded) return;
+        try {
+          const resp = await fetch("./operation-manual.en.md");
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const mdText = await resp.text();
+          body.innerHTML = renderMarkdownToSafeHtml(mdText);
+          manualLoaded = true;
+        } catch (err) {
+          body.innerHTML = "<p>Manual load note: open via HTTP/HTTPS or click Download Manual (.md) in the header to read locally.</p>";
+        }
+      }
+
+      function initManualAndGuide() {
+        const openBtn = document.getElementById("openManualDrawerBtn");
+        const openTopBtn = document.getElementById("openManualTopBtn");
+        const closeBtn = document.getElementById("closeManualDrawerBtn");
+        const backdrop = document.getElementById("manualDrawerBackdrop");
+        const toggleBtn = document.getElementById("toggleGuideBodyBtn");
+        const guideBody = document.getElementById("selfGuideBody");
+
+        if (openBtn) openBtn.onclick = () => openManualDrawer();
+        if (openTopBtn) openTopBtn.onclick = () => openManualDrawer();
+        if (closeBtn) closeBtn.onclick = () => backdrop.classList.remove("open");
+        if (backdrop) {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) backdrop.classList.remove("open");
+          });
+        }
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && backdrop && backdrop.classList.contains("open")) {
+            backdrop.classList.remove("open");
+          }
+        });
+
+        if (toggleBtn && guideBody) {
+          toggleBtn.onclick = () => {
+            const collapsed = guideBody.classList.toggle("collapsed");
+            toggleBtn.textContent = collapsed ? "Expand" : "Collapse";
+          };
+        }
+
+        document.querySelectorAll("[data-guide-step]").forEach((card) => {
+          card.addEventListener("click", () => {
+            document.querySelectorAll("[data-guide-step]").forEach(c => c.classList.remove("active-step"));
+            card.classList.add("active-step");
+            const step = card.getAttribute("data-guide-step");
+            const sessions = (state.fallbackData && state.fallbackData.sessions) || [];
+
+            if (step === "1") {
+              selectStore("us_nyc");
+              const clip02 = sessions.find(s => s.clip_id === "02_us_order_drinks") || sessions[1] || sessions[0];
+              if (clip02) injectClipSession(clip02, { isBargeInSecondStep: false });
+            } else if (step === "2") {
+              selectStore("us_nyc");
+              runOneClickLiveBargeInDemo();
+            } else if (step === "3") {
+              selectStore("es_mad");
+              const clipEs = sessions.find(s => s.clip_id === "05_es_madrid_order") || sessions.find(s => s.store_id === "es_mad");
+              if (clipEs) injectClipSession(clipEs, { isBargeInSecondStep: false });
+            } else if (step === "4") {
+              if (!state.cart.length) {
+                applyCartOperation("add", [
+                  { item_id: "americano", quantity: 1, modifiers: [] },
+                  { item_id: "coca_cola", quantity: 1, modifiers: ["no_ice"] }
+                ], state.turnEpoch);
+              }
+              openCheckoutSheet();
+            }
+          });
+        });
       }
 
       initApp();

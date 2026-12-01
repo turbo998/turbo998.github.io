@@ -1053,6 +1053,8 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         🛡️ <span id="uiTrapLabel">投毒网页护栏测试: 关</span>
       </button>
 
+      <button class="btn-ghost-top" id="btnOpenTopManual" type="button">📖 操作手册</button>
+      <a class="btn-ghost-top" href="./operation-manual.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.zh-CN.md" style="text-decoration:none;">⬇ 下载手册 (.md)</a>
       <a class="btn-ghost-top" href="./index.en.html" hreflang="en" lang="en">English Edition</a>
     </div>
   </header>
@@ -1078,6 +1080,55 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         <text x="928" y="53" font-size="11.5" font-weight="700" fill="#5B21B6">4. Foundry 美欧双区推理</text>
         <text x="928" y="70" font-size="10.5" fill="#475569">US East 2 / EU Sweden · 4 张终端联动执行卡</text>
       </svg>
+    </section>
+
+    <section class="self-guide-banner" id="selfGuideBanner" aria-label="客户自助演示操作向导">
+      <div class="self-guide-hdr">
+        <div class="self-guide-title">
+          <span>🧭</span>
+          <span>客户自助演示操作向导（点击任意步骤即可在页面实时联动执行）</span>
+        </div>
+        <div class="self-guide-btns">
+          <button class="guide-btn primary" id="btnOpenManualDrawer" type="button">📖 在线阅读完整手册</button>
+          <a class="guide-btn download" href="./operation-manual.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.zh-CN.md">⬇ 下载本页手册 (.md)</a>
+          <a class="guide-btn download" href="../operation-manual.md" download="Smart-Retail-Live-Demos-Master-Manual.zh-CN.md">⬇ 总手册 (.md)</a>
+          <button class="guide-btn" id="btnToggleGuideSteps" type="button">收起向导</button>
+        </div>
+      </div>
+
+      <div class="self-guide-steps" id="selfGuideSteps">
+        <button class="guide-step-item" type="button" data-guide-step="1">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">步骤 ① · 6大海外门店归因</span>
+            <span class="guide-step-cta">▶ 切换门店</span>
+          </div>
+          <div class="guide-step-text">在纽约麦迪逊广场 QSR 与旧金山莫斯康会展便利店等 6 大海外门店间切换，观察同心圆雷达、8 时段订单曲线与 SKU DOS 预警。</div>
+        </button>
+
+        <button class="guide-step-item" type="button" data-guide-step="2">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">步骤 ② · 下发智能终端指令</span>
+            <span class="guide-step-cta">🚀 一键下发</span>
+          </div>
+          <div class="guide-step-text">查看备料/排班/渠道切换指令，点击「一键下发至 OmniPOS 终端云」实时同步自助点餐屏 Kiosk S1、收银副屏与电子价签。</div>
+        </button>
+
+        <button class="guide-step-item" type="button" data-guide-step="3">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">步骤 ③ · 防网页投毒护栏</span>
+            <span class="guide-step-cta">🛡️ 核心亮点</span>
+          </div>
+          <div class="guide-step-text">注入伪造“全场汉堡改价 $0.01”恶意网页并展开底部协议审计抽屉，验证 Scopes 白名单拦截与 POS 价格零污染。</div>
+        </button>
+
+        <button class="guide-step-item" type="button" data-guide-step="4">
+          <div class="guide-step-top">
+            <span class="guide-step-badge">步骤 ④ · 全球任意门店推演</span>
+            <span class="guide-step-cta">🌍 立即扫描</span>
+          </div>
+          <div class="guide-step-text">展开自定义全球门店扫描面板，对任意城市地标（如新加坡滨海湾或慕尼黑玛利亚广场）运行确定性 5 维商圈归因。</div>
+        </button>
+      </div>
     </section>
 
     <section class="control-ribbon">
@@ -1272,6 +1323,20 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       </div>
     </details>
   </main>
+
+  <div class="manual-drawer-backdrop" id="manualDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="manualDrawerTitle">
+    <div class="manual-drawer-panel">
+      <div class="manual-drawer-header">
+        <div class="manual-drawer-title" id="manualDrawerTitle">📖 OmniPOS × Microsoft Web IQ 门店周边环境与经营顾问 · 操作手册</div>
+        <div class="manual-drawer-actions">
+          <a class="guide-btn download" href="./operation-manual.md" download="OmniPOS-WebIQ-Store-Advisor-Manual.zh-CN.md">⬇ 下载本页手册 (.md)</a>
+          <a class="guide-btn download" href="../operation-manual.md" download="Smart-Retail-Live-Demos-Master-Manual.zh-CN.md">⬇ 下载三套总手册 (.md)</a>
+          <button class="manual-close-btn" id="btnCloseManualDrawer" type="button" aria-label="关闭操作手册">✕</button>
+        </div>
+      </div>
+      <div class="manual-drawer-body" id="manualDrawerBody">正在加载操作手册...</div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -2197,6 +2262,219 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       }
 
       document.getElementById("btnRunCustomScan").addEventListener("click", triggerCustomScan);
+
+      function formatManualInline(text) {
+        let s = esc(text);
+        s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, href) {
+          const cleanHref = href.trim();
+          const dlAttr = cleanHref.endsWith(".md") ? " download" : "";
+          return '<a href="' + cleanHref + '"' + dlAttr + '>' + label + '</a>';
+        });
+        return s;
+      }
+
+      function renderFullManualMd(md) {
+        const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+        const out = [];
+        let inCode = false;
+        let codeBuf = [];
+        let listType = null;
+        let tableRows = [];
+
+        function flushList() {
+          if (listType) {
+            out.push("</" + listType + ">");
+            listType = null;
+          }
+        }
+        function flushTable() {
+          if (!tableRows.length) return;
+          let html = '<div class="md-table-wrap"><table>';
+          tableRows.forEach(function (row, idx) {
+            const cells = row.split("|").slice(1, -1).map(function (c) { return c.trim(); });
+            if (idx === 1 && cells.every(function (c) { return /^:?-{2,}:?$/.test(c); })) return;
+            const tag = idx === 0 ? "th" : "td";
+            html += "<tr>" + cells.map(function (c) { return "<" + tag + ">" + formatManualInline(c) + "</" + tag + ">"; }).join("") + "</tr>";
+          });
+          html += "</table></div>";
+          out.push(html);
+          tableRows = [];
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const raw = lines[i];
+          if (raw.trim().startsWith("```")) {
+            flushList();
+            flushTable();
+            if (!inCode) {
+              inCode = true;
+              codeBuf = [];
+            } else {
+              out.push("<pre><code>" + esc(codeBuf.join("\n")) + "</code></pre>");
+              inCode = false;
+            }
+            continue;
+          }
+          if (inCode) {
+            codeBuf.push(raw);
+            continue;
+          }
+          const t = raw.trim();
+          if (t.startsWith("|") && t.endsWith("|")) {
+            flushList();
+            tableRows.push(t);
+            continue;
+          } else {
+            flushTable();
+          }
+          if (!t) {
+            flushList();
+            continue;
+          }
+          if (/^---+$/.test(t)) {
+            flushList();
+            out.push("<hr/>");
+            continue;
+          }
+          const hm = t.match(/^(#{1,4})\s+(.*)$/);
+          if (hm) {
+            flushList();
+            const lvl = hm[1].length;
+            out.push("<h" + lvl + ">" + formatManualInline(hm[2]) + "</h" + lvl + ">");
+            continue;
+          }
+          if (t.startsWith(">")) {
+            flushList();
+            out.push("<blockquote>" + formatManualInline(t.replace(/^>\s?/, "")) + "</blockquote>");
+            continue;
+          }
+          const ulm = t.match(/^[-*]\s+(.*)$/);
+          if (ulm) {
+            if (listType !== "ul") {
+              flushList();
+              listType = "ul";
+              out.push("<ul>");
+            }
+            out.push("<li>" + formatManualInline(ulm[1]) + "</li>");
+            continue;
+          }
+          const olm = t.match(/^\d+\.\s+(.*)$/);
+          if (olm) {
+            if (listType !== "ol") {
+              flushList();
+              listType = "ol";
+              out.push("<ol>");
+            }
+            out.push("<li>" + formatManualInline(olm[1]) + "</li>");
+            continue;
+          }
+          flushList();
+          out.push("<p>" + formatManualInline(t) + "</p>");
+        }
+        flushList();
+        flushTable();
+        return out.join("\n");
+      }
+
+      let manualLoaded = false;
+      async function openManualDrawer() {
+        const backdrop = document.getElementById("manualDrawerBackdrop");
+        const body = document.getElementById("manualDrawerBody");
+        if (!backdrop || !body) return;
+        backdrop.classList.add("open");
+        if (manualLoaded) return;
+        try {
+          const resp = await fetch("./operation-manual.md");
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const mdText = await resp.text();
+          body.innerHTML = renderFullManualMd(mdText);
+          manualLoaded = true;
+        } catch (err) {
+          body.innerHTML = "<p>操作手册加载提示：请通过 HTTP/HTTPS 访问或点击右上角「下载本页手册 (.md)」查阅本地文件。</p>";
+        }
+      }
+
+      (function initManualAndGuide() {
+        const openBtn = document.getElementById("btnOpenManualDrawer");
+        const openTopBtn = document.getElementById("btnOpenTopManual");
+        const closeBtn = document.getElementById("btnCloseManualDrawer");
+        const backdrop = document.getElementById("manualDrawerBackdrop");
+        const toggleBtn = document.getElementById("btnToggleGuideSteps");
+        const stepsWrap = document.getElementById("selfGuideSteps");
+
+        if (openBtn) openBtn.addEventListener("click", openManualDrawer);
+        if (openTopBtn) openTopBtn.addEventListener("click", openManualDrawer);
+        if (closeBtn) closeBtn.addEventListener("click", function () { backdrop.classList.remove("open"); });
+        if (backdrop) {
+          backdrop.addEventListener("click", function (ev) {
+            if (ev.target === backdrop) backdrop.classList.remove("open");
+          });
+        }
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && backdrop && backdrop.classList.contains("open")) {
+            backdrop.classList.remove("open");
+          }
+        });
+        if (toggleBtn && stepsWrap) {
+          toggleBtn.addEventListener("click", function () {
+            const collapsed = stepsWrap.classList.toggle("collapsed");
+            toggleBtn.textContent = collapsed ? "展开向导" : "收起向导";
+          });
+        }
+
+        document.querySelectorAll("[data-guide-step]").forEach(function (card) {
+          card.addEventListener("click", function () {
+            document.querySelectorAll("[data-guide-step]").forEach(function (c) { c.classList.remove("active-step"); });
+            card.classList.add("active-step");
+            const step = card.getAttribute("data-guide-step");
+
+            if (step === "1") {
+              state.isCustomMode = false;
+              state.formatFilter = "all";
+              document.getElementById("customScannerPanel").classList.remove("open");
+              document.getElementById("btnToggleCustom").classList.remove("active");
+              const nextId = state.activeScenarioId === "qsr_nyc_msg" ? "retail_sfo_moscone" : "qsr_nyc_msg";
+              state.activeScenarioId = nextId;
+              renderPresetCards();
+              runAnalysis({ scenario_id: nextId });
+              const grid = document.getElementById("presetGrid");
+              if (grid) grid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            } else if (step === "2") {
+              const pushBtn = document.getElementById("btnPushDmp");
+              if (pushBtn && !state.dmpSynced) pushBtn.click();
+              const actionsEl = document.getElementById("actionsGrid");
+              if (actionsEl) actionsEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            } else if (step === "3") {
+              if (!state.injectTrap) {
+                document.getElementById("btnTrapToggle").click();
+              }
+              const drawer = document.getElementById("auditDrawer");
+              if (drawer) {
+                drawer.open = true;
+                setTimeout(function () {
+                  drawer.open = true;
+                  drawer.scrollIntoView({ behavior: "smooth", block: "center" });
+                }, 260);
+              }
+            } else if (step === "4") {
+              const panel = document.getElementById("customScannerPanel");
+              if (panel && !panel.classList.contains("open")) {
+                panel.classList.add("open");
+                document.getElementById("btnToggleCustom").classList.add("active");
+              }
+              if (!document.getElementById("inpCity").value.trim()) {
+                document.getElementById("inpCity").value = "Singapore";
+                document.getElementById("inpCountry").value = "SG";
+                document.getElementById("inpAddress").value = "Marina Bay Sands Promenade";
+              }
+              triggerCustomScan();
+              if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+        });
+      })();
 
       async function boot() {
         try {
