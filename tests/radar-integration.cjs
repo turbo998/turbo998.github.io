@@ -11378,6 +11378,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r963File),'utf8');
       assert.ok(txt.includes('5,080.00')&&txt.includes('4,120.00')&&txt.includes('9,200.00')&&txt.includes('62.00')&&txt.includes('228.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r963File+': contains exact 12-01 R19 R963 paneloui+sysflow+margincue+uiperspective closed-form parameters');
     }
+    // 2026-12-01 Night Round 20 (R964: arjunkshah12345-hash/jasmine-sandbox + capture0x/redwitness + kn0sti/agora-mesh + Adjureee/mcp-bench) verification
+    const r964PathA=5320.00+43.8*100.00;
+    assert.equal(r964PathA.toFixed(2),'9700.00','12-01 R20 R964 Path A total');
+    const r964PathC=66.00+2.34*100.00;
+    assert.equal(r964PathC.toFixed(2),'300.00','12-01 R20 R964 Path C total');
+    assert.equal((r964PathA-r964PathC).toFixed(2),'9400.00','12-01 R20 R964 savings vs Path A');
+    assert.equal(((r964PathA-r964PathC)/r964PathA*100).toFixed(2),'96.91','12-01 R20 R964 pct savings vs Path A');
+    for(const r964File of ['workshops/github-trending-radar/docs/jasmine-redwitness-agoramesh-mcpbench-selection-faq.md','workshops/github-trending-radar/docs/jasmine-redwitness-agoramesh-mcpbench-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r20-r964-jasmine-redwitness-agoramesh-mcpbench.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r964File),'utf8');
+      assert.ok(txt.includes('5,320.00')&&txt.includes('4,380.00')&&txt.includes('9,700.00')&&txt.includes('66.00')&&txt.includes('234.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r964File+': contains exact 12-01 R20 R964 jasmine+redwitness+agoramesh+mcpbench closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
