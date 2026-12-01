@@ -11180,6 +11180,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r945File),'utf8');
       assert.ok(txt.includes('4,950.00')&&txt.includes('4,400.00')&&txt.includes('9,350.00')&&txt.includes('65.00')&&txt.includes('240.00')&&txt.includes('305.00')&&txt.includes('9,045.00')&&txt.includes('96.74%')&&txt.includes('not_measured'),r945File+': contains exact 12-01 R1 R945 clara+yoji+ratchet+vertov closed-form parameters');
     }
+    // 2026-12-01 Night Round 2 (R946: theexperiencecompany/inflight + Motaghi/yggdrasil + duzhenxun/pop-agent + shifulegend/claude-ready) verification
+    const r946PathA=5120.00+43.5*100.00;
+    assert.equal(r946PathA.toFixed(2),'9470.00','12-01 R2 R946 Path A total');
+    const r946PathC=68.00+2.4*100.00;
+    assert.equal(r946PathC.toFixed(2),'308.00','12-01 R2 R946 Path C total');
+    assert.equal((r946PathA-r946PathC).toFixed(2),'9162.00','12-01 R2 R946 savings vs Path A');
+    assert.equal(((r946PathA-r946PathC)/r946PathA*100).toFixed(2),'96.75','12-01 R2 R946 pct savings vs Path A');
+    for(const r946File of ['workshops/github-trending-radar/docs/inflight-yggdrasil-popagent-claudeready-selection-faq.md','workshops/github-trending-radar/docs/inflight-yggdrasil-popagent-claudeready-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r2-r946-inflight-yggdrasil-popagent-claudeready.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r946File),'utf8');
+      assert.ok(txt.includes('5,120.00')&&txt.includes('4,350.00')&&txt.includes('9,470.00')&&txt.includes('68.00')&&txt.includes('240.00')&&txt.includes('308.00')&&txt.includes('9,162.00')&&txt.includes('96.75%')&&txt.includes('not_measured'),r946File+': contains exact 12-01 R2 R946 inflight+yggdrasil+popagent+claudeready closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
