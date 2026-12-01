@@ -11400,6 +11400,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r965File),'utf8');
       assert.ok(txt.includes('5,140.00')&&txt.includes('4,160.00')&&txt.includes('9,300.00')&&txt.includes('62.00')&&txt.includes('228.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r965File+': contains exact 12-01 R21 R965 agyswarm+lochness+superharness+dramacanva closed-form parameters');
     }
+    // 2026-12-01 Night Round 22 (R966: bisnishub/fleetnotch + JAY201368/codex-castor + aryabharat/lld-skill + Ajax-1/claude-leak-check) verification
+    const r966PathA=5020.00+40.8*100.00;
+    assert.equal(r966PathA.toFixed(2),'9100.00','12-01 R22 R966 Path A total');
+    const r966PathC=60.00+2.30*100.00;
+    assert.equal(r966PathC.toFixed(2),'290.00','12-01 R22 R966 Path C total');
+    assert.equal((r966PathA-r966PathC).toFixed(2),'8810.00','12-01 R22 R966 savings vs Path A');
+    assert.equal(((r966PathA-r966PathC)/r966PathA*100).toFixed(2),'96.81','12-01 R22 R966 pct savings vs Path A');
+    for(const r966File of ['workshops/github-trending-radar/docs/fleetnotch-codexcastor-lldskill-claudeleakcheck-selection-faq.md','workshops/github-trending-radar/docs/fleetnotch-codexcastor-lldskill-claudeleakcheck-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r22-r966-fleetnotch-codexcastor-lldskill-claudeleakcheck.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r966File),'utf8');
+      assert.ok(txt.includes('5,020.00')&&txt.includes('4,080.00')&&txt.includes('9,100.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('8,810.00')&&txt.includes('96.81%')&&txt.includes('not_measured'),r966File+': contains exact 12-01 R22 R966 fleetnotch+codexcastor+lldskill+claudeleakcheck closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
