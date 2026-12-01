@@ -11433,6 +11433,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r968File),'utf8');
       assert.ok(txt.includes('5,180.00')&&txt.includes('4,220.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r968File+': contains exact 12-01 R24 R968 vibecontroller+godotskills+kaggleshell+androidmcp closed-form parameters');
     }
+    // 2026-12-01 Night Round 25 (R969: govijr/agent-phone + HelpFreedom/Datum + TensaikunYT/SnippStudio + nxbridge/nxbridge) verification
+    const r969PathA=5240.00+42.6*100.00;
+    assert.equal(r969PathA.toFixed(2),'9500.00','12-01 R25 R969 Path A total');
+    const r969PathC=60.00+2.30*100.00;
+    assert.equal(r969PathC.toFixed(2),'290.00','12-01 R25 R969 Path C total');
+    assert.equal((r969PathA-r969PathC).toFixed(2),'9210.00','12-01 R25 R969 savings vs Path A');
+    assert.equal(((r969PathA-r969PathC)/r969PathA*100).toFixed(2),'96.95','12-01 R25 R969 pct savings vs Path A');
+    for(const r969File of ['workshops/github-trending-radar/docs/agentphone-datum-snippstudio-nxbridge-selection-faq.md','workshops/github-trending-radar/docs/agentphone-datum-snippstudio-nxbridge-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r25-r969-agentphone-datum-snippstudio-nxbridge.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r969File),'utf8');
+      assert.ok(txt.includes('5,240.00')&&txt.includes('4,260.00')&&txt.includes('9,500.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r969File+': contains exact 12-01 R25 R969 agentphone+datum+snippstudio+nxbridge closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
