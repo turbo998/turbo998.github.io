@@ -11191,6 +11191,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r946File),'utf8');
       assert.ok(txt.includes('5,120.00')&&txt.includes('4,350.00')&&txt.includes('9,470.00')&&txt.includes('68.00')&&txt.includes('240.00')&&txt.includes('308.00')&&txt.includes('9,162.00')&&txt.includes('96.75%')&&txt.includes('not_measured'),r946File+': contains exact 12-01 R2 R946 inflight+yggdrasil+popagent+claudeready closed-form parameters');
     }
+    // 2026-12-01 Night Round 3 (R947: scrolltide/ai-studio-skill + uxpilot-ai/frontend-design-skill + wzc520pyfm/open-intelligent-ui + jakubkrehel/outtrue) verification
+    const r947PathA=5280.00+43.2*100.00;
+    assert.equal(r947PathA.toFixed(2),'9600.00','12-01 R3 R947 Path A total');
+    const r947PathC=72.00+2.4*100.00;
+    assert.equal(r947PathC.toFixed(2),'312.00','12-01 R3 R947 Path C total');
+    assert.equal((r947PathA-r947PathC).toFixed(2),'9288.00','12-01 R3 R947 savings vs Path A');
+    assert.equal(((r947PathA-r947PathC)/r947PathA*100).toFixed(2),'96.75','12-01 R3 R947 pct savings vs Path A');
+    for(const r947File of ['workshops/github-trending-radar/docs/scrolltide-uxpilot-openiui-outtrue-selection-faq.md','workshops/github-trending-radar/docs/scrolltide-uxpilot-openiui-outtrue-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r3-r947-scrolltide-uxpilot-openiui-outtrue.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r947File),'utf8');
+      assert.ok(txt.includes('5,280.00')&&txt.includes('4,320.00')&&txt.includes('9,600.00')&&txt.includes('72.00')&&txt.includes('240.00')&&txt.includes('312.00')&&txt.includes('9,288.00')&&txt.includes('96.75%')&&txt.includes('not_measured'),r947File+': contains exact 12-01 R3 R947 scrolltide+uxpilot+openiui+outtrue closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
