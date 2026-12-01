@@ -11290,6 +11290,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r955File),'utf8');
       assert.ok(txt.includes('5,140.00')&&txt.includes('4,360.00')&&txt.includes('9,500.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r955File+': contains exact 12-01 R11 R955 autofa+marmalade+declaude+handoffcheck closed-form parameters');
     }
+    // 2026-12-01 Night Round 12 (R956: erkamyaman/rea-games + xuliang2024/video-watermark-remover + Cindyzhan1/domain-aware-product-research-skill + Tasihi89/vibe-learning) verification
+    const r956PathA=5360.00+43.4*100.00;
+    assert.equal(r956PathA.toFixed(2),'9700.00','12-01 R12 R956 Path A total');
+    const r956PathC=65.00+2.35*100.00;
+    assert.equal(r956PathC.toFixed(2),'300.00','12-01 R12 R956 Path C total');
+    assert.equal((r956PathA-r956PathC).toFixed(2),'9400.00','12-01 R12 R956 savings vs Path A');
+    assert.equal(((r956PathA-r956PathC)/r956PathA*100).toFixed(2),'96.91','12-01 R12 R956 pct savings vs Path A');
+    for(const r956File of ['workshops/github-trending-radar/docs/reagames-cleanframe-domainresearch-vibelearning-selection-faq.md','workshops/github-trending-radar/docs/reagames-cleanframe-domainresearch-vibelearning-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r12-r956-reagames-cleanframe-domainresearch-vibelearning.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r956File),'utf8');
+      assert.ok(txt.includes('5,360.00')&&txt.includes('4,340.00')&&txt.includes('9,700.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r956File+': contains exact 12-01 R12 R956 reagames+cleanframe+domainresearch+vibelearning closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
