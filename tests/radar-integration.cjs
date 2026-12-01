@@ -11301,6 +11301,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r956File),'utf8');
       assert.ok(txt.includes('5,360.00')&&txt.includes('4,340.00')&&txt.includes('9,700.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r956File+': contains exact 12-01 R12 R956 reagames+cleanframe+domainresearch+vibelearning closed-form parameters');
     }
+    // 2026-12-01 Night Round 13 (R957: kuk-888/aws-quick2api + mibgb65-cloud/OmniMail-APP + fengyiqicoder/guestpass + OrenFang/orencut) verification
+    const r957PathA=4920.00+39.8*100.00;
+    assert.equal(r957PathA.toFixed(2),'8900.00','12-01 R13 R957 Path A total');
+    const r957PathC=60.00+2.20*100.00;
+    assert.equal(r957PathC.toFixed(2),'280.00','12-01 R13 R957 Path C total');
+    assert.equal((r957PathA-r957PathC).toFixed(2),'8620.00','12-01 R13 R957 savings vs Path A');
+    assert.equal(((r957PathA-r957PathC)/r957PathA*100).toFixed(2),'96.85','12-01 R13 R957 pct savings vs Path A');
+    for(const r957File of ['workshops/github-trending-radar/docs/quick2api-omnimail-guestpass-orencut-selection-faq.md','workshops/github-trending-radar/docs/quick2api-omnimail-guestpass-orencut-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r13-r957-quick2api-omnimail-guestpass-orencut.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r957File),'utf8');
+      assert.ok(txt.includes('4,920.00')&&txt.includes('3,980.00')&&txt.includes('8,900.00')&&txt.includes('60.00')&&txt.includes('220.00')&&txt.includes('280.00')&&txt.includes('8,620.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r957File+': contains exact 12-01 R13 R957 quick2api+omnimail+guestpass+orencut closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
