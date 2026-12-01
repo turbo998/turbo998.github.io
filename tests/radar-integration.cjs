@@ -11599,6 +11599,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r984File),'utf8');
       assert.ok(txt.includes('5,280.00')&&txt.includes('4,320.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r984File+': contains exact 12-01 R40 R984 aaaworld+blockoutbench+minigameskills+plan4d closed-form parameters');
     }
+    const r985PathA = 5200.00 + 43.0 * 100.00;
+    assert.equal(r985PathA.toFixed(2),'9500.00','12-01 R41 R985 Path A total');
+    const r985PathC = 58.00 + 2.32 * 100.00;
+    assert.equal(r985PathC.toFixed(2),'290.00','12-01 R41 R985 Path C total');
+    assert.equal((r985PathA-r985PathC).toFixed(2),'9210.00','12-01 R41 R985 savings vs Path A');
+    assert.equal(((r985PathA-r985PathC)/r985PathA*100).toFixed(2),'96.95','12-01 R41 R985 pct savings vs Path A');
+    for(const r985File of ['workshops/github-trending-radar/docs/shoal-prismvault-quoth-execfeedback-selection-faq.md','workshops/github-trending-radar/docs/shoal-prismvault-quoth-execfeedback-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r41-r985-shoal-prismvault-quoth-execfeedback.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r985File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,300.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r985File+': contains exact 12-01 R41 R985 shoal+prismvault+quoth+execfeedback closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
