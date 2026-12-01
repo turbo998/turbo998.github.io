@@ -11549,6 +11549,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r979File),'utf8');
       assert.ok(txt.includes('5,180.00')&&txt.includes('4,220.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r979File+': contains exact 12-01 R35 R979 agentmcp+questionnaire+transharness+ricksclips closed-form parameters');
     }
+    const r980PathA = 5320.00 + 43.8 * 100.00;
+    assert.equal(r980PathA.toFixed(2),'9700.00','12-01 R36 R980 Path A total');
+    const r980PathC = 60.00 + 2.4 * 100.00;
+    assert.equal(r980PathC.toFixed(2),'300.00','12-01 R36 R980 Path C total');
+    assert.equal((r980PathA-r980PathC).toFixed(2),'9400.00','12-01 R36 R980 savings vs Path A');
+    assert.equal(((r980PathA-r980PathC)/r980PathA*100).toFixed(2),'96.91','12-01 R36 R980 pct savings vs Path A');
+    for(const r980File of ['workshops/github-trending-radar/docs/reaanything-learnmcp-real2simlab-motionvideo-selection-faq.md','workshops/github-trending-radar/docs/reaanything-learnmcp-real2simlab-motionvideo-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r36-r980-reaanything-learnmcp-real2simlab-motionvideo.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r980File),'utf8');
+      assert.ok(txt.includes('5,320.00')&&txt.includes('4,380.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r980File+': contains exact 12-01 R36 R980 reaanything+learnmcp+real2simlab+motionvideo closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
