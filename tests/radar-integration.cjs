@@ -11529,6 +11529,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r977File),'utf8');
       assert.ok(txt.includes('5,340.00')&&txt.includes('4,360.00')&&txt.includes('9,700.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r977File+': contains exact 12-01 R33 R977 saboshi+actionsspeedup+remotecontrol+worldevals closed-form parameters');
     }
+    const r978PathA = 5380.00 + 44.2 * 100.00;
+    assert.equal(r978PathA.toFixed(2),'9800.00','12-01 R34 R978 Path A total');
+    const r978PathC = 60.00 + 2.4 * 100.00;
+    assert.equal(r978PathC.toFixed(2),'300.00','12-01 R34 R978 Path C total');
+    assert.equal((r978PathA-r978PathC).toFixed(2),'9500.00','12-01 R34 R978 savings vs Path A');
+    assert.equal(((r978PathA-r978PathC)/r978PathA*100).toFixed(2),'96.94','12-01 R34 R978 pct savings vs Path A');
+    for(const r978File of ['workshops/github-trending-radar/docs/schemagate-archaeologist-agydshmonitor-principles-selection-faq.md','workshops/github-trending-radar/docs/schemagate-archaeologist-agydshmonitor-principles-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r34-r978-schemagate-archaeologist-agydshmonitor-principles.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r978File),'utf8');
+      assert.ok(txt.includes('5,380.00')&&txt.includes('4,420.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r978File+': contains exact 12-01 R34 R978 schemagate+archaeologist+agydshmonitor+principles closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
