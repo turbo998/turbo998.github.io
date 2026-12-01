@@ -11312,6 +11312,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r957File),'utf8');
       assert.ok(txt.includes('4,920.00')&&txt.includes('3,980.00')&&txt.includes('8,900.00')&&txt.includes('60.00')&&txt.includes('220.00')&&txt.includes('280.00')&&txt.includes('8,620.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r957File+': contains exact 12-01 R13 R957 quick2api+omnimail+guestpass+orencut closed-form parameters');
     }
+    // 2026-12-01 Night Round 14 (R958: renjiegod/godbot + vkpdeveloper/vmbridge + gaojude/drawcast + sqwishai/ippon) verification
+    const r958PathA=5040.00+41.6*100.00;
+    assert.equal(r958PathA.toFixed(2),'9200.00','12-01 R14 R958 Path A total');
+    const r958PathC=64.00+2.26*100.00;
+    assert.equal(r958PathC.toFixed(2),'290.00','12-01 R14 R958 Path C total');
+    assert.equal((r958PathA-r958PathC).toFixed(2),'8910.00','12-01 R14 R958 savings vs Path A');
+    assert.equal(((r958PathA-r958PathC)/r958PathA*100).toFixed(2),'96.85','12-01 R14 R958 pct savings vs Path A');
+    for(const r958File of ['workshops/github-trending-radar/docs/godbot-vmbridge-drawcast-ippon-selection-faq.md','workshops/github-trending-radar/docs/godbot-vmbridge-drawcast-ippon-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r14-r958-godbot-vmbridge-drawcast-ippon.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r958File),'utf8');
+      assert.ok(txt.includes('5,040.00')&&txt.includes('4,160.00')&&txt.includes('9,200.00')&&txt.includes('64.00')&&txt.includes('226.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r958File+': contains exact 12-01 R14 R958 godbot+vmbridge+drawcast+ippon closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
