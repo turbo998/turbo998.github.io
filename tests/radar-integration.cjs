@@ -11455,6 +11455,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r970File),'utf8');
       assert.ok(txt.includes('5,120.00')&&txt.includes('4,180.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r970File+': contains exact 12-01 R26 R970 orderflowmcp+writingorder+mimirskills+minorunblog closed-form parameters');
     }
+    // 2026-12-01 Night Round 27 (R971: EveningStudy/verre + McFlurry76/ai-security-gate + suwtyunwei/Weftrix + Atribyra/crosscheck) verification
+    const r971PathA=5280.00+43.2*100.00;
+    assert.equal(r971PathA.toFixed(2),'9600.00','12-01 R27 R971 Path A total');
+    const r971PathC=64.00+2.36*100.00;
+    assert.equal(r971PathC.toFixed(2),'300.00','12-01 R27 R971 Path C total');
+    assert.equal((r971PathA-r971PathC).toFixed(2),'9300.00','12-01 R27 R971 savings vs Path A');
+    assert.equal(((r971PathA-r971PathC)/r971PathA*100).toFixed(2),'96.88','12-01 R27 R971 pct savings vs Path A');
+    for(const r971File of ['workshops/github-trending-radar/docs/verre-aisecuritygate-weftrix-crosscheck-selection-faq.md','workshops/github-trending-radar/docs/verre-aisecuritygate-weftrix-crosscheck-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r27-r971-verre-aisecuritygate-weftrix-crosscheck.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r971File),'utf8');
+      assert.ok(txt.includes('5,280.00')&&txt.includes('4,320.00')&&txt.includes('9,600.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r971File+': contains exact 12-01 R27 R971 verre+aisecuritygate+weftrix+crosscheck closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
