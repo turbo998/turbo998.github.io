@@ -11213,6 +11213,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r948File),'utf8');
       assert.ok(txt.includes('4,880.00')&&txt.includes('4,280.00')&&txt.includes('9,160.00')&&txt.includes('62.00')&&txt.includes('235.00')&&txt.includes('297.00')&&txt.includes('8,863.00')&&txt.includes('96.76%')&&txt.includes('not_measured'),r948File+': contains exact 12-01 R4 R948 omnicad+luminasfx+fonter+makethefilm closed-form parameters');
     }
+    // 2026-12-01 Night Round 5 (R949: abundantbeing/sourcebook + xtong629/trellis-agent + agivanttechnologies/SlopSquatShield + xuliang2024/wechat-notify-agent) verification
+    const r949PathA=5040.00+43.1*100.00;
+    assert.equal(r949PathA.toFixed(2),'9350.00','12-01 R5 R949 Path A total');
+    const r949PathC=64.00+2.38*100.00;
+    assert.equal(r949PathC.toFixed(2),'302.00','12-01 R5 R949 Path C total');
+    assert.equal((r949PathA-r949PathC).toFixed(2),'9048.00','12-01 R5 R949 savings vs Path A');
+    assert.equal(((r949PathA-r949PathC)/r949PathA*100).toFixed(2),'96.77','12-01 R5 R949 pct savings vs Path A');
+    for(const r949File of ['workshops/github-trending-radar/docs/sourcebook-trellis-slopsquat-wechatnotify-selection-faq.md','workshops/github-trending-radar/docs/sourcebook-trellis-slopsquat-wechatnotify-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r5-r949-sourcebook-trellis-slopsquat-wechatnotify.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r949File),'utf8');
+      assert.ok(txt.includes('5,040.00')&&txt.includes('4,310.00')&&txt.includes('9,350.00')&&txt.includes('64.00')&&txt.includes('238.00')&&txt.includes('302.00')&&txt.includes('9,048.00')&&txt.includes('96.77%')&&txt.includes('not_measured'),r949File+': contains exact 12-01 R5 R949 sourcebook+trellis+slopsquat+wechatnotify closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
