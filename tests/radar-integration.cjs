@@ -11257,6 +11257,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r952File),'utf8');
       assert.ok(txt.includes('5,420.00')&&txt.includes('4,280.00')&&txt.includes('9,700.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r952File+': contains exact 12-01 R8 R952 plaintalk+talyx+agenticcommerce+bridge closed-form parameters');
     }
+    // 2026-12-01 Night Round 9 (R953: memoryoffish/film-director-skill-plugin + StarKnightt/world-taste + ertembiyik/xcslot + Mohcen56/ytb-research-skills) verification
+    const r953PathA=5250.00+43.5*100.00;
+    assert.equal(r953PathA.toFixed(2),'9600.00','12-01 R9 R953 Path A total');
+    const r953PathC=64.00+2.36*100.00;
+    assert.equal(r953PathC.toFixed(2),'300.00','12-01 R9 R953 Path C total');
+    assert.equal((r953PathA-r953PathC).toFixed(2),'9300.00','12-01 R9 R953 savings vs Path A');
+    assert.equal(((r953PathA-r953PathC)/r953PathA*100).toFixed(2),'96.88','12-01 R9 R953 pct savings vs Path A');
+    for(const r953File of ['workshops/github-trending-radar/docs/filmdirector-worldtaste-xcslot-ytbresearch-selection-faq.md','workshops/github-trending-radar/docs/filmdirector-worldtaste-xcslot-ytbresearch-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r9-r953-filmdirector-worldtaste-xcslot-ytbresearch.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r953File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,350.00')&&txt.includes('9,600.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r953File+': contains exact 12-01 R9 R953 filmdirector+worldtaste+xcslot+ytbresearch closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
