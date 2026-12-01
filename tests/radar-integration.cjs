@@ -11444,6 +11444,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r969File),'utf8');
       assert.ok(txt.includes('5,240.00')&&txt.includes('4,260.00')&&txt.includes('9,500.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r969File+': contains exact 12-01 R25 R969 agentphone+datum+snippstudio+nxbridge closed-form parameters');
     }
+    // 2026-12-01 Night Round 26 (R970 Milestone: zadescoxp/order-flow-mcp + rc8s2242sr-cmd/writing-order + Motaghi/mimir-skills + minorun365/minorun-blog-skill) verification
+    const r970PathA=5120.00+41.8*100.00;
+    assert.equal(r970PathA.toFixed(2),'9300.00','12-01 R26 R970 Path A total');
+    const r970PathC=58.00+2.32*100.00;
+    assert.equal(r970PathC.toFixed(2),'290.00','12-01 R26 R970 Path C total');
+    assert.equal((r970PathA-r970PathC).toFixed(2),'9010.00','12-01 R26 R970 savings vs Path A');
+    assert.equal(((r970PathA-r970PathC)/r970PathA*100).toFixed(2),'96.88','12-01 R26 R970 pct savings vs Path A');
+    for(const r970File of ['workshops/github-trending-radar/docs/orderflowmcp-writingorder-mimirskills-minorunblog-selection-faq.md','workshops/github-trending-radar/docs/orderflowmcp-writingorder-mimirskills-minorunblog-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r26-r970-orderflowmcp-writingorder-mimirskills-minorunblog.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r970File),'utf8');
+      assert.ok(txt.includes('5,120.00')&&txt.includes('4,180.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r970File+': contains exact 12-01 R26 R970 orderflowmcp+writingorder+mimirskills+minorunblog closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
