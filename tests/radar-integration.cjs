@@ -11519,6 +11519,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r976File),'utf8');
       assert.ok(txt.includes('5,120.00')&&txt.includes('4,180.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r976File+': contains exact 12-01 R32 R976 jazzband+loupe+claudedock+lyricmv closed-form parameters');
     }
+    const r977PathA = 5340.00 + 43.6 * 100.00;
+    assert.equal(r977PathA.toFixed(2),'9700.00','12-01 R33 R977 Path A total');
+    const r977PathC = 64.00 + 2.36 * 100.00;
+    assert.equal(r977PathC.toFixed(2),'300.00','12-01 R33 R977 Path C total');
+    assert.equal((r977PathA-r977PathC).toFixed(2),'9400.00','12-01 R33 R977 savings vs Path A');
+    assert.equal(((r977PathA-r977PathC)/r977PathA*100).toFixed(2),'96.91','12-01 R33 R977 pct savings vs Path A');
+    for(const r977File of ['workshops/github-trending-radar/docs/saboshi-actionsspeedup-remotecontrol-worldevals-selection-faq.md','workshops/github-trending-radar/docs/saboshi-actionsspeedup-remotecontrol-worldevals-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r33-r977-saboshi-actionsspeedup-remotecontrol-worldevals.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r977File),'utf8');
+      assert.ok(txt.includes('5,340.00')&&txt.includes('4,360.00')&&txt.includes('9,700.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r977File+': contains exact 12-01 R33 R977 saboshi+actionsspeedup+remotecontrol+worldevals closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
