@@ -11202,6 +11202,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r947File),'utf8');
       assert.ok(txt.includes('5,280.00')&&txt.includes('4,320.00')&&txt.includes('9,600.00')&&txt.includes('72.00')&&txt.includes('240.00')&&txt.includes('312.00')&&txt.includes('9,288.00')&&txt.includes('96.75%')&&txt.includes('not_measured'),r947File+': contains exact 12-01 R3 R947 scrolltide+uxpilot+openiui+outtrue closed-form parameters');
     }
+    // 2026-12-01 Night Round 4 (R948: Haruhi764/OmniCAD-Skill + LuminaBench/lumina-sfx + qianyushen/fonter-skill + JamesDimachkie/make-the-film) verification
+    const r948PathA=4880.00+42.8*100.00;
+    assert.equal(r948PathA.toFixed(2),'9160.00','12-01 R4 R948 Path A total');
+    const r948PathC=62.00+2.35*100.00;
+    assert.equal(r948PathC.toFixed(2),'297.00','12-01 R4 R948 Path C total');
+    assert.equal((r948PathA-r948PathC).toFixed(2),'8863.00','12-01 R4 R948 savings vs Path A');
+    assert.equal(((r948PathA-r948PathC)/r948PathA*100).toFixed(2),'96.76','12-01 R4 R948 pct savings vs Path A');
+    for(const r948File of ['workshops/github-trending-radar/docs/omnicad-luminasfx-fonter-makethefilm-selection-faq.md','workshops/github-trending-radar/docs/omnicad-luminasfx-fonter-makethefilm-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r4-r948-omnicad-luminasfx-fonter-makethefilm.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r948File),'utf8');
+      assert.ok(txt.includes('4,880.00')&&txt.includes('4,280.00')&&txt.includes('9,160.00')&&txt.includes('62.00')&&txt.includes('235.00')&&txt.includes('297.00')&&txt.includes('8,863.00')&&txt.includes('96.76%')&&txt.includes('not_measured'),r948File+': contains exact 12-01 R4 R948 omnicad+luminasfx+fonter+makethefilm closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
