@@ -11488,6 +11488,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r973File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r973File+': contains exact 12-01 R29 R973 pulupulu+lipdictation+wincuapro+agycodexmcp closed-form parameters');
     }
+    // 2026-12-01 Night Round 30 (R974: matheusmongarde/pagecraft + francosae/maneki-vfx + jakubcurik/nano-banana + HazelKahlil/AgentGauge) verification
+    const r974PathA=5040.00+41.6*100.00;
+    assert.equal(r974PathA.toFixed(2),'9200.00','12-01 R30 R974 Path A total');
+    const r974PathC=58.00+2.32*100.00;
+    assert.equal(r974PathC.toFixed(2),'290.00','12-01 R30 R974 Path C total');
+    assert.equal((r974PathA-r974PathC).toFixed(2),'8910.00','12-01 R30 R974 savings vs Path A');
+    assert.equal(((r974PathA-r974PathC)/r974PathA*100).toFixed(2),'96.85','12-01 R30 R974 pct savings vs Path A');
+    for(const r974File of ['workshops/github-trending-radar/docs/pagecraft-manekivfx-nanobanana-agentgauge-selection-faq.md','workshops/github-trending-radar/docs/pagecraft-manekivfx-nanobanana-agentgauge-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r30-r974-pagecraft-manekivfx-nanobanana-agentgauge.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r974File),'utf8');
+      assert.ok(txt.includes('5,040.00')&&txt.includes('4,160.00')&&txt.includes('9,200.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('8,910.00')&&txt.includes('96.85%')&&txt.includes('not_measured'),r974File+': contains exact 12-01 R30 R974 pagecraft+manekivfx+nanobanana+agentgauge closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
