@@ -11268,6 +11268,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r953File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,350.00')&&txt.includes('9,600.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r953File+': contains exact 12-01 R9 R953 filmdirector+worldtaste+xcslot+ytbresearch closed-form parameters');
     }
+    // 2026-12-01 Night Round 10 (R954: op7418/guizang-magi2-skill + DASungta/codex-cu-bridge + Emirborovac/phone-connector-for-claude + Rick-newbit/memory-curator) verification
+    const r954PathA=5180.00+43.2*100.00;
+    assert.equal(r954PathA.toFixed(2),'9500.00','12-01 R10 R954 Path A total');
+    const r954PathC=62.00+2.38*100.00;
+    assert.equal(r954PathC.toFixed(2),'300.00','12-01 R10 R954 Path C total');
+    assert.equal((r954PathA-r954PathC).toFixed(2),'9200.00','12-01 R10 R954 savings vs Path A');
+    assert.equal(((r954PathA-r954PathC)/r954PathA*100).toFixed(2),'96.84','12-01 R10 R954 pct savings vs Path A');
+    for(const r954File of ['workshops/github-trending-radar/docs/magi2-codexcubridge-phoneconnector-memorycurator-selection-faq.md','workshops/github-trending-radar/docs/magi2-codexcubridge-phoneconnector-memorycurator-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r10-r954-magi2-codexcubridge-phoneconnector-memorycurator.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r954File),'utf8');
+      assert.ok(txt.includes('5,180.00')&&txt.includes('4,320.00')&&txt.includes('9,500.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r954File+': contains exact 12-01 R10 R954 magi2+codexcubridge+phoneconnector+memorycurator closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
