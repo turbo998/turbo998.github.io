@@ -11334,6 +11334,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r959File),'utf8');
       assert.ok(txt.includes('5,100.00')&&txt.includes('4,200.00')&&txt.includes('9,300.00')&&txt.includes('62.00')&&txt.includes('228.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r959File+': contains exact 12-01 R15 R959 agentcrew+geminiworkspace+ibbd+zhuzhuppt closed-form parameters');
     }
+    // 2026-12-01 Night Round 16 (R960 Milestone: animede/h3-creator-studio + eust-w/open-robotics-plugin + owoevan-dev/sfx-skill + shlokkhemani/lifestream) verification
+    const r960PathA=5220.00+42.8*100.00;
+    assert.equal(r960PathA.toFixed(2),'9500.00','12-01 R16 R960 Path A total');
+    const r960PathC=65.00+2.35*100.00;
+    assert.equal(r960PathC.toFixed(2),'300.00','12-01 R16 R960 Path C total');
+    assert.equal((r960PathA-r960PathC).toFixed(2),'9200.00','12-01 R16 R960 savings vs Path A');
+    assert.equal(((r960PathA-r960PathC)/r960PathA*100).toFixed(2),'96.84','12-01 R16 R960 pct savings vs Path A');
+    for(const r960File of ['workshops/github-trending-radar/docs/h3studio-openrobotics-sfxskill-lifestream-selection-faq.md','workshops/github-trending-radar/docs/h3studio-openrobotics-sfxskill-lifestream-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r16-r960-h3studio-openrobotics-sfxskill-lifestream.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r960File),'utf8');
+      assert.ok(txt.includes('5,220.00')&&txt.includes('4,280.00')&&txt.includes('9,500.00')&&txt.includes('65.00')&&txt.includes('235.00')&&txt.includes('300.00')&&txt.includes('9,200.00')&&txt.includes('96.84%')&&txt.includes('not_measured'),r960File+': contains exact 12-01 R16 R960 h3studio+openrobotics+sfxskill+lifestream closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
