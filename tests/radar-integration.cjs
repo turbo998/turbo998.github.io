@@ -11466,6 +11466,17 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r971File),'utf8');
       assert.ok(txt.includes('5,280.00')&&txt.includes('4,320.00')&&txt.includes('9,600.00')&&txt.includes('64.00')&&txt.includes('236.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r971File+': contains exact 12-01 R27 R971 verre+aisecuritygate+weftrix+crosscheck closed-form parameters');
     }
+    // 2026-12-01 Night Round 28 (R972: 0xTaoZ/onebrain-rooms + MaryCache/imozuru-x + LunarXuan/paper-deconstruction + hey-pu/Willow) verification
+    const r972PathA=5160.00+42.4*100.00;
+    assert.equal(r972PathA.toFixed(2),'9400.00','12-01 R28 R972 Path A total');
+    const r972PathC=58.00+2.32*100.00;
+    assert.equal(r972PathC.toFixed(2),'290.00','12-01 R28 R972 Path C total');
+    assert.equal((r972PathA-r972PathC).toFixed(2),'9110.00','12-01 R28 R972 savings vs Path A');
+    assert.equal(((r972PathA-r972PathC)/r972PathA*100).toFixed(2),'96.91','12-01 R28 R972 pct savings vs Path A');
+    for(const r972File of ['workshops/github-trending-radar/docs/onebrain-imozurux-paperdecon-willow-selection-faq.md','workshops/github-trending-radar/docs/onebrain-imozurux-paperdecon-willow-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r28-r972-onebrain-imozurux-paperdecon-willow.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r972File),'utf8');
+      assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r972File+': contains exact 12-01 R28 R972 onebrain+imozurux+paperdecon+willow closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
