@@ -11539,6 +11539,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r978File),'utf8');
       assert.ok(txt.includes('5,380.00')&&txt.includes('4,420.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r978File+': contains exact 12-01 R34 R978 schemagate+archaeologist+agydshmonitor+principles closed-form parameters');
     }
+    const r979PathA = 5180.00 + 42.2 * 100.00;
+    assert.equal(r979PathA.toFixed(2),'9400.00','12-01 R35 R979 Path A total');
+    const r979PathC = 58.00 + 2.32 * 100.00;
+    assert.equal(r979PathC.toFixed(2),'290.00','12-01 R35 R979 Path C total');
+    assert.equal((r979PathA-r979PathC).toFixed(2),'9110.00','12-01 R35 R979 savings vs Path A');
+    assert.equal(((r979PathA-r979PathC)/r979PathA*100).toFixed(2),'96.91','12-01 R35 R979 pct savings vs Path A');
+    for(const r979File of ['workshops/github-trending-radar/docs/agentmcp-questionnaire-transharness-ricksclips-selection-faq.md','workshops/github-trending-radar/docs/agentmcp-questionnaire-transharness-ricksclips-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r35-r979-agentmcp-questionnaire-transharness-ricksclips.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r979File),'utf8');
+      assert.ok(txt.includes('5,180.00')&&txt.includes('4,220.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r979File+': contains exact 12-01 R35 R979 agentmcp+questionnaire+transharness+ricksclips closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
