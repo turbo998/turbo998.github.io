@@ -11509,6 +11509,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r975File),'utf8');
       assert.ok(txt.includes('5,260.00')&&txt.includes('4,340.00')&&txt.includes('9,600.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r975File+': contains exact 12-01 R31 R975 agentinputlab+vulndog+fxs+cammagpie closed-form parameters');
     }
+    const r976PathA = 5120.00 + 41.8 * 100.00;
+    assert.equal(r976PathA.toFixed(2),'9300.00','12-01 R32 R976 Path A total');
+    const r976PathC = 58.00 + 2.32 * 100.00;
+    assert.equal(r976PathC.toFixed(2),'290.00','12-01 R32 R976 Path C total');
+    assert.equal((r976PathA-r976PathC).toFixed(2),'9010.00','12-01 R32 R976 savings vs Path A');
+    assert.equal(((r976PathA-r976PathC)/r976PathA*100).toFixed(2),'96.88','12-01 R32 R976 pct savings vs Path A');
+    for(const r976File of ['workshops/github-trending-radar/docs/jazzband-loupe-claudedock-lyricmv-selection-faq.md','workshops/github-trending-radar/docs/jazzband-loupe-claudedock-lyricmv-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r32-r976-jazzband-loupe-claudedock-lyricmv.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r976File),'utf8');
+      assert.ok(txt.includes('5,120.00')&&txt.includes('4,180.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r976File+': contains exact 12-01 R32 R976 jazzband+loupe+claudedock+lyricmv closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
