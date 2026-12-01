@@ -11609,6 +11609,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r985File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,300.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r985File+': contains exact 12-01 R41 R985 shoal+prismvault+quoth+execfeedback closed-form parameters');
     }
+    const r986PathA = 5080.00 + 41.2 * 100.00;
+    assert.equal(r986PathA.toFixed(2),'9200.00','12-01 R42 R986 Path A total');
+    const r986PathC = 56.00 + 2.24 * 100.00;
+    assert.equal(r986PathC.toFixed(2),'280.00','12-01 R42 R986 Path C total');
+    assert.equal((r986PathA-r986PathC).toFixed(2),'8920.00','12-01 R42 R986 savings vs Path A');
+    assert.equal(((r986PathA-r986PathC)/r986PathA*100).toFixed(2),'96.96','12-01 R42 R986 pct savings vs Path A');
+    for(const r986File of ['workshops/github-trending-radar/docs/antipode-streamclipper-bol-jobagent-selection-faq.md','workshops/github-trending-radar/docs/antipode-streamclipper-bol-jobagent-selection-faq.en.md','assets/github-ai-radar-2026-12-01-r42-r986-antipode-streamclipper-bol-jobagent.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-01-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r986File),'utf8');
+      assert.ok(txt.includes('5,080.00')&&txt.includes('4,120.00')&&txt.includes('9,200.00')&&txt.includes('56.00')&&txt.includes('224.00')&&txt.includes('280.00')&&txt.includes('8,920.00')&&txt.includes('96.96%')&&txt.includes('not_measured'),r986File+': contains exact 12-01 R42 R986 antipode+streamclipper+bol+jobagent closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
