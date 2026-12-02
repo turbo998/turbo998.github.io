@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-reading-shell="document">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenMausBot 深度架构研究：本地优先多 Agent 控制平面、ACP 驱动与 bubblewrap Bot Box — 陈琪 Qi Chen</title>
+  <meta name="description" content="锁定 milind-soni/OpenMausBot v0.1.192 (Commit b210c07) 的源码级架构审计：17+ 引擎 ACP 驱动、四级电脑/VM 与 5ms bubblewrap Bot Box、Egress Gate 阻断 169.254.169.254 云元数据、Live Call 语音审批守卫与 SRW Teaming 落地清单。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0e'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,sans-serif' font-size='26' font-weight='700' fill='%23a5b4fc' text-anchor='middle'%3EQC%3C/text%3E%3C/svg%3E">
+  <meta name="reading-migration" content="R6">
+  <link rel="stylesheet" href="../assets/reading-shell.css">
+  <script src="../assets/reading-shell.js"></script>
+  <script src="../assets/editorial/search-index.js" defer></script>
+  <script src="../assets/editorial/search.js" defer></script>
+  <style>
+    .report-actions { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 24px; }
+    .report-actions a {
+      display:inline-flex; align-items:center; gap:6px; padding:9px 15px; border-radius:999px;
+      border:1px solid rgba(121,192,255,0.35); background:rgba(31,111,235,0.14);
+      color:inherit; text-decoration:none; font-size:0.9rem; font-weight:650;
+    }
+    .report-actions a.primary-pill { background:#1f6feb; color:#fff; border-color:#388bfd; }
+    .kpi-grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:20px 0 24px; }
+    @media (max-width:760px) { .kpi-grid-4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .kpi-tile { padding:14px 16px; border-radius:12px; border:1px solid rgba(148,163,184,0.24); background:rgba(15,23,42,0.45); }
+    :root[data-theme="light"] .kpi-tile { background:#f8fafc; border-color:#cbd5e1; }
+    .kpi-tile .k-label { font-size:0.78rem; opacity:0.78; font-weight:700; }
+    .kpi-tile .k-val { font-size:1.38rem; font-weight:800; margin:4px 0; font-family:ui-monospace,Consolas,monospace; color:#58a6ff; }
+    :root[data-theme="light"] .kpi-tile .k-val { color:#1d4ed8; }
+    .kpi-tile .k-sub { font-size:0.8rem; opacity:0.85; line-height:1.4; }
+    figure.svg-figure { margin:24px 0 28px; padding:14px; border-radius:14px; background:#0d1117; border:1px solid #30363d; }
+    figure.svg-figure img { display:block; width:100%; height:auto; border-radius:10px; }
+    figure.svg-figure figcaption { margin-top:10px; font-size:0.84rem; color:#8b949e; line-height:1.55; }
+    .callout-warn { margin:18px 0 22px; padding:14px 16px; border-radius:12px; border-left:4px solid #f43f5e; background:rgba(244,63,94,0.10); }
+    .table-wrap { overflow-x:auto; margin:18px 0 24px; }
+  </style>
+</head>
+<body class="reading-page">
+  <header class="reading-header" data-professional-header>
+    <a class="professional-identity reading-brand kee-dedicated-identity identity" href="../zh.html">Qi Chen · @turbo998</a>
+    <div class="professional-primary" role="navigation" aria-label="主导航">
+      <a href="../studio/zh-index.html">Frontier Transformation Engineering Hub</a>
+      <a href="../zh-diamond.html">Diamond 架构演示</a>
+      <a href="../zh-benchmarks.html">基准评测中心</a>
+      <a href="../zh-github-radar.html" aria-current="page">GitHub AI 开源评估</a>
+      <a href="../zh-openrouter.html">OpenRouter 模型遥测</a>
+      <a href="../zh-about.html">Frontier Transformation Engineer</a>
+    </div>
+    <div class="reading-controls professional-controls" aria-label="网站语言与外观">
+      <a href="openmausbot-architecture.en.html" data-reading-language hreflang="en" lang="en">EN</a>
+      <a href="openmausbot-architecture.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">中文</a>
+      <a data-reading-theme="light" href="openmausbot-architecture.html?theme=light" aria-label="浅色主题">☀</a>
+      <a data-reading-theme="dark" href="openmausbot-architecture.html?theme=dark" aria-label="深色主题">◐</a>
+    </div>
+  </header>
+
+  <main id="reading-main" tabindex="-1" class="reading-document">
+    <article class="article">
+      <div class="sec-label">OPEN-SOURCE MULTI-AGENT HARNESS 深度审计 · COMMIT B210C07 (2026-12-02)</div>
+      <h1>OpenMausBot 深度架构研究：本地优先多 Agent 控制平面、ACP 驱动层、`bubblewrap` Bot Box 与 SRW Teaming 落地指南</h1>
+      <p class="meta">陈琪 Qi Chen · 2026 年 12 月 2 日 · 源码级架构解构 · milind-soni/OpenMausBot v0.1.192 (Apache-2.0) · 约 10 分钟阅读</p>
+
+      <div class="report-actions">
+        <a class="primary-pill" href="https://github.com/turbo998/ai-research-public/tree/main/docs/research/openmausbot-architecture" target="_blank" rel="noopener">ai-research-public 双语源码档案 ↗</a>
+        <a href="assets/openmausbot-architecture-overview.svg" target="_blank" rel="noopener">查看全栈架构总览 SVG →</a>
+        <a href="openmausbot-architecture.en.html">Read English Edition →</a>
+        <a href="https://github.com/milind-soni/OpenMausBot" target="_blank" rel="noopener">上游仓库 OpenMausBot ↗</a>
+        <a href="../zh-writing.html">← 返回全部文章</a>
+      </div>
+
+      <p><b>OpenMausBot</b>（<code>milind-soni/OpenMausBot</code>，<code>29,874</code> Stars / <code>4,255</code> Forks，<code>Apache-2.0</code>）是目前开源生态中最具工程完整度的 <b>Grok Bot / Meta Muse / OpenAI dots / Cue by Manus</b> 本地优先替代方案。通过对 <code>v0.1.192</code>（Commit <code>b210c07</code>）17 份核心源码规范与威胁模型的静态核验，我们看到其真正价值不在于前端界面，而在于<b>单核四拓扑控制平面、17+ 引擎 ACP 协议统一层、每轮 5ms 级 <code>bubblewrap</code> Bot Box 微沙箱与解耦实时语音审批守卫</b>。</p>
+
+      <div class="kpi-grid-4">
+        <div class="kpi-tile">
+          <div class="k-label">多 Agent 引擎覆盖</div>
+          <div class="k-val">17+ Engines</div>
+          <div class="k-sub">3 原生驱动 + 14+ ACP + 零代码 customAcp</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="k-label">单轮微沙箱开销</div>
+          <div class="k-val">~5 ms / 3 MB</div>
+          <div class="k-sub">bubblewrap 隔离 + Egress Gate 封锁 IMDS</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="k-label">快速决策路由时延</div>
+          <div class="k-val">&lt; 300 ms</div>
+          <div class="k-sub">Clef/Clairic · Jev (p≥0.6) · 故障 fail-open</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="k-label">Live 语音安全闭环</div>
+          <div class="k-val">30s + 确定性审批</div>
+          <div class="k-sub">解耦后台心跳 · 拒绝“好的/okay”口水词</div>
+        </div>
+      </div>
+
+      <figure class="svg-figure">
+        <img src="assets/openmausbot-architecture-overview.svg" alt="OpenMausBot v0.1.192 全栈参考架构与安全隔离拓扑" loading="eager">
+        <figcaption>图 1：OpenMausBot v0.1.192 控制面与数据面拓扑——严格 127.0.0.1 绑定 Harness、17+ 引擎 ACP 驱动层、四级计算面与单轮 bubblewrap Bot Box，以及面向 SRW Teaming 的 P0/P1/P2 吸收映射。</figcaption>
+      </figure>
+
+      <h2>一、单核四拓扑与 ACP 驱动层：终结脆弱的 CLI 终端输出抓取</h2>
+      <p>OpenMausBot 使用同一套基于 <code>Node &gt;=24</code> 与 TypeScript 7 的 <code>server/</code> 核心，严格仅监听 <code>127.0.0.1</code>，支撑 Electron 43 桌面、自托管 VPS（Cloudflare Tunnel / Tailscale / Docker）、企业车队与 Fly.io 云端四套拓扑。在多 Agent 引擎接入上，它把复杂性收敛为两层：</p>
+      <ul>
+        <li><b>3 个深度原生驱动：</b>针对 <b>Claude Code</b>（支持多账号独立配置目录、Hooks 与进程预热）、<b>Codex CLI</b> 与 <b>Pi</b> 维护精细生命周期管理。</li>
+        <li><b>14+ 个 ACP-over-stdio 标准驱动 + 零代码 <code>customAcp</code>：</b>对 <b>GitHub Copilot CLI</b>（<code>@github/copilot</code> ACP 模式）、Grok CLI、Cursor Agent、Kiro、Devin、OpenCode 等统一走结构化 Agent Client Protocol，并在拉起 Copilot 时<b>显式剥离 <code>GH_TOKEN</code>、<code>GITHUB_TOKEN</code> 与 <code>COPILOT_ALLOW_ALL</code></b>，确保所有高危审批权牢牢锁定在 Harness 控制平面内。</li>
+      </ul>
+
+      <h2>二、四级电脑/VM 与每轮 <code>bubblewrap</code> Bot Box：云端 VM 的关键安全课</h2>
+      <p>OpenMausBot 将“给 Bot 配一台虚拟机”拆解为四级按需计算面：<b>Tier 1 本机 CUA 与借出（<code>shared_computer</code> + Android USB ADB）</b>、<b>Tier 2 本地 Docker/Podman Linux 桌面（默认 <code>4 GiB / 2 vCPU</code> + <code>noVNC</code>）</b>、<b>Tier 3 云桌面 / BYO-VPS</b>，以及最核心的 <b>Tier 4 单轮 <code>bubblewrap</code> Bot Box</b>。</p>
+      <p>每当一轮 Agent Turn、Shell 或 MCP 调用启动时，Bot Box 以仅 <b><code>~5 ms</code> / <code>~3 MB</code></b> 的轻量开销施加五道硬边界：（1）挂载空私有 <code>~/.openmausbot</code> 隐藏 <code>messages.db</code> 与 <code>config.json</code>；（2）通过 <code>sign-in-masks.ts</code> 将其他引擎认证文件掩码为空只读文件；（3）<b>Egress Gate</b>（<code>127.0.0.1:3128</code> HTTP CONNECT + 浏览器 SOCKS5）彻底封锁环回、私网及云元数据端点（<code>169.254.169.254</code> / <code>fd00:ec2::254</code> / <code>100.100.100.200</code> / <code>fc00::/7</code>）；（4）<b>Harness Gate</b> 仅允许单轮短命 Bearer 访问 <code>/api/internal/*</code>；（5）采用 <code>O_NOFOLLOW</code> + <code>/proc/self/fd</code> 杜绝清理阶段的符号链接 TOCTOU 竞态。</p>
+
+      <div class="callout-warn">
+        <b>⚠️ 对 Azure Managed Identity 云端 VM（含 SRW Teaming）的 P0 安全警示：</b>在开启 Managed Identity 免密调用 Azure OpenAI 的 24/7 云端 VM 上，如果编码 Agent 子进程未被阻断访问 <code>169.254.169.254</code>，一次间接提示词注入就可能直接窃取整机 Entra ID Token。将 OpenMausBot 的 <b>Bot Box + IMDS Egress Gate</b> 引入云端执行层是最高优先级的安全底线。
+      </div>
+
+      <h2>三、解耦实时语音与确定性口语审批：解决 Live Call 两大顽疾</h2>
+      <p>OpenMausBot 同时支持半双工（Take Turns）与全双工 Live Call（支持 OpenAI GPT-Live 与 <b>Azure OpenAI <code>gpt-live-1</code></b>），其核心工程模式值得所有语音多 Agent 系统复用：</p>
+      <ol>
+        <li><b>前台语音与后台 Worker 解耦：</b>Live 语音模型只负责自然对话，真实任务以普通消息（标注 <code>via call</code>）派发给底层 Claude / Copilot 线程执行。</li>
+        <li><b>30 秒静默进度脉冲：</b>后台执行期间每 <code>30s</code> 向语音会话注入静默真实进度摘要，消除语音模型“等不到回复就编造完成”的幻觉。</li>
+        <li><b>确定性口语审批守卫：</b>由 Harness 侧确定性解析器拦截权限审批——仅接受明确的 <code>yes/no</code> 或中文<code>同意/拒绝</code>，明确拒绝 <code>okay</code> / <code>好的</code> / <code>可以</code> 等模糊口水词，并忽略播报期间的音频回声。</li>
+      </ol>
+
+      <h2>四、架构横向对比与 SRW Teaming 定向吸收清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>OpenMausBot (v0.1.192)</th>
+              <th>Grok Bot / Muse / dots / Cue</th>
+              <th>SRW Teaming（新加坡 Azure VM 现网）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>客户端覆盖</b></td>
+              <td>Electron 桌面 + iOS 瘦客户端（Android 侧重 ADB 被控）</td>
+              <td>商业闭源 Web / 移动端</td>
+              <td><b>Windows + Android 双端原生 Flutter App</b></td>
+            </tr>
+            <tr>
+              <td><b>多 Agent 驱动</b></td>
+              <td><b>17+ 引擎（3 原生 + 14+ ACP + customAcp）</b></td>
+              <td>单一闭源厂商模型</td>
+              <td>Claude Code + Copilot CLI（<b>P1 升级 ACP 驱动</b>）</td>
+            </tr>
+            <tr>
+              <td><b>跨 Agent 共享记忆</b></td>
+              <td>单 Bot 明文记忆 + 房间聊天记录</td>
+              <td>黑盒云端记忆</td>
+              <td><b>3 层 SQLite+FTS5+Vector 共享记忆 + MCP + Handoff Compiler</b></td>
+            </tr>
+            <tr>
+              <td><b>沙箱与 IMDS 隔离</b></td>
+              <td><b>4 级计算面 + 单轮 bubblewrap Bot Box + Egress Gate</b></td>
+              <td>厂商云端黑盒沙箱</td>
+              <td>同机进程（<b>P0 立即补齐 Bot Box + 169.254.169.254 封锁</b>）</td>
+            </tr>
+            <tr>
+              <td><b>实时语音与路由</b></td>
+              <td>Azure/OpenAI Live + 30s 心跳 + 确定性审批 + &lt;300ms 决策路由</td>
+              <td>商业语音前端</td>
+              <td><b>Azure gpt-realtime-2 GA v1</b>（P1 加心跳与审批守卫；P2 加决策路由）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><b>P0（立即落地）：</b>在新加坡 Azure VM 上为每轮 Agent/MCP 子进程套入 <code>bubblewrap</code> 沙箱，隐藏 <code>/srv/srw/.env</code> 与数据库，并通过网络命名空间/代理阻断 <code>169.254.169.254</code> IMDS。</li>
+        <li><b>P1（近期迭代）：</b>将 Copilot CLI 升级为 <b>ACP 协议驱动</b>并剥离敏感环境变量；在 <code>realtime_gateway.py</code> 补齐 <b>30s 静默进度心跳</b>与<b>确定性口语审批守卫</b>。</li>
+        <li><b>P2（中期演进）：</b>增加按需 Docker Linux 桌面（<code>noVNC</code>）供 GUI/浏览器任务使用，并引入亚 300ms 决策路由与 <b>Claude 编写 × Copilot 审校</b> 3 轮交叉校验。</li>
+      </ul>
+
+      <hr>
+      <p>
+        <b>双语源码研究档案与关联专题：</b><br>
+        · GitHub 双语完整专著与 <code>evidence.json</code>：<a href="https://github.com/turbo998/ai-research-public/tree/main/docs/research/openmausbot-architecture" target="_blank" rel="noopener">turbo998/ai-research-public/docs/research/openmausbot-architecture ↗</a><br>
+        · 姊妹专题：<a href="google-self-improving-harnesses.html">Google 自进化 Agent Harness 双环架构</a> · <a href="agent-harness-coevolution.html">120 Skills × 前沿模型协同演进</a><br>
+        ← <a href="../zh-writing.html">返回全部文章与评测列表</a>
+      </p>
+    </article>
+  </main>
+</body>
+</html>

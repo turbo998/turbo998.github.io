@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-reading-shell="document">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenMausBot Deep Architecture Audit: Local-First Control Plane, ACP Drivers &amp; Per-Turn bubblewrap Bot Box — Qi Chen</title>
+  <meta name="description" content="Source-pinned architecture audit of milind-soni/OpenMausBot v0.1.192 (commit b210c07): 17+ ACP/native agent drivers, 4-tier VM + 5ms bubblewrap Bot Box blocking 169.254.169.254 IMDS, decoupled Live Call voice approval guard, and P0-P2 adoption roadmap.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0e'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,sans-serif' font-size='26' font-weight='700' fill='%23a5b4fc' text-anchor='middle'%3EQC%3C/text%3E%3C/svg%3E">
+  <meta name="reading-migration" content="R6">
+  <link rel="stylesheet" href="../assets/reading-shell.css">
+  <script src="../assets/reading-shell.js"></script>
+  <script src="../assets/editorial/search-index.js" defer></script>
+  <script src="../assets/editorial/search.js" defer></script>
+  <style>
+    .report-actions { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 24px; }
+    .report-actions a {
+      display:inline-flex; align-items:center; gap:6px; padding:9px 15px; border-radius:999px;
+      border:1px solid rgba(121,192,255,0.35); background:rgba(31,111,235,0.14);
+      color:inherit; text-decoration:none; font-size:0.9rem; font-weight:650;
+    }
+    .report-actions a.primary-pill { background:#1f6feb; color:#fff; border-color:#388bfd; }
+    .kpi-grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:20px 0 24px; }
+    @media (max-width:760px) { .kpi-grid-4 { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    .kpi-tile { padding:14px 16px; border-radius:12px; border:1px solid rgba(148,163,184,0.24); background:rgba(15,23,42,0.45); }
+    :root[data-theme="light"] .kpi-tile { background:#f8fafc; border-color:#cbd5e1; }
+    .kpi-tile .k-label { font-size:0.78rem; opacity:0.78; font-weight:700; }
+    .kpi-tile .k-val { font-size:1.38rem; font-weight:800; margin:4px 0; font-family:ui-monospace,Consolas,monospace; color:#58a6ff; }
+    :root[data-theme="light"] .kpi-tile .k-val { color:#1d4ed8; }
+    .kpi-tile .k-sub { font-size:0.8rem; opacity:0.85; line-height:1.4; }
+    figure.svg-figure { margin:24px 0 28px; padding:14px; border-radius:14px; background:#0d1117; border:1px solid #30363d; }
+    figure.svg-figure img { display:block; width:100%; height:auto; border-radius:10px; }
+    figure.svg-figure figcaption { margin-top:10px; font-size:0.84rem; color:#8b949e; line-height:1.55; }
+    .callout-warn { margin:18px 0 22px; padding:14px 16px; border-radius:12px; border-left:4px solid #f43f5e; background:rgba(244,63,94,0.10); }
+    .table-wrap { overflow-x:auto; margin:18px 0 24px; }
+  </style>
+</head>
+<body class="reading-page">
+  <header class="reading-header" data-professional-header>
+    <a class="professional-identity reading-brand kee-dedicated-identity identity" href="../index.html">Qi Chen · @turbo998</a>
+    <div class="professional-primary" role="navigation" aria-label="Primary sections">
+      <a href="../studio/index.html">Frontier Transformation Engineering Hub</a>
+      <a href="../diamond.html">Diamond Live Demos</a>
+      <a href="../benchmarks.html">Benchmarks &amp; Evaluation</a>
+      <a href="../github-radar.html" aria-current="page">GitHub AI Radar</a>
+      <a href="../openrouter.html">Model Routing &amp; Telemetry</a>
+      <a href="../about.html">Frontier Transformation Engineer</a>
+    </div>
+    <div class="reading-controls professional-controls" aria-label="Site language and appearance">
+      <a href="openmausbot-architecture.en.html" hreflang="en" lang="en" aria-current="page">EN</a>
+      <a href="openmausbot-architecture.html" data-reading-language hreflang="zh-CN" lang="zh-CN">中文</a>
+      <a data-reading-theme="light" href="openmausbot-architecture.en.html?theme=light" aria-label="Light theme">☀</a>
+      <a data-reading-theme="dark" href="openmausbot-architecture.en.html?theme=dark" aria-label="Dark theme">◐</a>
+    </div>
+  </header>
+
+  <main id="reading-main" tabindex="-1" class="reading-document">
+    <article class="article">
+      <div class="sec-label">OPEN-SOURCE MULTI-AGENT HARNESS AUDIT · COMMIT B210C07 (2026-12-02)</div>
+      <h1>OpenMausBot Deep Architecture Audit: Local-First Control Plane, ACP Drivers, Per-Turn `bubblewrap` Bot Box &amp; SRW Teaming Adoption Roadmap</h1>
+      <p class="meta">Qi Chen · December 2, 2026 · Source-Pinned Architecture Audit · milind-soni/OpenMausBot v0.1.192 (Apache-2.0) · ~10 min read</p>
+
+      <div class="report-actions">
+        <a class="primary-pill" href="https://github.com/turbo998/ai-research-public/tree/main/docs/research/openmausbot-architecture" target="_blank" rel="noopener">ai-research-public Bilingual Archive ↗</a>
+        <a href="assets/openmausbot-architecture-overview.svg" target="_blank" rel="noopener">Open Full-Stack Architecture SVG →</a>
+        <a href="openmausbot-architecture.html">阅读中文版本 →</a>
+        <a href="https://github.com/milind-soni/OpenMausBot" target="_blank" rel="noopener">Upstream Repository ↗</a>
+        <a href="../writing.html">← All Monographs</a>
+      </div>
+
+      <p><b>OpenMausBot</b> (<code>milind-soni/OpenMausBot</code>, <code>29,874</code> Stars / <code>4,255</code> Forks, <code>Apache-2.0</code>) is one of the most engineering-complete open-source alternatives to <b>Grok Bot, Meta Muse, OpenAI dots, and Cue by Manus</b>. Auditing 17 authoritative specs and threat-model files pinned to <code>v0.1.192</code> (commit <code>b210c07</code>) reveals a disciplined reference architecture: a <b>single-core, four-topology loopback harness, 17+ ACP/native engine drivers, a ~5 ms per-turn <code>bubblewrap</code> Bot Box with IMDS egress blocking, and a decoupled Live Call voice approval guard</b>.</p>
+
+      <div class="kpi-grid-4">
+        <div class="kpi-tile">
+          <div class="k-label">Multi-Agent Engines</div>
+          <div class="k-val">17+ Engines</div>
+          <div class="k-sub">3 native + 14+ ACP + declarative customAcp</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="k-label">Per-Turn Sandbox Cost</div>
+          <div class="k-val">~5 ms / 3 MB</div>
+          <div class="k-sub">bubblewrap + Egress Gate blocking IMDS</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="k-label">Fast Decision Router</div>
+          <div class="k-val">&lt; 300 ms</div>
+          <div class="k-sub">Clef/Clairic · Jev (p≥0.6) · fail-open</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="k-label">Live Voice Guardrails</div>
+          <div class="k-val">30s + Strict Auth</div>
+          <div class="k-sub">Quiet worker pulse · rejects filler words</div>
+        </div>
+      </div>
+
+      <figure class="svg-figure">
+        <img src="assets/openmausbot-architecture-overview.svg" alt="OpenMausBot v0.1.192 Reference Architecture and Security Isolation Topology" loading="eager">
+        <figcaption>Figure 1: OpenMausBot v0.1.192 control-plane vs. data-plane topology—loopback-only harness, 17+ engine ACP driver layer, 4-tier compute with per-turn bubblewrap Bot Box, and P0–P2 adoption mapping for SRW Teaming.</figcaption>
+      </figure>
+
+      <h2>1. Single-Core Four-Topology Harness &amp; Standardized ACP Drivers</h2>
+      <p>The same <code>Node &gt;=24</code> / TypeScript 7 server core (<code>server/</code>) binds strictly to <code>127.0.0.1</code> across Electron 43 desktop, self-hosted VPS (Cloudflare Tunnel / Tailscale / Docker), enterprise fleet, and Fly.io cloud homes. For agent runtimes, OpenMausBot splits integration cleanly:</p>
+      <ul>
+        <li><b>3 Native Drivers:</b> Bespoke lifecycle control for <b>Claude Code</b> (multi-account config dirs, hooks, warm prestart), <b>Codex CLI</b>, and <b>Pi</b>.</li>
+        <li><b>14+ ACP-over-stdio Drivers + Zero-Code <code>customAcp</code>:</b> Standardizes <b>GitHub Copilot CLI</b> (<code>@github/copilot</code> ACP mode), Grok CLI, Cursor Agent, Kiro, Devin, and OpenCode over structured Agent Client Protocol. Crucially, the Copilot driver <b>strips <code>GH_TOKEN</code>, <code>GITHUB_TOKEN</code>, and <code>COPILOT_ALLOW_ALL</code></b> at spawn time so approval enforcement stays inside the harness.</li>
+      </ul>
+
+      <h2>2. Four-Tier Compute Abstraction &amp; Per-Turn <code>bubblewrap</code> Bot Box</h2>
+      <p>Instead of a single heavy VM model, OpenMausBot offers four composable tiers: <b>Tier 1 Host CUA &amp; Lending (<code>shared_computer</code> + USB Android ADB)</b>, <b>Tier 2 Local Docker/Podman Linux Desktop (<code>4 GiB / 2 vCPU</code> + <code>noVNC</code>)</b>, <b>Tier 3 Cloud Desktop / BYO-VPS</b>, and <b>Tier 4 Per-Turn <code>bubblewrap</code> Bot Box</b>.</p>
+      <p>At only <b><code>~5 ms</code> and <code>~3 MB</code></b> per turn, Bot Box enforces five deterministic invariants: (1) empty private <code>~/.openmausbot</code> hiding <code>messages.db</code> and <code>config.json</code>; (2) cross-engine credential masking via <code>sign-in-masks.ts</code>; (3) <b>Egress Gate</b> (<code>127.0.0.1:3128</code> HTTP CONNECT + browser SOCKS5) blocking loopback, RFC1918 LANs, and cloud IMDS endpoints (<code>169.254.169.254</code>, <code>fd00:ec2::254</code>, <code>100.100.100.200</code>, <code>fc00::/7</code>); (4) <b>Harness Gate</b> limiting access to <code>/api/internal/*</code> via per-turn bearer tokens; and (5) <code>O_NOFOLLOW</code> + <code>/proc/self/fd</code> cache sweeping against TOCTOU symlink races.</p>
+
+      <div class="callout-warn">
+        <b>⚠️ P0 Security Mandate for Azure Managed Identity VMs (including SRW Teaming):</b> On any 24/7 Azure VM using Managed Identity for keyless Azure OpenAI calls, leaving <code>169.254.169.254</code> reachable from unsandboxed agent turns lets an indirect prompt injection steal Entra ID tokens directly. Adopting <b>Bot Box + IMDS Egress Gate</b> is the #1 non-negotiable defense.
+      </div>
+
+      <h2>3. Decoupled Live Voice &amp; Deterministic Spoken Approval Parsing</h2>
+      <p>OpenMausBot supports both half-duplex Take Turns and full-duplex Live Calls (OpenAI GPT-Live and <b>Azure OpenAI <code>gpt-live-1</code></b>) using three production guardrails:</p>
+      <ol>
+        <li><b>Decoupled Frontend vs. Worker Bot:</b> The voice model speaks in first person while dispatching real work as standard messages (<code>via call</code>) to the bot's actual Claude/Copilot thread.</li>
+        <li><b>30-Second Quiet Progress Pulse:</b> Silent structured status updates flow into the voice session every <code>30s</code>, stopping the voice layer from hallucinating background progress.</li>
+        <li><b>Deterministic Spoken Approval Guard:</b> Privileged approvals are parsed by deterministic harness logic—requiring explicit <code>yes/no</code> (or Chinese <code>同意/拒绝</code>), rejecting filler words (<code>okay</code> / <code>好的</code> / <code>可以</code>), and ignoring audio captured during assistant playback.</li>
+      </ol>
+
+      <h2>4. Comparison Matrix &amp; Prioritized SRW Teaming Roadmap</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>OpenMausBot (v0.1.192)</th>
+              <th>Grok Bot / Muse / dots / Cue</th>
+              <th>SRW Teaming (Live Azure SG VM)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Client Surfaces</b></td>
+              <td>Electron desktop + iOS thin client (Android focused on ADB target)</td>
+              <td>Closed vendor web/mobile apps</td>
+              <td><b>Native Windows + Android Flutter App</b></td>
+            </tr>
+            <tr>
+              <td><b>Multi-Agent Drivers</b></td>
+              <td><b>17+ engines (3 native + 14+ ACP + customAcp)</b></td>
+              <td>Single-vendor closed runtime</td>
+              <td>Claude Code + Copilot CLI (<b>P1: upgrade to ACP</b>)</td>
+            </tr>
+            <tr>
+              <td><b>Cross-Agent Memory</b></td>
+              <td>Per-bot plain-text memory + room chat</td>
+              <td>Opaque vendor cloud memory</td>
+              <td><b>3-Tier SQLite+FTS5+Vector + MCP + Handoff Compiler</b></td>
+            </tr>
+            <tr>
+              <td><b>Sandbox &amp; IMDS Isolation</b></td>
+              <td><b>4-tier compute + bubblewrap Bot Box + Egress Gate</b></td>
+              <td>Black-box vendor sandbox</td>
+              <td>Host process (<b>P0: add Bot Box + block 169.254.169.254</b>)</td>
+            </tr>
+            <tr>
+              <td><b>Voice &amp; Fast Routing</b></td>
+              <td>Azure/OpenAI Live + 30s pulse + strict approval + &lt;300ms decider</td>
+              <td>Commercial voice frontend</td>
+              <td><b>Azure gpt-realtime-2 GA v1</b> (P1 voice guards; P2 decider)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><b>P0 (Immediate):</b> Wrap every agent/MCP turn on <code>vm-srw-teaming-sg</code> in <code>bubblewrap</code>, isolate <code>/srv/srw/.env</code> &amp; DB state, and block <code>169.254.169.254</code> via egress proxy/network namespace.</li>
+        <li><b>P1 (Near-Term):</b> Upgrade Copilot CLI to <b>ACP mode</b> with token stripping; add the <b>30s quiet progress heartbeat</b> and <b>deterministic spoken approval guard</b> to <code>realtime_gateway.py</code>.</li>
+        <li><b>P2 (Mid-Term):</b> Add on-demand containerized Linux desktops (<code>noVNC</code>) plus a sub-300ms decision router and <b>3-round Claude × Copilot Writer/Checker</b> verification loop.</li>
+      </ul>
+
+      <hr>
+      <p>
+        <b>Bilingual Research Archive &amp; Companion Studies:</b><br>
+        · Full GitHub monograph &amp; <code>evidence.json</code>: <a href="https://github.com/turbo998/ai-research-public/tree/main/docs/research/openmausbot-architecture" target="_blank" rel="noopener">turbo998/ai-research-public/docs/research/openmausbot-architecture ↗</a><br>
+        · Companion studies: <a href="google-self-improving-harnesses.en.html">Google Self-Improving Agent Harnesses</a> · <a href="agent-harness-coevolution.en.html">120 Skills × Frontier Model Co-Evolution</a><br>
+        ← <a href="../writing.html">Back to All Articles &amp; Benchmarks</a>
+      </p>
+    </article>
+  </main>
+</body>
+</html>
