@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="基于 Microsoft Fabric、OneLake Shortcut、Eventhouse KQL 与 Fabric IQ Ontology 构建的全球厨电出海产销存协同 5 幕实机指挥舱与 1080p 演示录像。" />
+  <link rel="alternate" hreflang="zh-CN" href="https://turbo998.github.io/workshops/diamond-demos/contoso-kitchen/index.html" />
+  <link rel="alternate" hreflang="en" href="https://turbo998.github.io/workshops/diamond-demos/contoso-kitchen/index.en.html" />
+  <title>Contoso Kitchen · 厨电出海全球产销协同与 Fabric IQ Ontology 指挥舱</title>
+  <link rel="stylesheet" href="styles.css" />
+<script src="../../../assets/editorial/search-index.js" defer></script><script src="../../../assets/editorial/search.js" defer></script><style id="site-remediation-style">/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
+.kee-dedicated-nav {
+  all: initial; box-sizing: border-box; position: relative; display: flex;
+  flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%;
+  padding: 12px 18px; margin: 0 0 16px; border: 1px solid #314361;
+  background: #101A30; color: #EEF3FF; font: 13px/1.5 system-ui, sans-serif;
+  text-align: left; isolation: isolate; color-scheme: dark;
+}
+.kee-dedicated-nav a {
+  all: revert; box-sizing: border-box; display: inline-block; padding: 4px 0;
+  color: #9AABFF; background: transparent; font: inherit; text-decoration: underline;
+  text-underline-offset: 3px; border: 0; border-radius: 0; box-shadow: none;
+}
+.kee-dedicated-nav a:focus-visible { outline: 3px solid #56DDCD; outline-offset: 3px; }
+.kee-dedicated-nav .kee-dedicated-identity { font-weight: 700; color: #EEF3FF; }
+.kee-dedicated-nav .kee-dedicated-language {
+  all: revert; display: block; flex-basis: 100%; color: #ADBBD1; font: 12px/1.5 system-ui, sans-serif;
+}
+.kee-dedicated-native-link { display: block; padding: 22px; color: #1858a8; background: #f8fafc; font: 15px/1.6 system-ui, sans-serif; }
+.kee-dedicated-native-link a { color: #1858a8; text-decoration: underline; }
+@media print { .kee-dedicated-nav { display: none; } }
+
+/* Professional primary navigation: long section names reflow, never scroll inside the header. */
+[data-professional-header]{box-sizing:border-box;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;width:100%;max-width:none;height:auto!important;min-height:0!important;padding:18px 24px!important;margin:0 0 16px;position:relative;overflow:visible!important;background:#101A30;color:#EEF3FF;border:1px solid #314361;font:13px/1.5 system-ui,sans-serif;isolation:isolate;color-scheme:dark}
+[data-professional-header] *{box-sizing:border-box;min-width:0;max-height:none}
+[data-professional-header] a{font:inherit;text-decoration:none;color:#9AABFF;overflow-wrap:anywhere;white-space:normal}
+[data-professional-header] .professional-identity{font-weight:750;color:#EEF3FF;white-space:nowrap;font-size:14px;margin:0}
+[data-professional-header] .professional-primary{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+@media(max-width:960px) and (min-width:601px){[data-professional-header] .professional-primary{gap:5px}[data-professional-header] .professional-primary a{padding:8px 6px;font-size:11.5px}}
+[data-professional-header] .professional-primary a{display:flex;align-items:center;justify-content:center;padding:10px 9px;border:1px solid #314361;border-radius:12px;background:#172440;text-align:center;line-height:1.4;min-height:44px}
+[data-professional-header] .professional-primary a[aria-current=page]{background:#23375a;border-color:#56DDCD;color:#56DDCD}
+[data-professional-header] .professional-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;margin:0;position:static}
+[data-professional-header] .professional-controls>a{display:flex;align-items:center;justify-content:center;padding:8px;min-height:40px;min-width:32px;border-radius:10px}
+[data-professional-header] .professional-context{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid #314361;font-size:12px;color:#ADBBD1;min-width:0;line-height:1.6}
+[data-professional-header] .professional-context>*{min-width:0;overflow-wrap:anywhere}
+[data-professional-header] .professional-context .kee-dedicated-language{flex-basis:100%;color:#ADBBD1}
+[data-professional-header] a:focus-visible{outline:3px solid #56DDCD;outline-offset:3px}
+[data-professional-header] a:hover{text-decoration:underline}
+[data-professional-header][data-perimeter-theme=light],:root[data-theme=light] .reading-header[data-professional-header]{background:#fff;color:#172440;border-color:#d4deee;color-scheme:light}
+[data-professional-header][data-perimeter-theme=light] a,:root[data-theme=light] .reading-header[data-professional-header] a{color:#3752a0}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a,:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a{background:#edf2ff;border-color:#d4deee}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a[aria-current],:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a[aria-current]{background:#dff6f0;color:#127b72;border-color:#127b72}
+@media(max-width:1150px){[data-professional-header]{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}[data-professional-header] .professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header] .professional-controls{grid-column:2;grid-row:1}}
+@media(max-width:600px){[data-professional-header]{padding:14px 16px!important;gap:12px!important}[data-professional-header] .professional-primary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-professional-header] .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:13px}[data-professional-header] .professional-controls{gap:0}[data-professional-header] .professional-controls>a{padding:6px;min-width:28px}}
+@media print{[data-professional-header]{display:none!important}}
+
+html{scroll-padding-top:164px}@media(max-width:600px){html{scroll-padding-top:260px}}.reading-header,.kee-dedicated-nav,[data-professional-header]{position:sticky;top:0;z-index:1000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+
+:root{--search-bg:#101a30;--search-soft:#172440;--search-ink:#eef3ff;--search-muted:#adbbd1;--search-line:#293956;--search-accent:#9aabff;--header-offset:144px}
+:root[data-reading-shell][data-theme=light],[data-perimeter-theme=light]{--search-bg:#fff;--search-soft:#e8eefb;--search-ink:#17233e;--search-muted:#4c5e7c;--search-line:#d5ddec;--search-accent:#354ec8}
+html{scroll-padding-top:var(--header-offset,108px)!important}
+.site-search,.site-search *{box-sizing:border-box!important;font-family:"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
+.site-search{position:relative;display:flex;align-items:center;gap:5px;min-width:0;width:230px;max-width:100%;margin:0!important;padding:0!important;line-height:1.4;border:1px solid var(--search-line);border-radius:9px;background:var(--search-soft);color:var(--search-ink);isolation:isolate}
+.site-search input[type=search]{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:9px 8px!important;font-size:12px!important;line-height:1.5;border:0!important;border-radius:9px;background:transparent!important;color:var(--search-ink)!important;box-shadow:none!important;appearance:none}
+.site-search input::placeholder{color:var(--search-muted);opacity:1}.site-search input:focus-visible{outline:2px solid var(--search-accent);outline-offset:2px}
+.site-search kbd{font:11px Consolas,monospace;color:var(--search-muted);padding:1px 5px;border:1px solid var(--search-line);border-radius:4px}
+.site-search button[type=submit]{flex:none;width:38px;min-width:38px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--search-accent);font-size:24px;cursor:pointer;box-shadow:none}
+.search-label,.search-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-search .search-results{position:absolute;top:calc(100% + 10px);right:0;z-index:1100;width:min(480px,calc(100vw - 32px));max-height:min(560px,65vh);overflow-y:auto;border:1px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);padding:10px;box-shadow:0 12px 32px #0005;text-align:left}
+.site-search .search-results[hidden]{display:none!important}.search-results .search-group{margin:8px 6px 4px;font:11px/1.5 Consolas,monospace;color:var(--search-muted)}
+.site-search .search-results a{display:block!important;padding:10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent;color:var(--search-ink)!important;font-size:13px!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;text-align:left!important;line-height:1.5!important}
+.site-search .search-results a[aria-selected=true],.site-search .search-results a:hover{border-color:var(--search-accent)!important;background:var(--search-soft)}
+.search-results a small{display:block;font-size:10px;color:var(--search-muted);margin-top:4px}.search-results p{margin:10px;font-size:13px;color:var(--search-muted)}
+.search-archive-summary{padding:20px;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);margin:24px 0}.search-archive-summary h2{font-size:24px;margin:0 0 12px}.search-archive-summary li{margin:12px 0}.search-archive-summary a{color:var(--search-accent)}
+[data-professional-header]{position:sticky!important;top:0!important;z-index:1000!important;background:var(--search-bg)!important;--header-glass:rgba(16,26,48,.9);grid-template-columns:auto minmax(0,1fr) 230px auto!important}
+[data-professional-header][data-perimeter-theme=light],:root[data-reading-shell][data-theme=light] [data-professional-header]{--header-glass:rgba(255,255,255,.94)}
+[data-professional-header] .professional-mobile{display:none}.professional-mobile summary{min-width:38px;min-height:42px;display:grid;place-items:center;cursor:pointer;list-style:none}.professional-mobile summary::-webkit-details-marker{display:none}
+[data-professional-header] .professional-context{display:none}
+.professional-context-bar{padding:12px 24px;border-bottom:1px solid var(--search-line);background:var(--search-bg);color:var(--search-muted);font:12px/1.6 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px 18px;overflow-wrap:anywhere}.professional-context-bar a{color:var(--search-accent)}
+@supports((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){.site-header,[data-professional-header]{background:var(--header-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+@media(max-width:1250px) and (min-width:701px){.header-inner{grid-template-columns:minmax(0,1fr) 230px auto!important;padding:12px 0;gap:12px!important}.desktop-nav{grid-row:2;grid-column:1/-1}.header-inner>.site-search{grid-column:2;grid-row:1}.header-inner>.controls{grid-column:3;grid-row:1}[data-professional-header]{grid-template-columns:minmax(0,1fr) 230px auto!important;gap:12px!important}[data-professional-header]>.professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header]>.site-search{grid-column:2;grid-row:1}[data-professional-header]>.professional-controls{grid-column:3;grid-row:1}:root{--header-offset:184px}}
+@media(max-width:700px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 0;gap:8px!important}.header-inner>.site-search{grid-row:2;grid-column:1/-1;width:100%}.header-inner>.controls{grid-column:2;grid-row:1}.site-search .search-results{width:100%;right:0}[data-professional-header]{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 16px!important;gap:8px!important}[data-professional-header]>.professional-primary{display:none!important}[data-professional-header]>.site-search{grid-column:1/-1;grid-row:2;width:100%}[data-professional-header]>.professional-controls{grid-column:2;grid-row:1}[data-professional-header] .professional-mobile{display:block}[data-professional-header] .professional-mobile[open]>.professional-primary{position:absolute;top:100%;left:0;right:0;padding:16px;background:var(--search-bg);border-bottom:1px solid var(--search-line);display:grid;grid-template-columns:1fr 1fr;gap:8px}[data-professional-header] .professional-mobile .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:12px!important}:root{--header-offset:136px}}
+@media(prefers-reduced-transparency:reduce){.site-header,[data-professional-header]{background:var(--search-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media print{.site-search,.professional-context-bar{display:none!important}}
+
+@media(min-width:1251px){.header-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) 230px auto!important;gap:18px!important}.header-inner .desktop-nav{min-width:0}}
+
+html:has(.kee-dedicated-app-root){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+html:has([data-professional-header]),html:has(.site-header){max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important}
+body:has([data-professional-header]),body:has(.site-header){height:auto!important;max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important;padding-top:0!important}
+.table-scroll{overflow-y:visible!important;max-height:none!important}
+@media screen and (max-width:932px){body:has(>[data-professional-header])>.card,body:has(>[data-professional-header])>.deck-header{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}body:has(>[data-professional-header])>.card{zoom:min(1,calc((100vw - 24px)/900))}}
+.demo-language-navigation{display:none!important}
+.stage-column,.telemetry-panel,.scene-pill,#timeline-slider{min-width:0}
+@media(max-width:1180px){.workspace,.template-tabs{grid-template-columns:minmax(0,1fr)!important}}
+
+.in-arena-frame .professional-context-bar,.in-arena-frame [data-knowledge-atlas]{display:none!important}
+.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}
+</style></head>
+<body><nav class="kee-dedicated-nav" data-professional-header><a class="professional-identity reading-brand kee-dedicated-identity identity" href="../../../zh.html">Qi Chen · @turbo998</a><div class="professional-primary" role="navigation" aria-label="主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div><form class="site-search" role="search" action="../../../studio/zh-archive.html" method="get" data-search-root="../../../index.html" data-search-language="zh-CN"><label class="search-label" for="site-search-input">搜索架构、评测、Demo、技能...</label><input id="site-search-input" name="q" type="search" placeholder="搜索架构、评测、Demo、技能..." autocomplete="off" spellcheck="false" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd><button type="submit" aria-label="搜索全部内容">⌕</button><div class="search-results" id="site-search-results" hidden></div><span class="search-status" role="status" aria-live="polite"></span></form><div class="reading-controls professional-controls" aria-label="网站语言与外观"><a href="index.en.html" data-reading-language hreflang="en" lang="en">EN</a><a href="index.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">中文</a><details class="professional-mobile"><summary aria-label="打开主导航">☰</summary><div class="professional-primary" role="navigation" aria-label="移动主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div></details><a data-reading-theme="light" href="index.html?theme=light" aria-label="浅色主题">☀</a><a data-reading-theme="dark" href="index.html?theme=dark" aria-label="深色主题">◐</a></div><div class="professional-context" aria-label="返回上下文"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a href="../../../studio/zh-data-infra.html">返回主题</a></div></nav><div class="professional-context-bar"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a class="reading-context" href="../../../studio/zh-data-infra.html">返回主题</a></div><!-- site-remediation-knowledge:start --><figure class="knowledge-figure" data-knowledge-atlas="data-infra" style="margin:20px auto;width:100%;max-width:min(2880px,100%);padding:0 clamp(0px,1.2vw,20px);box-sizing:border-box"><style>.knowledge-graph-wide{display:block!important}.knowledge-graph-compact{display:none!important}@media(max-width:600px){.knowledge-graph-wide{display:none!important}.knowledge-graph-compact{display:block!important}}</style><svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" class="knowledge-graph-compact" role="img" aria-labelledby="knowledge-2574b688efeb-compact-title knowledge-2574b688efeb-compact-desc" viewBox="0 0 360 985" width="360" style="width:100%;height:auto;max-width:560px;margin:0 auto;font-family:system-ui,sans-serif"><title id="knowledge-2574b688efeb-compact-title">Contoso Kitchen 全球厨电产销协同指挥舱 · 五幕成套齐套履约、Fabric IQ 本体与 1080p 实录影院</title><desc id="knowledge-2574b688efeb-compact-desc">烟灶蒸烤严格齐套校验与跨域零拷贝入湖: 识破 833 件单品加总假象锁定 38 套烟机短板，并通过零拷贝快捷方式挂载跨境电商与三方仓数据 → 触发秒级双流碰撞 → Eventhouse 捕获海运延误与黑五投流暴涨碰撞: 毫秒级关联集装箱船期延误九天与大促广告流速激增三点四倍的断货剪刀差敞口 → 锚定五跳业务本体 → 静态湖仓主数据与实时流指标双绑定防幻觉: 将成套齐套木桶公式与渠道履约规则固化于业务本体，彻底拦截大模型单品求和幻觉 → 驱动双智能体闭环 → 跨仓调拨、广告自动降价与六段高清配音录像: 联动美东跨仓调拨 120 台、投流降价 45% 与 42 单高净值锁库（净护毛利 +$123.5K），内置六段高清实录</desc><rect width="360" height="985" rx="16" fill="#081525" stroke="#284566"/><rect x="16" y="14" width="256" height="22" rx="11" fill="#112844" stroke="#2d5a88"/><text x="28" y="29" fill="#56ddcd" font-size="11.5" font-weight="700"><tspan x="28" dy="0">参考架构与控制数据面 · 竖屏</tspan></text><text x="20" y="58" fill="#eef5ff" font-size="17" font-weight="700"><tspan x="20" dy="0">Contoso Kitchen 全球厨电产</tspan><tspan x="20" dy="23.799999999999997">销协同指挥舱 · 五幕成套齐</tspan><tspan x="20" dy="23.799999999999997">套履约、Fabric IQ 本体与</tspan><tspan x="20" dy="23.799999999999997">1080p 实录影院</tspan></text><text x="20" y="156" fill="#a9b8ce" font-size="12" font-weight="400"><tspan x="20" dy="0">模块拓扑与协议契约摘要 · 详见正文指标与</tspan><tspan x="20" dy="16.799999999999997">代码</tspan></text><g data-concept="1"><rect x="16" y="198" width="328" height="153" rx="12" fill="#0e2036" stroke="#38597d"/><rect x="16" y="198" width="328" height="4" rx="2" fill="#38bdf8"/><text x="30" y="221" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="30" dy="0">01 · 成套木桶效应与零拷贝底座</tspan></text><text x="30" y="244" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">烟灶蒸烤严格齐套校验与跨域</tspan><tspan x="30" dy="22.4">零拷贝入湖</tspan></text><text x="30" y="294" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">识破 833 件单品加总假象锁定 38</tspan><tspan x="30" dy="17.5">套烟机短板，并通过零拷贝快捷方式</tspan><tspan x="30" dy="17.5">挂载跨境电商与三方仓数据</tspan></text></g><g data-relationship="触发秒级双流碰撞"><path d="M34 353 V391" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 385 L34 392 L39 385" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="375" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">01→02 触发秒级双流碰撞</tspan></text></g><g data-concept="2"><rect x="16" y="397" width="328" height="153" rx="12" fill="#122842" stroke="#38597d"/><rect x="16" y="397" width="328" height="4" rx="2" fill="#34d399"/><text x="30" y="420" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="30" dy="0">02 · 实时流式剪刀差侦测</tspan></text><text x="30" y="443" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">Eventhouse 捕获海运延误与</tspan><tspan x="30" dy="22.4">黑五投流暴涨碰撞</tspan></text><text x="30" y="493" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">毫秒级关联集装箱船期延误九天与大</tspan><tspan x="30" dy="17.5">促广告流速激增三点四倍的断货剪刀</tspan><tspan x="30" dy="17.5">差敞口</tspan></text></g><g data-relationship="锚定五跳业务本体"><path d="M34 552 V590" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 584 L34 591 L39 584" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="574" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">02→03 锚定五跳业务本体</tspan></text></g><g data-concept="3"><rect x="16" y="596" width="328" height="153" rx="12" fill="#0e2036" stroke="#38597d"/><rect x="16" y="596" width="328" height="4" rx="2" fill="#a78bfa"/><text x="30" y="619" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="30" dy="0">03 · 双源绑定五跳业务本体</tspan></text><text x="30" y="642" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">静态湖仓主数据与实时流指标</tspan><tspan x="30" dy="22.4">双绑定防幻觉</tspan></text><text x="30" y="692" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">将成套齐套木桶公式与渠道履约规则</tspan><tspan x="30" dy="17.5">固化于业务本体，彻底拦截大模型单</tspan><tspan x="30" dy="17.5">品求和幻觉</tspan></text></g><g data-relationship="驱动双智能体闭环"><path d="M34 751 V789" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 783 L34 790 L39 783" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="773" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">03→04 驱动双智能体闭环</tspan></text></g><g data-concept="4"><rect x="16" y="795" width="328" height="172" rx="12" fill="#122842" stroke="#38597d"/><rect x="16" y="795" width="328" height="4" rx="2" fill="#f59e0b"/><text x="30" y="818" fill="#f59e0b" font-size="11.5" font-weight="700"><tspan x="30" dy="0">04 · 双智能体回写与实录影院</tspan></text><text x="30" y="841" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">跨仓调拨、广告自动降价与六</tspan><tspan x="30" dy="22.4">段高清配音录像</tspan></text><text x="30" y="891" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">联动美东跨仓调拨 120 台、投流降</tspan><tspan x="30" dy="17.5">价 45% 与 42 单高净值锁库（净护</tspan><tspan x="30" dy="17.5">毛利 +$123.5K），内置六段高清实</tspan><tspan x="30" dy="17.5">录</tspan></text></g></svg><svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" class="knowledge-graph-wide" role="img" aria-labelledby="knowledge-2574b688efeb-title knowledge-2574b688efeb-desc" viewBox="0 0 1360 444" width="1360" style="width:100%;height:auto;margin:0 auto;font-family:system-ui,sans-serif"><title id="knowledge-2574b688efeb-title">Contoso Kitchen 全球厨电产销协同指挥舱 · 五幕成套齐套履约、Fabric IQ 本体与 1080p 实录影院</title><desc id="knowledge-2574b688efeb-desc">烟灶蒸烤严格齐套校验与跨域零拷贝入湖: 识破 833 件单品加总假象锁定 38 套烟机短板，并通过零拷贝快捷方式挂载跨境电商与三方仓数据 → 触发秒级双流碰撞 → Eventhouse 捕获海运延误与黑五投流暴涨碰撞: 毫秒级关联集装箱船期延误九天与大促广告流速激增三点四倍的断货剪刀差敞口 → 锚定五跳业务本体 → 静态湖仓主数据与实时流指标双绑定防幻觉: 将成套齐套木桶公式与渠道履约规则固化于业务本体，彻底拦截大模型单品求和幻觉 → 驱动双智能体闭环 → 跨仓调拨、广告自动降价与六段高清配音录像: 联动美东跨仓调拨 120 台、投流降价 45% 与 42 单高净值锁库（净护毛利 +$123.5K），内置六段高清实录</desc><rect width="1360" height="444" rx="16" fill="#081525" stroke="#284566"/><rect x="24" y="16" width="308" height="24" rx="12" fill="#102742" stroke="#2d5a88"/><text x="38" y="32" fill="#56ddcd" font-size="11.5" font-weight="700"><tspan x="38" dy="0">参考架构与关键指标摘要 · 解决方案架构视图</tspan></text><rect x="926" y="16" width="196" height="24" rx="12" fill="#0d2238" stroke="#254b6e"/><text x="940" y="32" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="940" dy="0">──▶ 数据面与协议契约</tspan></text><rect x="1132" y="16" width="204" height="24" rx="12" fill="#15203c" stroke="#3b4278"/><text x="1146" y="32" fill="#c4b5fd" font-size="11.5" font-weight="600"><tspan x="1146" dy="0">◆ 架构决策与验收基准</tspan></text><text x="24" y="62" fill="#f2f7ff" font-size="18" font-weight="700"><tspan x="24" dy="0">Contoso Kitchen 全球厨电产销协同指挥舱 · 五幕成套齐套履约、Fabric IQ 本体与 1080p 实</tspan><tspan x="24" dy="25.2">录影院</tspan></text><g data-concept="1"><rect x="24" y="106" width="310" height="182" rx="12" fill="#0d1e34" stroke="#335277" stroke-width="1.2"/><rect x="24" y="106" width="310" height="5" rx="2.5" fill="#38bdf8"/><rect x="34" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="40" y="134" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="40" dy="0">01 · 成套木桶效应与零拷贝底座</tspan></text><text x="36" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="36" dy="0">烟灶蒸烤严格齐套校验与跨域零拷贝入湖</tspan></text><path d="M36 175 H322" stroke="#233b57" stroke-width="1"/><text x="36" y="193" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="36" dy="0">识破 833 件单品加总假象锁定 38 套烟机短板</tspan><tspan x="36" dy="16.799999999999997">，并通过零拷贝快捷方式挂载跨境电商与三方仓</tspan><tspan x="36" dy="16.799999999999997">数据</tspan></text></g><g data-relationship="触发秒级双流碰撞"><path d="M336 197 H354" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M348 192 L355 197 L348 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="24" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="34" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="34" dy="0">01→02 触发秒级双流碰撞</tspan></text></g><g data-concept="2"><rect x="358" y="106" width="310" height="182" rx="12" fill="#112640" stroke="#335277" stroke-width="1.2"/><rect x="358" y="106" width="310" height="5" rx="2.5" fill="#34d399"/><rect x="368" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="374" y="134" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="374" dy="0">02 · 实时流式剪刀差侦测</tspan></text><text x="370" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="370" dy="0">Eventhouse 捕获海运延误与黑五投流暴涨</tspan><tspan x="370" dy="18.9">碰撞</tspan></text><path d="M370 194 H656" stroke="#233b57" stroke-width="1"/><text x="370" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="370" dy="0">毫秒级关联集装箱船期延误九天与大促广告流速</tspan><tspan x="370" dy="16.799999999999997">激增三点四倍的断货剪刀差敞口</tspan></text></g><g data-relationship="锚定五跳业务本体"><path d="M670 197 H688" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M682 192 L689 197 L682 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="358" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="368" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="368" dy="0">02→03 锚定五跳业务本体</tspan></text></g><g data-concept="3"><rect x="692" y="106" width="310" height="182" rx="12" fill="#0d1e34" stroke="#335277" stroke-width="1.2"/><rect x="692" y="106" width="310" height="5" rx="2.5" fill="#a78bfa"/><rect x="702" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="708" y="134" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="708" dy="0">03 · 双源绑定五跳业务本体</tspan></text><text x="704" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="704" dy="0">静态湖仓主数据与实时流指标双绑定防幻</tspan><tspan x="704" dy="18.9">觉</tspan></text><path d="M704 194 H990" stroke="#233b57" stroke-width="1"/><text x="704" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="704" dy="0">将成套齐套木桶公式与渠道履约规则固化于业务</tspan><tspan x="704" dy="16.799999999999997">本体，彻底拦截大模型单品求和幻觉</tspan></text></g><g data-relationship="驱动双智能体闭环"><path d="M1004 197 H1022" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M1016 192 L1023 197 L1016 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="692" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="702" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="702" dy="0">03→04 驱动双智能体闭环</tspan></text></g><g data-concept="4"><rect x="1026" y="106" width="310" height="182" rx="12" fill="#112640" stroke="#335277" stroke-width="1.2"/><rect x="1026" y="106" width="310" height="5" rx="2.5" fill="#f59e0b"/><rect x="1036" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="1042" y="134" fill="#f59e0b" font-size="11.5" font-weight="700"><tspan x="1042" dy="0">04 · 双智能体回写与实录影院</tspan></text><text x="1038" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="1038" dy="0">跨仓调拨、广告自动降价与六段高清配音</tspan><tspan x="1038" dy="18.9">录像</tspan></text><path d="M1038 194 H1324" stroke="#233b57" stroke-width="1"/><text x="1038" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="1038" dy="0">联动美东跨仓调拨 120 台、投流降价 45% 与</tspan><tspan x="1038" dy="16.799999999999997">42 单高净值锁库（净护毛利 +$123.5K），内置</tspan><tspan x="1038" dy="16.799999999999997">六段高清实录</tspan></text></g><rect x="1026" y="296" width="310" height="30" rx="8" fill="#0e2538" stroke="#2e5470"/><text x="1036" y="315" fill="#93c5fd" font-size="11.5" font-weight="600"><tspan x="1036" dy="0">04 输出 · 验收指标与审计闭环</tspan></text><g data-takeaway="1"><rect x="24" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="24" y="352" width="4" height="64" rx="2" fill="#38bdf8"/><text x="38" y="364" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="38" dy="0">01 · 多件套制造与零售必须以成套齐套数而非单品总</tspan><tspan x="38" dy="16.099999999999998">和决策</tspan></text><text x="38" y="398" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="38" dy="0">烟灶蒸烤任一核心件缺货即导致整套高客单订单停摆，语义</tspan><tspan x="38" dy="16.799999999999997">层必须内置木桶齐套公理。</tspan></text></g><g data-takeaway="2"><rect x="467" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="467" y="352" width="4" height="64" rx="2" fill="#a78bfa"/><text x="481" y="364" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="481" dy="0">02 · 在同一语义模型内融合静态主数据与秒级流式状</tspan><tspan x="481" dy="16.099999999999998">态</tspan></text><text x="481" y="398" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="481" dy="0">无需等待隔夜批处理即可让智能体同时读取主数据毛利结构</tspan><tspan x="481" dy="16.799999999999997">与当前海运延误及广告流速。</tspan></text></g><g data-takeaway="3"><rect x="910" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="910" y="352" width="4" height="64" rx="2" fill="#34d399"/><text x="924" y="364" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="924" dy="0">03 · 供应链紧急调拨须同步联动前端营销流速刹车</tspan></text><text x="924" y="382" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="924" dy="0">在跨仓补货在途窗口期内同步下调爆款广告出价，避免高昂</tspan><tspan x="924" dy="16.799999999999997">获客预算空耗于缺货违约订单。</tspan></text></g></svg><figcaption style="font:13px/1.6 system-ui,sans-serif;margin:10px auto 0;max-width:100%;color:#9fb2ca;overflow-wrap:anywhere">本页参考架构摘要：展示核心组件边界、阶段间协议契约与底部三项工程选型结论。</figcaption></figure><!-- site-remediation-knowledge:end --><div class="diamond-quickbar" role="navigation" aria-label="PoC Suite Navigation">
+    <div class="qb-brand">💎 Diamond PoC 08 · Contoso Kitchen 全球厨电产销与供应链协同底座</div>
+    <div class="qb-links">
+      <a class="qb-link active" href="index.html">🧭 5 幕海外产销指挥舱 + 录像</a><a class="qb-link" href="supply-chain-triad.html">🔗 采购×计划×物流 三单串联沙盘</a><a class="qb-link" href="fabric-studio.html">🔷 Fabric 平台底座浏览台</a><a class="qb-link" href="playbook.html">📖 SA 架构与演示逐字稿</a>
+      <a class="qb-link" href="index.html">🌐 English</a>
+      <a class="qb-link" href="../../../zh-diamond.html">💎 返回精选集</a>
+    </div>
+  </div>
+
+  <!-- ================= TOP EXECUTIVE HEADER ================= -->
+  <header class="top-header">
+    <div class="brand-block">
+      <div class="fabric-logo-badge" title="Microsoft Fabric F8 Capacity Live">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 17.5L10.5 6L15 13.5L12 18.5H4Z" fill="#38BDF8"/>
+          <path d="M11.5 18.5L16.5 9.5L20.5 16.5L19 18.5H11.5Z" fill="#34D399"/>
+          <circle cx="17.5" cy="6" r="2.2" fill="#A855F7"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          Contoso Kitchen Global Supply-Chain × Growth IQ
+          <span class="brand-tag">Microsoft Fabric + Ontology 实机底座</span>
+        </div>
+        <div class="brand-subtitle">
+          全球高端嵌入式厨电出海 · 跨域套系齐套 (BOM Kit ATP) · 海运 AIS · 广告流速调控与安装履约协同指挥舱
+        </div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <a class="btn btn-studio" href="fabric-studio.html" id="btnOpenStudio">
+        🔬 切换至 Microsoft Fabric 平台底座视图 (16 项云端资产)
+      </a>
+      <div id="connPill" class="conn-pill">
+        <span class="conn-dot"></span>
+        <span id="connText">正在检测 Fabric 云端网关...</span>
+      </div>
+      <button class="btn btn-primary" id="btnSyncCloud" onclick="syncLiveCloud()">
+        ⚡ 实时同步 Fabric 云端 (DAX/KQL)
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= PRESENTER CUE BAR ================= -->
+  <div class="presenter-cue" id="presenterCueBar">
+    <div class="cue-left">
+      <span class="cue-step-badge" id="cueActBadge">ACT 1 / 5</span>
+      <span id="cueNarrative">
+        <strong>业务冲突开场：</strong>黑五期间海外全渠道净营收达 <strong>$2.93M</strong>，但美西 3PL 仓旗舰三件套因烟机短缺真实齐套仅剩 <strong>38 套 (DOS 2.8d)</strong>，而传统报表按单品加总误报 <strong>833 台</strong>！
+      </span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" onclick="stepAct(-1)">◀ 上一幕</button>
+      <button class="btn btn-emerald" onclick="stepAct(1)">下一幕 ▶</button>
+    </div>
+  </div>
+
+  <!-- ================= 5-ACT NAVIGATION TABS ================= -->
+  <nav class="act-nav" role="tablist">
+    <button class="act-tab active" data-tab="tab-overview" onclick="switchTab('tab-overview', 0)">
+      <span class="act-num">Act 1</span> 全域经营全景与套系短板危机
+    </button>
+    <button class="act-tab" data-tab="tab-onelake" onclick="switchTab('tab-onelake', 1)">
+      <span class="act-num">Act 2</span> OneLake 零拷贝底座 (SAP+AWS+EDI)
+    </button>
+    <button class="act-tab" data-tab="tab-realtime" onclick="switchTab('tab-realtime', 2)">
+      <span class="act-num">Act 3</span> Real-Time 广告暴涨与海运延误脉冲
+    </button>
+    <button class="act-tab" data-tab="tab-ontology" onclick="switchTab('tab-ontology', 3)">
+      <span class="act-num">Act 4</span> Fabric IQ Ontology 本体与 4-Hop 推演
+    </button>
+    <button class="act-tab" data-tab="tab-agents" onclick="switchTab('tab-agents', 4)">
+      <span class="act-num">Act 5</span> SQL 幻觉对比与 Agent 产销闭环审批
+    </button>
+    <button class="act-tab" data-tab="tab-video" onclick="switchTab('tab-video', 5)">
+        <span class="act-num">VIDEO</span>🎬 1080p 演示录像剧场
+      </button>
+      <button class="act-tab" data-tab="tab-lab" onclick="switchTab('tab-lab', 6)">
+      <span class="act-num">Lab</span> 云端 DAX / KQL 实测工作台
+    </button>
+  </nav>
+
+  <!-- ================= MAIN STAGE CONTAINER ================= -->
+  <main class="main-container">
+
+    <!-- ==================== ACT 1: EXECUTIVE PANORAMA ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="crisis-banner" id="crisisBanner"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 海外五大 3PL 履约仓：单品表面加总 vs 套系真实齐套 ATP (BOM 木桶效应)</div>
+              <div class="card-subtitle">美西 WH-US-ONT-01 灶具(410)与蒸烤(385)充足，唯独 36" 烟机仅剩 38 台 → 真实可发套系被锁死在 38 套</div>
+            </div>
+            <span class="engine-tag ontology">Ontology MIN(Component_ATP)</span>
+          </div>
+          <div class="svg-container" id="svgWarehouseKitChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🌎 海外全渠道净营收贡献与履约 SLA 结构</div>
+              <div class="card-subtitle">覆盖北美 Shopify DTC、Amazon、连锁建材 KA、认证展厅经销商与欧亚澳区域渠道</div>
+            </div>
+            <span class="engine-tag">DirectLake DAX · 0 ETL</span>
+          </div>
+          <div class="svg-container" id="svgChannelMixChart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🏭 全球海外 3PL 仓 × 旗舰厨电套系齐套健康度与跨区救援矩阵</div>
+            <div class="card-subtitle">实时融合 SAP S/4HANA 在途海运、3PL EDI 846 库存快照与 TikTok/Meta 广告引流耗尽速率</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="regionFilter" class="filter-select" onchange="renderWarehouseTable()">
+              <option value="ALL">全部海外大区 (5 仓)</option>
+              <option value="North America">北美大区 (US-West / US-East)</option>
+              <option value="Western Europe">西欧大区 (Germany Duisburg)</option>
+              <option value="Southeast Asia">东南亚大区 (Singapore)</option>
+              <option value="ANZ">澳新大区 (Sydney)</option>
+            </select>
+            <span class="engine-tag onelake">lh_kitchen_gold</span>
+          </div>
+        </div>
+        <div class="table-wrap" id="warehouseTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 2: ONELAKE ZERO-COPY ARCHITECTURE ==================== -->
+    <section id="tab-onelake" class="tab-panel">
+      <div class="grid-sidebar">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🏗️ 厨电出海多云异构数据“零拷贝”统一架构 (SAP + AWS S3 + 3PL EDI + RTI)</div>
+              <div class="card-subtitle">无需搬运 AWS S3 广告归因 Parquet 与海外 3PL EDI 846 报文，通过 OneLake Shortcut 虚拟挂载直供四引擎共享</div>
+            </div>
+            <span class="engine-tag onelake">OneLake Delta Parquet (V-Order)</span>
+          </div>
+          <div class="svg-container" id="svgOneLakeTopology"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">☁️ 已部署云端 Fabric 资产清单 (16 项 Live)</div>
+              <div class="card-subtitle">Workspace: <code>ws-contoso-kitchen-global</code> (F8)</div>
+            </div>
+            <a class="btn btn-studio" href="fabric-studio.html">打开平台工作区 ↗</a>
+          </div>
+          <div class="table-wrap" style="overflow-x:auto;" id="liveAssetsTable"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📦 OneLake 湖仓 + Zero-Copy Shortcut + Eventhouse 全量 15 张生产级数据集核对表</div>
+            <div class="card-subtitle">所有物理表均已写入 Microsoft Fabric 云端工作区并通过 DirectLake 与 Kusto REST API 双重校验</div>
+          </div>
+          <span class="engine-tag" id="totalRowsBadge">Total Rows: 2,894</span>
+        </div>
+        <div class="table-wrap" id="datasetInventoryTable"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 3: REAL-TIME INTELLIGENCE ==================== -->
+    <section id="tab-realtime" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🔥 美西黑五广告小时级消耗与加购流速 3.4x 暴涨脉冲</div>
+              <div class="card-subtitle"><code>CMP-USW-BF-ChefSuite</code> 达人短视频爆单，每小时烧钱 $592 持续拉爆美西缺货邮编需求</div>
+            </div>
+            <span class="engine-tag kql">AdSpendRealtimeStream (KQL)</span>
+          </div>
+          <div class="svg-container" id="svgRealtimeAdSurge"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📉 美西仓 (ONT) vs 美东仓 (EWR) 套系齐套 DOS 动态剪刀差</div>
+              <div class="card-subtitle">美西仓可售天数跌至 <strong>2.8 天</strong>（跌破 5.0d 红线），而美东纽瓦克仓高达 <strong>19.5 天</strong>（富余 260 台烟机）</div>
+            </div>
+            <span class="engine-tag kql">Warehouse3PLRealtimeATP (KQL)</span>
+          </div>
+          <div class="svg-container" id="svgRealtimeDosCurve"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🚢 全球海运集装箱 AIS 港口拥堵与清关延误实时侦测</div>
+              <div class="card-subtitle"><code>MSCU-884920</code> 满载 480 台 <code>CK-Hood-Pro900</code> 卡在洛杉矶/长滩港锚地与海关查验 (+9 天延误)</div>
+            </div>
+            <span class="engine-tag kql">OceanVesselAISAlerts</span>
+          </div>
+          <div class="table-wrap" id="oceanAlertsTable"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ KQL 算子 <code>fn_CrossWarehouseTransferMatch()</code> 48h 跨州救援自动配对</div>
+              <div class="card-subtitle">毫秒级扫描全美 3PL 仓富余瓶颈件，自动生成最优跨州双驾卡车干线调拨方案</div>
+            </div>
+            <button class="btn btn-primary" onclick="runLiveKqlMatch()">▶ 实测直查云端 Kusto</button>
+          </div>
+          <div class="table-wrap" id="kqlTransferMatchWrap"></div>
+          <div id="kqlLiveStatus" style="margin-top:8px; font-size:12px; color:#34d399;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 4: FABRIC IQ ONTOLOGY & 4-HOP GQL ==================== -->
+    <section id="tab-ontology" class="tab-panel">
+      <div class="grid-sidebar">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🧠 Fabric IQ Ontology 厨电出海产销履约业务本体图谱 (点击实体探查双绑定契约)</div>
+              <div class="card-subtitle">Ontology ID: <code>c0a80101-7700-4b10-9c00-000000000109</code> · 8 类实体 · 7 类语义关系边 · 29 项 TMDL 定义</div>
+            </div>
+            <span class="engine-tag ontology">GraphModel + Dual-Binding</span>
+          </div>
+          <div class="svg-container" id="svgOntologyGraph"></div>
+          <div id="ontInspectorBox" style="margin-top:12px; padding:12px 14px; border-radius:10px; background:rgba(15,23,42,0.85); border:1px solid rgba(168,85,247,0.38);"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🎛️ 4-Hop 图谱穿透与产销联调模拟器</div>
+              <div class="card-subtitle">拖动滑块实时测算调拨量与控流比例对 DOS 与净收益的影响</div>
+            </div>
+            <span class="engine-tag ontology">What-If Simulator</span>
+          </div>
+
+          <div class="slider-group">
+            <label>
+              <span>🚚 美东仓 (EWR) → 美西仓 (ONT) 调拨烟机数</span>
+              <strong id="lblSimTransfer" style="color:#38bdf8;">120 台</strong>
+            </label>
+            <input type="range" id="rngTransfer" min="40" max="220" step="10" value="120" oninput="updateWhatIf()" />
+          </div>
+
+          <div class="slider-group">
+            <label>
+              <span>📉 美西缺货邮编广告出价下调幅度 (CMP-USW)</span>
+              <strong id="lblSimBidCut" style="color:#fbbf24;">-45%</strong>
+            </label>
+            <input type="range" id="rngBidCut" min="0" max="75" step="5" value="45" oninput="updateWhatIf()" />
+          </div>
+
+          <div class="compare-box" id="whatIfCompareBox"></div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:12px; font-weight:700; color:#c084fc; margin-bottom:6px;">
+              🔍 ISO GQL 四跳跨域归因与动作编排查询 (GraphModel Native)
+            </div>
+            <div class="code-block" id="gqlCodePreview">MATCH (camp:MarketingCampaign)-[:PROMOTES_SUITE]->(b:ProductBundle)
+      -[:REQUIRES_COMPONENT {isBottleneck: true}]->(sku:ComponentSKU),
+      (wh:Overseas3PLWarehouse)-[:STOCKS_COMPONENT]->(sku),
+      (ship:OceanShipment)-[:REPLENISHES_WAREHOUSE]->(wh),
+      (wo:InstallationWorkOrder)-[:FULFILLED_BY_WAREHOUSE]->(wh)
+WHERE wh.WarehouseId = 'WH-US-ONT-01'
+  AND wh.BundleDosDays < 5.0 AND ship.EtaDelayDays >= 7
+RETURN b.BundleId, wh.BundleCompleteAtpQty AS TrueKitATP,
+       ship.ContainerNo, camp.CampaignId,
+       COUNT(wo) AS VipOrdersAtRisk72h, SUM(wo.OrderRevenueUSD) AS AtRiskUSD</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 5: NAIVE SQL VS ONTOLOGY AGENT & HITL ==================== -->
+    <section id="tab-agents" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🤖 为什么必须用 Ontology？传统 Text-to-SQL 幻觉 vs <code>da_kitchen_ops_copilot</code></div>
+              <div class="card-subtitle">点击高管自然语言提问，对比裸表 SQL 误判与挂载 Ontology 后的精准多跳推演</div>
+            </div>
+            <span class="engine-tag ontology">Ontology-Grounded Agent</span>
+          </div>
+
+          <div class="agent-presets" id="agentPresetButtons">
+            <button class="preset-btn active" onclick="selectAgentPrompt(0)">
+              Q1: 美西 ChefSuite 还能卖几天？黑五广告要不要继续加投？
+            </button>
+            <button class="preset-btn" onclick="selectAgentPrompt(1)">
+              Q2: 为什么美西烟机突然断货？会影响多少预约上门安装客户？
+            </button>
+            <button class="preset-btn" onclick="selectAgentPrompt(2)">
+              Q3: 如何在 48 小时内低成本补救美西缺口且不浪费广告预算？
+            </button>
+            <button class="preset-btn" onclick="selectAgentPrompt(3)">
+              Q4: 对比全美与欧亚澳各 3PL 仓当前套系齐套率与毛利贡献？
+            </button>
+          </div>
+
+          <div id="agentComparisonStage"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🛡️ <code>ops_kitchen_autonomous_guard</code> 三联产销协同审批台 (Human-in-the-Loop)</div>
+              <div class="card-subtitle">高风险动作不裸奔：由业务负责人一键确认后，触发 Fabric Pipeline + PySpark 事务回写湖仓</div>
+            </div>
+            <span class="status-pill status-warning" id="approvalBadge">PENDING_APPROVAL · XFER-KIT-9001</span>
+          </div>
+
+          <div class="action-step-list">
+            <div class="action-step-card">
+              <strong>动作 ① · 履约锁库保护 VIP 上门工单：</strong><br/>
+              立即锁定美西 <code>WH-US-ONT-01</code> 现存全部 <strong>38 套</strong> <code>ChefSuite</code> 齐套库存，优先配给未来 72h 内已预约持证技师的 <strong>42 单</strong> 高净值家庭，杜绝“有灶无烟机”空跑赔付（挽回 <strong>$121,758</strong> 订单 + <strong>$6,300</strong> 改期罚金）。
+            </div>
+            <div class="action-step-card" style="border-left-color:#34d399;">
+              <strong>动作 ② · 48h 跨州干线紧急调拨补齐短板：</strong><br/>
+              向美东纽瓦克 <code>WH-US-EWR-02</code>（现存 395 台、富余可调 260 台、DOS 19.5 天）下发跨州双驾卡车调拨单 <code>XFER-KIT-9001</code>，紧急调运 <strong>120 台</strong> <code>CK-Hood-Pro900</code> 烟机（48h 达，运费仅 <strong>$4,560</strong>），使美西齐套库存跃升至 <strong>158 套 (DOS 11.7 天)</strong>。
+            </div>
+            <div class="action-step-card" style="border-left-color:#fbbf24;">
+              <strong>动作 ③ · 营销精准控流与跨品/跨区切流：</strong><br/>
+              将美西过热广告组 <code>CMP-USW-BF-ChefSuite</code> 在缺货邮编出价下调 <strong>-45%</strong>，并将释放出的 <strong>$6,400/天</strong> 预算自动切流至美东充裕仓（+$4,200/天）及美西现货充足的 <code>Essential</code> 两件套（+$2,200/天），保住大促整体 ROI。
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button class="btn btn-emerald" id="btnApproveDispatch" onclick="approveAndTriggerPipeline()" style="padding:10px 18px; font-size:13.5px;">
+              🚀 批准三联动作并触发云端 Fabric Pipeline (pl_kitchen_rebalance_orchestrator)
+            </button>
+            <a class="btn" href="fabric-studio.html#pipeline">查看云端 Pipeline 作业流 ↗</a>
+          </div>
+
+          <div id="dispatchResultBox" style="margin-top:12px;"></div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">📋 跨仓调拨与产销协同执行台账 (<code>fact_inter_warehouse_transfers</code>)</div>
+            <div class="table-wrap" id="transfersLedgerWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: LIVE ENGINE QUERY LAB ==================== -->
+    <section id="tab-lab" class="tab-panel">
+      <div class="grid-equal">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ DirectLake DAX 云端实测控制台 (<code>sm_kitchen_global_ops</code>)</div>
+              <div class="card-subtitle">通过 XMLA / Power BI ExecuteQueries REST API 直查云端 OneLake Delta 表</div>
+            </div>
+            <button class="btn btn-primary" onclick="runCustomQuery('dax')">▶ 执行云端 DAX</button>
+          </div>
+          <textarea id="txtDaxQuery" class="code-block" style="width:100%; height:135px; resize:vertical;">EVALUATE
+ROW(
+  "GrossGMVUSD", [Total Gross GMV USD],
+  "NetRevenueUSD", [Total Net Revenue USD],
+  "USWestCompleteATP", [US-West ChefSuite Complete ATP],
+  "USWestNaiveSkuSum", [US-West Naive SKU Sum Units],
+  "USWestDOSDays", [US-West ChefSuite DOS Days],
+  "VIPOrdersAtRisk", [VIP WorkOrders At Risk],
+  "VIPRevenueAtRiskUSD", [VIP Revenue At Risk USD],
+  "USEastDonorSurplusHoods", [US-East Donor Surplus Hoods]
+)</textarea>
+          <div id="daxLabOutput" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">⚡ Eventhouse KQL 云端实测控制台 (<code>kql_kitchen_ops_rti</code>)</div>
+              <div class="card-subtitle">直连 <code>https://eh-contoso-kitchen-rti.z0.kusto.fabric.microsoft.com</code></div>
+            </div>
+            <button class="btn btn-emerald" onclick="runCustomQuery('kql')">▶ 执行云端 KQL</button>
+          </div>
+          <textarea id="txtKqlQuery" class="code-block" style="width:100%; height:135px; resize:vertical;">fn_KitShortageAlerts()</textarea>
+          <div id="kqlLabOutput" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="data_bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

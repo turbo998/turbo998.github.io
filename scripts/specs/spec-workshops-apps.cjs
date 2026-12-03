@@ -129,6 +129,22 @@ const APPS_SPECS = {
       ['Hardware/Physical Actuation Demands Independent Interlocks', '涉及物理设备与生产变更必须设置独立于 AI 的硬联锁', 'Deterministic safety controllers must clamp parameters even if the entire AI stack hallucinates.', '底层确定性安全控制器必须具备独立物理阈值熔断能力，确保上层智能体异常时系统绝对安全。'],
       ['Version-Lock Data, Prompts & Simulator Binaries Together', '将数据集哈希、模型配置与仿真器版本联合封存', 'Reproducible R&D requires immutable artifact lineage across thousands of automated trials.', '高通量自动科研与工程寻优必须固化完整实验谱系，确保任何高价值发现均可精确复现。']
     ]
+  ),
+  'articles/openmausbot-architecture': entry(
+    'infra',
+    'OpenMausBot v0.1.192 Architecture Audit · 127.0.0.1 Control Plane, 17+ ACP Drivers, 5ms bubblewrap Bot Box & Voice Approval Guard',
+    'OpenMausBot v0.1.192 深度架构审计 · 本地优先控制平面、17+ ACP 引擎驱动、5ms bubblewrap 微沙箱与语音审批门禁',
+    [
+      s('LOOPBACK CORE', '本地环回控制面', '127.0.0.1 Single-Core Daemon', '严格绑定 127.0.0.1 的单核控制面', 'Node >=24 / TS 7 core across Desktop, VPS, Enterprise Fleet & Cloud Home topologies', '单一 Node/TS 核心适配桌面、VPS、企业车队与云端四类拓扑，零公网裸端口暴露', 'dispatches ACP', '调度多引擎协议'),
+      s('17+ ACP DRIVERS', '多引擎协议驱动', 'Stdio ACP & Env Credential Strip', 'ACP 标准驱动与敏感环境变量剥离', '3 native + 14+ ACP engines; strips GH_TOKEN & COPILOT_ALLOW_ALL per subprocess', '统一纳管 17+ 编码智能体引擎，子进程启动前确定性剥离高危宿主凭据与越权开关', 'isolates per turn', '进入单轮微沙箱'),
+      s('5MS BOT BOX', '单轮微沙箱隔离', 'bubblewrap + IMDS Egress Gate', '5ms bubblewrap 沙箱与元数据封锁', '~5 ms / 3 MB per-turn sandbox blocking 169.254.169.254 IMDS & masking cross-engine keys', '单轮 ~5 ms 轻量命名空间隔离，硬封锁云主机 IMDS 窃取路径并实施跨引擎凭据掩码', 'gates voice/ops', '耦合确定性审批'),
+      s('VOICE & ROUTER', '语音门禁与快路由', 'Sub-300ms Router & Live Call Guard', '亚 300ms 决策路由与语音审批守卫', 'Clef/Jev fast intent router + 30s voice pulse rejecting ambiguous filler approvals', '亚 300ms 快速路由分流，配合 30s 静默进度心跳与拒绝口水词误触的确定性语音审批')
+    ],
+    [
+      ['Strip Host Tokens Before Spawning Agent Subprocesses', '拉起子智能体进程前确定性剥离宿主高权限凭据', 'Never inherit ambient GH_TOKEN, cloud CLI tokens, or allow-all flags into ACP worker processes.', '严禁向子引擎透传宿主环境令牌或自动放行标志，在驱动层实施最小环境变量白名单。'],
+      ['Block Cloud IMDS (169.254.169.254) Inside Every Tool Turn', '在云端 24/7 主控节点强制封锁 IMDS 元数据出站访问', 'Per-turn network/egress gating prevents prompt-injected shell commands from stealing Managed Identity tokens.', '针对托管标识云主机场景，必须在每轮工具执行层硬阻断 169.254.169.254 链路本地请求。'],
+      ['Decouple Conversational Voice Fillers From Destructive Approvals', '将语音对话口头禅与高危写操作审批严格解耦', 'Require explicit structured confirmation phrases rather than treating casual "okay" utterances as consent.', '实时语音交互中严禁将“好的/okay”等跟读口水词解析为高危执行授权，须匹配显式确认语法。']
+    ]
   )
 };
 

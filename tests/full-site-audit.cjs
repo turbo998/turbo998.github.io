@@ -18,7 +18,13 @@ const readingSimulatorScroll = {
   'workshops/diamond-demos/contoso-fabric/index.html': [{selector:'#telemetryDrawer',reason:'Interactive live telemetry & KQL trace drawer.'},{selector:'.code-block',reason:'Bounded SQL/KQL/JSON protocol payload inspector.'}],
   'workshops/diamond-demos/contoso-fabric/index.en.html': [{selector:'#telemetryDrawer',reason:'Interactive live telemetry & KQL trace drawer.'},{selector:'.code-block',reason:'Bounded SQL/KQL/JSON protocol payload inspector.'}],
   'workshops/diamond-demos/contoso-fabric/fabric-studio.html': [{selector:'#wsItemsTableCard',reason:'Workspace items explorer pane inside simulated Fabric Studio console.'}],
-  'workshops/diamond-demos/contoso-fabric/fabric-studio.en.html': [{selector:'#wsItemsTableCard',reason:'Workspace items explorer pane inside simulated Fabric Studio console.'}]
+  'workshops/diamond-demos/contoso-fabric/fabric-studio.en.html': [{selector:'#wsItemsTableCard',reason:'Workspace items explorer pane inside simulated Fabric Studio console.'}],
+  'workshops/diamond-demos/contoso-kitchen/index.html': [{selector:'#telemetryDrawer',reason:'Interactive live telemetry & KQL trace drawer.'},{selector:'.code-block',reason:'Bounded SQL/KQL/JSON protocol payload inspector.'}],
+  'workshops/diamond-demos/contoso-kitchen/index.en.html': [{selector:'#telemetryDrawer',reason:'Interactive live telemetry & KQL trace drawer.'},{selector:'.code-block',reason:'Bounded SQL/KQL/JSON protocol payload inspector.'}],
+  'workshops/diamond-demos/contoso-kitchen/supply-chain-triad.html': [{selector:'#telemetryDrawer',reason:'Interactive live telemetry & KQL trace drawer.'},{selector:'.code-block',reason:'Bounded SQL/KQL/JSON protocol payload inspector.'}],
+  'workshops/diamond-demos/contoso-kitchen/supply-chain-triad.en.html': [{selector:'#telemetryDrawer',reason:'Interactive live telemetry & KQL trace drawer.'},{selector:'.code-block',reason:'Bounded SQL/KQL/JSON protocol payload inspector.'}],
+  'workshops/diamond-demos/contoso-kitchen/fabric-studio.html': [{selector:'#wsItemsTableCard',reason:'Workspace items explorer pane inside simulated Fabric Studio console.'}],
+  'workshops/diamond-demos/contoso-kitchen/fabric-studio.en.html': [{selector:'#wsItemsTableCard',reason:'Workspace items explorer pane inside simulated Fabric Studio console.'}]
 };
 const runtimeFragments = Object.fromEntries(['animation', 'generative-visual-lab'].flatMap(directory => ['index.html', 'index.en.html'].map(name => [`${directory}/demos/knowledge-explainer-studio/${name}`, {'tpl-mcp':'xiaozhe-mcp-node-graph','tpl-rag':'xiaozhe-rag-pipeline-flow','tpl-finops':'chimp-deepseek-unit-economics'}])));
 const root = path.join(__dirname, '..');

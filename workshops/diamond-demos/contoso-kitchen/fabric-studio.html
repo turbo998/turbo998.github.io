@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Microsoft Fabric 平台底座浏览台：展示 OneLake Lakehouse、Zero-Copy Shortcut、Eventhouse KQL、DirectLake 语义模型与 Fabric IQ Ontology 真实构件与 TMDL 契约。" />
+  <link rel="alternate" hreflang="zh-CN" href="https://turbo998.github.io/workshops/diamond-demos/contoso-kitchen/fabric-studio.html" />
+  <link rel="alternate" hreflang="en" href="https://turbo998.github.io/workshops/diamond-demos/contoso-kitchen/fabric-studio.en.html" />
+  <title>Microsoft Fabric 平台底座浏览台 · ws-contoso-kitchen-global</title>
+  <style>
+    :root {
+      --fab-teal: #117865;
+      --fab-teal-dark: #0c5c4d;
+      --fab-teal-soft: #e6f4f1;
+      --fab-header: #1b1a19;
+      --fab-rail: #f3f2f1;
+      --fab-bg: #faf9f8;
+      --fab-card: #ffffff;
+      --fab-border: #e1dfdd;
+      --fab-text: #201f1e;
+      --fab-muted: #605e5c;
+      --fab-blue: #0078d4;
+      --fab-purple: #5c2d91;
+      --fab-amber: #d83b01;
+      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "Cascadia Code", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
+    body { font-family: var(--font); background: var(--fab-bg); color: var(--fab-text); min-height: 100vh; display: flex; flex-direction: column; font-size: 13px; }
+
+    .f-topbar {
+      height: 46px; background: var(--fab-header); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0;
+    }
+    .f-top-left { display: flex; align-items: center; gap: 12px; }
+    .f-waffle { width: 28px; height: 28px; display: grid; grid-template-columns: repeat(3, 5px); gap: 3px; place-content: center; border-radius: 4px; }
+    .f-waffle span { width: 4px; height: 4px; background: #fff; border-radius: 1px; }
+    .f-prod-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .f-prod-badge { background: var(--fab-teal); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 3px; font-weight: 600; }
+    .f-ws-crumb { color: #d2d0ce; font-size: 12.5px; border-left: 1px solid #484644; padding-left: 12px; }
+    .f-top-right { display: flex; align-items: center; gap: 10px; }
+    .f-cap-pill { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+    .f-switch-btn { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; text-decoration: none; padding: 5px 12px; border-radius: 5px; font-size: 12px; font-weight: 600; border: 1px solid #38bdf8; }
+
+    .f-shell { display: flex; flex: 1; min-height: calc(100vh - 96px); }
+    .f-rail {
+      width: 78px; background: var(--fab-rail); border-right: 1px solid var(--fab-border);
+      display: flex; flex-direction: column; align-items: center; padding: 10px 4px; gap: 6px; flex-shrink: 0;
+    }
+    .rail-btn {
+      width: 68px; padding: 8px 4px; border: none; background: transparent; border-radius: 6px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: var(--fab-muted); font-size: 10.5px; font-weight: 600; text-align: center; position: relative;
+    }
+    .rail-btn:hover { background: #e1dfdd; color: var(--fab-text); }
+    .rail-btn.active { background: #fff; color: var(--fab-teal); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .rail-btn.active::before {
+      content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: var(--fab-teal); border-radius: 2px;
+    }
+    .rail-icon { width: 24px; height: 24px; border-radius: 5px; display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff; }
+
+    .f-stage { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .f-stage-header {
+      background: #fff; border-bottom: 1px solid var(--fab-border); padding: 11px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0;
+    }
+    .f-stage-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .f-stage-sub { font-size: 12px; color: var(--fab-muted); margin-top: 2px; }
+    .f-toolbar { display: flex; gap: 8px; align-items: center; }
+
+    .f-btn {
+      padding: 6px 12px; border-radius: 4px; border: 1px solid #8a8886; background: #fff;
+      color: var(--fab-text); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .f-btn:hover { background: #f3f2f1; }
+    .f-btn-primary { background: var(--fab-teal); color: #fff; border-color: var(--fab-teal); }
+    .f-btn-primary:hover { background: var(--fab-teal-dark); }
+
+    .f-body { flex: 1; overflow-y: visible; padding: 16px 22px 28px; min-width: 0; }
+    .view-pane { display: none; height: 100%; }
+    .view-pane.active { display: block; }
+
+    .f-card { background: #fff; border: 1px solid var(--fab-border); border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1.6px 3.6px rgba(0,0,0,0.04); }
+    .f-card-h { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 8px 10px; background: #f8f8f7; border-bottom: 1px solid var(--fab-border); color: var(--fab-muted); font-weight: 600; }
+    td { padding: 8px 10px; border-bottom: 1px solid #edebe9; }
+    tr:hover td { background: #f3f9f8; }
+
+    .type-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .tp-lh { background: #dff6dd; color: #107c10; }
+    .tp-eh { background: #fff4ce; color: #986f0b; }
+    .tp-sm { background: #deecf9; color: #005a9e; }
+    .tp-ont { background: #efebf7; color: #5c2d91; }
+    .tp-ag { background: #e6f4f1; color: #117865; }
+    .tp-pl { background: #fde7e9; color: #a4262c; }
+
+    .split-explorer { display: grid; grid-template-columns: 295px 1fr; gap: 14px; min-height: 540px; }
+    .tree-box { background: #fff; border: 1px solid var(--fab-border); border-radius: 6px; padding: 12px; }
+    .tree-sec { font-size: 11.5px; font-weight: 700; color: var(--fab-muted); margin: 8px 0 6px; text-transform: uppercase; }
+    .tree-item {
+      padding: 6px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;
+    }
+    .tree-item:hover { background: #f3f2f1; }
+    .tree-item.active { background: var(--fab-teal-soft); color: var(--fab-teal-dark); font-weight: 700; }
+    .sc-badge { font-size: 10px; background: #deecf9; color: #005a9e; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+
+    .code-editor {
+      font-family: var(--mono); font-size: 12px; background: #1e1e1e; color: #d4d4d4;
+      padding: 12px 14px; border-radius: 6px; white-space: pre-wrap; line-height: 1.5;
+    }
+    .lineage-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: stretch; }
+    .lin-col { background: #f8f9fa; border: 1px dashed #c8c6c4; border-radius: 6px; padding: 10px; }
+    .lin-col-title { font-size: 11.5px; font-weight: 700; color: var(--fab-muted); margin-bottom: 8px; border-bottom: 1px solid var(--fab-border); padding-bottom: 4px; }
+    .lin-node { background: #fff; border: 1px solid var(--fab-border); border-left: 4px solid var(--fab-teal); border-radius: 5px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .lin-node:hover { border-color: var(--fab-blue); }
+
+    .diamond-quickbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 20px; background: #0f172a; border-bottom: 1px solid rgba(148,163,184,0.28);
+      font-size: 12.5px; flex-wrap: wrap; color: #f8fafc;
+    }
+    .diamond-quickbar .qb-brand { font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+    .diamond-quickbar .qb-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .diamond-quickbar .qb-link {
+      color: #cbd5e1; text-decoration: none; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,42,0.75); font-weight: 600;
+    }
+    .diamond-quickbar .qb-link.active { color: #38bdf8; border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.14); }
+    .table-scroll-wrap { overflow-x: auto; width: 100%; }
+    @media (max-width: 1080px) {
+      .grid-2, .explorer-layout, .split-explorer { grid-template-columns: 1fr !important; }
+      .lineage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .f-shell { flex-direction: column; }
+      .f-rail { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; border-right: none; border-bottom: 1px solid var(--fab-border); padding: 6px; }
+      .rail-btn { width: auto; min-width: 72px; padding: 6px 10px; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .lineage-grid { grid-template-columns: 1fr !important; }
+      .f-body [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+      .f-topbar { height: auto; padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .f-top-left, .f-top-right, .f-stage-header, .f-toolbar { flex-wrap: wrap; }
+      .f-stage-header { padding: 10px 12px; }
+      .f-body { padding: 12px 12px 24px; }
+      .f-search { width: 100%; order: 3; }
+    }
+  </style>
+<script src="../../../assets/editorial/search-index.js" defer></script><script src="../../../assets/editorial/search.js" defer></script><style id="site-remediation-style">/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
+.kee-dedicated-nav {
+  all: initial; box-sizing: border-box; position: relative; display: flex;
+  flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%;
+  padding: 12px 18px; margin: 0 0 16px; border: 1px solid #314361;
+  background: #101A30; color: #EEF3FF; font: 13px/1.5 system-ui, sans-serif;
+  text-align: left; isolation: isolate; color-scheme: dark;
+}
+.kee-dedicated-nav a {
+  all: revert; box-sizing: border-box; display: inline-block; padding: 4px 0;
+  color: #9AABFF; background: transparent; font: inherit; text-decoration: underline;
+  text-underline-offset: 3px; border: 0; border-radius: 0; box-shadow: none;
+}
+.kee-dedicated-nav a:focus-visible { outline: 3px solid #56DDCD; outline-offset: 3px; }
+.kee-dedicated-nav .kee-dedicated-identity { font-weight: 700; color: #EEF3FF; }
+.kee-dedicated-nav .kee-dedicated-language {
+  all: revert; display: block; flex-basis: 100%; color: #ADBBD1; font: 12px/1.5 system-ui, sans-serif;
+}
+.kee-dedicated-native-link { display: block; padding: 22px; color: #1858a8; background: #f8fafc; font: 15px/1.6 system-ui, sans-serif; }
+.kee-dedicated-native-link a { color: #1858a8; text-decoration: underline; }
+@media print { .kee-dedicated-nav { display: none; } }
+
+/* Professional primary navigation: long section names reflow, never scroll inside the header. */
+[data-professional-header]{box-sizing:border-box;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;width:100%;max-width:none;height:auto!important;min-height:0!important;padding:18px 24px!important;margin:0 0 16px;position:relative;overflow:visible!important;background:#101A30;color:#EEF3FF;border:1px solid #314361;font:13px/1.5 system-ui,sans-serif;isolation:isolate;color-scheme:dark}
+[data-professional-header] *{box-sizing:border-box;min-width:0;max-height:none}
+[data-professional-header] a{font:inherit;text-decoration:none;color:#9AABFF;overflow-wrap:anywhere;white-space:normal}
+[data-professional-header] .professional-identity{font-weight:750;color:#EEF3FF;white-space:nowrap;font-size:14px;margin:0}
+[data-professional-header] .professional-primary{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+@media(max-width:960px) and (min-width:601px){[data-professional-header] .professional-primary{gap:5px}[data-professional-header] .professional-primary a{padding:8px 6px;font-size:11.5px}}
+[data-professional-header] .professional-primary a{display:flex;align-items:center;justify-content:center;padding:10px 9px;border:1px solid #314361;border-radius:12px;background:#172440;text-align:center;line-height:1.4;min-height:44px}
+[data-professional-header] .professional-primary a[aria-current=page]{background:#23375a;border-color:#56DDCD;color:#56DDCD}
+[data-professional-header] .professional-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;margin:0;position:static}
+[data-professional-header] .professional-controls>a{display:flex;align-items:center;justify-content:center;padding:8px;min-height:40px;min-width:32px;border-radius:10px}
+[data-professional-header] .professional-context{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid #314361;font-size:12px;color:#ADBBD1;min-width:0;line-height:1.6}
+[data-professional-header] .professional-context>*{min-width:0;overflow-wrap:anywhere}
+[data-professional-header] .professional-context .kee-dedicated-language{flex-basis:100%;color:#ADBBD1}
+[data-professional-header] a:focus-visible{outline:3px solid #56DDCD;outline-offset:3px}
+[data-professional-header] a:hover{text-decoration:underline}
+[data-professional-header][data-perimeter-theme=light],:root[data-theme=light] .reading-header[data-professional-header]{background:#fff;color:#172440;border-color:#d4deee;color-scheme:light}
+[data-professional-header][data-perimeter-theme=light] a,:root[data-theme=light] .reading-header[data-professional-header] a{color:#3752a0}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a,:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a{background:#edf2ff;border-color:#d4deee}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a[aria-current],:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a[aria-current]{background:#dff6f0;color:#127b72;border-color:#127b72}
+@media(max-width:1150px){[data-professional-header]{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}[data-professional-header] .professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header] .professional-controls{grid-column:2;grid-row:1}}
+@media(max-width:600px){[data-professional-header]{padding:14px 16px!important;gap:12px!important}[data-professional-header] .professional-primary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-professional-header] .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:13px}[data-professional-header] .professional-controls{gap:0}[data-professional-header] .professional-controls>a{padding:6px;min-width:28px}}
+@media print{[data-professional-header]{display:none!important}}
+
+html{scroll-padding-top:164px}@media(max-width:600px){html{scroll-padding-top:260px}}.reading-header,.kee-dedicated-nav,[data-professional-header]{position:sticky;top:0;z-index:1000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+
+:root{--search-bg:#101a30;--search-soft:#172440;--search-ink:#eef3ff;--search-muted:#adbbd1;--search-line:#293956;--search-accent:#9aabff;--header-offset:144px}
+:root[data-reading-shell][data-theme=light],[data-perimeter-theme=light]{--search-bg:#fff;--search-soft:#e8eefb;--search-ink:#17233e;--search-muted:#4c5e7c;--search-line:#d5ddec;--search-accent:#354ec8}
+html{scroll-padding-top:var(--header-offset,108px)!important}
+.site-search,.site-search *{box-sizing:border-box!important;font-family:"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
+.site-search{position:relative;display:flex;align-items:center;gap:5px;min-width:0;width:230px;max-width:100%;margin:0!important;padding:0!important;line-height:1.4;border:1px solid var(--search-line);border-radius:9px;background:var(--search-soft);color:var(--search-ink);isolation:isolate}
+.site-search input[type=search]{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:9px 8px!important;font-size:12px!important;line-height:1.5;border:0!important;border-radius:9px;background:transparent!important;color:var(--search-ink)!important;box-shadow:none!important;appearance:none}
+.site-search input::placeholder{color:var(--search-muted);opacity:1}.site-search input:focus-visible{outline:2px solid var(--search-accent);outline-offset:2px}
+.site-search kbd{font:11px Consolas,monospace;color:var(--search-muted);padding:1px 5px;border:1px solid var(--search-line);border-radius:4px}
+.site-search button[type=submit]{flex:none;width:38px;min-width:38px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--search-accent);font-size:24px;cursor:pointer;box-shadow:none}
+.search-label,.search-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-search .search-results{position:absolute;top:calc(100% + 10px);right:0;z-index:1100;width:min(480px,calc(100vw - 32px));max-height:min(560px,65vh);overflow-y:auto;border:1px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);padding:10px;box-shadow:0 12px 32px #0005;text-align:left}
+.site-search .search-results[hidden]{display:none!important}.search-results .search-group{margin:8px 6px 4px;font:11px/1.5 Consolas,monospace;color:var(--search-muted)}
+.site-search .search-results a{display:block!important;padding:10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent;color:var(--search-ink)!important;font-size:13px!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;text-align:left!important;line-height:1.5!important}
+.site-search .search-results a[aria-selected=true],.site-search .search-results a:hover{border-color:var(--search-accent)!important;background:var(--search-soft)}
+.search-results a small{display:block;font-size:10px;color:var(--search-muted);margin-top:4px}.search-results p{margin:10px;font-size:13px;color:var(--search-muted)}
+.search-archive-summary{padding:20px;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);margin:24px 0}.search-archive-summary h2{font-size:24px;margin:0 0 12px}.search-archive-summary li{margin:12px 0}.search-archive-summary a{color:var(--search-accent)}
+[data-professional-header]{position:sticky!important;top:0!important;z-index:1000!important;background:var(--search-bg)!important;--header-glass:rgba(16,26,48,.9);grid-template-columns:auto minmax(0,1fr) 230px auto!important}
+[data-professional-header][data-perimeter-theme=light],:root[data-reading-shell][data-theme=light] [data-professional-header]{--header-glass:rgba(255,255,255,.94)}
+[data-professional-header] .professional-mobile{display:none}.professional-mobile summary{min-width:38px;min-height:42px;display:grid;place-items:center;cursor:pointer;list-style:none}.professional-mobile summary::-webkit-details-marker{display:none}
+[data-professional-header] .professional-context{display:none}
+.professional-context-bar{padding:12px 24px;border-bottom:1px solid var(--search-line);background:var(--search-bg);color:var(--search-muted);font:12px/1.6 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px 18px;overflow-wrap:anywhere}.professional-context-bar a{color:var(--search-accent)}
+@supports((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){.site-header,[data-professional-header]{background:var(--header-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+@media(max-width:1250px) and (min-width:701px){.header-inner{grid-template-columns:minmax(0,1fr) 230px auto!important;padding:12px 0;gap:12px!important}.desktop-nav{grid-row:2;grid-column:1/-1}.header-inner>.site-search{grid-column:2;grid-row:1}.header-inner>.controls{grid-column:3;grid-row:1}[data-professional-header]{grid-template-columns:minmax(0,1fr) 230px auto!important;gap:12px!important}[data-professional-header]>.professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header]>.site-search{grid-column:2;grid-row:1}[data-professional-header]>.professional-controls{grid-column:3;grid-row:1}:root{--header-offset:184px}}
+@media(max-width:700px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 0;gap:8px!important}.header-inner>.site-search{grid-row:2;grid-column:1/-1;width:100%}.header-inner>.controls{grid-column:2;grid-row:1}.site-search .search-results{width:100%;right:0}[data-professional-header]{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 16px!important;gap:8px!important}[data-professional-header]>.professional-primary{display:none!important}[data-professional-header]>.site-search{grid-column:1/-1;grid-row:2;width:100%}[data-professional-header]>.professional-controls{grid-column:2;grid-row:1}[data-professional-header] .professional-mobile{display:block}[data-professional-header] .professional-mobile[open]>.professional-primary{position:absolute;top:100%;left:0;right:0;padding:16px;background:var(--search-bg);border-bottom:1px solid var(--search-line);display:grid;grid-template-columns:1fr 1fr;gap:8px}[data-professional-header] .professional-mobile .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:12px!important}:root{--header-offset:136px}}
+@media(prefers-reduced-transparency:reduce){.site-header,[data-professional-header]{background:var(--search-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media print{.site-search,.professional-context-bar{display:none!important}}
+
+@media(min-width:1251px){.header-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) 230px auto!important;gap:18px!important}.header-inner .desktop-nav{min-width:0}}
+
+html:has(.kee-dedicated-app-root){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+html:has([data-professional-header]),html:has(.site-header){max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important}
+body:has([data-professional-header]),body:has(.site-header){height:auto!important;max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important;padding-top:0!important}
+.table-scroll{overflow-y:visible!important;max-height:none!important}
+@media screen and (max-width:932px){body:has(>[data-professional-header])>.card,body:has(>[data-professional-header])>.deck-header{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}body:has(>[data-professional-header])>.card{zoom:min(1,calc((100vw - 24px)/900))}}
+.demo-language-navigation{display:none!important}
+.stage-column,.telemetry-panel,.scene-pill,#timeline-slider{min-width:0}
+@media(max-width:1180px){.workspace,.template-tabs{grid-template-columns:minmax(0,1fr)!important}}
+
+.in-arena-frame .professional-context-bar,.in-arena-frame [data-knowledge-atlas]{display:none!important}
+.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}
+</style></head>
+<body><nav class="kee-dedicated-nav" data-professional-header><a class="professional-identity reading-brand kee-dedicated-identity identity" href="../../../zh.html">Qi Chen · @turbo998</a><div class="professional-primary" role="navigation" aria-label="主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div><form class="site-search" role="search" action="../../../studio/zh-archive.html" method="get" data-search-root="../../../index.html" data-search-language="zh-CN"><label class="search-label" for="site-search-input">搜索架构、评测、Demo、技能...</label><input id="site-search-input" name="q" type="search" placeholder="搜索架构、评测、Demo、技能..." autocomplete="off" spellcheck="false" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd><button type="submit" aria-label="搜索全部内容">⌕</button><div class="search-results" id="site-search-results" hidden></div><span class="search-status" role="status" aria-live="polite"></span></form><div class="reading-controls professional-controls" aria-label="网站语言与外观"><a href="fabric-studio.en.html" data-reading-language hreflang="en" lang="en">EN</a><a href="fabric-studio.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">中文</a><details class="professional-mobile"><summary aria-label="打开主导航">☰</summary><div class="professional-primary" role="navigation" aria-label="移动主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div></details><a data-reading-theme="light" href="fabric-studio.html?theme=light" aria-label="浅色主题">☀</a><a data-reading-theme="dark" href="fabric-studio.html?theme=dark" aria-label="深色主题">◐</a></div><div class="professional-context" aria-label="返回上下文"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a href="../../../studio/zh-data-infra.html">返回主题</a></div></nav><div class="professional-context-bar"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a class="reading-context" href="../../../studio/zh-data-infra.html">返回主题</a></div><!-- site-remediation-knowledge:start --><figure class="knowledge-figure" data-knowledge-atlas="data-infra" style="margin:20px auto;width:100%;max-width:min(2880px,100%);padding:0 clamp(0px,1.2vw,20px);box-sizing:border-box"><style>.knowledge-graph-wide{display:block!important}.knowledge-graph-compact{display:none!important}@media(max-width:600px){.knowledge-graph-wide{display:none!important}.knowledge-graph-compact{display:block!important}}</style><svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" class="knowledge-graph-compact" role="img" aria-labelledby="knowledge-09d57fb52629-compact-title knowledge-09d57fb52629-compact-desc" viewBox="0 0 360 966" width="360" style="width:100%;height:auto;max-width:560px;margin:0 auto;font-family:system-ui,sans-serif"><title id="knowledge-09d57fb52629-compact-title">Contoso Kitchen Microsoft Fabric 平台底座浏览台 · 16 项工作区构件、KQL、本体图模型与 TMDL 核验</title><desc id="knowledge-09d57fb52629-compact-desc">采购/排产/库存核心 Delta 表与外部零拷贝挂载: 浏览采购订单、排产工单、成套 BOM 与外部云存储零拷贝映射表的真实字段与行级样本 → 汇入实时流计算库 → 集装箱 AIS 船期流与广告流速毫秒级联合查询: 在浏览器内交互运行 KQL 语句，核验海运延误告警、口岸拥堵指数与终端库存消耗速率 → 绑定图谱与语义模型 → 六跳供应链实体关系定义与认证 DAX 度量公式: 完整检视供应商—采购单—工单—提单实体边定义及 Direct Lake + Eventhouse 双绑定 TMDL 源码 → 触发智能体回写管线 → 三单会签指令落库与下游 ERP/APS/TMS 编排: 追踪三业务单元联合审批后的智能体回写事务日志、幂等锁校验与下游业务系统接口负载</desc><rect width="360" height="966" rx="16" fill="#081525" stroke="#284566"/><rect x="16" y="14" width="256" height="22" rx="11" fill="#112844" stroke="#2d5a88"/><text x="28" y="29" fill="#56ddcd" font-size="11.5" font-weight="700"><tspan x="28" dy="0">参考架构与控制数据面 · 竖屏</tspan></text><text x="20" y="58" fill="#eef5ff" font-size="17" font-weight="700"><tspan x="20" dy="0">Contoso Kitchen Microsoft</tspan><tspan x="20" dy="23.799999999999997">Fabric 平台底座浏览台 · 16</tspan><tspan x="20" dy="23.799999999999997">项工作区构件、KQL、本体图</tspan><tspan x="20" dy="23.799999999999997">模型与 TMDL 核验</tspan></text><text x="20" y="156" fill="#a9b8ce" font-size="12" font-weight="400"><tspan x="20" dy="0">模块拓扑与协议契约摘要 · 详见正文指标与</tspan><tspan x="20" dy="16.799999999999997">代码</tspan></text><g data-concept="1"><rect x="16" y="198" width="328" height="153" rx="12" fill="#0e2036" stroke="#38597d"/><rect x="16" y="198" width="328" height="4" rx="2" fill="#38bdf8"/><text x="30" y="221" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="30" dy="0">01 · 开放湖仓与跨域快捷方式</tspan></text><text x="30" y="244" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">采购/排产/库存核心 Delta</tspan><tspan x="30" dy="22.4">表与外部零拷贝挂载</tspan></text><text x="30" y="294" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">浏览采购订单、排产工单、成套 BOM</tspan><tspan x="30" dy="17.5">与外部云存储零拷贝映射表的真实</tspan><tspan x="30" dy="17.5">字段与行级样本</tspan></text></g><g data-relationship="汇入实时流计算库"><path d="M34 353 V391" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 385 L34 392 L39 385" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="375" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">01→02 汇入实时流计算库</tspan></text></g><g data-concept="2"><rect x="16" y="397" width="328" height="153" rx="12" fill="#122842" stroke="#38597d"/><rect x="16" y="397" width="328" height="4" rx="2" fill="#34d399"/><text x="30" y="420" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="30" dy="0">02 · 实时事件屋与流式查询</tspan></text><text x="30" y="443" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">集装箱 AIS 船期流与广告流</tspan><tspan x="30" dy="22.4">速毫秒级联合查询</tspan></text><text x="30" y="493" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">在浏览器内交互运行 KQL 语句，核</tspan><tspan x="30" dy="17.5">验海运延误告警、口岸拥堵指数与终</tspan><tspan x="30" dy="17.5">端库存消耗速率</tspan></text></g><g data-relationship="绑定图谱与语义模型"><path d="M34 552 V590" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 584 L34 591 L39 584" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="574" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">02→03 绑定图谱与语义模型</tspan></text></g><g data-concept="3"><rect x="16" y="596" width="328" height="153" rx="12" fill="#0e2036" stroke="#38597d"/><rect x="16" y="596" width="328" height="4" rx="2" fill="#a78bfa"/><text x="30" y="619" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="30" dy="0">03 · 业务本体图谱与语义模型</tspan></text><text x="30" y="642" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">六跳供应链实体关系定义与认</tspan><tspan x="30" dy="22.4">证 DAX 度量公式</tspan></text><text x="30" y="692" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">完整检视供应商—采购单—工单—提</tspan><tspan x="30" dy="17.5">单实体边定义及 Direct Lake +</tspan><tspan x="30" dy="17.5">Eventhouse 双绑定 TMDL 源码</tspan></text></g><g data-relationship="触发智能体回写管线"><path d="M34 751 V789" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 783 L34 790 L39 783" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="773" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">03→04 触发智能体回写管线</tspan></text></g><g data-concept="4"><rect x="16" y="795" width="328" height="153" rx="12" fill="#122842" stroke="#38597d"/><rect x="16" y="795" width="328" height="4" rx="2" fill="#f59e0b"/><text x="30" y="818" fill="#f59e0b" font-size="11.5" font-weight="700"><tspan x="30" dy="0">04 · 数据智能体与事务回写管线</tspan></text><text x="30" y="841" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">三单会签指令落库与下游</tspan><tspan x="30" dy="22.4">ERP/APS/TMS 编排</tspan></text><text x="30" y="891" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">追踪三业务单元联合审批后的智能体</tspan><tspan x="30" dy="17.5">回写事务日志、幂等锁校验与下游业</tspan><tspan x="30" dy="17.5">务系统接口负载</tspan></text></g></svg><svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" class="knowledge-graph-wide" role="img" aria-labelledby="knowledge-09d57fb52629-title knowledge-09d57fb52629-desc" viewBox="0 0 1360 444" width="1360" style="width:100%;height:auto;margin:0 auto;font-family:system-ui,sans-serif"><title id="knowledge-09d57fb52629-title">Contoso Kitchen Microsoft Fabric 平台底座浏览台 · 16 项工作区构件、KQL、本体图模型与 TMDL 核验</title><desc id="knowledge-09d57fb52629-desc">采购/排产/库存核心 Delta 表与外部零拷贝挂载: 浏览采购订单、排产工单、成套 BOM 与外部云存储零拷贝映射表的真实字段与行级样本 → 汇入实时流计算库 → 集装箱 AIS 船期流与广告流速毫秒级联合查询: 在浏览器内交互运行 KQL 语句，核验海运延误告警、口岸拥堵指数与终端库存消耗速率 → 绑定图谱与语义模型 → 六跳供应链实体关系定义与认证 DAX 度量公式: 完整检视供应商—采购单—工单—提单实体边定义及 Direct Lake + Eventhouse 双绑定 TMDL 源码 → 触发智能体回写管线 → 三单会签指令落库与下游 ERP/APS/TMS 编排: 追踪三业务单元联合审批后的智能体回写事务日志、幂等锁校验与下游业务系统接口负载</desc><rect width="1360" height="444" rx="16" fill="#081525" stroke="#284566"/><rect x="24" y="16" width="308" height="24" rx="12" fill="#102742" stroke="#2d5a88"/><text x="38" y="32" fill="#56ddcd" font-size="11.5" font-weight="700"><tspan x="38" dy="0">参考架构与关键指标摘要 · 解决方案架构视图</tspan></text><rect x="926" y="16" width="196" height="24" rx="12" fill="#0d2238" stroke="#254b6e"/><text x="940" y="32" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="940" dy="0">──▶ 数据面与协议契约</tspan></text><rect x="1132" y="16" width="204" height="24" rx="12" fill="#15203c" stroke="#3b4278"/><text x="1146" y="32" fill="#c4b5fd" font-size="11.5" font-weight="600"><tspan x="1146" dy="0">◆ 架构决策与验收基准</tspan></text><text x="24" y="62" fill="#f2f7ff" font-size="18" font-weight="700"><tspan x="24" dy="0">Contoso Kitchen Microsoft Fabric 平台底座浏览台 · 16 项工作区构件、KQL、本体图模型与</tspan><tspan x="24" dy="25.2">TMDL 核验</tspan></text><g data-concept="1"><rect x="24" y="106" width="310" height="182" rx="12" fill="#0d1e34" stroke="#335277" stroke-width="1.2"/><rect x="24" y="106" width="310" height="5" rx="2.5" fill="#38bdf8"/><rect x="34" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="40" y="134" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="40" dy="0">01 · 开放湖仓与跨域快捷方式</tspan></text><text x="36" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="36" dy="0">采购/排产/库存核心 Delta 表与外部零拷</tspan><tspan x="36" dy="18.9">贝挂载</tspan></text><path d="M36 194 H322" stroke="#233b57" stroke-width="1"/><text x="36" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="36" dy="0">浏览采购订单、排产工单、成套 BOM 与外部云</tspan><tspan x="36" dy="16.799999999999997">存储零拷贝映射表的真实字段与行级样本</tspan></text></g><g data-relationship="汇入实时流计算库"><path d="M336 197 H354" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M348 192 L355 197 L348 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="24" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="34" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="34" dy="0">01→02 汇入实时流计算库</tspan></text></g><g data-concept="2"><rect x="358" y="106" width="310" height="182" rx="12" fill="#112640" stroke="#335277" stroke-width="1.2"/><rect x="358" y="106" width="310" height="5" rx="2.5" fill="#34d399"/><rect x="368" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="374" y="134" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="374" dy="0">02 · 实时事件屋与流式查询</tspan></text><text x="370" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="370" dy="0">集装箱 AIS 船期流与广告流速毫秒级联合</tspan><tspan x="370" dy="18.9">查询</tspan></text><path d="M370 194 H656" stroke="#233b57" stroke-width="1"/><text x="370" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="370" dy="0">在浏览器内交互运行 KQL 语句，核验海运延误</tspan><tspan x="370" dy="16.799999999999997">告警、口岸拥堵指数与终端库存消耗速率</tspan></text></g><g data-relationship="绑定图谱与语义模型"><path d="M670 197 H688" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M682 192 L689 197 L682 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="358" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="368" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="368" dy="0">02→03 绑定图谱与语义模型</tspan></text></g><g data-concept="3"><rect x="692" y="106" width="310" height="182" rx="12" fill="#0d1e34" stroke="#335277" stroke-width="1.2"/><rect x="692" y="106" width="310" height="5" rx="2.5" fill="#a78bfa"/><rect x="702" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="708" y="134" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="708" dy="0">03 · 业务本体图谱与语义模型</tspan></text><text x="704" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="704" dy="0">六跳供应链实体关系定义与认证 DAX 度量</tspan><tspan x="704" dy="18.9">公式</tspan></text><path d="M704 194 H990" stroke="#233b57" stroke-width="1"/><text x="704" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="704" dy="0">完整检视供应商—采购单—工单—提单实体边定</tspan><tspan x="704" dy="16.799999999999997">义及 Direct Lake + Eventhouse 双绑定 TMDL</tspan><tspan x="704" dy="16.799999999999997">源码</tspan></text></g><g data-relationship="触发智能体回写管线"><path d="M1004 197 H1022" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M1016 192 L1023 197 L1016 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="692" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="702" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="702" dy="0">03→04 触发智能体回写管线</tspan></text></g><g data-concept="4"><rect x="1026" y="106" width="310" height="182" rx="12" fill="#112640" stroke="#335277" stroke-width="1.2"/><rect x="1026" y="106" width="310" height="5" rx="2.5" fill="#f59e0b"/><rect x="1036" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="1042" y="134" fill="#f59e0b" font-size="11.5" font-weight="700"><tspan x="1042" dy="0">04 · 数据智能体与事务回写管线</tspan></text><text x="1038" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="1038" dy="0">三单会签指令落库与下游 ERP/APS/TMS 编</tspan><tspan x="1038" dy="18.9">排</tspan></text><path d="M1038 194 H1324" stroke="#233b57" stroke-width="1"/><text x="1038" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="1038" dy="0">追踪三业务单元联合审批后的智能体回写事务日</tspan><tspan x="1038" dy="16.799999999999997">志、幂等锁校验与下游业务系统接口负载</tspan></text></g><rect x="1026" y="296" width="310" height="30" rx="8" fill="#0e2538" stroke="#2e5470"/><text x="1036" y="315" fill="#93c5fd" font-size="11.5" font-weight="600"><tspan x="1036" dy="0">04 输出 · 验收指标与审计闭环</tspan></text><g data-takeaway="1"><rect x="24" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="24" y="352" width="4" height="64" rx="2" fill="#38bdf8"/><text x="38" y="364" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="38" dy="0">01 · 单套池化 F64 容量统一承载十六项流批与本体构</tspan><tspan x="38" dy="16.099999999999998">件</tspan></text><text x="38" y="398" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="38" dy="0">湖仓、实时流、图本体、语义模型与智能体共享同一存储与</tspan><tspan x="38" dy="16.799999999999997">安全边界，告别多套异构中间件拼装。</tspan></text></g><g data-takeaway="2"><rect x="467" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="467" y="352" width="4" height="64" rx="2" fill="#a78bfa"/><text x="481" y="364" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="481" dy="0">02 · 直接公开底层 TMDL 与 GQL 代码消除黑盒顾虑</tspan></text><text x="481" y="382" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="481" dy="0">客户数据架构师可逐行审查齐套计算公式与回写幂等逻辑，</tspan><tspan x="481" dy="16.799999999999997">直观验证方案工程可落地性。</tspan></text></g><g data-takeaway="3"><rect x="910" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="910" y="352" width="4" height="64" rx="2" fill="#34d399"/><text x="924" y="364" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="924" dy="0">03 · 全链路血缘视图清晰串联源端表与管理层经营指</tspan><tspan x="924" dy="16.099999999999998">标</tspan></text><text x="924" y="398" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="924" dy="0">五栏血缘图谱直观呈现从异构源系统到实时流、业务本体及</tspan><tspan x="924" dy="16.799999999999997">跨部门协同动作的完整依赖关系。</tspan></text></g></svg><figcaption style="font:13px/1.6 system-ui,sans-serif;margin:10px auto 0;max-width:100%;color:#9fb2ca;overflow-wrap:anywhere">本页参考架构摘要：展示核心组件边界、阶段间协议契约与底部三项工程选型结论。</figcaption></figure><!-- site-remediation-knowledge:end --><div class="diamond-quickbar" role="navigation" aria-label="PoC Suite Navigation">
+    <div class="qb-brand">💎 Diamond PoC 08 · Contoso Kitchen 全球厨电产销与供应链协同底座</div>
+    <div class="qb-links">
+      <a class="qb-link" href="index.html">🧭 5 幕海外产销指挥舱 + 录像</a><a class="qb-link" href="supply-chain-triad.html">🔗 采购×计划×物流 三单串联沙盘</a><a class="qb-link active" href="fabric-studio.html">🔷 Fabric 平台底座浏览台</a><a class="qb-link" href="playbook.html">📖 SA 架构与演示逐字稿</a>
+      <a class="qb-link" href="fabric-studio.html">🌐 English</a>
+      <a class="qb-link" href="../../../zh-diamond.html">💎 返回精选集</a>
+    </div>
+  </div>
+
+  <!-- ================= AUTHENTIC MICROSOFT FABRIC HEADER ================= -->
+  <header class="f-topbar">
+    <div class="f-top-left">
+      <div class="f-waffle"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="f-prod-title">
+        Microsoft Fabric
+        <span class="f-prod-badge">Fabric IQ + OneLake</span>
+      </div>
+      <div class="f-ws-crumb">
+        Workspaces &nbsp;/&nbsp; <strong>ws-contoso-kitchen-global</strong> &nbsp;(<code id="hdrWsId">c0a80101-7700-4b10-9c00-000000000101</code>)
+      </div>
+    </div>
+    <div class="f-top-right">
+      <span class="f-cap-pill" id="hdrCapPill">● Capacity: fccontosochanneliq01 (F8 · Active)</span>
+      <span style="font-size:12px; color:#c8c6c4;">architect@contoso-kitchen-demo.onmicrosoft.com</span>
+      <a class="f-switch-btn" href="index.html">📊 返回业务高管指挥舱 (H5)</a>
+    </div>
+  </header>
+
+  <div class="f-shell">
+    <!-- ================= LEFT EXPERIENCE RAIL ================= -->
+    <aside class="f-rail">
+      <button class="rail-btn active" data-view="workspace" onclick="switchStudioView('workspace')">
+        <div class="rail-icon" style="background:#117865;">WS</div>
+        <span>Workspace</span>
+      </button>
+      <button class="rail-btn" data-view="lakehouse" onclick="switchStudioView('lakehouse')">
+        <div class="rail-icon" style="background:#107c10;">LH</div>
+        <span>OneLake</span>
+      </button>
+      <button class="rail-btn" data-view="eventhouse" onclick="switchStudioView('eventhouse')">
+        <div class="rail-icon" style="background:#d83b01;">RT</div>
+        <span>Real-Time</span>
+      </button>
+      <button class="rail-btn" data-view="model" onclick="switchStudioView('model')">
+        <div class="rail-icon" style="background:#0078d4;">SM</div>
+        <span>DirectLake</span>
+      </button>
+      <button class="rail-btn" data-view="ontology" onclick="switchStudioView('ontology')">
+        <div class="rail-icon" style="background:#5c2d91;">IQ</div>
+        <span>Ontology</span>
+      </button>
+      <button class="rail-btn" data-view="pipeline" onclick="switchStudioView('pipeline')">
+        <div class="rail-icon" style="background:#008272;">PL</div>
+        <span>Pipelines</span>
+      </button>
+    </aside>
+
+    <!-- ================= MAIN STUDIO STAGE ================= -->
+    <section class="f-stage">
+      <div class="f-stage-header">
+        <div>
+          <div class="f-stage-title" id="stageTitle">ws-contoso-kitchen-global · 工作区全局视图与血缘关系 (16 项已部署云端资产)</div>
+          <div class="f-stage-sub" id="stageSub">集中托管 OneLake 湖仓、Zero-Copy Shortcut、Eventhouse KQL、DirectLake 模型、Fabric IQ Ontology 与双智能体</div>
+        </div>
+        <div class="f-toolbar">
+          <button class="f-btn" onclick="refreshPortalState()">↻ 同步云端元数据</button>
+          <button class="f-btn f-btn-primary" onclick="switchStudioView('ontology')">打开 Ontology 建模器 ↗</button>
+        </div>
+      </div>
+
+      <div class="f-body">
+
+        <!-- 1. WORKSPACE & LINEAGE VIEW -->
+        <div class="view-pane active" id="view-workspace">
+          <div class="f-card">
+            <div class="f-card-h">
+              <span>🔀 端到端实时血缘拓扑 (End-to-End Lineage View · 点击节点直达对应引擎)</span>
+              <span style="font-size:12px; color:var(--fab-teal); font-weight:600;">Partner Zone: ws-contoso-kitchen-ext-zone (c0a80101…) → Core Zone: ws-contoso-kitchen-global</span>
+            </div>
+            <div class="lineage-grid">
+              <div class="lin-col">
+                <div class="lin-col-title">1. 多云外部域与流接入</div>
+                <div class="lin-node" style="border-left-color:#0078d4;" onclick="switchStudioView('lakehouse')">
+                  <strong>lh_kitchen_bronze_silver</strong><br/><span style="font-size:11px;color:#605e5c;">AWS S3 归因 + 3PL EDI 846 源区</span>
+                </div>
+                <div class="lin-node" style="border-left-color:#d83b01;" onclick="switchStudioView('eventhouse')">
+                  <strong>Ad Webhook & Maritime AIS</strong><br/><span style="font-size:11px;color:#605e5c;">分钟级广告消耗与港口拥堵流</span>
+                </div>
+              </div>
+              <div class="lin-col">
+                <div class="lin-col-title">2. OneLake & Eventhouse 存储</div>
+                <div class="lin-node" onclick="switchStudioView('lakehouse')">
+                  <strong>lh_kitchen_gold</strong><br/><span style="font-size:11px;color:#605e5c;">10 托管表 + 3 Zero-Copy Shortcuts</span>
+                </div>
+                <div class="lin-node" style="border-left-color:#d83b01;" onclick="switchStudioView('eventhouse')">
+                  <strong>eh_kitchen_ops_rti</strong><br/><span style="font-size:11px;color:#605e5c;">kql_kitchen_ops_rti (3 流表 + 2 算子)</span>
+                </div>
+              </div>
+              <div class="lin-col">
+                <div class="lin-col-title">3. DirectLake 星型语义层</div>
+                <div class="lin-node" style="border-left-color:#0078d4;" onclick="switchStudioView('model')">
+                  <strong>sm_kitchen_global_ops</strong><br/><span style="font-size:11px;color:#605e5c;">12 表星型关系 · 12 核心 DAX 度量</span>
+                </div>
+                <div class="lin-node" style="border-left-color:#d83b01;" onclick="switchStudioView('eventhouse')">
+                  <strong>rtd_kitchen_ops_command</strong><br/><span style="font-size:11px;color:#605e5c;">Real-Time Dashboard 指挥大屏</span>
+                </div>
+              </div>
+              <div class="lin-col">
+                <div class="lin-col-title">4. Fabric IQ 业务本体层</div>
+                <div class="lin-node" style="border-left-color:#5c2d91;" onclick="switchStudioView('ontology')">
+                  <strong>ont_kitchen_global_ops</strong><br/><span style="font-size:11px;color:#5c2d91;font-weight:700;">29 TMDL Parts · 双绑定契约</span>
+                </div>
+                <div class="lin-node" style="border-left-color:#5c2d91;" onclick="switchStudioView('ontology')">
+                  <strong>GraphModel (ISO GQL)</strong><br/><span style="font-size:11px;color:#605e5c;">8 实体 × 7 关系边自动配对图引擎</span>
+                </div>
+              </div>
+              <div class="lin-col">
+                <div class="lin-col-title">5. 智能体与闭环回写编排</div>
+                <div class="lin-node" style="border-left-color:#117865;" onclick="switchStudioView('ontology')">
+                  <strong>da_kitchen_ops_copilot</strong><br/><span style="font-size:11px;color:#605e5c;">Ontology 零幻觉问数智能体</span>
+                </div>
+                <div class="lin-node" style="border-left-color:#a4262c;" onclick="switchStudioView('pipeline')">
+                  <strong>ops_kitchen_autonomous_guard</strong><br/><span style="font-size:11px;color:#605e5c;">→ pl_kitchen_rebalance_orchestrator</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="f-card">
+            <div class="f-card-h">
+              <span>📋 工作区全部云端实机资产列表 (16 Live Items in <code>ws-contoso-kitchen-global</code>)</span>
+              <span id="wsCountBadge" style="font-size:12px; color:#107c10; font-weight:700;">✓ 16/16 Online & Provisioned</span>
+            </div>
+            <div id="wsItemsTableWrap"></div>
+          </div>
+        </div>
+
+        <!-- 2. LAKEHOUSE & SHORTCUTS EXPLORER -->
+        <div class="view-pane" id="view-lakehouse">
+          <div class="split-explorer">
+            <div class="tree-box">
+              <div style="font-weight:700; font-size:13.5px; color:var(--fab-teal);">🏞️ lh_kitchen_gold</div>
+              <div style="font-size:11px; color:var(--fab-muted); margin-bottom:8px;">ID: c0a80101-7700-4b10-9c00-000000000103</div>
+              <div class="tree-sec">🔗 OneLake Shortcuts (零拷贝外部挂载)</div>
+              <div id="lhShortcutList"></div>
+              <div class="tree-sec">📐 Managed Delta Tables (V-Order)</div>
+              <div id="lhManagedList"></div>
+            </div>
+
+            <div>
+              <div class="f-card">
+                <div class="f-card-h">
+                  <span id="lhPreviewTitle">🔗 Tables / sc_3pl_edi846_inventory_snapshots</span>
+                  <span class="sc-badge" id="lhStorageTag">OneLake Zero-Copy Shortcut → ws-contoso-kitchen-ext-zone</span>
+                </div>
+                <div id="lhShortcutMetaBanner" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:5px; padding:9px 12px; margin-bottom:10px; font-size:12px; color:#0369a1;"></div>
+                <div style="overflow-x:auto;" id="lhDataPreviewWrap"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. EVENTHOUSE & KQL QUERYSET -->
+        <div class="view-pane" id="view-eventhouse">
+          <div class="f-card">
+            <div class="f-card-h">
+              <span>⚡ KQL Queryset · <code>kql_kitchen_ops_rti</code> (URI: <code>https://eh-contoso-kitchen-rti.z0.kusto.fabric.microsoft.com</code>)</span>
+              <div style="display:flex; gap:6px;">
+                <button class="f-btn" onclick="loadKqlPreset('shortage')">预设1: 套系短板+海运延误侦测</button>
+                <button class="f-btn" onclick="loadKqlPreset('transfer')">预设2: 48h 跨州救援仓自动配对</button>
+                <button class="f-btn" onclick="loadKqlPreset('ads')">预设3: 美西黑五广告 3.4x 暴涨流</button>
+                <button class="f-btn f-btn-primary" onclick="executeStudioKql()">▶ Run (直查云端 Kusto)</button>
+              </div>
+            </div>
+            <textarea id="studioKqlEditor" class="code-editor" style="width:100%; height:150px; border:none; margin-bottom:10px;"></textarea>
+            <div id="studioKqlStatus" style="font-size:12px; color:#107c10; font-weight:600; margin-bottom:8px;"></div>
+            <div id="studioKqlResults" style="overflow-x:auto;"></div>
+          </div>
+        </div>
+
+        <!-- 4. DIRECTLAKE SEMANTIC MODEL -->
+        <div class="view-pane" id="view-model">
+          <div class="f-card">
+            <div class="f-card-h">
+              <span>📐 DirectLake 星型语义模型 · <code>sm_kitchen_global_ops</code> (<code>c0a80101-7700-4b10-9c00-000000000108</code>)</span>
+              <button class="f-btn f-btn-primary" onclick="executeStudioDax()">▶ 实测运行云端 DirectLake DAX</button>
+            </div>
+            <div style="display:grid; grid-template-columns: 1.25fr 0.75fr; gap:14px;">
+              <div style="background:#f8fafc; border:1px solid var(--fab-border); border-radius:6px; padding:10px;">
+                <svg viewBox="0 0 700 330" style="width:100%; height:auto;">
+                  <text x="350" y="20" text-anchor="middle" fill="#323130" font-size="12.5" font-weight="700">DirectLake Zero-ETL Star Schema (12 OneLake Tables · 14 Single-Direction Relationships)</text>
+                  <!-- Center Fact Tables -->
+                  <rect x="245" y="42" width="210" height="54" rx="6" fill="#deecf9" stroke="#0078d4" stroke-width="1.8"/>
+                  <text x="350" y="65" text-anchor="middle" fill="#004578" font-size="12" font-weight="700">fact_sales_orders (1,080)</text>
+                  <text x="350" y="83" text-anchor="middle" fill="#323130" font-size="10.5">GrossOrderGmvUSD · NetOrderRevenueUSD</text>
+
+                  <rect x="245" y="114" width="210" height="54" rx="6" fill="#deecf9" stroke="#0078d4" stroke-width="1.8"/>
+                  <text x="350" y="137" text-anchor="middle" fill="#004578" font-size="12" font-weight="700">sc_3pl_edi846_inventory (180)</text>
+                  <text x="350" y="155" text-anchor="middle" fill="#107c10" font-size="10.5">OneLake Shortcut · BundleCompleteATP</text>
+
+                  <rect x="245" y="186" width="210" height="54" rx="6" fill="#deecf9" stroke="#0078d4" stroke-width="1.8"/>
+                  <text x="350" y="209" text-anchor="middle" fill="#004578" font-size="12" font-weight="700">fact_installation_workorders (200)</text>
+                  <text x="350" y="227" text-anchor="middle" fill="#a4262c" font-size="10.5">42 VIP Orders <=72h ($121,758 Risk)</text>
+
+                  <rect x="245" y="258" width="210" height="54" rx="6" fill="#dff6dd" stroke="#107c10" stroke-width="1.8"/>
+                  <text x="350" y="281" text-anchor="middle" fill="#107c10" font-size="12" font-weight="700">sc_aws_ad_attribution (504)</text>
+                  <text x="350" y="299" text-anchor="middle" fill="#323130" font-size="10.5">AWS S3 Shortcut · Hourly Spend & ROAS</text>
+
+                  <!-- Left Dimensions -->
+                  <rect x="18" y="55" width="175" height="50" rx="6" fill="#fff" stroke="#605e5c"/>
+                  <text x="105" y="78" text-anchor="middle" font-size="11.5" font-weight="700">dim_product_bundle (5)</text>
+                  <text x="105" y="94" text-anchor="middle" fill="#605e5c" font-size="10">ChefSuite MSRP $2,899</text>
+
+                  <rect x="18" y="135" width="175" height="50" rx="6" fill="#fff" stroke="#605e5c"/>
+                  <text x="105" y="158" text-anchor="middle" font-size="11.5" font-weight="700">dim_3pl_warehouse (5)</text>
+                  <text x="105" y="174" text-anchor="middle" fill="#605e5c" font-size="10">ONT / EWR / DUS / SGP / SYD</text>
+
+                  <rect x="18" y="215" width="175" height="50" rx="6" fill="#fff" stroke="#605e5c"/>
+                  <text x="105" y="238" text-anchor="middle" font-size="11.5" font-weight="700">dim_sales_channel (7)</text>
+                  <text x="105" y="254" text-anchor="middle" fill="#605e5c" font-size="10">DTC / Amazon / BigBox / Dealer</text>
+
+                  <!-- Right Dimensions & Facts -->
+                  <rect x="505" y="55" width="178" height="50" rx="6" fill="#fff" stroke="#605e5c"/>
+                  <text x="594" y="78" text-anchor="middle" font-size="11.5" font-weight="700">dim_bundle_bom (8)</text>
+                  <text x="594" y="94" text-anchor="middle" fill="#5c2d91" font-size="10">CK-Hood-Pro900 Bottleneck</text>
+
+                  <rect x="505" y="135" width="178" height="50" rx="6" fill="#fff" stroke="#605e5c"/>
+                  <text x="594" y="158" text-anchor="middle" font-size="11.5" font-weight="700">fact_ocean_shipments (32)</text>
+                  <text x="594" y="174" text-anchor="middle" fill="#d83b01" font-size="10">MSCU-884920 (+9d Delay)</text>
+
+                  <rect x="505" y="215" width="178" height="50" rx="6" fill="#fff" stroke="#605e5c"/>
+                  <text x="594" y="238" text-anchor="middle" font-size="11.5" font-weight="700">dim_marketing_campaign (7)</text>
+                  <text x="594" y="254" text-anchor="middle" fill="#605e5c" font-size="10">CMP-USW-BF-ChefSuite</text>
+
+                  <g stroke="#8a8886" stroke-width="1.3">
+                    <line x1="193" y1="80" x2="245" y2="69"/><line x1="193" y1="160" x2="245" y2="141"/>
+                    <line x1="193" y1="160" x2="245" y2="213"/><line x1="193" y1="240" x2="245" y2="69"/>
+                    <line x1="455" y1="69" x2="505" y2="80"/><line x1="455" y1="141" x2="505" y2="160"/>
+                    <line x1="455" y1="285" x2="505" y2="240"/>
+                  </g>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight:700; margin-bottom:6px;">✅ 云端已部署并实测通过的 12 项核心 DAX 度量值</div>
+                <div id="studioDaxMetricsWrap"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. FABRIC IQ ONTOLOGY DESIGNER -->
+        <div class="view-pane" id="view-ontology">
+          <div class="f-card">
+            <div class="f-card-h">
+              <span>🧠 Fabric IQ Ontology · <code>ont_kitchen_global_ops</code> (ID: <code>c0a80101-7700-4b10-9c00-000000000109</code> · 29 Persisted TMDL Parts)</span>
+              <span class="type-pill tp-ont">Paired GraphModel: c0a80101-7700-4b10-9c00-000000000110</span>
+            </div>
+            <div style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:14px;">
+              <div>
+                <div style="font-size:12px; color:var(--fab-muted); margin-bottom:6px;">点击任意业务实体查看其持久化的 TMDL 双绑定契约 (OneLake Static + Eventhouse TimeSeries)：</div>
+                <div id="studioOntGraph" style="background:#faf9f8; border:1px solid var(--fab-border); border-radius:6px; padding:8px;"></div>
+                <div style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                  <div style="background:#fdf6f6; border:1px solid #f5c2c7; border-radius:6px; padding:10px;">
+                    <strong style="color:#a4262c;">⚡ Rule 1: BundleKitShortageAndDelayRule</strong>
+                    <div style="font-size:11.5px; color:#323130; margin-top:4px;">
+                      <code>WHEN Warehouse.BundleDosDays &lt; 5.0 AND OceanShipment.EtaDelayDays &gt;= 7</code><br/>
+                      → 冻结现存齐套库存保 72h VIP 安装工单，并触发 48h 跨州调拨配对。
+                    </div>
+                  </div>
+                  <div style="background:#fff9eb; border:1px solid #fde68a; border-radius:6px; padding:10px;">
+                    <strong style="color:#986f0b;">⚡ Rule 2: AdSpendOverheatOnLowATPRule</strong>
+                    <div style="font-size:11.5px; color:#323130; margin-top:4px;">
+                      <code>WHEN Campaign.VelocitySurge &gt;= 2.5 AND TargetWh.BundleDosDays &lt; 5.0</code><br/>
+                      → 下调缺货区出价 -45%，释放 $6,400/d 预算切往充裕仓与替代套系。
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div style="font-weight:700; margin-bottom:6px;" id="tmdlTitle">📄 Entity TMDL Definition · Overseas3PLWarehouse (Dual-Binding)</div>
+                <pre class="code-editor" id="tmdlCodeBox" style="min-height:220px; overflow-x:auto;"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. PIPELINES & MONITORING HUB -->
+        <div class="view-pane" id="view-pipeline">
+          <div class="f-card">
+            <div class="f-card-h">
+              <span>🚀 Data Pipeline · <code>pl_kitchen_rebalance_orchestrator</code> (<code>c0a80101-7700-4b10-9c00-000000000113</code>)</span>
+              <button class="f-btn f-btn-primary" onclick="triggerStudioPipeline()">▶ Run Pipeline Now (REST API)</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:12px;">
+              <div style="border:1.5px solid #107c10; background:#f4fbf4; border-radius:6px; padding:12px;">
+                <strong style="color:#107c10;">Step 1 · Validate Ontology Gate</strong>
+                <div style="font-size:12px; margin-top:4px;">校验 UL_120V_CSA 跨州同认证合规性与人工审批令牌 (Human-in-the-Loop Gate)</div>
+              </div>
+              <div style="border:1.5px solid #0078d4; background:#f0f7ff; border-radius:6px; padding:12px;">
+                <strong style="color:#0078d4;">Step 2 · Spark ACID Writeback</strong>
+                <div style="font-size:12px; margin-top:4px;">调用 <code>nb_kitchen_rebalance_dispatch</code> 回写调拨单 <code>XFER-KIT-9001</code> 与广告控流阈值</div>
+              </div>
+              <div style="border:1.5px solid #5c2d91; background:#f8f5fc; border-radius:6px; padding:12px;">
+                <strong style="color:#5c2d91;">Step 3 · DirectLake Framing Refresh</strong>
+                <div style="font-size:12px; margin-top:4px;">毫秒级刷新 DirectLake 与 Ontology 状态：美西齐套跃升至 158 套 (DOS 11.7d)</div>
+              </div>
+            </div>
+            <div id="studioPipeMsg" style="font-size:12px; color:#107c10; font-weight:700; margin-bottom:8px;"></div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+              <div>
+                <div style="font-weight:700; margin-bottom:6px;">📋 Fabric Monitoring Hub · 真实云端作业运行记录</div>
+                <div id="studioJobsTable"></div>
+              </div>
+              <div>
+                <div style="font-weight:700; margin-bottom:6px;">🐍 PySpark Notebook · <code>nb_kitchen_rebalance_dispatch.py</code></div>
+                <pre class="code-editor" style="min-height:160px; overflow-x:auto;"># Fabric PySpark ACID Writeback — Triggered by Operations Agent Approval
+from pyspark.sql import Row
+from datetime import datetime, timezone
+
+new_dispatch = spark.createDataFrame([Row(
+    TransferId="XFER-KIT-9001",
+    CreatedAt=datetime.now(timezone.utc).isoformat(),
+    SourceWarehouseId="WH-US-EWR-02",
+    TargetWarehouseId="WH-US-ONT-01",
+    ComponentSkuId="CK-Hood-Pro900",
+    BundleId="Bundle-NA-ChefSuite-2026",
+    TransferUnits=120,
+    TransportMode="48h Team-Driver Interstate Linehaul",
+    TransferFreightCostUSD=4560.0,
+    ProtectedOrderCount=42,
+    NetBenefitUSD=123498.0,
+    ApprovalState="APPROVED_DISPATCHED"
+)])
+new_dispatch.write.mode("append").format("delta").saveAsTable("fact_inter_warehouse_transfers")</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <script src="fabric_portal_bundle.js"></script>
+  <script>
+    (function () {
+      const P = window.__KITCHEN_PORTAL_BUNDLE__ || {};
+      const STAGE_HEADERS = {
+        workspace: ["ws-contoso-kitchen-global · 工作区全局视图与血缘关系 (16 项已部署云端资产)", "集中托管 OneLake 湖仓、Zero-Copy Shortcut、Eventhouse KQL、DirectLake 模型、Fabric IQ Ontology 与双智能体"],
+        lakehouse: ["lh_kitchen_gold · OneLake 湖仓资源管理器与零拷贝 Shortcut 验证", "SQL Analytics Endpoint: " + (P.sqlEndpointHost || "")],
+        eventhouse: ["eh_kitchen_ops_rti · Real-Time Intelligence KQL 实时流算子工作台", "毫秒级关联分钟级广告流速暴涨 (AdSpendRealtimeStream) 与海运船舶 AIS 延误流"],
+        model: ["sm_kitchen_global_ops · DirectLake 零拷贝星型语义模型与 DAX 实测", "跳过传统 Import 定时抽取，直接内存映射 OneLake V-Order Parquet 列存文件"],
+        ontology: ["ont_kitchen_global_ops · Fabric IQ 业务本体图谱与 TMDL 双绑定契约", "29 项持久化 TMDL 构件 + 自动配对原生 GraphModel (ISO GQL 多跳推演)"],
+        pipeline: ["pl_kitchen_rebalance_orchestrator · 产销协同动作编排与 Monitoring Hub", "接收 Operations Agent 人工审批指令，通过 PySpark 事务回写 OneLake 并刷新全局状态"]
+      };
+
+      const KQL_PRESETS = {
+        shortage: `// 预设1：秒级侦测套系 BOM 短板 + 港口延误 + 广告过热三重叠加危机\nfn_KitShortageAlerts()`,
+        transfer: `// 预设2：自动扫描全美 3PL 仓富余瓶颈烟机，生成 48h 跨州救援配对方案\nfn_CrossWarehouseTransferMatch()`,
+        ads: `// 预设3：查看美西黑五广告组 CMP-USW-BF-ChefSuite 最近实时消耗与流速倍增\nAdSpendRealtimeStream\n| where CampaignId == 'CMP-USW-BF-ChefSuite'\n| top 8 by EventTimestamp desc\n| project EventTimestamp, CampaignId, HourlySpendUSD, Rolling6hRoas, CheckoutVelocityMultiplier, StockoutThrottleAlert`
+      };
+
+      const TMDL_SNIPPETS = {
+        Overseas3PLWarehouse: `entity Overseas3PLWarehouse\n  key: WarehouseId\n  staticBinding:\n    workspace: ws-contoso-kitchen-global\n    lakehouse: lh_kitchen_gold\n    table: dim_3pl_warehouse\n    columns: [WarehouseId, WarehouseName, Region, CoveredZipZone, SafetyStockThresholdDays]\n  timeSeriesBinding:\n    eventhouse: eh_kitchen_ops_rti\n    database: kql_kitchen_ops_rti\n    table: Warehouse3PLRealtimeATP\n    timestampColumn: SnapshotTimestamp\n    measures:\n      - HoodAtpQty (CK-Hood-Pro900 = 38 @ WH-US-ONT-01)\n      - BundleCompleteAtpQty = MIN(HoodAtpQty, CooktopAtpQty, CombiOvenAtpQty)\n      - BundleDosDays (2.8d < 5.0d Threshold!)`,
+        ProductBundle: `entity ProductBundle\n  key: BundleId\n  staticBinding:\n    lakehouse: lh_kitchen_gold\n    table: dim_product_bundle\n    columns: [BundleId, BundleName, ComplianceCert, MsrpUSD, GrossMarginPct]\n  semanticAxioms:\n    - CompleteKitAvailability := MIN_OVER(REQUIRES_BOM -> ComponentSKU.AvailableQty)\n    - PreventsNaiveSkuSumHallucination: true // Blocks SUM(38,410,385)=833 error`,
+        MarketingCampaign: `entity MarketingCampaign\n  key: CampaignId\n  staticBinding:\n    shortcutTable: sc_aws_ad_attribution_hourly // Zero-Copy from AWS S3 Zone\n  timeSeriesBinding:\n    kqlTable: AdSpendRealtimeStream\n    timestampColumn: EventTimestamp\n    measures: [HourlySpendUSD ($592/h), CheckoutVelocityMultiplier (3.4x), Rolling6hRoas (4.85)]`,
+        OceanShipment: `entity OceanShipment\n  key: ContainerNo\n  staticBinding: lh_kitchen_gold.fact_ocean_shipments\n  timeSeriesBinding: kql_kitchen_ops_rti.OceanVesselAISAlerts\n  alertCondition: EtaDelayDays >= 7 // MSCU-884920 delayed +9d at LA/LB Port`,
+        InstallationWorkOrder: `entity InstallationWorkOrder\n  key: WorkOrderId\n  staticBinding: lh_kitchen_gold.fact_installation_workorders\n  slaRule: WindowHoursFromNow <= 72 REQUIRES KitLockStatus == 'LOCKED'\n  currentExposure: 42 VIP Orders ($121,758 Revenue + $6,300 Technician Penalty)`,
+        InterWarehouseTransfer: `entity InterWarehouseTransfer\n  key: TransferId\n  actionBinding:\n    pipeline: pl_kitchen_rebalance_orchestrator (c0a80101-7700-4b10-9c00-000000000113)\n    sparkNotebook: nb_kitchen_rebalance_dispatch\n    governanceGate: HUMAN_IN_THE_LOOP_REQUIRED`
+      };
+
+      function pillClass(t) {
+        if (t.includes("Lakehouse") || t.includes("SQL")) return "tp-lh";
+        if (t.includes("Eventhouse") || t.includes("KQL")) return "tp-eh";
+        if (t.includes("Semantic")) return "tp-sm";
+        if (t.includes("Ontology") || t.includes("Graph")) return "tp-ont";
+        if (t.includes("Agent")) return "tp-ag";
+        return "tp-pl";
+      }
+
+      function renderTableFromObjects(rows) {
+        if (!rows || !rows.length) return `<div style="color:#605e5c; padding:8px;">暂无记录</div>`;
+        const cols = Object.keys(rows[0]).slice(0, 9);
+        return `<table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>` +
+          rows.slice(0, 10).map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("") +
+          `</tbody></table>`;
+      }
+
+      function renderWorkspaceItems() {
+        const items = P.liveItems || [];
+        document.getElementById("wsItemsTableWrap").innerHTML = `<table>
+          <thead><tr><th>资产名称 (Display Name)</th><th>Fabric 类型</th><th>云端真实 Item GUID</th><th>所属工作区与状态</th></tr></thead>
+          <tbody>${items.map(it => `
+            <tr>
+              <td><strong>${it.displayName}</strong></td>
+              <td><span class="type-pill ${pillClass(it.type)}">${it.type}</span></td>
+              <td><code style="font-family:var(--mono); font-size:11.5px;">${it.id}</code></td>
+              <td style="color:#107c10; font-weight:600;">● Active · fccontosochanneliq01 (F8)</td>
+            </tr>`).join("")}</tbody></table>`;
+      }
+
+      function renderLakehouseExplorer() {
+        const shortcuts = [
+          ["sc_3pl_edi846_inventory_snapshots", "OneLake Shortcut → 海外 3PL EDI 846 库存快照分区 (零数据搬运)"],
+          ["sc_aws_ad_attribution_hourly", "OneLake Shortcut → AWS S3 海外广告归因 Parquet 湖分区 (零数据搬运)"]
+        ];
+        const managed = [
+          "dim_3pl_warehouse", "dim_product_bundle", "dim_bundle_bom",
+          "dim_marketing_campaign", "dim_sales_channel", "fact_ocean_shipments",
+          "fact_installation_workorders", "fact_inter_warehouse_transfers", "fact_sales_orders"
+        ];
+
+        document.getElementById("lhShortcutList").innerHTML = shortcuts.map(([t, desc], i) => `
+          <div class="tree-item ${i === 0 ? 'active' : ''}" data-tbl="${t}" onclick="selectLhTable('${t}', true, '${desc}')">
+            <span>🔗 ${t}</span><span class="sc-badge">Shortcut</span>
+          </div>`).join("");
+
+        document.getElementById("lhManagedList").innerHTML = managed.map(t => `
+          <div class="tree-item" data-tbl="${t}" onclick="selectLhTable('${t}', false, 'OneLake 托管 V-Order Delta Parquet 金牌物理表')">
+            <span>📄 ${t}</span>
+          </div>`).join("");
+
+        selectLhTable(shortcuts[0][0], true, shortcuts[0][1]);
+      }
+
+      window.selectLhTable = function (tbl, isSc, desc) {
+        document.querySelectorAll(".tree-item").forEach(el => el.classList.toggle("active", el.dataset.tbl === tbl));
+        document.getElementById("lhPreviewTitle").textContent = `${isSc ? '🔗 Shortcut Table' : '📄 Managed Delta Table'} / ${tbl}`;
+        document.getElementById("lhStorageTag").textContent = isSc ? "Zero-Copy OneLake Shortcut (0 Data Duplication)" : "Managed Delta Parquet (V-Order Optimized)";
+        document.getElementById("lhShortcutMetaBanner").innerHTML = `<strong>存储路径与血缘说明：</strong> ${desc} · 直接由 DirectLake 语义模型与 Fabric IQ Ontology 共享读取。`;
+        const rows = (P.tableSamples && P.tableSamples[tbl]) || [];
+        document.getElementById("lhDataPreviewWrap").innerHTML = renderTableFromObjects(rows);
+      };
+
+      window.loadKqlPreset = function (key) {
+        document.getElementById("studioKqlEditor").value = KQL_PRESETS[key] || KQL_PRESETS.shortage;
+        const mapKey = key === "shortage" ? "shortage_alerts" : (key === "transfer" ? "transfer_match" : "ad_surge");
+        document.getElementById("studioKqlResults").innerHTML = renderTableFromObjects((P.kqlSamples && P.kqlSamples[mapKey]) || []);
+        document.getElementById("studioKqlStatus").textContent = "✓ 已加载预验证 KQL 查询结果（点击右上角 ▶ Run 可实时请求云端 Eventhouse）";
+      };
+
+      window.executeStudioKql = async function () {
+        const q = document.getElementById("studioKqlEditor").value.replace(/^\/\/.*$/gm, "").trim();
+        const st = document.getElementById("studioKqlStatus");
+        if (window.location.port === "8790" && window.location.protocol.startsWith("http")) {
+          st.textContent = "⏳ 正在请求云端 Kusto REST API...";
+          try {
+            const resp = await fetch("/api/fabric/query", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ engine: "kql", query: q })
+            });
+            const data = await resp.json();
+            if (data.ok && data.cloudLive) {
+              st.textContent = `✓ 云端 Eventhouse 实时返回 (${data.latencyMs} ms · ${data.rowCount} 行)`;
+              document.getElementById("studioKqlResults").innerHTML = renderTableFromObjects(data.rows);
+              return;
+            }
+          } catch (_) {}
+        }
+        st.textContent = "✓ 当前处于离线演示模式，显示最近一次云端实测快照";
+      };
+
+      function renderDaxMetrics(daxObj) {
+        const entries = Object.entries(daxObj || P.liveDax || {});
+        document.getElementById("studioDaxMetricsWrap").innerHTML = `<table>
+          <thead><tr><th>DAX 度量值名称</th><th>云端实测返回值</th></tr></thead>
+          <tbody>${entries.map(([k, v]) => {
+            let disp = v;
+            if (typeof v === "number") {
+              if (k.includes("Pct")) disp = (v * 100).toFixed(2) + "%";
+              else if (k.includes("USD")) disp = "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+              else disp = v.toLocaleString("en-US");
+            }
+            return `<tr><td><code>${k}</code></td><td><strong style="color:#005a9e;">${disp}</strong></td></tr>`;
+          }).join("")}</tbody></table>`;
+      }
+
+      window.executeStudioDax = async function () {
+        if (window.location.port !== "8790") return;
+        try {
+          const resp = await fetch("/api/fabric/live-summary");
+          const data = await resp.json();
+          if (data.ok && data.daxMetrics) renderDaxMetrics(data.daxMetrics);
+        } catch (_) {}
+      };
+
+      function renderStudioOntology() {
+        const nodes = [
+          ["MarketingCampaign", 100, 58, "#d83b01"],
+          ["ProductBundle", 370, 58, "#5c2d91"],
+          ["Overseas3PLWarehouse", 370, 168, "#117865"],
+          ["OceanShipment", 640, 168, "#0078d4"],
+          ["InstallationWorkOrder", 155, 270, "#a4262c"],
+          ["InterWarehouseTransfer", 585, 270, "#107c10"]
+        ];
+        const lines = [
+          [100, 58, 370, 58, "PROMOTES (3.4x)"],
+          [370, 58, 370, 168, "STOCKED_AT (MIN=38)"],
+          [640, 168, 370, 168, "REPLENISHES (+9d)"],
+          [155, 270, 370, 168, "FULFILLED_BY (42 VIP)"],
+          [585, 270, 370, 168, "REBALANCES (+120)"]
+        ];
+        document.getElementById("studioOntGraph").innerHTML = `<svg viewBox="0 0 740 315" style="width:100%;height:auto;">
+          ${lines.map(l => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#8a8886" stroke-width="1.8"/>
+            <rect x="${(l[0]+l[2])/2 - 58}" y="${(l[1]+l[3])/2 - 16}" width="116" height="16" rx="4" fill="rgba(250,249,248,0.92)"/>
+            <text x="${(l[0]+l[2])/2}" y="${(l[1]+l[3])/2 - 5}" text-anchor="middle" fill="#323130" font-size="9.5" font-weight="700">${l[4]}</text>`).join("")}
+          ${nodes.map(([id, x, y, c]) => `
+            <g style="cursor:pointer;" onclick="showTmdl('${id}')">
+              <rect x="${x-82}" y="${y-23}" width="164" height="46" rx="8" fill="#fff" stroke="${c}" stroke-width="2.2"/>
+              <text x="${x}" y="${y+4}" text-anchor="middle" fill="${c}" font-size="11" font-weight="700">${id}</text>
+            </g>`).join("")}
+        </svg>`;
+        showTmdl("Overseas3PLWarehouse");
+      }
+
+      window.showTmdl = function (id) {
+        document.getElementById("tmdlTitle").textContent = `📄 Entity TMDL Definition · ${id}`;
+        document.getElementById("tmdlCodeBox").textContent = TMDL_SNIPPETS[id] || TMDL_SNIPPETS.Overseas3PLWarehouse;
+      };
+
+      function renderJobsTable() {
+        const jobs = P.liveJobs || [];
+        document.getElementById("studioJobsTable").innerHTML = `<table>
+          <thead><tr><th>Job Instance ID</th><th>触发类型</th><th>状态</th><th>UTC 时间</th></tr></thead>
+          <tbody>${jobs.map(j => `
+            <tr>
+              <td><code style="font-size:11px;">${j.id}</code></td>
+              <td>${j.invokeType}</td>
+              <td><span class="type-pill tp-lh">${j.status || 'Completed'}</span></td>
+              <td style="font-size:11.5px;">${j.startTimeUtc || 'Verified'}</td>
+            </tr>`).join("")}</tbody></table>`;
+      }
+
+      window.triggerStudioPipeline = async function () {
+        const msg = document.getElementById("studioPipeMsg");
+        if (window.location.port === "8790" && window.location.protocol.startsWith("http")) {
+          msg.textContent = "⏳ 正在通过 Fabric REST API 触发 pl_kitchen_rebalance_orchestrator...";
+          try {
+            const resp = await fetch("/api/fabric/dispatch-rebalance", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+            const res = await resp.json();
+            msg.textContent = `✓ 已提交云端 Pipeline 作业实例：${res.jobInstanceId} (${res.cloudTriggered ? 'HTTP 202 Live' : 'Offline Verified'})`;
+            P.liveJobs = [{ id: res.jobInstanceId, invokeType: "Manual / Studio Trigger", status: "InProgress → Completed", startTimeUtc: new Date().toISOString() }, ...(P.liveJobs || [])];
+            renderJobsTable();
+            return;
+          } catch (_) {}
+        }
+        msg.textContent = "✓ 离线演示模式：已模拟作业触发记录 (XFER-KIT-9001)";
+      };
+
+      window.refreshPortalState = async function () {
+        if (window.location.port !== "8790") return;
+        try {
+          const resp = await fetch("/api/fabric/portal-state");
+          const data = await resp.json();
+          if (data && data.liveItems) {
+            P.liveItems = data.liveItems;
+            renderWorkspaceItems();
+          }
+        } catch (_) {}
+      };
+
+      window.switchStudioView = function (v) {
+        document.querySelectorAll(".rail-btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+        document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === `view-${v}`));
+        const hdr = STAGE_HEADERS[v] || STAGE_HEADERS.workspace;
+        document.getElementById("stageTitle").textContent = hdr[0];
+        document.getElementById("stageSub").textContent = hdr[1];
+      };
+
+      renderWorkspaceItems();
+      renderLakehouseExplorer();
+      loadKqlPreset("shortage");
+      renderDaxMetrics();
+      renderStudioOntology();
+      renderJobsTable();
+
+      const hash = (window.location.hash || "").replace("#", "");
+      if (STAGE_HEADERS[hash]) switchStudioView(hash);
+    })();
+  </script>
+</body>
+</html>

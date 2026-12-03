@@ -177,6 +177,70 @@ const DATA_SPECS = {
       ['Be Transparent on GA vs Public Preview Boundaries', '在售前架构评审中主动透明化各组件正式商用状态', 'Enterprise architects trust playbooks that explicitly flag preview limits and fallback paths.', '如实呈现各项子能力的正式发布节奏与替代兜底方案，规避交付期预期偏差。'],
       ['Scope Pilots to High-Signal Cross-Modal Decisions', '首期概念验证聚焦高价值的“销量异动+客诉归因”闭环', 'Pick 5 executive KPIs and one curated research corpus to prove value inside four weeks.', '精选五个高频经营指标配对一批高质量市场调研文档，四周内即可交付可量化的业务洞察效果。']
     ]
+  ),
+  'workshops/diamond-demos/contoso-kitchen/index': entry(
+    'data-infra',
+    'Contoso Kitchen Suite Operations Command Center · 5-Act Bundled Fulfillment, Fabric IQ & 1080p Video Theater',
+    'Contoso Kitchen 全球厨电产销协同指挥舱 · 五幕成套齐套履约、Fabric IQ 本体与 1080p 实录影院',
+    [
+      s('KIT ATP & ONELAKE', '成套木桶效应与零拷贝底座', 'MIN(38,410,385)=38 Kits + S3/3PL Shortcuts', '烟灶蒸烤严格齐套校验与跨域零拷贝入湖', 'Exposes 38-set hood bottleneck hiding behind 833 loose units via zero-copy S3 & EDI 846 shortcuts', '识破 833 件单品加总假象锁定 38 套烟机短板，并通过零拷贝快捷方式挂载跨境电商与三方仓数据', 'streams RTI collision', '触发秒级双流碰撞'),
+      s('EVENTHOUSE KQL', '实时流式剪刀差侦测', 'MSCU-884920 +9d Delay × 3.4x Ad Surge', 'Eventhouse 捕获海运延误与黑五投流暴涨碰撞', 'Correlates AIS container slip (+9 days) with 3.4x Black Friday ROAS velocity in sub-second KQL', '毫秒级关联集装箱船期延误九天与大促广告流速激增三点四倍的断货剪刀差敞口', 'grounds 5-hop GQL', '锚定五跳业务本体'),
+      s('FABRIC IQ ONTOLOGY', '双源绑定五跳业务本体', 'TMDL Dual-Binding & Kit Availability Axiom', '静态湖仓主数据与实时流指标双绑定防幻觉', 'Prevents naive LLM SUM(on_hand) hallucinations by enforcing BOM kit MIN() & margin rules in GQL', '将成套齐套木桶公式与渠道履约规则固化于业务本体，彻底拦截大模型单品求和幻觉', 'triggers dual agents', '驱动双智能体闭环'),
+      s('DUAL AGENTS & VIDEO', '双智能体回写与实录影院', '120-Unit Transfer + 45% Bid Brake (+$123.5K)', '跨仓调拨、广告自动降价与六段高清配音录像', 'Executes EWR→ONT transfer, throttles ad bids 45%, locks 42 VIP kits & embeds 6 narrated 1080p videos', '联动美东跨仓调拨 120 台、投流降价 45% 与 42 单高净值锁库（净护毛利 +$123.5K），内置六段高清实录')
+    ],
+    [
+      ['Govern Multi-SKU Suites by Bottleneck MIN(), Never Loose SUM()', '多件套制造与零售必须以成套齐套数而非单品总和决策', 'One missing range hood blocks an entire $4,280 kitchen suite shipment despite abundant cooktops.', '烟灶蒸烤任一核心件缺货即导致整套高客单订单停摆，语义层必须内置木桶齐套公理。'],
+      ['Dual-Bind Batch Lakehouse Master Data With Real-Time KQL Streams', '在同一语义模型内融合静态主数据与秒级流式状态', 'Fabric IQ connects SAP BOM/margin tables directly to live Eventhouse container ETA and ad streams.', '无需等待隔夜批处理即可让智能体同时读取主数据毛利结构与当前海运延误及广告流速。'],
+      ['Pair Supply Reallocation With Immediate Demand Shaping', '供应链紧急调拨须同步联动前端营销流速刹车', 'Throttling ad spend on stockout-prone kits avoids burning customer acquisition budget on backorders.', '在跨仓补货在途窗口期内同步下调爆款广告出价，避免高昂获客预算空耗于缺货违约订单。']
+    ]
+  ),
+  'workshops/diamond-demos/contoso-kitchen/supply-chain-triad': entry(
+    'data-infra',
+    'Contoso Kitchen Procurement × Planning × Logistics Triad · 6-Hop Fabric IQ Ontology S&OP Workbench (54.6x ROI)',
+    'Contoso Kitchen 采购 × 计划 × 物流三单串联沙盘 · 六跳 Fabric IQ 本体推演与跨部门协同工作台（54.6x ROI）',
+    [
+      s('BU 01 · PROCUREMENT', '采购单元 · 断供感知与寻源', 'PO-45009182 +9d Slip → 600-Unit Dual-Source', '电机一供延误九天触发华南二供紧急分单补齐', 'Detects 1,080-unit BLDC motor deficit & routes 600 units via AVL secondary supplier (+$3,900, 36h)', '捕获定子热处理异常导致的 1,080 台电机缺口，依双源认证公理分单华南二供 36 小时空陆到厂', 'synchronizes APS', '联动主计划齐套重排'),
+      s('BU 02 · MASTER PLAN', '计划单元 · 齐套锁批与插单', 'Freeze $186K Unmatched WIP + EU 72h Slot Swap', '冻结非齐套灶烤半成品积压并借用欧线窗口插单', 'Halts 300 unmatched cooktop/oven orders (saving 14h) & compresses 600 NA hoods T+11d → T+3d', '一键暂停无电机配套的灶烤工单（规避 $186K 半成品占压），在守住欧线安全库存红线下提前八天完工', 'triggers dual logistics', '衔接远近双轨物流'),
+      s('BU 03 · LOGISTICS', '物流单元 · 远近双轨抢运', '48h EWR→ONT 120 Units + ZIM 12d Fast Vessel', '近端美东陆运救急衔接远端宁波港美西快船接力', 'Bridges T+0..T+16.7d via 120-unit interstate transfer ($4,560) while 600 fast-vessel hoods arrive T+15d', '近端 48 小时跨州调拨将成套库存拉升至 16.7 天，无缝衔接远端 12 天快船抵港（增量 $5,400）', 'commits 3-BU writeback', '三单联签事务回写'),
+      s('6-HOP GQL & SIGN-OFF', '六跳本体推演与三方会签', '$13,860 Total Cost → +$756,600 Margin (54.6x)', '采购/计划/物流在线联签并回写 SAP/APS/TMS', 'Replaces siloed T+5d spreadsheet meetings with 6-hop ISO GQL simulation & ACID pipeline writeback', '以六跳图查询取代五天拉群扯皮，总增量成本 $13,860 净保护毛利 +$756,600，实现零天断货')
+    ],
+    [
+      ['Chain Procurement, APS & Logistics Over One Shared Graph', '在统一业务本体图谱上贯通采购订单、排产工单与海运订舱', '6-hop traversal links PO delay → BOM kit → APS line slot → port gate-in → ocean vessel → DC DOS.', '六跳关系推演将上游来料延误毫秒级传导至产线齐套、港区截关与海外仓安全库存水位。'],
+      ['Eliminate Orphaned WIP Before Expediting Freight', '先止住产线非齐套盲目投料，再精准配置快船运力', 'Freezing unmatched companion SKUs saves $186K working capital and frees line hours for bottleneck kits.', '缺核心电机时继续生产配套灶烤只会制造半成品积压，本体约束优先释放产线工时攻坚短板件。'],
+      ['Dual-Horizon Bridging Achieves Zero-Day Stockout Economically', '近端跨仓调拨与远端海运提速接力替代高昂全量空运', '120 domestic units buy 16.7 days of runway so 600 ocean-expedited units land at 1/6th air-freight cost.', '用小批量本土调拨买出两周时间窗口，让大批量补货得以走美西快船而非天价跨洋包机。']
+    ]
+  ),
+  'workshops/diamond-demos/contoso-kitchen/fabric-studio': entry(
+    'data-infra',
+    'Contoso Kitchen Microsoft Fabric Platform Studio · 16 Workspace Artifacts, KQL, GraphModel & TMDL Explorer',
+    'Contoso Kitchen Microsoft Fabric 平台底座浏览台 · 16 项工作区构件、KQL、本体图模型与 TMDL 核验',
+    [
+      s('ONELAKE LAKEHOUSE', '开放湖仓与跨域快捷方式', 'Delta Tables + AWS S3 & 3PL EDI Shortcuts', '采购/排产/库存核心 Delta 表与外部零拷贝挂载', 'Inspects schema, row counts & V-Order Parquet layout across SAP MM/PP, APS & S3 ad attribution', '浏览采购订单、排产工单、成套 BOM 与外部云存储零拷贝映射表的真实字段与行级样本', 'feeds RTI KQL', '汇入实时流计算库'),
+      s('EVENTHOUSE & KQL', '实时事件屋与流式查询', 'eh_CrossBorder_Logistics_RTI & KQL Workbench', '集装箱 AIS 船期流与广告流速毫秒级联合查询', 'Runs live KQL queries detecting container ETA drift, port congestion & Black Friday burn spikes', '在浏览器内交互运行 KQL 语句，核验海运延误告警、口岸拥堵指数与终端库存消耗速率', 'binds ontology', '绑定图谱与语义模型'),
+      s('GRAPH & TMDL', '业务本体图谱与语义模型', 'Fabric IQ GraphModel + Direct Lake TMDL', '六跳供应链实体关系定义与认证 DAX 度量公式', 'Exposes ISO GQL node/edge schemas, kit MIN() DAX measures & dual batch/stream binding code', '完整检视供应商—采购单—工单—提单实体边定义及 Direct Lake + Eventhouse 双绑定 TMDL 源码', 'drives pipelines', '触发智能体回写管线'),
+      s('PYSPARK WRITEBACK', '数据智能体与事务回写管线', 'Data/Ops Agents + ACID Delta Writeback', '三单会签指令落库与下游 ERP/APS/TMS 编排', 'Traces human-approved Operations Agent payloads into PySpark ACID audit logs and webhook triggers', '追踪三业务单元联合审批后的智能体回写事务日志、幂等锁校验与下游业务系统接口负载')
+    ],
+    [
+      ['16 Production-Shaped Artifacts Under One Pooled F64 Capacity', '单套池化 F64 容量统一承载十六项流批与本体构件', 'Lakehouse, Eventhouse, GraphModel, SemanticModel, and Agents share OneLake without connector sprawl.', '湖仓、实时流、图本体、语义模型与智能体共享同一存储与安全边界，告别多套异构中间件拼装。'],
+      ['Inspectable TMDL & GQL Code Builds Engineering Trust', '直接公开底层 TMDL 与 GQL 代码消除黑盒顾虑', 'Data architects can audit exact join keys, MIN() kit formulas, and PySpark writeback idempotency.', '客户数据架构师可逐行审查齐套计算公式与回写幂等逻辑，直观验证方案工程可落地性。'],
+      ['Lineage View Connects Raw Signals to Executive ROI', '全链路血缘视图清晰串联源端表与管理层经营指标', '5-column lineage traces S3/SAP sources through Silver/Gold, RTI, and Ontology to 3-BU actions.', '五栏血缘图谱直观呈现从异构源系统到实时流、业务本体及跨部门协同动作的完整依赖关系。']
+    ]
+  ),
+  'workshops/diamond-demos/contoso-kitchen/playbook': entry(
+    'data-infra',
+    'Contoso Kitchen Dual-Scenario SA Playbook · Overseas Fulfillment (5-Act) & 3-BU Supply-Chain Triad (4-Act)',
+    'Contoso Kitchen 解决方案架构师双场景演示手册 · 海外五幕履约与采购×计划×物流四幕串联逐字稿',
+    [
+      s('SCENARIO B · 3-BU TRIAD', '主推场景 B · 三单元串联', '15-Min Procurement × Planning × Logistics Flow', '面向供应链副总裁与采购/计划/物流总监联合评审', 'Walks PO-45009182 +9d motor slip → $186K WIP freeze → 120 transfer + ZIM fast ship → +$756.6K ROI', '十五分钟完整演绎电机断供分单、非齐套工单冻结插单、远近双轨抢运与三单联签净护 $756.6K 毛利', 'pairs with Scenario A', '互补联动海外营销场景'),
+      s('SCENARIO A · OMNICHANNEL', '互补场景 A · 海外产销协同', '12-Min 5-Act Kit ATP, RTI & Video Walkthrough', '面向海外事业部总经理、CDO 与跨境电商团队', 'Contrasts 833 loose units vs 38 true kits, S3 shortcuts, KQL alerts, dual agents & 1080p replays', '十二分钟聚焦成套库存真相、零拷贝挂载、海运与投流双流碰撞及双智能体净增收 +$123.5K', 'equips objection Q&A', '配套高频技术应答卡'),
+      s('ARCHITECT Q&A CARDS', '客户高频架构质询应答卡', 'SAP/APS Mirroring, LLM Hallucination & Sizing', '异构工业系统打通、防幻觉机制与容量定容口径', 'Answers how Open Mirroring ingests SAP/APS/WMS and why GraphModel beats raw Text-to-SQL', '详解答复传统烟囱式 ETL 替代路径、六跳本体消除单品求和幻觉原理及生产权限隔离方案', 'scopes pilot rollout', '输出四周落地路线图'),
+      s('PILOT & ACCEPTANCE', '最小可行试点与验收标准', '1 Suite BOM · 3 BU Orders · End-to-End SLA', '单核心套系与三张核心业务单据最小闭环验证', 'Defines concrete data checklist across PO, WorkOrder, and Shipment tables for rapid PoC delivery', '给出覆盖采购单、排产单与海运提单的最小字段盘点清单，支撑客户快速验证跨部门协同收益')
+    ],
+    [
+      ['Tailor the Entry Track to Executive Personas in the Room', '按参会高管角色灵活切入海外动销或供应链铁三角剧本', 'Lead with Scenario B for Supply Chain/PMC/Logistics leaders; lead with Scenario A for Overseas GM/CMO.', '面对供应链与生产计划团队主讲三单串联沙盘，面对海外业务与电商团队主讲五幕成套履约指挥舱。'],
+      ['Quantify Both Revenue Protected and Working Capital Saved', '同时算清前端不断货保毛利与后端防呆省库存两笔账', 'Combining +$756.6K protected margin with $186K avoided unmatched WIP resonates with CFOs and COOs.', '既展示守住黑五大促订单的毛利贡献，又量化冻结非齐套排产释放的在制品资金占用。'],
+      ['Bridge Interactive Simulation With Recorded Platform Proof', '将实时参数推演沙盘与高清平台实机录像无缝结合', 'Live sliders answer what-if questions on the spot while 6 narrated 1080p clips prove platform fidelity.', '现场用交互滑块回应客户极端假设追问，配合六段高清字幕录像直观印证平台原生体验。']
+    ]
   )
 };
 

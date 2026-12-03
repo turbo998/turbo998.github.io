@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="面向高端厨电制造与出海企业的采购、计划、物流三业务单元串联协同 Demo：展示 Microsoft Fabric OneLake、Eventhouse KQL 与 Fabric IQ Ontology 6 跳图推演如何以 $13,860 成本保护 $756,600 毛利。" />
+  <link rel="alternate" hreflang="zh-CN" href="https://turbo998.github.io/workshops/diamond-demos/contoso-kitchen/supply-chain-triad.html" />
+  <link rel="alternate" hreflang="en" href="https://turbo998.github.io/workshops/diamond-demos/contoso-kitchen/supply-chain-triad.en.html" />
+  <title>Contoso Kitchen · 采购 × 计划 × 物流 三业务单元串联协同与 Fabric IQ Ontology 决策沙盘</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100vh;
+      overflow-x: hidden; overflow-y: auto;
+      background: #f8fafc; color: #0f172a;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+    code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #0f766e; }
+    .diamond-quickbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 20px; background: #0f172a; border-bottom: 1px solid rgba(148,163,184,0.28);
+      font-size: 12.5px; flex-wrap: wrap; color: #f8fafc;
+    }
+    .diamond-quickbar .qb-brand { font-weight: 700; color: #f8fafc; }
+    .diamond-quickbar .qb-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .diamond-quickbar .qb-link {
+      color: #cbd5e1; text-decoration: none; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,42,0.75); font-weight: 600;
+    }
+    .diamond-quickbar .qb-link.active { color: #38bdf8; border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.14); }
+
+    .page-wrap { max-width: 1360px; margin: 0 auto; padding: 22px 20px 64px; }
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 55%, #eff6ff 100%);
+      border: 1px solid #cbd5e1; border-radius: 16px; padding: 22px 26px;
+      box-shadow: 0 6px 20px rgba(15,23,42,0.04); margin-bottom: 18px;
+    }
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .ms-badge-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .ms-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+    }
+    .kpi-label { font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+    .kpi-val { font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+    .kpi-note { font-size: 11.5px; color: #475569; margin-top: 4px; }
+
+    .triad-nav {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+      background: #ffffff; padding: 8px; border-radius: 12px; border: 1px solid #e2e8f0;
+    }
+    .triad-tab-btn {
+      border: 1px solid transparent; background: transparent; color: #475569;
+      padding: 9px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .triad-tab-btn:hover { background: #f1f5f9; color: #0f172a; }
+    .triad-tab-btn.active { background: #0f766e; color: #ffffff; box-shadow: 0 2px 8px rgba(15,118,110,0.22); }
+
+    .triad-pane { display: none; }
+    .triad-pane.active { display: block; }
+
+    .section-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px 22px;
+      margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.03);
+    }
+    .lane-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .bu-card { border-radius: 12px; padding: 16px; border: 1px solid #e2e8f0; background: #ffffff; }
+    .bu-proc { border-top: 4px solid #0f766e; }
+    .bu-plan { border-top: 4px solid #6d28d9; }
+    .bu-logi { border-top: 4px solid #1d4ed8; }
+
+    .ont-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+    .ont-svg-node { cursor: pointer; transition: transform 0.15s ease; }
+    .ont-svg-node.selected rect { stroke-width: 3.4; filter: drop-shadow(0 4px 10px rgba(15,118,110,0.18)); }
+
+    .sim-layout { display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start; }
+    .ctrl-group {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+    }
+    .ctrl-group label { display: block; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+    .ctrl-select {
+      width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid #cbd5e1;
+      background: #ffffff; font-size: 13px; color: #0f172a;
+    }
+
+    .query-tab-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      padding: 6px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .query-tab-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+    .code-pre {
+      background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 10px;
+      font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; line-height: 1.55;
+      overflow-x: auto; margin: 10px 0 0;
+    }
+
+    .signoff-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+    .sign-btn {
+      width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid #0f766e; background: #ffffff; color: #0f766e; font-weight: 700; cursor: pointer;
+    }
+    .sign-btn.signed { background: #059669; border-color: #059669; color: #ffffff; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lane-grid, .ont-layout, .sim-layout, .signoff-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<script src="../../../assets/editorial/search-index.js" defer></script><script src="../../../assets/editorial/search.js" defer></script><style id="site-remediation-style">/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
+.kee-dedicated-nav {
+  all: initial; box-sizing: border-box; position: relative; display: flex;
+  flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%;
+  padding: 12px 18px; margin: 0 0 16px; border: 1px solid #314361;
+  background: #101A30; color: #EEF3FF; font: 13px/1.5 system-ui, sans-serif;
+  text-align: left; isolation: isolate; color-scheme: dark;
+}
+.kee-dedicated-nav a {
+  all: revert; box-sizing: border-box; display: inline-block; padding: 4px 0;
+  color: #9AABFF; background: transparent; font: inherit; text-decoration: underline;
+  text-underline-offset: 3px; border: 0; border-radius: 0; box-shadow: none;
+}
+.kee-dedicated-nav a:focus-visible { outline: 3px solid #56DDCD; outline-offset: 3px; }
+.kee-dedicated-nav .kee-dedicated-identity { font-weight: 700; color: #EEF3FF; }
+.kee-dedicated-nav .kee-dedicated-language {
+  all: revert; display: block; flex-basis: 100%; color: #ADBBD1; font: 12px/1.5 system-ui, sans-serif;
+}
+.kee-dedicated-native-link { display: block; padding: 22px; color: #1858a8; background: #f8fafc; font: 15px/1.6 system-ui, sans-serif; }
+.kee-dedicated-native-link a { color: #1858a8; text-decoration: underline; }
+@media print { .kee-dedicated-nav { display: none; } }
+
+/* Professional primary navigation: long section names reflow, never scroll inside the header. */
+[data-professional-header]{box-sizing:border-box;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;width:100%;max-width:none;height:auto!important;min-height:0!important;padding:18px 24px!important;margin:0 0 16px;position:relative;overflow:visible!important;background:#101A30;color:#EEF3FF;border:1px solid #314361;font:13px/1.5 system-ui,sans-serif;isolation:isolate;color-scheme:dark}
+[data-professional-header] *{box-sizing:border-box;min-width:0;max-height:none}
+[data-professional-header] a{font:inherit;text-decoration:none;color:#9AABFF;overflow-wrap:anywhere;white-space:normal}
+[data-professional-header] .professional-identity{font-weight:750;color:#EEF3FF;white-space:nowrap;font-size:14px;margin:0}
+[data-professional-header] .professional-primary{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+@media(max-width:960px) and (min-width:601px){[data-professional-header] .professional-primary{gap:5px}[data-professional-header] .professional-primary a{padding:8px 6px;font-size:11.5px}}
+[data-professional-header] .professional-primary a{display:flex;align-items:center;justify-content:center;padding:10px 9px;border:1px solid #314361;border-radius:12px;background:#172440;text-align:center;line-height:1.4;min-height:44px}
+[data-professional-header] .professional-primary a[aria-current=page]{background:#23375a;border-color:#56DDCD;color:#56DDCD}
+[data-professional-header] .professional-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;margin:0;position:static}
+[data-professional-header] .professional-controls>a{display:flex;align-items:center;justify-content:center;padding:8px;min-height:40px;min-width:32px;border-radius:10px}
+[data-professional-header] .professional-context{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid #314361;font-size:12px;color:#ADBBD1;min-width:0;line-height:1.6}
+[data-professional-header] .professional-context>*{min-width:0;overflow-wrap:anywhere}
+[data-professional-header] .professional-context .kee-dedicated-language{flex-basis:100%;color:#ADBBD1}
+[data-professional-header] a:focus-visible{outline:3px solid #56DDCD;outline-offset:3px}
+[data-professional-header] a:hover{text-decoration:underline}
+[data-professional-header][data-perimeter-theme=light],:root[data-theme=light] .reading-header[data-professional-header]{background:#fff;color:#172440;border-color:#d4deee;color-scheme:light}
+[data-professional-header][data-perimeter-theme=light] a,:root[data-theme=light] .reading-header[data-professional-header] a{color:#3752a0}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a,:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a{background:#edf2ff;border-color:#d4deee}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a[aria-current],:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a[aria-current]{background:#dff6f0;color:#127b72;border-color:#127b72}
+@media(max-width:1150px){[data-professional-header]{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}[data-professional-header] .professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header] .professional-controls{grid-column:2;grid-row:1}}
+@media(max-width:600px){[data-professional-header]{padding:14px 16px!important;gap:12px!important}[data-professional-header] .professional-primary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-professional-header] .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:13px}[data-professional-header] .professional-controls{gap:0}[data-professional-header] .professional-controls>a{padding:6px;min-width:28px}}
+@media print{[data-professional-header]{display:none!important}}
+
+html{scroll-padding-top:164px}@media(max-width:600px){html{scroll-padding-top:260px}}.reading-header,.kee-dedicated-nav,[data-professional-header]{position:sticky;top:0;z-index:1000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+
+:root{--search-bg:#101a30;--search-soft:#172440;--search-ink:#eef3ff;--search-muted:#adbbd1;--search-line:#293956;--search-accent:#9aabff;--header-offset:144px}
+:root[data-reading-shell][data-theme=light],[data-perimeter-theme=light]{--search-bg:#fff;--search-soft:#e8eefb;--search-ink:#17233e;--search-muted:#4c5e7c;--search-line:#d5ddec;--search-accent:#354ec8}
+html{scroll-padding-top:var(--header-offset,108px)!important}
+.site-search,.site-search *{box-sizing:border-box!important;font-family:"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
+.site-search{position:relative;display:flex;align-items:center;gap:5px;min-width:0;width:230px;max-width:100%;margin:0!important;padding:0!important;line-height:1.4;border:1px solid var(--search-line);border-radius:9px;background:var(--search-soft);color:var(--search-ink);isolation:isolate}
+.site-search input[type=search]{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:9px 8px!important;font-size:12px!important;line-height:1.5;border:0!important;border-radius:9px;background:transparent!important;color:var(--search-ink)!important;box-shadow:none!important;appearance:none}
+.site-search input::placeholder{color:var(--search-muted);opacity:1}.site-search input:focus-visible{outline:2px solid var(--search-accent);outline-offset:2px}
+.site-search kbd{font:11px Consolas,monospace;color:var(--search-muted);padding:1px 5px;border:1px solid var(--search-line);border-radius:4px}
+.site-search button[type=submit]{flex:none;width:38px;min-width:38px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--search-accent);font-size:24px;cursor:pointer;box-shadow:none}
+.search-label,.search-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-search .search-results{position:absolute;top:calc(100% + 10px);right:0;z-index:1100;width:min(480px,calc(100vw - 32px));max-height:min(560px,65vh);overflow-y:auto;border:1px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);padding:10px;box-shadow:0 12px 32px #0005;text-align:left}
+.site-search .search-results[hidden]{display:none!important}.search-results .search-group{margin:8px 6px 4px;font:11px/1.5 Consolas,monospace;color:var(--search-muted)}
+.site-search .search-results a{display:block!important;padding:10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent;color:var(--search-ink)!important;font-size:13px!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;text-align:left!important;line-height:1.5!important}
+.site-search .search-results a[aria-selected=true],.site-search .search-results a:hover{border-color:var(--search-accent)!important;background:var(--search-soft)}
+.search-results a small{display:block;font-size:10px;color:var(--search-muted);margin-top:4px}.search-results p{margin:10px;font-size:13px;color:var(--search-muted)}
+.search-archive-summary{padding:20px;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);margin:24px 0}.search-archive-summary h2{font-size:24px;margin:0 0 12px}.search-archive-summary li{margin:12px 0}.search-archive-summary a{color:var(--search-accent)}
+[data-professional-header]{position:sticky!important;top:0!important;z-index:1000!important;background:var(--search-bg)!important;--header-glass:rgba(16,26,48,.9);grid-template-columns:auto minmax(0,1fr) 230px auto!important}
+[data-professional-header][data-perimeter-theme=light],:root[data-reading-shell][data-theme=light] [data-professional-header]{--header-glass:rgba(255,255,255,.94)}
+[data-professional-header] .professional-mobile{display:none}.professional-mobile summary{min-width:38px;min-height:42px;display:grid;place-items:center;cursor:pointer;list-style:none}.professional-mobile summary::-webkit-details-marker{display:none}
+[data-professional-header] .professional-context{display:none}
+.professional-context-bar{padding:12px 24px;border-bottom:1px solid var(--search-line);background:var(--search-bg);color:var(--search-muted);font:12px/1.6 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px 18px;overflow-wrap:anywhere}.professional-context-bar a{color:var(--search-accent)}
+@supports((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){.site-header,[data-professional-header]{background:var(--header-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+@media(max-width:1250px) and (min-width:701px){.header-inner{grid-template-columns:minmax(0,1fr) 230px auto!important;padding:12px 0;gap:12px!important}.desktop-nav{grid-row:2;grid-column:1/-1}.header-inner>.site-search{grid-column:2;grid-row:1}.header-inner>.controls{grid-column:3;grid-row:1}[data-professional-header]{grid-template-columns:minmax(0,1fr) 230px auto!important;gap:12px!important}[data-professional-header]>.professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header]>.site-search{grid-column:2;grid-row:1}[data-professional-header]>.professional-controls{grid-column:3;grid-row:1}:root{--header-offset:184px}}
+@media(max-width:700px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 0;gap:8px!important}.header-inner>.site-search{grid-row:2;grid-column:1/-1;width:100%}.header-inner>.controls{grid-column:2;grid-row:1}.site-search .search-results{width:100%;right:0}[data-professional-header]{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 16px!important;gap:8px!important}[data-professional-header]>.professional-primary{display:none!important}[data-professional-header]>.site-search{grid-column:1/-1;grid-row:2;width:100%}[data-professional-header]>.professional-controls{grid-column:2;grid-row:1}[data-professional-header] .professional-mobile{display:block}[data-professional-header] .professional-mobile[open]>.professional-primary{position:absolute;top:100%;left:0;right:0;padding:16px;background:var(--search-bg);border-bottom:1px solid var(--search-line);display:grid;grid-template-columns:1fr 1fr;gap:8px}[data-professional-header] .professional-mobile .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:12px!important}:root{--header-offset:136px}}
+@media(prefers-reduced-transparency:reduce){.site-header,[data-professional-header]{background:var(--search-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media print{.site-search,.professional-context-bar{display:none!important}}
+
+@media(min-width:1251px){.header-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) 230px auto!important;gap:18px!important}.header-inner .desktop-nav{min-width:0}}
+
+html:has(.kee-dedicated-app-root){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+html:has([data-professional-header]),html:has(.site-header){max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important}
+body:has([data-professional-header]),body:has(.site-header){height:auto!important;max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important;padding-top:0!important}
+.table-scroll{overflow-y:visible!important;max-height:none!important}
+@media screen and (max-width:932px){body:has(>[data-professional-header])>.card,body:has(>[data-professional-header])>.deck-header{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}body:has(>[data-professional-header])>.card{zoom:min(1,calc((100vw - 24px)/900))}}
+.demo-language-navigation{display:none!important}
+.stage-column,.telemetry-panel,.scene-pill,#timeline-slider{min-width:0}
+@media(max-width:1180px){.workspace,.template-tabs{grid-template-columns:minmax(0,1fr)!important}}
+
+.in-arena-frame .professional-context-bar,.in-arena-frame [data-knowledge-atlas]{display:none!important}
+.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}
+</style></head>
+<body id="top"><nav class="kee-dedicated-nav" data-professional-header><a class="professional-identity reading-brand kee-dedicated-identity identity" href="../../../zh.html">Qi Chen · @turbo998</a><div class="professional-primary" role="navigation" aria-label="主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div><form class="site-search" role="search" action="../../../studio/zh-archive.html" method="get" data-search-root="../../../index.html" data-search-language="zh-CN"><label class="search-label" for="site-search-input">搜索架构、评测、Demo、技能...</label><input id="site-search-input" name="q" type="search" placeholder="搜索架构、评测、Demo、技能..." autocomplete="off" spellcheck="false" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd><button type="submit" aria-label="搜索全部内容">⌕</button><div class="search-results" id="site-search-results" hidden></div><span class="search-status" role="status" aria-live="polite"></span></form><div class="reading-controls professional-controls" aria-label="网站语言与外观"><a href="supply-chain-triad.en.html" data-reading-language hreflang="en" lang="en">EN</a><a href="supply-chain-triad.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">中文</a><details class="professional-mobile"><summary aria-label="打开主导航">☰</summary><div class="professional-primary" role="navigation" aria-label="移动主导航"><a href="../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../studio/index.html" data-nav-zh-href="../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../diamond.html" data-nav-zh-href="../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示" aria-current="page">Diamond 架构演示</a><a href="../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../benchmarks.html" data-nav-zh-href="../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../github-radar.html" data-nav-zh-href="../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估">GitHub AI 开源评估</a><a href="../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../openrouter.html" data-nav-zh-href="../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../zh-about.html" data-section="profile" data-nav-en-href="../../../about.html" data-nav-zh-href="../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div></details><a data-reading-theme="light" href="supply-chain-triad.html?theme=light" aria-label="浅色主题">☀</a><a data-reading-theme="dark" href="supply-chain-triad.html?theme=dark" aria-label="深色主题">◐</a></div><div class="professional-context" aria-label="返回上下文"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a href="../../../studio/zh-data-infra.html">返回主题</a></div></nav><div class="professional-context-bar"><a href="../../../studio/zh-index.html">← 工程枢纽</a> · <a class="reading-context" href="../../../studio/zh-data-infra.html">返回主题</a></div><!-- site-remediation-knowledge:start --><figure class="knowledge-figure" data-knowledge-atlas="data-infra" style="margin:20px auto;width:100%;max-width:min(2880px,100%);padding:0 clamp(0px,1.2vw,20px);box-sizing:border-box"><style>.knowledge-graph-wide{display:block!important}.knowledge-graph-compact{display:none!important}@media(max-width:600px){.knowledge-graph-wide{display:none!important}.knowledge-graph-compact{display:block!important}}</style><svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" class="knowledge-graph-compact" role="img" aria-labelledby="knowledge-1fdfd58d74eb-compact-title knowledge-1fdfd58d74eb-compact-desc" viewBox="0 0 360 990" width="360" style="width:100%;height:auto;max-width:560px;margin:0 auto;font-family:system-ui,sans-serif"><title id="knowledge-1fdfd58d74eb-compact-title">Contoso Kitchen 采购 × 计划 × 物流三单串联沙盘 · 六跳 Fabric IQ 本体推演与跨部门协同工作台（54.6x ROI）</title><desc id="knowledge-1fdfd58d74eb-compact-desc">电机一供延误九天触发华南二供紧急分单补齐: 捕获定子热处理异常导致的 1,080 台电机缺口，依双源认证公理分单华南二供 36 小时空陆到厂 → 联动主计划齐套重排 → 冻结非齐套灶烤半成品积压并借用欧线窗口插单: 一键暂停无电机配套的灶烤工单（规避 $186K 半成品占压），在守住欧线安全库存红线下提前八天完工 → 衔接远近双轨物流 → 近端美东陆运救急衔接远端宁波港美西快船接力: 近端 48 小时跨州调拨将成套库存拉升至 16.7 天，无缝衔接远端 12 天快船抵港（增量 $5,400） → 三单联签事务回写 → 采购/计划/物流在线联签并回写 SAP/APS/TMS: 以六跳图查询取代五天拉群扯皮，总增量成本 $13,860 净保护毛利 +$756,600，实现零天断货</desc><rect width="360" height="990" rx="16" fill="#081525" stroke="#284566"/><rect x="16" y="14" width="256" height="22" rx="11" fill="#112844" stroke="#2d5a88"/><text x="28" y="29" fill="#56ddcd" font-size="11.5" font-weight="700"><tspan x="28" dy="0">参考架构与控制数据面 · 竖屏</tspan></text><text x="20" y="58" fill="#eef5ff" font-size="17" font-weight="700"><tspan x="20" dy="0">Contoso Kitchen 采购 × 计</tspan><tspan x="20" dy="23.799999999999997">划 × 物流三单串联沙盘 · 六</tspan><tspan x="20" dy="23.799999999999997">跳 Fabric IQ 本体推演与跨</tspan><tspan x="20" dy="23.799999999999997">部门协同工作台（54.6x ROI</tspan><tspan x="20" dy="23.799999999999997">）</tspan></text><text x="20" y="180" fill="#a9b8ce" font-size="12" font-weight="400"><tspan x="20" dy="0">模块拓扑与协议契约摘要 · 详见正文指标与</tspan><tspan x="20" dy="16.799999999999997">代码</tspan></text><g data-concept="1"><rect x="16" y="222" width="328" height="153" rx="12" fill="#0e2036" stroke="#38597d"/><rect x="16" y="222" width="328" height="4" rx="2" fill="#38bdf8"/><text x="30" y="245" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="30" dy="0">01 · 采购单元 · 断供感知与寻源</tspan></text><text x="30" y="268" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">电机一供延误九天触发华南二</tspan><tspan x="30" dy="22.4">供紧急分单补齐</tspan></text><text x="30" y="318" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">捕获定子热处理异常导致的 1,080</tspan><tspan x="30" dy="17.5">台电机缺口，依双源认证公理分单华</tspan><tspan x="30" dy="17.5">南二供 36 小时空陆到厂</tspan></text></g><g data-relationship="联动主计划齐套重排"><path d="M34 377 V415" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 409 L34 416 L39 409" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="399" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">01→02 联动主计划齐套重排</tspan></text></g><g data-concept="2"><rect x="16" y="421" width="328" height="153" rx="12" fill="#122842" stroke="#38597d"/><rect x="16" y="421" width="328" height="4" rx="2" fill="#34d399"/><text x="30" y="444" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="30" dy="0">02 · 计划单元 · 齐套锁批与插单</tspan></text><text x="30" y="467" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">冻结非齐套灶烤半成品积压并</tspan><tspan x="30" dy="22.4">借用欧线窗口插单</tspan></text><text x="30" y="517" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">一键暂停无电机配套的灶烤工单（规</tspan><tspan x="30" dy="17.5">避 $186K 半成品占压），在守住欧</tspan><tspan x="30" dy="17.5">线安全库存红线下提前八天完工</tspan></text></g><g data-relationship="衔接远近双轨物流"><path d="M34 576 V614" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 608 L34 615 L39 608" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="598" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">02→03 衔接远近双轨物流</tspan></text></g><g data-concept="3"><rect x="16" y="620" width="328" height="153" rx="12" fill="#0e2036" stroke="#38597d"/><rect x="16" y="620" width="328" height="4" rx="2" fill="#a78bfa"/><text x="30" y="643" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="30" dy="0">03 · 物流单元 · 远近双轨抢运</tspan></text><text x="30" y="666" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">近端美东陆运救急衔接远端宁</tspan><tspan x="30" dy="22.4">波港美西快船接力</tspan></text><text x="30" y="716" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">近端 48 小时跨州调拨将成套库存拉</tspan><tspan x="30" dy="17.5">升至 16.7 天，无缝衔接远端 12 天</tspan><tspan x="30" dy="17.5">快船抵港（增量 $5,400）</tspan></text></g><g data-relationship="三单联签事务回写"><path d="M34 775 V813" fill="none" stroke="#56ddcd" stroke-width="2.2"/><path d="M29 807 L34 814 L39 807" fill="none" stroke="#56ddcd" stroke-width="2.2"/><text x="50" y="797" fill="#8eeadf" font-size="12" font-weight="600"><tspan x="50" dy="0">03→04 三单联签事务回写</tspan></text></g><g data-concept="4"><rect x="16" y="819" width="328" height="153" rx="12" fill="#122842" stroke="#38597d"/><rect x="16" y="819" width="328" height="4" rx="2" fill="#f59e0b"/><text x="30" y="842" fill="#f59e0b" font-size="11.5" font-weight="700"><tspan x="30" dy="0">04 · 六跳本体推演与三方会签</tspan></text><text x="30" y="865" fill="#f0f6ff" font-size="16" font-weight="700"><tspan x="30" dy="0">采购/计划/物流在线联签并回</tspan><tspan x="30" dy="22.4">写 SAP/APS/TMS</tspan></text><text x="30" y="915" fill="#c4d5e8" font-size="12.5" font-weight="400"><tspan x="30" dy="0">以六跳图查询取代五天拉群扯皮，总</tspan><tspan x="30" dy="17.5">增量成本 $13,860 净保护毛利</tspan><tspan x="30" dy="17.5">+$756,600，实现零天断货</tspan></text></g></svg><svg xmlns="http://www.w3.org/2000/svg" lang="zh-CN" class="knowledge-graph-wide" role="img" aria-labelledby="knowledge-1fdfd58d74eb-title knowledge-1fdfd58d74eb-desc" viewBox="0 0 1360 444" width="1360" style="width:100%;height:auto;margin:0 auto;font-family:system-ui,sans-serif"><title id="knowledge-1fdfd58d74eb-title">Contoso Kitchen 采购 × 计划 × 物流三单串联沙盘 · 六跳 Fabric IQ 本体推演与跨部门协同工作台（54.6x ROI）</title><desc id="knowledge-1fdfd58d74eb-desc">电机一供延误九天触发华南二供紧急分单补齐: 捕获定子热处理异常导致的 1,080 台电机缺口，依双源认证公理分单华南二供 36 小时空陆到厂 → 联动主计划齐套重排 → 冻结非齐套灶烤半成品积压并借用欧线窗口插单: 一键暂停无电机配套的灶烤工单（规避 $186K 半成品占压），在守住欧线安全库存红线下提前八天完工 → 衔接远近双轨物流 → 近端美东陆运救急衔接远端宁波港美西快船接力: 近端 48 小时跨州调拨将成套库存拉升至 16.7 天，无缝衔接远端 12 天快船抵港（增量 $5,400） → 三单联签事务回写 → 采购/计划/物流在线联签并回写 SAP/APS/TMS: 以六跳图查询取代五天拉群扯皮，总增量成本 $13,860 净保护毛利 +$756,600，实现零天断货</desc><rect width="1360" height="444" rx="16" fill="#081525" stroke="#284566"/><rect x="24" y="16" width="308" height="24" rx="12" fill="#102742" stroke="#2d5a88"/><text x="38" y="32" fill="#56ddcd" font-size="11.5" font-weight="700"><tspan x="38" dy="0">参考架构与关键指标摘要 · 解决方案架构视图</tspan></text><rect x="926" y="16" width="196" height="24" rx="12" fill="#0d2238" stroke="#254b6e"/><text x="940" y="32" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="940" dy="0">──▶ 数据面与协议契约</tspan></text><rect x="1132" y="16" width="204" height="24" rx="12" fill="#15203c" stroke="#3b4278"/><text x="1146" y="32" fill="#c4b5fd" font-size="11.5" font-weight="600"><tspan x="1146" dy="0">◆ 架构决策与验收基准</tspan></text><text x="24" y="62" fill="#f2f7ff" font-size="18" font-weight="700"><tspan x="24" dy="0">Contoso Kitchen 采购 × 计划 × 物流三单串联沙盘 · 六跳 Fabric IQ 本体推演与跨部门协同</tspan><tspan x="24" dy="25.2">工作台（54.6x ROI）</tspan></text><g data-concept="1"><rect x="24" y="106" width="310" height="182" rx="12" fill="#0d1e34" stroke="#335277" stroke-width="1.2"/><rect x="24" y="106" width="310" height="5" rx="2.5" fill="#38bdf8"/><rect x="34" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="40" y="134" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="40" dy="0">01 · 采购单元 · 断供感知与寻源</tspan></text><text x="36" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="36" dy="0">电机一供延误九天触发华南二供紧急分单</tspan><tspan x="36" dy="18.9">补齐</tspan></text><path d="M36 194 H322" stroke="#233b57" stroke-width="1"/><text x="36" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="36" dy="0">捕获定子热处理异常导致的 1,080 台电机缺口</tspan><tspan x="36" dy="16.799999999999997">，依双源认证公理分单华南二供 36 小时空陆到</tspan><tspan x="36" dy="16.799999999999997">厂</tspan></text></g><g data-relationship="联动主计划齐套重排"><path d="M336 197 H354" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M348 192 L355 197 L348 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="24" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="34" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="34" dy="0">01→02 联动主计划齐套重排</tspan></text></g><g data-concept="2"><rect x="358" y="106" width="310" height="182" rx="12" fill="#112640" stroke="#335277" stroke-width="1.2"/><rect x="358" y="106" width="310" height="5" rx="2.5" fill="#34d399"/><rect x="368" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="374" y="134" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="374" dy="0">02 · 计划单元 · 齐套锁批与插单</tspan></text><text x="370" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="370" dy="0">冻结非齐套灶烤半成品积压并借用欧线窗</tspan><tspan x="370" dy="18.9">口插单</tspan></text><path d="M370 194 H656" stroke="#233b57" stroke-width="1"/><text x="370" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="370" dy="0">一键暂停无电机配套的灶烤工单（规避 $186K</tspan><tspan x="370" dy="16.799999999999997">半成品占压），在守住欧线安全库存红线下提前</tspan><tspan x="370" dy="16.799999999999997">八天完工</tspan></text></g><g data-relationship="衔接远近双轨物流"><path d="M670 197 H688" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M682 192 L689 197 L682 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="358" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="368" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="368" dy="0">02→03 衔接远近双轨物流</tspan></text></g><g data-concept="3"><rect x="692" y="106" width="310" height="182" rx="12" fill="#0d1e34" stroke="#335277" stroke-width="1.2"/><rect x="692" y="106" width="310" height="5" rx="2.5" fill="#a78bfa"/><rect x="702" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="708" y="134" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="708" dy="0">03 · 物流单元 · 远近双轨抢运</tspan></text><text x="704" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="704" dy="0">近端美东陆运救急衔接远端宁波港美西快</tspan><tspan x="704" dy="18.9">船接力</tspan></text><path d="M704 194 H990" stroke="#233b57" stroke-width="1"/><text x="704" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="704" dy="0">近端 48 小时跨州调拨将成套库存拉升至 16.7</tspan><tspan x="704" dy="16.799999999999997">天，无缝衔接远端 12 天快船抵港（增量</tspan><tspan x="704" dy="16.799999999999997">$5,400）</tspan></text></g><g data-relationship="三单联签事务回写"><path d="M1004 197 H1022" fill="none" stroke="#56ddcd" stroke-width="2.4"/><path d="M1016 192 L1023 197 L1016 202" fill="none" stroke="#56ddcd" stroke-width="2.4"/><rect x="692" y="296" width="310" height="30" rx="8" fill="#0b2239" stroke="#2b5b6c"/><text x="702" y="315" fill="#7ce8d8" font-size="11.5" font-weight="600"><tspan x="702" dy="0">03→04 三单联签事务回写</tspan></text></g><g data-concept="4"><rect x="1026" y="106" width="310" height="182" rx="12" fill="#112640" stroke="#335277" stroke-width="1.2"/><rect x="1026" y="106" width="310" height="5" rx="2.5" fill="#f59e0b"/><rect x="1036" y="119" width="290" height="22" rx="6" fill="#081424" stroke="#223b59"/><text x="1042" y="134" fill="#f59e0b" font-size="11.5" font-weight="700"><tspan x="1042" dy="0">04 · 六跳本体推演与三方会签</tspan></text><text x="1038" y="160" fill="#f4f8ff" font-size="13.5" font-weight="700"><tspan x="1038" dy="0">采购/计划/物流在线联签并回写</tspan><tspan x="1038" dy="18.9">SAP/APS/TMS</tspan></text><path d="M1038 194 H1324" stroke="#233b57" stroke-width="1"/><text x="1038" y="212" fill="#c5d6e8" font-size="12" font-weight="400"><tspan x="1038" dy="0">以六跳图查询取代五天拉群扯皮，总增量成本</tspan><tspan x="1038" dy="16.799999999999997">$13,860 净保护毛利 +$756,600，实现零天断货</tspan></text></g><rect x="1026" y="296" width="310" height="30" rx="8" fill="#0e2538" stroke="#2e5470"/><text x="1036" y="315" fill="#93c5fd" font-size="11.5" font-weight="600"><tspan x="1036" dy="0">04 输出 · 验收指标与审计闭环</tspan></text><g data-takeaway="1"><rect x="24" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="24" y="352" width="4" height="64" rx="2" fill="#38bdf8"/><text x="38" y="364" fill="#38bdf8" font-size="11.5" font-weight="700"><tspan x="38" dy="0">01 · 在统一业务本体图谱上贯通采购订单、排产工单</tspan><tspan x="38" dy="16.099999999999998">与海运订舱</tspan></text><text x="38" y="398" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="38" dy="0">六跳关系推演将上游来料延误毫秒级传导至产线齐套、港区</tspan><tspan x="38" dy="16.799999999999997">截关与海外仓安全库存水位。</tspan></text></g><g data-takeaway="2"><rect x="467" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="467" y="352" width="4" height="64" rx="2" fill="#a78bfa"/><text x="481" y="364" fill="#a78bfa" font-size="11.5" font-weight="700"><tspan x="481" dy="0">02 · 先止住产线非齐套盲目投料，再精准配置快船运</tspan><tspan x="481" dy="16.099999999999998">力</tspan></text><text x="481" y="398" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="481" dy="0">缺核心电机时继续生产配套灶烤只会制造半成品积压，本体</tspan><tspan x="481" dy="16.799999999999997">约束优先释放产线工时攻坚短板件。</tspan></text></g><g data-takeaway="3"><rect x="910" y="340" width="426" height="88" rx="10" fill="#0b1a2e" stroke="#284466"/><rect x="910" y="352" width="4" height="64" rx="2" fill="#34d399"/><text x="924" y="364" fill="#34d399" font-size="11.5" font-weight="700"><tspan x="924" dy="0">03 · 近端跨仓调拨与远端海运提速接力替代高昂全量</tspan><tspan x="924" dy="16.099999999999998">空运</tspan></text><text x="924" y="398" fill="#d5e4f5" font-size="12" font-weight="400"><tspan x="924" dy="0">用小批量本土调拨买出两周时间窗口，让大批量补货得以走</tspan><tspan x="924" dy="16.799999999999997">美西快船而非天价跨洋包机。</tspan></text></g></svg><figcaption style="font:13px/1.6 system-ui,sans-serif;margin:10px auto 0;max-width:100%;color:#9fb2ca;overflow-wrap:anywhere">本页参考架构摘要：展示核心组件边界、阶段间协议契约与底部三项工程选型结论。</figcaption></figure><!-- site-remediation-knowledge:end --><div class="diamond-quickbar" role="navigation" aria-label="PoC Suite Navigation">
+    <div class="qb-brand">💎 Diamond PoC 08 · Contoso Kitchen 全球厨电产销与供应链协同底座</div>
+    <div class="qb-links">
+      <a class="qb-link" href="index.html">🧭 5 幕海外产销指挥舱 + 录像</a>
+      <a class="qb-link active" href="supply-chain-triad.html">🔗 采购×计划×物流 三单串联沙盘</a>
+      <a class="qb-link" href="fabric-studio.html">🔷 Fabric 平台底座浏览台</a>
+      <a class="qb-link" href="playbook.html">📖 SA 架构与演示逐字稿</a>
+      <a class="qb-link" href="supply-chain-triad.html">🌐 English</a>
+      <a class="qb-link" href="../../../zh-diamond.html">💎 返回精选集</a>
+    </div>
+  </div>
+
+  <main class="page-wrap">
+    <!-- HERO HEADER -->
+    <header class="hero-card">
+      <div class="ms-badge-row">
+        <span class="ms-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 6l8-4 8 4v12l-8 4-8-4V6z" fill="#0f766e"/><path d="M12 2v20M4 6l8 4 8-4" stroke="#fff" stroke-width="1.6"/></svg>
+          Microsoft Fabric · OneLake Open Mirroring & Shortcuts
+        </span>
+        <span class="ms-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="6" cy="12" r="3" fill="#6d28d9"/><circle cx="18" cy="6" r="3" fill="#0f766e"/><circle cx="18" cy="18" r="3" fill="#1d4ed8"/><path d="M8.7 10.7l6.6-3.4M8.7 13.3l6.6 3.4" stroke="#475569" stroke-width="1.8"/></svg>
+          Fabric IQ Ontology (9 Entities × 8 Edges × 5 Axioms)
+        </span>
+        <span class="ms-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#d97706"/></svg>
+          Real-Time Intelligence (Eventhouse KQL)
+        </span>
+      </div>
+      <div class="hero-top">
+        <div style="max-width:920px;">
+          <h1 style="margin:0 0 8px; font-size:25px; color:#0f172a;">
+            高端厨电出海「采购 × 计划 × 物流」三业务单元端到端串联协同沙盘
+          </h1>
+          <p style="margin:0; font-size:14px; color:#475569; line-height:1.6;">
+            解决制造企业最棘手的跨部门断链难题：当上游核心变频电机交期突发顺延 +9 天，如何依托 Microsoft Fabric 统一数据底座与 Fabric IQ Ontology 6 跳因果图推演，在 15 分钟内完成「二供紧急拆单（采购）→ 成套齐套锁单与跨区借槽（计划）→ 美东美西调拨 + 宁波港快船改配（物流）」全局毛利最优闭环。
+          </p>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button onclick="resetOptimalTriad(); approveAllTriadSignoffs();" style="padding:10px 16px; border-radius:9px; border:none; background:#0f766e; color:#fff; font-weight:700; font-size:13.5px; cursor:pointer;">
+            ⚡ 一键演示三单全局最优协同闭环
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LIVE REACTIVE KPI STRIP -->
+    <section class="kpi-grid" aria-label="Key Business Metrics">
+      <div class="kpi-box">
+        <div class="kpi-label">净保护套系毛利 (扣除协同成本)</div>
+        <div class="kpi-val" id="kpiNetMargin" style="color:#059669;">+$756,600</div>
+        <div class="kpi-note">受威胁敞口：900 套黑五/工程单 ($2.61M)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">三业务单元协同总增量成本</div>
+        <div class="kpi-val" id="kpiTotalCost" style="color:#0f766e;">$13,860</div>
+        <div class="kpi-note">二供 $3,900 + 跨州陆运 $4,560 + 快船 $5,400</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">跨部门协同投资回报率 (ROI)</div>
+        <div class="kpi-val" id="kpiRoi" style="color:#1d4ed8;">54.6x</div>
+        <div class="kpi-note">对比盲目包机空运 ($54,000) 节省 74% 费用</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">避免非齐套灶烤半成品积压 (WIP)</div>
+        <div class="kpi-val" id="kpiWipSaved" style="color:#6d28d9;">$186,000</div>
+        <div class="kpi-note">APS 自动冻结无电机配套的超额灶烤工单</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">美西仓 WH-US-ONT-01 断货天数</div>
+        <div class="kpi-val" id="kpiStockoutDays" style="color:#059669;">0 天 (全程不断货)</div>
+        <div class="kpi-note">近端调拨 16.7d 缓冲 > 远端快船 T+15d 抵港</div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="triad-nav" aria-label="Workbench Sections">
+      <button class="triad-tab-btn active" onclick="switchTriadSection('pane-swimlane', this)">
+        1️⃣ 采购→计划→物流 4 幕传导链与孤岛对比
+      </button>
+      <button class="triad-tab-btn" onclick="switchTriadSection('pane-ontology', this)">
+        2️⃣ Fabric IQ 9 实体跨部门本体图谱与防幻觉
+      </button>
+      <button class="triad-tab-btn" onclick="switchTriadSection('pane-simulator', this)">
+        3️⃣ 三单联合 What-If 推演器与 21 天库存接续曲线
+      </button>
+      <button class="triad-tab-btn" onclick="switchTriadSection('pane-codelab', this)">
+        4️⃣ 6 跳 GQL / DAX / KQL 实验室与三方会签回写
+      </button>
+    </nav>
+
+    <!-- ==================== PANE 1: 3-BU SWIMLANE & COMPARISON ==================== -->
+    <section id="pane-swimlane" class="triad-pane active">
+      <div class="section-card">
+        <h2 style="margin:0 0 6px; font-size:19px; color:#0f172a;">
+          🔗 跨三业务单元危机传导链与串联解耦路径（点击上方页签可交互推演）
+        </h2>
+        <p style="margin:0 0 16px; font-size:13.5px; color:#475569;">
+          以北美黑五大促主力「ChefSuite 旗舰烟灶蒸烤三件套」（单套售价 $2,900）为核心标的，还原从华东电机厂异常到加州安大略 3PL 仓履约的完整链路：
+        </p>
+
+        <div class="lane-grid">
+          <div class="bu-card bu-proc">
+            <div style="font-size:12px; font-weight:800; color:#0f766e; margin-bottom:6px;">ACT 1 · 采购业务单元 (SAP MM + SRM ASN)</div>
+            <h3 style="margin:0 0 8px; font-size:16px;">核心变频电机断供预警与二供极速切换</h3>
+            <ul style="margin:0; padding-left:18px; font-size:13px; color:#334155; line-height:1.65;">
+              <li><strong>突发异常:</strong> 华东一供 <code>SUP-EC-Motor01</code> 定子硅钢片热处理良率波动，订单 <code>PO-45009182</code> 延期 <strong>+9 天</strong>，产生 <strong>1,080 台</strong> UL-120V 变频电机净缺口。</li>
+              <li><strong>孤岛盲区:</strong> 采购仅按最低单价苦等一供恢复，不知下游美西仓烟机仅剩 38 台（2.8天断货）。</li>
+              <li><strong>Ontology 协同动作:</strong> 校验公理 A2（UL 同源认证 + 二供月度配额 ≤ 40%），向华南二供 <code>SUP-SC-Drive02</code> 紧急拆单 <strong>600 台</strong>，空陆联运 <strong>36h 到厂</strong>，溢价仅 <strong>$3,900</strong>。</li>
+            </ul>
+          </div>
+
+          <div class="bu-card bu-plan">
+            <div style="font-size:12px; font-weight:800; color:#6d28d9; margin-bottom:6px;">ACT 2 · 计划业务单元 (APS 主计划 + MES)</div>
+            <h3 style="margin:0 0 8px; font-size:16px;">成套齐套重排与跨区安全借槽</h3>
+            <ul style="margin:0; padding-left:18px; font-size:13px; color:#334155; line-height:1.65;">
+              <li><strong>传导冲击:</strong> 北美排产批次 <code>Batch-NA-1128</code>（900 套）因缺电机面临停线；若灶具与蒸烤线照常生产，将形成 <strong>$186,000</strong> 无法成套发运的半成品积压。</li>
+              <li><strong>孤岛盲区:</strong> 车间追求单机台 OEE 开工率盲目生产灶具，且不知宁波港周五晚截关死线。</li>
+              <li><strong>Ontology 协同动作:</strong> 触发公理 A3 冻结 300 套非齐套灶烤工单（释放 <strong>14h</strong> 产能），并借用欧洲鹿特丹批次 <strong>72h</strong> 排程槽（欧洲仓 DOS <code>26.4d → 23.1d ≥ 14d</code>），确保 600 台烟机周五 <code>T+3d</code> 18:00 齐套下线！</li>
+            </ul>
+          </div>
+
+          <div class="bu-card bu-logi">
+            <div style="font-size:12px; font-weight:800; color:#1d4ed8; margin-bottom:6px;">ACT 3 · 物流业务单元 (TMS 海运 + 海外 3PL WMS)</div>
+            <h3 style="margin:0 0 8px; font-size:16px;">近端美东调拨托底 + 远端快船无缝接力</h3>
+            <ul style="margin:0; padding-left:18px; font-size:13px; color:#334155; line-height:1.65;">
+              <li><strong>履约危机:</strong> 美西仓 <code>WH-US-ONT-01</code> 烟机仅剩 38 台（成套 DOS 2.8d），42 单 72h VIP 预约安装面临违约，原普船 18 天航程来不及救火。</li>
+              <li><strong>孤岛盲区:</strong> 物流部要么因错过普船截关被动等下一班，要么花费 $54,000 包机空运吞噬全部毛利。</li>
+              <li><strong>Ontology 协同动作:</strong> <strong>近端 (0–48h)</strong> 从美东仓 <code>WH-US-EWR-02</code> 陆运调拨 <strong>120 台</strong>烟机至美西（<code>$4,560</code>，DOS 升至 <strong>16.7d</strong>）；<strong>远端 (D3–D15)</strong> 改配宁波港以星 12 天快船 <code>BKG-ZIM-772</code>（<code>+$5,400</code>），<code>T+15d</code> 抵港完美接力！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 style="margin:0 0 12px; font-size:17px;">⚖️ 传统烟囱式局部决策 vs Microsoft Fabric + Ontology 三单串联全局决策量化对比</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>评估维度</th>
+                <th>传统三部门孤岛响应（T+1 报表 + 局部KPI最优）</th>
+                <th>Fabric + Ontology 三单串联响应（实时多跳全局最优）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>异常感知与对齐耗时</strong></td>
+                <td style="color:#b91c1c;">3 ~ 5 个工作日（跨 SAP、APS、货代 Excel 人工拉群核对）</td>
+                <td style="color:#059669; font-weight:600;">15 分钟内（Eventhouse 秒级预警 + 6 跳 GQL 自动穿透定位）</td>
+              </tr>
+              <tr>
+                <td><strong>采购动作</strong></td>
+                <td>为省 $6.50 单价继续等待一供，错失黑五窗口</td>
+                <td>二供认证校验通过，紧急拆单 600 台 36h 到厂（+$3,900）</td>
+              </tr>
+              <tr>
+                <td><strong>计划动作</strong></td>
+                <td>灶具/蒸烤照常生产，造成 $186,000 单边半成品仓库积压</td>
+                <td>冻结非齐套工单 + 安全借用欧洲线 72h 产能槽，周五准时完工</td>
+              </tr>
+              <tr>
+                <td><strong>物流动作</strong></td>
+                <td>美西断货 11 天，或被迫紧急空运耗资 $54,000</td>
+                <td>美东调拨 120 台 ($4,560) + 以星 12 天快船 ($5,400)，全程 0 断货</td>
+              </tr>
+              <tr>
+                <td><strong>财务净结果</strong></td>
+                <td style="color:#b91c1c; font-weight:700;">损失超 $780,000 毛利 + 42 单 VIP 违约赔付</td>
+                <td style="color:#059669; font-weight:700;">总成本 $13,860 → 净保护毛利 +$756,600 (54.6x ROI)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANE 2: 9-ENTITY ONTOLOGY GRAPH ==================== -->
+    <section id="pane-ontology" class="triad-pane">
+      <div class="section-card">
+        <h2 style="margin:0 0 6px; font-size:19px;">🧠 Fabric IQ 跨供应链三域统一业务本体图谱 (9 核心实体 × 8 语义边 × 5 业务公理)</h2>
+        <p style="margin:0 0 14px; font-size:13.5px; color:#475569;">
+          点击下方图谱中的任意实体节点（绿=采购域，紫=计划域，蓝=物流域），右侧实时检视其 OneLake + Eventhouse 双源绑定契约与业务防呆公理：
+        </p>
+
+        <div class="ont-layout">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px;">
+            <svg viewBox="0 0 760 400" style="width:100%; height:auto; display:block;">
+              <!-- Swimlane backgrounds -->
+              <rect x="10" y="12" width="235" height="376" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+              <text x="127" y="34" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="800">采购域 · PROCUREMENT</text>
+
+              <rect x="262" y="12" width="235" height="376" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+              <text x="380" y="34" text-anchor="middle" fill="#6d28d9" font-size="12" font-weight="800">计划域 · MASTER PLANNING</text>
+
+              <rect x="514" y="12" width="236" height="376" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+              <text x="632" y="34" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">物流域 · GLOBAL LOGISTICS</text>
+
+              <!-- Edges -->
+              <g stroke="#64748b" stroke-width="1.9" fill="none">
+                <path d="M127,108 L127,178"/>
+                <path d="M127,228 L127,298"/>
+                <path d="M208,323 L298,323"/>
+                <path d="M380,298 L380,228"/>
+                <path d="M380,178 L380,108"/>
+                <path d="M462,203 L550,108"/>
+                <path d="M632,108 L632,178"/>
+                <path d="M632,228 L632,298"/>
+                <path d="M462,323 L550,323" stroke-dasharray="5,3"/>
+              </g>
+
+              <!-- Edge Labels -->
+              <g font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">
+                <text x="127" y="148">ISSUES_PO (+9d)</text>
+                <text x="127" y="268">COMMITS (1,080缺口)</text>
+                <text x="253" y="315">BOM_REQUIRES</text>
+                <text x="380" y="268">PRODUCES_KIT</text>
+                <text x="380" y="148">BORROWS_SLOT (72h)</text>
+                <text x="506" y="145">CATCHES_CUTOFF</text>
+                <text x="632" y="148">UPGRADES_ZIM (12d)</text>
+                <text x="632" y="268">ARRIVES_T+15d</text>
+                <text x="506" y="340">MIN(38,410,385)=38</text>
+              </g>
+
+              <!-- Procurement Nodes -->
+              <g class="ont-svg-node" data-node="Supplier" onclick="selectTriadEntity('Supplier')">
+                <rect x="45" y="62" width="164" height="46" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>
+                <text x="127" y="83" text-anchor="middle" fill="#0f766e" font-size="11.5" font-weight="800">Supplier</text>
+                <text x="127" y="99" text-anchor="middle" fill="#475569" font-size="9.5">AVL Cap ≤ 40% · UL Cert</text>
+              </g>
+              <g class="ont-svg-node" data-node="PurchaseOrder" onclick="selectTriadEntity('PurchaseOrder')">
+                <rect x="45" y="180" width="164" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>
+                <text x="127" y="201" text-anchor="middle" fill="#0f766e" font-size="11.5" font-weight="800">PurchaseOrder</text>
+                <text x="127" y="217" text-anchor="middle" fill="#b91c1c" font-size="9.5">PO-45009182 (+9d Delay)</text>
+              </g>
+              <g class="ont-svg-node" data-node="CriticalComponent" onclick="selectTriadEntity('CriticalComponent')">
+                <rect x="45" y="298" width="164" height="50" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.2"/>
+                <text x="127" y="319" text-anchor="middle" fill="#0f766e" font-size="11.5" font-weight="800">CriticalComponent</text>
+                <text x="127" y="336" text-anchor="middle" fill="#475569" font-size="9.5">MAT-BLDC-280W (UL-120V)</text>
+              </g>
+
+              <!-- Planning Nodes -->
+              <g class="ont-svg-node" data-node="AssemblyLine" onclick="selectTriadEntity('AssemblyLine')">
+                <rect x="298" y="62" width="164" height="46" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+                <text x="380" y="83" text-anchor="middle" fill="#6d28d9" font-size="11.5" font-weight="800">AssemblyLine</text>
+                <text x="380" y="99" text-anchor="middle" fill="#475569" font-size="9.5">L2-SmartHood (OEE 91.4%)</text>
+              </g>
+              <g class="ont-svg-node" data-node="ProductionBatch" onclick="selectTriadEntity('ProductionBatch')">
+                <rect x="298" y="180" width="164" height="48" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+                <text x="380" y="201" text-anchor="middle" fill="#6d28d9" font-size="11.5" font-weight="800">ProductionBatch</text>
+                <text x="380" y="217" text-anchor="middle" fill="#475569" font-size="9.5">Batch-NA-1128 (T+3d Finish)</text>
+              </g>
+              <g class="ont-svg-node selected" data-node="ProductBundle" onclick="selectTriadEntity('ProductBundle')">
+                <rect x="298" y="298" width="164" height="50" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+                <text x="380" y="319" text-anchor="middle" fill="#6d28d9" font-size="11.5" font-weight="800">ProductBundle</text>
+                <text x="380" y="336" text-anchor="middle" fill="#475569" font-size="9.5">ChefSuite 3-Piece ($2,900)</text>
+              </g>
+
+              <!-- Logistics Nodes -->
+              <g class="ont-svg-node" data-node="PortBooking" onclick="selectTriadEntity('PortBooking')">
+                <rect x="550" y="62" width="164" height="46" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+                <text x="632" y="83" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">PortBooking</text>
+                <text x="632" y="99" text-anchor="middle" fill="#475569" font-size="9.5">CNNGB Cutoff · BKG-ZIM-772</text>
+              </g>
+              <g class="ont-svg-node" data-node="OceanShipment" onclick="selectTriadEntity('OceanShipment')">
+                <rect x="550" y="180" width="164" height="48" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+                <text x="632" y="201" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">OceanShipment</text>
+                <text x="632" y="217" text-anchor="middle" fill="#475569" font-size="9.5">ZIMU-663810 (12d Express)</text>
+              </g>
+              <g class="ont-svg-node" data-node="Overseas3PLWarehouse" onclick="selectTriadEntity('Overseas3PLWarehouse')">
+                <rect x="550" y="298" width="164" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+                <text x="632" y="319" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="800">Overseas3PLWarehouse</text>
+                <text x="632" y="336" text-anchor="middle" fill="#059669" font-size="9.5">WH-US-ONT-01 (38→158 Kits)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="triadEntityInspector" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:16px;"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 style="margin:0 0 12px; font-size:17px;">🛡️ 为什么三单串联必须依赖 Ontology？—— 无本体 Text-to-SQL 三重幻觉 vs 本体公理护栏</h3>
+        <div class="lane-grid">
+          <div style="padding:14px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca;">
+            <div style="font-weight:800; color:#991b1b; font-size:13.5px; margin-bottom:6px;">❌ 幻觉 1：单品库存直接相加</div>
+            <p style="margin:0; font-size:12.5px; color:#7f1d1d; line-height:1.6;">
+              无本体 LLM 执行 <code>SUM(AvailableQty)</code> 得出美西仓有 833 件库存“足够卖 60 天”；<strong>Ontology 公理 A1</strong> 强制执行 <code>MIN(38,410,385)=38 套</code>，精准识别 2.8 天断货危机。
+            </p>
+          </div>
+          <div style="padding:14px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca;">
+            <div style="font-weight:800; color:#991b1b; font-size:13.5px; margin-bottom:6px;">❌ 幻觉 2：跨电压安规电机混用</div>
+            <p style="margin:0; font-size:12.5px; color:#7f1d1d; line-height:1.6;">
+              无本体排产建议挪用厂内 500 台欧洲 CE-230V 电机装北美烟机（引发合规召回事故）；<strong>Ontology 公理 A2</strong> 硬隔离 UL-120V 与 CE-230V 物料边，自动路由至合规二供。
+            </p>
+          </div>
+          <div style="padding:14px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca;">
+            <div style="font-weight:800; color:#991b1b; font-size:13.5px; margin-bottom:6px;">❌ 幻觉 3：忽视截关死线盲目插单</div>
+            <p style="margin:0; font-size:12.5px; color:#7f1d1d; line-height:1.6;">
+              局部排产周日完工却不知已错过宁波港截关，导致货物滞港 7 天；<strong>Ontology 公理 A4/A5</strong> 联合校准产线完工期、进港车程与美西 16.7d 缓冲窗口。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANE 3: INTERACTIVE 3-BU WHAT-IF SIMULATOR ==================== -->
+    <section id="pane-simulator" class="triad-pane">
+      <div class="section-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:19px;">🎛️ 采购 × 计划 × 物流 联合 What-If 实时仿真推演器</h2>
+            <div style="font-size:13px; color:#475569;">任意调节三大业务单元策略参数，实时测算未来 21 天美西仓成套库存接续曲线与财务净毛利：</div>
+          </div>
+          <button onclick="resetOptimalTriad()" style="padding:7px 14px; border-radius:8px; border:1px solid #0f766e; background:#f0fdfa; color:#0f766e; font-weight:700; cursor:pointer;">
+            ↺ 恢复 Ontology 推荐全局最优解
+          </button>
+        </div>
+
+        <div id="simSummaryBanner" style="padding:12px 15px; border-radius:10px; background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; font-size:13px; line-height:1.6; margin-bottom:16px;"></div>
+
+        <div class="sim-layout">
+          <div>
+            <div class="ctrl-group">
+              <label for="simAvlQty">🟢 1. 采购策略：华南二供 (SUP-SC-Drive02) 紧急拆单量</label>
+              <select id="simAvlQty" class="ctrl-select" onchange="updateTriadSimulation()">
+                <option value="0">0 台 — 苦等华东一供恢复 (+9d 延误, $0 溢价)</option>
+                <option value="300">300 台 — 保守拆单 (36h 到货, 溢价 +$1,950)</option>
+                <option value="600" selected>600 台 — Ontology 推荐最优拆单 (配额 31.5%≤40%, +$3,900)</option>
+              </select>
+            </div>
+
+            <div class="ctrl-group">
+              <label>🟣 2. 计划策略：APS 成套齐套锁单与跨区借槽</label>
+              <label style="font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:6px; cursor:pointer;">
+                <input type="checkbox" id="simFreezeWip" checked onchange="updateTriadSimulation()" />
+                <span>冻结 300 套无电机灶烤工单 (省 $186k 呆滞 WIP)</span>
+              </label>
+              <label style="font-weight:600; display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
+                <input type="checkbox" id="simBorrowSlot" checked onchange="updateTriadSimulation()" />
+                <span>借用欧洲批次 72h 产能槽 (周五 T+3d 完工赶截关)</span>
+              </label>
+            </div>
+
+            <div class="ctrl-group">
+              <label>🔵 3. 物流策略：近端跨仓调拨 + 远端海运航线</label>
+              <label style="font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:8px; cursor:pointer;">
+                <input type="checkbox" id="simNearTransfer" checked onchange="updateTriadSimulation()" />
+                <span>美东仓 EWR → 美西仓 ONT 48h 调拨 120 台烟机 ($4,560)</span>
+              </label>
+              <select id="simOceanMode" class="ctrl-select" onchange="updateTriadSimulation()">
+                <option value="standard">COSCO 普船 18 天航程 ($0 改配费, D+21 抵港断货)</option>
+                <option value="zim" selected>以星美西快船 ZIM 12 天航程 (+$5,400, D+15 无缝接续)</option>
+                <option value="air">紧急包舱空运 3 天直达 (+$54,000, 严重侵蚀毛利)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:8px;">
+              <strong style="font-size:14.5px; color:#0f172a;">📈 美西安大略仓 (WH-US-ONT-01) 未来 21 天成套可售库存连续性曲线</strong>
+              <span style="font-size:12px; color:#64748b;">单位：完整可售三件套 (Complete Kits)</span>
+            </div>
+            <div id="triadContinuityChart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANE 4: MULTI-ENGINE LAB & 3-BU SIGN-OFF ==================== -->
+    <section id="pane-codelab" class="triad-pane">
+      <div class="section-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+          <h2 style="margin:0; font-size:18.5px;">🔬 多引擎底层查询验证台 (ISO GQL 6 跳图查询 · DirectLake DAX · Eventhouse KQL)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="query-tab-btn active" onclick="selectTriadQuery('gql', this)">ISO GQL (6-Hop Ontology)</button>
+            <button class="query-tab-btn" onclick="selectTriadQuery('dax', this)">DirectLake DAX</button>
+            <button class="query-tab-btn" onclick="selectTriadQuery('kql', this)">Eventhouse KQL</button>
+          </div>
+        </div>
+        <div style="font-size:12px; font-weight:700; color:#0f766e; margin-bottom:4px;" id="triadQueryBadge"></div>
+        <div style="font-size:13px; color:#475569;" id="triadQueryDesc"></div>
+        <pre class="code-pre" id="triadQueryCode"></pre>
+      </div>
+
+      <div class="section-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:18.5px;">✍️ Act 4 · Human-in-the-Loop 三业务单元联合会签与回写闭环</h2>
+            <div style="font-size:13px; color:#475569;">Fabric Operations Agent 生成跨系统执行包后，严格遵循企业内控权限，须经采购、计划、物流三方负责人会签确认后下发：</div>
+          </div>
+          <button onclick="approveAllTriadSignoffs()" style="padding:8px 14px; border-radius:8px; border:none; background:#1d4ed8; color:#fff; font-weight:700; font-size:13px; cursor:pointer;">
+            ✓ 一键模拟三方全部会签
+          </button>
+        </div>
+
+        <div class="signoff-grid">
+          <div class="bu-card bu-proc">
+            <div style="font-size:12px; font-weight:700; color:#0f766e;">采购总监审批门禁</div>
+            <div style="font-weight:700; margin:4px 0; font-size:14.5px;"><code>PO-45009901</code> · SUP-SC-Drive02</div>
+            <div style="font-size:12.5px; color:#475569;">批准紧急切换 600 台 UL-120V 电机（36h 空陆联运到厂，价差 +$3,900，AVL 占比 31.5%）</div>
+            <button id="btnSign_proc" class="sign-btn" onclick="toggleBuSignoff('proc')">点击会签授权</button>
+          </div>
+
+          <div class="bu-card bu-plan">
+            <div style="font-size:12px; font-weight:700; color:#6d28d9;">PMC 主计划经理审批门禁</div>
+            <div style="font-weight:700; margin:4px 0; font-size:14.5px;"><code>Batch-NA-1128</code> · Line L2</div>
+            <div style="font-size:12.5px; color:#475569;">批准冻结 300 套非齐套灶烤工单 + 借用欧洲批次 72h 槽位，锁定周五 18:00 齐套下线</div>
+            <button id="btnSign_plan" class="sign-btn" onclick="toggleBuSignoff('plan')">点击会签授权</button>
+          </div>
+
+          <div class="bu-card bu-logi">
+            <div style="font-size:12px; font-weight:700; color:#1d4ed8;">国际物流总监审批门禁</div>
+            <div style="font-weight:700; margin:4px 0; font-size:14.5px;"><code>XFER-KIT-9001</code> + <code>BKG-ZIM-772</code></div>
+            <div style="font-size:12.5px; color:#475569;">批准美东→美西 120 台烟机 48h 调拨 ($4,560) 及宁波港以星 12 天快船改配 ($5,400)</div>
+            <button id="btnSign_logi" class="sign-btn" onclick="toggleBuSignoff('logi')">点击会签授权</button>
+          </div>
+        </div>
+
+        <div id="triadWritebackResult">
+          <div style="padding:12px 14px; border-radius:10px; background:#f8fafc; border:1px dashed #cbd5e1; color:#475569; font-size:13px;">
+            ⏳ Human-in-the-Loop 治理门禁：当前已完成 0 / 3 个业务单元会签（请点击上方三个按钮或“一键模拟三方全部会签”触发云端回写编排）。
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="triad_app.js"></script>
+</body>
+</html>

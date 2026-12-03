@@ -23,7 +23,8 @@ const NATIVE_INLINE = new Set([
   'workshops/diamond-demos/copilot-productive-agent/index.html',
   'workshops/diamond-demos/copilot-productive-agent/index.en.html',
   'voice/voxcpm2-vs-azure-speech.html',
-  'voice/voxcpm2-vs-azure-speech.en.html'
+  'voice/voxcpm2-vs-azure-speech.en.html',
+  'voice/voxcpm2-workbench.html'
 ]);
 
 const OMIT_CANVAS_EXACT = new Set([

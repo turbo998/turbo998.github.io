@@ -15,6 +15,10 @@ function diamondResources(zh) {
   const voiceKioskUrl = `workshops/diamond-demos/voice-ordering-kiosk/index${zh ? '' : '.en'}.html`;
   const webiqAdvisorUrl = `workshops/diamond-demos/webiq-store-advisor/index${zh ? '' : '.en'}.html`;
   const m365AgentUrl = `workshops/diamond-demos/copilot-productive-agent/index${zh ? '' : '.en'}.html`;
+  const kitchenTriadUrl = `workshops/diamond-demos/contoso-kitchen/supply-chain-triad${zh ? '' : '.en'}.html`;
+  const kitchenOpsUrl = `workshops/diamond-demos/contoso-kitchen/index${zh ? '' : '.en'}.html`;
+  const kitchenStudioUrl = `workshops/diamond-demos/contoso-kitchen/fabric-studio${zh ? '' : '.en'}.html`;
+  const kitchenPlaybookUrl = `workshops/diamond-demos/contoso-kitchen/playbook${zh ? '' : '.en'}.html`;
   const hubUrl = zh ? 'zh-diamond.html' : 'diamond.html';
   return [
     {
@@ -24,19 +28,20 @@ function diamondResources(zh) {
       stages: ['architecture', 'evaluation', 'demos', 'resources'],
       badge: ['DIAMOND LIVE DEMO CENTER', 'DIAMOND 企业级参考架构演示中心'],
       title: [
-        'Diamond Enterprise Live Demos · Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor · M365 Copilot 4-Mode Agent',
-        'Diamond 企业级参考架构演示中心 · 消费电子全球运营 · Zava · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋 · M365 Copilot 四模式智能体'
+        'Diamond Enterprise Live Demos · Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor · M365 Copilot 4-Mode · Contoso Kitchen 3-BU Triad',
+        'Diamond 企业级参考架构演示中心 · 消费电子全球运营 · Zava · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋 · M365 Copilot 四模式 · 高端厨电采购×计划×物流三单串联'
       ],
       finding: [
-        'Pre-integrated Entra ID OBO/B2B + M365 E5/E7 + Fabric + Databricks + Voice Live + Web IQ + Agent 365 · 7 Industry Workbenches',
-        '预集成 Entra ID OBO/B2B + M365 E5/E7 + Fabric + Databricks + Voice Live + Web IQ + Agent 365 · 七大行业架构工作台'
+        'Pre-integrated Entra ID OBO/B2B + M365 E5/E7 + Fabric IQ + Databricks + Voice Live + Web IQ + Agent 365 · 8 Industry Workbenches',
+        '预集成 Entra ID OBO/B2B + M365 E5/E7 + Fabric IQ + Databricks + Voice Live + Web IQ + Agent 365 · 八大行业架构工作台'
       ],
       description: [
-        'Solution Architect showcase combining the pre-provisioned Diamond enterprise tenant pattern with seven end-to-end industry PoC workbenches (Consumer Electronics Global Operations on Fabric, Zava Cold-Chain on Databricks × Fabric, Aether Global Travel & Retail AI Operations on Azure Databricks, OmniPOS US & EU Smart Retail Terminal AI Landing Zone, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk on Voice Live gpt-realtime-2.1, OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor, and Zava Commercial Operations × Microsoft 365 Copilot & Agent 365 4-Mode Productive Agent) plus a 10-dimension platform selection matrix.',
-        '面向解决方案架构师（SA）的企业级参考架构演示专区：拆解预集成的 Diamond 演示环境架构（统一身份透传/B2B 免无痕直连 + 协同办公 + 双湖仓 + Voice Live 全双工语音 + Web IQ 实时接地 + Agent 365 治理），提供消费电子全球运营 × Fabric、Zava × Databricks × Fabric、寰宇旅购 × Databricks AI、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 多语种全双工 AI 语音点餐机、OmniPOS × Microsoft Web IQ 门店周边感知参谋与 Zava × Microsoft 365 Copilot & Agent 365 四模式生产力智能体七大工作台及选型矩阵。'
+        'Solution Architect showcase combining the pre-provisioned Diamond enterprise tenant pattern with eight end-to-end industry PoC workbenches (Consumer Electronics Global Operations on Fabric, Zava Cold-Chain on Databricks × Fabric, Aether Global Travel & Retail AI Operations on Azure Databricks, OmniPOS US & EU Smart Retail Terminal AI Landing Zone, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk on Voice Live gpt-realtime-2.1, OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor, Zava Commercial Operations × Microsoft 365 Copilot & Agent 365 4-Mode Productive Agent, and Contoso Kitchen Microsoft Fabric & Fabric IQ Ontology Suite + Procurement × Planning × Logistics 3-BU Chained S&OP Workbench) plus a 10-dimension platform selection matrix.',
+        '面向解决方案架构师（SA）的企业级参考架构演示专区：拆解预集成的 Diamond 演示环境架构（统一身份透传/B2B 免无痕直连 + 协同办公 + 双湖仓 + Fabric IQ 业务本体 + Voice Live 全双工语音 + Web IQ 实时接地 + Agent 365 治理），提供消费电子全球运营 × Fabric、Zava × Databricks × Fabric、寰宇旅购 × Databricks AI、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 多语种全双工 AI 语音点餐机、OmniPOS × Microsoft Web IQ 门店周边感知参谋、Zava × Microsoft 365 Copilot & Agent 365 四模式生产力智能体与 Contoso Kitchen 高端厨电 Microsoft Fabric & Fabric IQ 本体套件（含采购 × 计划 × 物流三业务单元串联沙盘）八大工作台及选型矩阵。'
       ],
       links: [
         link(['Open Diamond Demo Center', '进入 Diamond 演示中心'], hubUrl),
+        link(['Contoso Kitchen · 3-BU S&OP Triad (PoC 08)', '高端厨电 · 采购×计划×物流三单串联 (PoC 08)'], kitchenTriadUrl),
         link(['Consumer Electronics × Fabric PoC', '消费电子全球运营 × Fabric 六阶段工作台'], ceUrl),
         link(['Databricks × Fabric PoC', 'Databricks × Fabric 四阶段控制台'], dbxUrl),
         link(['Travel & Retail × Databricks AI PoC', '寰宇旅购（国际旅行零售）× Databricks AI 工作台'], gtrUrl),
@@ -225,6 +230,34 @@ function diamondResources(zh) {
         link(['Mode 3 · Margin Solver & Python Sandbox', '模式三 · 交互式毛利求解器与沙箱'], `${m365AgentUrl}?mode=code`),
         link(['Architecture Matrix & 1080p EN/HK/CN Video', '四模式架构矩阵与 1080p 英粤普实录'], `${m365AgentUrl}?mode=matrix`)
       ]
+    },
+    {
+      id: 'diamond-contoso-kitchen',
+      track: 'data-infra',
+      featured: true,
+      stages: ['architecture', 'evaluation', 'demos', 'resources'],
+      badge: [
+        'DIAMOND POC 08 / FABRIC IQ ONTOLOGY · PROCUREMENT × PLANNING × LOGISTICS',
+        'DIAMOND 参考架构 08 / FABRIC IQ 本体 · 采购 × 计划 × 物流三单串联'
+      ],
+      title: [
+        'Contoso Kitchen Global Appliance Suite × Microsoft Fabric & Fabric IQ · 3-BU Chained S&OP Triad & 5-Act Ops Command Suite',
+        'Contoso Kitchen 高端厨电全球产销协同 × Microsoft Fabric & Fabric IQ · 采购×计划×物流三单串联与五幕成套履约套件'
+      ],
+      finding: [
+        '6-Hop Fabric IQ Ontology · $13,860 Cost → +$756,600 Margin (54.6x ROI) · $186K Avoided WIP · 0-Day Stockout · 6×1080p Videos',
+        '六跳 Fabric IQ 本体推演 · $13,860 协同成本净护 +$756,600 毛利（54.6x ROI）· 规避 $186K 半成品积压 · 0 天断货 · 六段 1080p 实录'
+      ],
+      description: [
+        'Dual-scenario Microsoft Fabric & Fabric IQ Ontology suite for bundled kitchen appliances (Hood + Cooktop + Combi-Oven, fictional entity: Contoso Kitchen): (1) 4-Act Procurement × Master Planning × Global Logistics Chained S&OP Workbench resolving a +9-day primary BLDC motor slip (PO-45009182, 1,080-unit deficit) via secondary AVL split sourcing (600 units, +$3,900), freezing 300 unmatched cooktop/oven orders ($186K avoided WIP, 14h saved), swapping an EU 72h line slot (T+11d→T+3d), and bridging a 48h EWR→ONT 120-unit transfer ($4,560, DOS 2.8d→16.7d) with a 12-day ZIM fast vessel (+$5,400) for +$756,600 net protected margin; (2) 5-Act Overseas Suite Command Center (+$123,498 net gain & 6 narrated 1080p videos); (3) 16-Artifact Fabric Studio (OneLake Shortcuts, Eventhouse KQL, GraphModel, TMDL); and (4) Dual-Scenario SA Playbook.',
+        '面向高端厨电成套制造与全球化履约（烟灶蒸烤木桶齐套约束，虚拟演示品牌 Contoso Kitchen）的双场景 Microsoft Fabric & Fabric IQ 本体套件：① 采购 × 计划 × 物流三业务单元四幕串联沙盘——针对华东电机一供 PO-45009182 延期 +9 天（1,080 台缺口），联动华南二供紧急分单 600 台（+$3,900，36h 到厂）、APS 冻结 300 套非齐套灶烤工单（规避 $186K 半成品积压、释放 14h 产能）并借用欧线 72h 窗口（完工期 T+11d→T+3d）、物流近端美东调拨 120 台（$4,560，DOS 2.8d→16.7d）接力宁波港 12 天以星快船（+$5,400），以 $13,860 总成本净保护 +$756,600 毛利（54.6x ROI，0 天断货）；② 五幕海外成套产销指挥舱（+$123,498 净收益 + 6 段 1080p 字幕实录）；③ 16 项构件 Fabric 平台浏览台（OneLake 快捷方式、Eventhouse KQL、GraphModel、TMDL）；④ SA 双场景演示手册与逐字稿。'
+      ],
+      links: [
+        link(['3-BU Chained S&OP Workbench', '采购 × 计划 × 物流三单串联沙盘'], kitchenTriadUrl),
+        link(['5-Act Command Center & 1080p Video', '五幕海外产销指挥舱与 1080p 录像'], kitchenOpsUrl),
+        link(['Fabric 16-Artifact Studio', 'Fabric 16 项构件平台浏览台'], kitchenStudioUrl),
+        link(['SA Architecture Playbook', 'SA 双场景演示手册与逐字稿'], kitchenPlaybookUrl)
+      ]
     }
   ];
 }
@@ -377,16 +410,20 @@ function renderDiamondPage(file, zh) {
   const voiceKioskUrl = `workshops/diamond-demos/voice-ordering-kiosk/index${zh ? '' : '.en'}.html`;
   const webiqAdvisorUrl = `workshops/diamond-demos/webiq-store-advisor/index${zh ? '' : '.en'}.html`;
   const m365AgentUrl = `workshops/diamond-demos/copilot-productive-agent/index${zh ? '' : '.en'}.html`;
+  const kitchenTriadUrl = `workshops/diamond-demos/contoso-kitchen/supply-chain-triad${zh ? '' : '.en'}.html`;
+  const kitchenOpsUrl = `workshops/diamond-demos/contoso-kitchen/index${zh ? '' : '.en'}.html`;
   const dataInfraUrl = `studio/${zh ? 'zh-' : ''}data-infra.html#diamond-showcase`;
   const dataLabUrl = `workshops/data-lab/index${zh ? '' : '.en'}.html?lang=${zh ? 'zh-CN' : 'en'}`;
 
   let body = ui.crumb(file, zh, t(zh, 'Diamond Live Demos', 'Diamond 架构演示'));
   body += `<section class="page-hero">
     <div>
-      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>${t(zh, 'DIAMOND ENTERPRISE DEMO ENVIRONMENT · CONSUMER ELECTRONICS · ZAVA · AETHER · OMNIPOS · BITEGO VOICE KIOSK · WEB IQ ADVISOR · M365 COPILOT 4-MODE AGENT', 'DIAMOND 企业级参考架构演示环境 · 消费电子全球运营 · ZAVA · 寰宇旅购 · 寰宇智店 · BITEGO 语音点餐机 · WEB IQ 门店参谋 · M365 COPILOT 四模式智能体')}</p>
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span>${t(zh, 'DIAMOND ENTERPRISE DEMO ENVIRONMENT · CONSUMER ELECTRONICS · ZAVA · AETHER · OMNIPOS · BITEGO VOICE KIOSK · WEB IQ ADVISOR · M365 COPILOT 4-MODE · CONTOSO KITCHEN 3-BU TRIAD', 'DIAMOND 企业级参考架构演示环境 · 消费电子全球运营 · ZAVA · 寰宇旅购 · 寰宇智店 · BITEGO 语音点餐机 · WEB IQ 门店参谋 · M365 COPILOT 四模式 · 高端厨电采购×计划×物流三单串联')}</p>
       <h1>${t(zh, 'Diamond Enterprise Live Demo Center', 'Diamond 企业级参考架构演示中心')}</h1>
-      <p class="lead">${t(zh, 'Interactive, strictly sanitized Solution Architect PoC workbenches built on the Diamond enterprise architecture: explore Consumer Electronics Global Operations on Microsoft Fabric (Contoso_Global_Channel_IQ), Zava Omnichannel Cold-Chain across Azure Databricks + Fabric OneLake Mirroring, Aether Global Travel & Retail AI Operations on Azure Databricks (AI/BI + Genie + Agent Bricks), OmniPOS US & EU Smart Retail Terminal AI, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk (Voice Live gpt-realtime-2.1), OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor, and Zava Commercial Operations × Microsoft 365 Copilot & Agent 365 4-Mode Productive Agent (Chat · Cowork · Code · Autopilot).', '面向云与 AI 解决方案架构师（SA）的企业级参考架构演示中心：基于严格脱敏的 Diamond 预集成企业环境，提供消费电子厂商全球业务运营（Microsoft Fabric 六阶段工作台）、Zava 全渠道生鲜冷链（Databricks × Fabric 零拷贝四阶段控制台）、寰宇旅购国际旅行零售 AI 运营工作台、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 海外快餐多语种全双工 AI 语音点餐机、OmniPOS × Microsoft Web IQ 海外门店周边感知参谋与 Zava 商业运营 × Microsoft 365 Copilot & Agent 365 四模式生产力智能体（Chat · Cowork · Code · Autopilot）七大实测工作台。')}</p>
+      <p class="lead">${t(zh, 'Interactive, strictly sanitized Solution Architect PoC workbenches built on the Diamond enterprise architecture: explore Consumer Electronics Global Operations on Microsoft Fabric (Contoso_Global_Channel_IQ), Zava Omnichannel Cold-Chain across Azure Databricks + Fabric OneLake Mirroring, Aether Global Travel & Retail AI Operations on Azure Databricks (AI/BI + Genie + Agent Bricks), OmniPOS US & EU Smart Retail Terminal AI, BiteGo Multilingual Full-Duplex AI Voice Ordering Kiosk (Voice Live gpt-realtime-2.1), OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor, Zava Commercial Operations × Microsoft 365 Copilot & Agent 365 4-Mode Productive Agent, and Contoso Kitchen Microsoft Fabric & Fabric IQ Ontology Suite + Procurement × Planning × Logistics 3-BU Chained S&OP Workbench (54.6x ROI).', '面向云与 AI 解决方案架构师（SA）的企业级参考架构演示中心：基于严格脱敏的 Diamond 预集成企业环境，提供消费电子厂商全球业务运营（Microsoft Fabric 六阶段工作台）、Zava 全渠道生鲜冷链（Databricks × Fabric 零拷贝四阶段控制台）、寰宇旅购国际旅行零售 AI 运营工作台、寰宇智店美欧跨国智慧门店终端 AI、BiteGo 海外快餐多语种全双工 AI 语音点餐机、OmniPOS × Microsoft Web IQ 海外门店周边感知参谋、Zava 商业运营 × Microsoft 365 Copilot & Agent 365 四模式生产力智能体与 Contoso Kitchen 高端厨电 Microsoft Fabric & Fabric IQ 本体套件（采购 × 计划 × 物流三业务单元串联沙盘 + 五幕海外产销指挥舱）八大实测工作台。')}</p>
       <div class="actions">
+        <a class="button primary" href="${ui.href(file, kitchenTriadUrl)}" style="background:linear-gradient(135deg,#0d9488 0%,#0284c7 100%);border-color:#38bdf8;color:#fff">${t(zh, 'Open PoC 8 · Contoso Kitchen 3-BU S&OP Triad', '打开 PoC 8 · 高端厨电采购×计划×物流三单串联')} ↗</a>
+        <a class="button" href="${ui.href(file, kitchenOpsUrl)}" style="border-color:rgba(45,212,191,.55);background:rgba(13,148,136,.14);font-weight:600">${t(zh, 'PoC 8 · 5-Act Suite Command + 1080p Video', 'PoC 8 · 五幕海外成套指挥舱 + 1080p 录像')} ↗</a>
         <a class="button primary" href="${ui.href(file, ceUrl)}">${t(zh, 'Open PoC 1 · Consumer Electronics × Fabric', '打开演示 1 · 消费电子全球运营 × Fabric 六阶段工作台')} ↗</a>
         <a class="button diamond-cta" href="${ui.href(file, dbxUrl)}">${t(zh, 'Open PoC 2 · Databricks × Fabric', '打开演示 2 · Databricks × Fabric 四阶段控制台')} ↗</a>
         <a class="button primary" href="${ui.href(file, gtrUrl)}" style="background:linear-gradient(135deg,#9f1239 0%,#be123c 100%);border-color:#e11d48;color:#fff">${t(zh, 'Open PoC 3 · Travel & Retail × Databricks AI', '打开演示 3 · 国际旅行零售 × Databricks AI 工作台')} ↗</a>
@@ -436,7 +473,7 @@ function renderDiamondPage(file, zh) {
   demoCards.push(
     ui.card(file, zh, {
       id: 'center-data-lab-workbench',
-      number: 'WORKBENCH-08',
+      number: 'WORKBENCH-09',
       badge: ['CROSS-CLOUD DATA BENCHMARK', '跨云数据平台对比工作台'],
       title: [
         'Enterprise Data Lab · Fabric IQ vs Databricks / Snowflake / BigQuery / Redshift',
@@ -447,8 +484,8 @@ function renderDiamondPage(file, zh) {
         'OneLake 存储经济学 · Direct Lake 时延 · 跨云治理与容灾选型'
       ],
       description: [
-        'Complement the seven industry PoCs with interactive TCO & latency modeling across five cloud data platforms in the Data Lab workbench.',
-        '配合七大行业参考架构工作台，在 Data Lab 中交互推演五大云数据平台的存储成本、查询时延、流批一体与跨云容灾边界。'
+        'Complement the eight industry PoCs with interactive TCO & latency modeling across five cloud data platforms in the Data Lab workbench.',
+        '配合八大行业参考架构工作台，在 Data Lab 中交互推演五大云数据平台的存储成本、查询时延、流批一体与跨云容灾边界。'
       ],
       url: dataLabUrl,
       links: [
@@ -461,7 +498,7 @@ function renderDiamondPage(file, zh) {
   body += ui.section(
     'live-cockpits',
     '02 / INTERACTIVE POC WORKBENCHES',
-    t(zh, 'Seven Enterprise Industry PoC Workbenches (Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor · M365 Copilot 4-Mode Agent)', '七大企业级参考架构工作台（消费电子 · Zava 冷链 · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋 · M365 Copilot 四模式智能体）'),
+    t(zh, 'Eight Enterprise Industry PoC Workbenches (Consumer Electronics · Zava · Aether · OmniPOS · BiteGo Kiosk · Web IQ Advisor · M365 Copilot 4-Mode · Contoso Kitchen 3-BU Triad)', '八大企业级参考架构工作台（消费电子 · Zava 冷链 · 寰宇旅购 · 寰宇智店 · BiteGo 语音点餐机 · Web IQ 门店参谋 · M365 Copilot 四模式 · 高端厨电采购×计划×物流三单串联）'),
     t(zh, 'Open any standalone workbench to run step-by-step architecture walkthroughs, inspect live DAX / KQL / SQL / ASR / FinOps telemetry, launch normal-browser sessions, and simulate executive operational decisions.', '进入任一独立架构验证工作台，支持浏览器内真实数据行级 DAX/KQL/SQL 与多区域语音/FinOps 遥测核验、正常浏览器免无痕云端直连，以及高管审批回写推演。'),
     ui.grid(demoCards)
   );

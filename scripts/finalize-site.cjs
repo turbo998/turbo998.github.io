@@ -54,6 +54,10 @@ function localeRegistry() {
   add('workshops/diamond-demos/voice-ordering-kiosk/index.en.html','workshops/diamond-demos/voice-ordering-kiosk/index.html');
   add('workshops/diamond-demos/webiq-store-advisor/index.en.html','workshops/diamond-demos/webiq-store-advisor/index.html');
   add('workshops/diamond-demos/copilot-productive-agent/index.en.html','workshops/diamond-demos/copilot-productive-agent/index.html');
+  add('workshops/diamond-demos/contoso-kitchen/index.en.html','workshops/diamond-demos/contoso-kitchen/index.html');
+  add('workshops/diamond-demos/contoso-kitchen/supply-chain-triad.en.html','workshops/diamond-demos/contoso-kitchen/supply-chain-triad.html');
+  add('workshops/diamond-demos/contoso-kitchen/fabric-studio.en.html','workshops/diamond-demos/contoso-kitchen/fabric-studio.html');
+  add('workshops/diamond-demos/contoso-kitchen/playbook.en.html','workshops/diamond-demos/contoso-kitchen/playbook.html');
   add('voice/voxcpm2-vs-azure-speech.en.html','voice/voxcpm2-vs-azure-speech.html');
   pairs.set('workshops/data-lab/live-demo.en.html',{en:'workshops/data-lab/index.en.html',zh:'workshops/data-lab/index.html'});
   pairs.set('workshops/data-lab/live-demo.html',{en:'workshops/data-lab/index.en.html',zh:'workshops/data-lab/index.html'});
@@ -111,7 +115,17 @@ function finalizeSite() {
     'workshops/diamond-demos/consumer-insights-ontology/index.html',
     'workshops/diamond-demos/consumer-insights-ontology/index.en.html',
     'workshops/diamond-demos/consumer-insights-ontology/playbook.html',
-    'workshops/diamond-demos/consumer-insights-ontology/playbook.en.html'
+    'workshops/diamond-demos/consumer-insights-ontology/playbook.en.html',
+    'workshops/diamond-demos/contoso-kitchen/index.html',
+    'workshops/diamond-demos/contoso-kitchen/index.en.html',
+    'workshops/diamond-demos/contoso-kitchen/supply-chain-triad.html',
+    'workshops/diamond-demos/contoso-kitchen/supply-chain-triad.en.html',
+    'workshops/diamond-demos/contoso-kitchen/fabric-studio.html',
+    'workshops/diamond-demos/contoso-kitchen/fabric-studio.en.html',
+    'workshops/diamond-demos/contoso-kitchen/playbook.html',
+    'workshops/diamond-demos/contoso-kitchen/playbook.en.html',
+    'articles/openmausbot-architecture.html',
+    'articles/openmausbot-architecture.en.html'
   ]);
   const singleEditionSealed=new Set([
     'workshops/benchmarks/ai-cluster-optical-interconnect-selection-cards.html',
@@ -122,7 +136,8 @@ function finalizeSite() {
     'workshops/benchmarks/long-context-attention-parallelism-selection-cards.html',
     'workshops/benchmarks/gpu-cluster-fault-recovery-selection-cards.html',
     'workshops/benchmarks/rocev2-load-balancing-congestion-selection-cards.html',
-    'workshops/azure-agent-infra/test-report-cards.html'
+    'workshops/azure-agent-infra/test-report-cards.html',
+    'voice/voxcpm2-workbench.html'
   ]);
   const docsH5Files=fs.existsSync(path.join(root,'docs/h5'))?fs.readdirSync(path.join(root,'docs/h5')).filter(f=>f.endsWith('.html')).map(f=>'docs/h5/'+f):[];
   const allTargets=[...new Set([...htmlFiles(),...docsH5Files])];
