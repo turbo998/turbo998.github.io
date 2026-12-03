@@ -239,7 +239,7 @@ const DATA_SPECS = {
     [
       ['Tailor the Entry Track to Executive Personas in the Room', '按参会高管角色灵活切入海外动销或供应链铁三角剧本', 'Lead with Scenario B for Supply Chain/PMC/Logistics leaders; lead with Scenario A for Overseas GM/CMO.', '面对供应链与生产计划团队主讲三单串联沙盘，面对海外业务与电商团队主讲五幕成套履约指挥舱。'],
       ['Quantify Both Revenue Protected and Working Capital Saved', '同时算清前端不断货保毛利与后端防呆省库存两笔账', 'Combining +$756.6K protected margin with $186K avoided unmatched WIP resonates with CFOs and COOs.', '既展示守住黑五大促订单的毛利贡献，又量化冻结非齐套排产释放的在制品资金占用。'],
-      ['Bridge Interactive Simulation With Recorded Platform Proof', '将实时参数推演沙盘与高清平台实机录像无缝结合', 'Live sliders answer what-if questions on the spot while 6 narrated 1080p clips prove platform fidelity.', '现场用交互滑块回应客户极端假设追问，配合六段高清字幕录像直观印证平台原生体验。']
+      ['Bridge Interactive Simulation With Recorded Platform Proof', '将实时参数推演沙盘与高清平台实机录像无缝结合', 'Live sliders answer what-if questions on the spot while 11 narrated 1080p clips prove platform fidelity.', '现场用交互滑块回应客户极端假设追问，配合 11 段高清配音字幕录像直观印证平台原生体验。']
     ]
   )
 };

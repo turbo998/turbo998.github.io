@@ -420,7 +420,7 @@ MotorAlert
           • <strong>${T("采购回写 (SAP MM)", "Procurement Writeback")}:</strong> <code>PO-45009901</code> → <code>SUP-SC-Drive02</code> (600 pcs BLDC, 36h SLA, +$3,900)<br/>
           • <strong>${T("计划回写 (APS / MES)", "Planning Writeback")}:</strong> <code>Batch-NA-1128</code> 锁定 L2 线 72h 插单槽 + 冻结 300 套非齐套灶烤工单 (释放 $186k WIP)<br/>
           • <strong>${T("物流回写 (3PL WMS & TMS)", "Logistics Writeback")}:</strong> <code>XFER-KIT-9001</code> (EWR→ONT 120 台烟机 48h 调拨) + <code>BKG-ZIM-772</code> (宁波港周五晚截关快船)<br/>
-          • <strong>${T("全局经营净收益验证", "Verified Net Business Impact")}:</strong> ${T("总增量成本 <strong>$13,860</strong> · 净保护毛利 <strong>+$756,600 (54.6x ROI)</strong> · 美西断货 <strong>0 天</strong>。", "Incremental Cost <strong>$13,860</strong> · Net Protected Margin <strong>+$756,600 (54.6x ROI)</strong> · Stockout <strong>0 Days</strong>.")}
+          • <strong>${T("全局经营净收益验证", "Verified Net Business Impact")}:</strong> ${T("总增量成本 <strong>$13,860</strong> · 净保护毛利 <strong>+$766,800 (55.3x ROI)</strong> · 美西断货 <strong>0 天</strong>。", "Incremental Cost <strong>$13,860</strong> · Net Protected Margin <strong>+$766,800 (55.3x ROI)</strong> · Stockout <strong>0 Days</strong>.")}
         </div>`;
     } else {
       const doneCount = [approvals.proc, approvals.plan, approvals.logi].filter(Boolean).length;
@@ -435,6 +435,54 @@ MotorAlert
     ["proc", "plan", "logi"].forEach(k => {
       if (!approvals[k]) toggleBuSignoff(k);
     });
+  };
+
+  window.selectTriadVideo = function (btnEl) {
+    if (!btnEl) return;
+    document.querySelectorAll("#triadVideoPlaylist .vid-chip-btn").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+    const body = document.getElementById("triadVideoBody");
+    if (body && body.style.display === "none") {
+      toggleTriadVideoTheater();
+    }
+    const player = document.getElementById("triadVideoPlayer");
+    const srcEl = document.getElementById("triadVideoSource");
+    const trkEl = document.getElementById("triadVideoTrack");
+    if (player && srcEl) {
+      if (btnEl.dataset.poster) player.poster = btnEl.dataset.poster;
+      srcEl.src = btnEl.dataset.src;
+      if (trkEl && btnEl.dataset.vtt) trkEl.src = btnEl.dataset.vtt;
+      player.load();
+      player.play().catch(() => {});
+    }
+  };
+
+  window.toggleTriadVideoTheater = function () {
+    const body = document.getElementById("triadVideoBody");
+    const btn = document.getElementById("btnToggleTriadVideo");
+    const player = document.getElementById("triadVideoPlayer");
+    if (!body) return;
+    const isHidden = body.style.display === "none";
+    body.style.display = isHidden ? "block" : "none";
+    if (!isHidden && player) {
+      player.pause();
+    }
+    if (btn) {
+      btn.textContent = isHidden
+        ? T("收起视频剧场 ▲", "Collapse Theater ▲")
+        : T("展开视频剧场 ▼", "Expand Theater ▼");
+    }
+  };
+
+  window.openAndPlayTriadVideo = function () {
+    const body = document.getElementById("triadVideoBody");
+    if (body && body.style.display === "none") {
+      toggleTriadVideoTheater();
+    }
+    const sec = document.getElementById("triadVideoSection");
+    const player = document.getElementById("triadVideoPlayer");
+    if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (player) player.play().catch(() => {});
   };
 
   // Initialize views on load

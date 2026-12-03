@@ -39,9 +39,14 @@
       cue: "<strong>终结 SQL 幻觉与产销闭环：</strong>消除传统 Text-to-SQL 把 833 台单品误判为库存充足的致命幻觉；人工一键批准三联动作包 <code>XFER-KIT-9001</code>，触发云端 Fabric Pipeline 回写调拨与控流指令，净增效益 <strong>+$123,498</strong>！"
     },
     {
+      id: "tab-video",
+      badge: "VIDEO · 1080p",
+      cue: "<strong>1080p 实机演示录像剧场：</strong>内置 <strong>5 幕全渠道成套产销完整版 (04:04)</strong>、<strong>采购×计划×物流三单串联完整版 (02:47)</strong> 及 5 幕独立切片（1920×1080 语音旁白 + 双重中文字幕）。"
+    },
+    {
       id: "tab-lab",
       badge: "LIVE LAB",
-      cue: "<strong>云端双引擎实测工作台：</strong>支持现场向 Microsoft Fabric 云端 <code>sm_kitchen_global_ops</code> 发送 DirectLake DAX 或向 <code>kql_kitchen_ops_rti</code> 发送实时 KQL 查询。"
+      cue: "<strong>云端双引擎实测工作台：</strong>支持向 Microsoft Fabric <code>sm_kitchen_global_ops</code> 验证 DirectLake DAX 或向 <code>kql_kitchen_ops_rti</code> 验证实时 KQL 查询（静态站与离线模式自动加载已核对云端快照）。"
     }
   ];
 
@@ -822,16 +827,27 @@
     const next = (currentActIndex + delta + ACT_TABS.length) % ACT_TABS.length;
     switchTab(ACT_TABS[next].id, next);
   };
-
   
+  window.openAndPlayDemoVideo = function () {
+    switchTab("tab-video", 5);
+    const player = document.getElementById("demoVideoPlayer");
+    if (player) {
+      player.scrollIntoView({ behavior: "smooth", block: "center" });
+      player.play().catch(() => {});
+    }
+  };
+
   window.selectDemoVideo = function (btnEl) {
     if (!btnEl) return;
-    document.querySelectorAll("#videoPlaylistBar .btn").forEach(b => b.classList.remove("active"));
-    btnEl.classList.add("active");
+    document.querySelectorAll("#videoPlaylistBar .btn").forEach(b => {
+      b.classList.remove("btn-emerald");
+    });
+    btnEl.classList.add("btn-emerald");
     const player = document.getElementById("demoVideoPlayer");
     const srcEl = document.getElementById("demoVideoSource");
     const trkEl = document.getElementById("demoVideoTrack");
     if (player && srcEl) {
+      if (btnEl.dataset.poster) player.poster = btnEl.dataset.poster;
       srcEl.src = btnEl.dataset.src;
       if (trkEl && btnEl.dataset.vtt) trkEl.src = btnEl.dataset.vtt;
       player.load();
@@ -852,7 +868,8 @@
     syncLiveCloud();
 
     // Support URL hash jump (e.g. #ontology or #agents)
-    const hash = (window.location.hash || "").replace("#", "");
+    const qTab = new URLSearchParams(window.location.search).get("tab") || "";
+    const hash = qTab || (window.location.hash || "").replace("#", "");
     const foundIdx = ACT_TABS.findIndex(x => x.id === hash || x.id === `tab-${hash}`);
     if (foundIdx >= 0) switchTab(ACT_TABS[foundIdx].id, foundIdx);
   }

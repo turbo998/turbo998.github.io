@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M8 10h16v4H8zm0 8h10v4H8z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="End-to-end Procurement × Master Planning × Global Logistics chained S&OP workbench built on Microsoft Fabric, OneLake, Eventhouse KQL, and Fabric IQ Ontology." />
   <link rel="alternate" hreflang="zh-CN" href="https://turbo998.github.io/workshops/diamond-demos/contoso-kitchen/supply-chain-triad.html" />
@@ -107,6 +108,27 @@
       border: 1px solid #0f766e; background: #ffffff; color: #0f766e; font-weight: 700; cursor: pointer;
     }
     .sign-btn.signed { background: #059669; border-color: #059669; color: #ffffff; }
+
+    .video-theater-card {
+      border: 1.5px solid #99f6e4;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%);
+    }
+    .vid-chip-btn {
+      border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
+      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vid-chip-btn:hover { border-color: #0f766e; color: #0f766e; background: #f0fdfa; }
+    .vid-chip-btn.active { background: #0f766e; border-color: #0f766e; color: #ffffff; box-shadow: 0 2px 8px rgba(15,118,110,0.2); }
+    .vid-toggle-btn {
+      border: 1px solid #cbd5e1; background: #ffffff; color: #334155;
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .vid-toggle-btn:hover { background: #f1f5f9; }
+    .video-frame-wrap {
+      max-width: 1120px; margin: 0 auto; border-radius: 12px; overflow: hidden;
+      border: 1px solid #0f766e; background: #0f172a; box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+    }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
@@ -247,8 +269,11 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
             Resolves multi-BU supply-chain cascades: when primary BLDC motor delivery slips +9 days, Fabric IQ Ontology traverses 6 hops across SAP MM, APS/MES, and 3PL/TMS to synchronize secondary AVL sourcing (Procurement), kit-locked slot borrowing (Planning), and dual-horizon linehaul + express ocean rebooking (Logistics).
           </p>
         </div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button onclick="resetOptimalTriad(); approveAllTriadSignoffs();" style="padding:10px 16px; border-radius:9px; border:none; background:#0f766e; color:#fff; font-weight:700; font-size:13.5px; cursor:pointer;">
+        <div style="display:flex; flex-direction:column; gap:8px; min-width:250px;">
+          <button type="button" onclick="openAndPlayTriadVideo()" style="padding:10px 16px; border-radius:9px; border:none; background:#1d4ed8; color:#fff; font-weight:700; font-size:13.5px; cursor:pointer; box-shadow:0 3px 10px rgba(29,78,216,0.22);">
+            🎬 Watch 1080p Narrated Video (02:47)
+          </button>
+          <button type="button" onclick="resetOptimalTriad(); approveAllTriadSignoffs();" style="padding:10px 16px; border-radius:9px; border:none; background:#0f766e; color:#fff; font-weight:700; font-size:13.5px; cursor:pointer;">
             ⚡ Run Full 3-BU Optimal Orchestration
           </button>
         </div>
@@ -259,7 +284,7 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
     <section class="kpi-grid" aria-label="Key Business Metrics">
       <div class="kpi-box">
         <div class="kpi-label">Net Protected Gross Margin</div>
-        <div class="kpi-val" id="kpiNetMargin" style="color:#059669;">+$756,600</div>
+        <div class="kpi-val" id="kpiNetMargin" style="color:#059669;">+$766,800</div>
         <div class="kpi-note">At-risk exposure: 900 ChefSuite kits ($2.61M)</div>
       </div>
       <div class="kpi-box">
@@ -269,7 +294,7 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       </div>
       <div class="kpi-box">
         <div class="kpi-label">3-BU Coordination ROI</div>
-        <div class="kpi-val" id="kpiRoi" style="color:#1d4ed8;">54.6x</div>
+        <div class="kpi-val" id="kpiRoi" style="color:#1d4ed8;">55.3x</div>
         <div class="kpi-note">Saves 74% cost vs $54,000 panic air-freight</div>
       </div>
       <div class="kpi-box">
@@ -281,6 +306,36 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         <div class="kpi-label">US-West ONT Stockout Window</div>
         <div class="kpi-val" id="kpiStockoutDays" style="color:#059669;">0 Days (Zero Stockout)</div>
         <div class="kpi-note">16.7d near-term buffer > T+15d ZIM vessel arrival</div>
+      </div>
+    </section>
+
+    <!-- 1080P EMBEDDED VIDEO THEATER (ONLINE MP4 + WEBVTT) -->
+    <section id="triadVideoSection" class="section-card video-theater-card" aria-label="1080p Narrated Demo Video">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0 0 4px; font-size:18px; color:#0f172a;">🎬 1080p HD Narrated Walkthrough Theater (Voiceover + Subtitles & Chapter Jump)</h2>
+          <div style="font-size:13px; color:#475569;">Play the complete 3-BU Procurement × Planning × Logistics narrated walkthrough (02:47) or jump directly to any of the 4 chapters</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="ms-pill" style="border-color:#5eead4; background:#f0fdfa; color:#0f766e;">1920 × 1080 · H.264 + Neural Voiceover + WebVTT</span>
+          <button type="button" id="btnToggleTriadVideo" class="vid-toggle-btn" onclick="toggleTriadVideoTheater()">Collapse Theater ▲</button>
+        </div>
+      </div>
+      <div id="triadVideoBody" style="margin-top:14px;">
+        <div id="triadVideoPlaylist" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <button type="button" class="vid-chip-btn active" data-src="videos/triad-3bu-full.mp4" data-vtt="videos/triad-3bu-full.vtt" data-poster="videos/triad-poster.jpg" onclick="selectTriadVideo(this)">▶ Full 3-BU Chained Walkthrough (02:47 · 10.1 MB)</button>
+          <button type="button" class="vid-chip-btn" data-src="videos/triad-act1-cascade.mp4" data-vtt="videos/triad-act1-cascade.vtt" data-poster="videos/triad-poster.jpg" onclick="selectTriadVideo(this)">Act 1 · Cascade & Silo vs Ontology (00:45)</button>
+          <button type="button" class="vid-chip-btn" data-src="videos/triad-act2-ontology.mp4" data-vtt="videos/triad-act2-ontology.vtt" data-poster="videos/triad-poster.jpg" onclick="selectTriadVideo(this)">Act 2 · 9-Entity Ontology & Axioms (00:42)</button>
+          <button type="button" class="vid-chip-btn" data-src="videos/triad-act3-simulator.mp4" data-vtt="videos/triad-act3-simulator.vtt" data-poster="videos/triad-poster.jpg" onclick="selectTriadVideo(this)">Act 3 · 3-BU What-If & 21d Curve (00:35)</button>
+          <button type="button" class="vid-chip-btn" data-src="videos/triad-act4-signoff.mp4" data-vtt="videos/triad-act4-signoff.vtt" data-poster="videos/triad-poster.jpg" onclick="selectTriadVideo(this)">Act 4 · 6-Hop GQL & 3-BU Sign-Off (00:44)</button>
+          <button type="button" class="vid-chip-btn" data-src="videos/contoso-kitchen-full.mp4" data-vtt="videos/contoso-kitchen-full.vtt" data-poster="videos/kitchen-poster.jpg" onclick="selectTriadVideo(this)">🧭 Bonus: 5-Act Omnichannel Walkthrough (04:04)</button>
+        </div>
+        <div class="video-frame-wrap">
+          <video id="triadVideoPlayer" controls preload="metadata" playsinline poster="videos/triad-poster.jpg" style="width:100%; max-height:600px; display:block;">
+            <source id="triadVideoSource" src="videos/triad-3bu-full.mp4" type="video/mp4" />
+            <track id="triadVideoTrack" kind="subtitles" srclang="zh" label="Subtitles" src="videos/triad-3bu-full.vtt" />
+          </video>
+        </div>
       </div>
     </section>
 

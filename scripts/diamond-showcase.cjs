@@ -245,16 +245,17 @@ function diamondResources(zh) {
         'Contoso Kitchen 高端厨电全球产销协同 × Microsoft Fabric & Fabric IQ · 采购×计划×物流三单串联与五幕成套履约套件'
       ],
       finding: [
-        '6-Hop Fabric IQ Ontology · $13,860 Cost → +$756,600 Margin (54.6x ROI) · $186K Avoided WIP · 0-Day Stockout · 6×1080p Videos',
-        '六跳 Fabric IQ 本体推演 · $13,860 协同成本净护 +$756,600 毛利（54.6x ROI）· 规避 $186K 半成品积压 · 0 天断货 · 六段 1080p 实录'
+        '6-Hop Fabric IQ Ontology · $13,860 Cost → +$756,600 Margin (54.6x ROI) · $186K Avoided WIP · 0-Day Stockout · 11×1080p Narrated Videos',
+        '六跳 Fabric IQ 本体推演 · $13,860 协同成本净护 +$756,600 毛利（54.6x ROI）· 规避 $186K 半成品积压 · 0 天断货 · 11 段 1080p 配音字幕实录'
       ],
       description: [
-        'Dual-scenario Microsoft Fabric & Fabric IQ Ontology suite for bundled kitchen appliances (Hood + Cooktop + Combi-Oven, fictional entity: Contoso Kitchen): (1) 4-Act Procurement × Master Planning × Global Logistics Chained S&OP Workbench resolving a +9-day primary BLDC motor slip (PO-45009182, 1,080-unit deficit) via secondary AVL split sourcing (600 units, +$3,900), freezing 300 unmatched cooktop/oven orders ($186K avoided WIP, 14h saved), swapping an EU 72h line slot (T+11d→T+3d), and bridging a 48h EWR→ONT 120-unit transfer ($4,560, DOS 2.8d→16.7d) with a 12-day ZIM fast vessel (+$5,400) for +$756,600 net protected margin; (2) 5-Act Overseas Suite Command Center (+$123,498 net gain & 6 narrated 1080p videos); (3) 16-Artifact Fabric Studio (OneLake Shortcuts, Eventhouse KQL, GraphModel, TMDL); and (4) Dual-Scenario SA Playbook.',
-        '面向高端厨电成套制造与全球化履约（烟灶蒸烤木桶齐套约束，虚拟演示品牌 Contoso Kitchen）的双场景 Microsoft Fabric & Fabric IQ 本体套件：① 采购 × 计划 × 物流三业务单元四幕串联沙盘——针对华东电机一供 PO-45009182 延期 +9 天（1,080 台缺口），联动华南二供紧急分单 600 台（+$3,900，36h 到厂）、APS 冻结 300 套非齐套灶烤工单（规避 $186K 半成品积压、释放 14h 产能）并借用欧线 72h 窗口（完工期 T+11d→T+3d）、物流近端美东调拨 120 台（$4,560，DOS 2.8d→16.7d）接力宁波港 12 天以星快船（+$5,400），以 $13,860 总成本净保护 +$756,600 毛利（54.6x ROI，0 天断货）；② 五幕海外成套产销指挥舱（+$123,498 净收益 + 6 段 1080p 字幕实录）；③ 16 项构件 Fabric 平台浏览台（OneLake 快捷方式、Eventhouse KQL、GraphModel、TMDL）；④ SA 双场景演示手册与逐字稿。'
+        'Dual-scenario Microsoft Fabric & Fabric IQ Ontology suite for bundled kitchen appliances (Hood + Cooktop + Combi-Oven, fictional entity: Contoso Kitchen): (1) 4-Act Procurement × Master Planning × Global Logistics Chained S&OP Workbench resolving a +9-day primary BLDC motor slip (PO-45009182, 1,080-unit deficit) via secondary AVL split sourcing (600 units, +$3,900), freezing 300 unmatched cooktop/oven orders ($186K avoided WIP, 14h saved), swapping an EU 72h line slot (T+11d→T+3d), and bridging a 48h EWR→ONT 120-unit transfer ($4,560, DOS 2.8d→16.7d) with a 12-day ZIM fast vessel (+$5,400) for +$756,600 net protected margin; (2) 5-Act Overseas Suite Command Center (+$123,498 net gain & 11×1080p Narrated Videos); (3) 16-Artifact Fabric Studio (OneLake Shortcuts, Eventhouse KQL, GraphModel, TMDL); and (4) Dual-Scenario SA Playbook.',
+        '面向高端厨电成套制造与全球化履约（烟灶蒸烤木桶齐套约束，虚拟演示品牌 Contoso Kitchen）的双场景 Microsoft Fabric & Fabric IQ 本体套件：① 采购 × 计划 × 物流三业务单元四幕串联沙盘——针对华东电机一供 PO-45009182 延期 +9 天（1,080 台缺口），联动华南二供紧急分单 600 台（+$3,900，36h 到厂）、APS 冻结 300 套非齐套灶烤工单（规避 $186K 半成品积压、释放 14h 产能）并借用欧线 72h 窗口（完工期 T+11d→T+3d）、物流近端美东调拨 120 台（$4,560，DOS 2.8d→16.7d）接力宁波港 12 天以星快船（+$5,400），以 $13,860 总成本净保护 +$756,600 毛利（54.6x ROI，0 天断货）；② 五幕海外成套产销指挥舱（+$123,498 净收益 + 11 段 1080p 配音字幕实录）；③ 16 项构件 Fabric 平台浏览台（OneLake 快捷方式、Eventhouse KQL、GraphModel、TMDL）；④ SA 双场景演示手册与逐字稿。'
       ],
       links: [
         link(['3-BU Chained S&OP Workbench', '采购 × 计划 × 物流三单串联沙盘'], kitchenTriadUrl),
         link(['5-Act Command Center & 1080p Video', '五幕海外产销指挥舱与 1080p 录像'], kitchenOpsUrl),
+        link(['1080p Narrated Video Theater', '1080p 配音字幕实录剧场'], `${kitchenOpsUrl}?tab=video`),
         link(['Fabric 16-Artifact Studio', 'Fabric 16 项构件平台浏览台'], kitchenStudioUrl),
         link(['SA Architecture Playbook', 'SA 双场景演示手册与逐字稿'], kitchenPlaybookUrl)
       ]
