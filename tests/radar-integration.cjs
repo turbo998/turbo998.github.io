@@ -11857,6 +11857,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1008File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1008File+': contains exact 12-04 R20 R1008 berri+osmemory+a2ahound+pqcaudit closed-form parameters');
     }
+    const r1009PathA=5300.00+42.0*100.00;
+    assert.equal(r1009PathA.toFixed(2),'9500.00','12-04 R21 R1009 Path A total');
+    const r1009PathC=58.00+2.32*100.00;
+    assert.equal(r1009PathC.toFixed(2),'290.00','12-04 R21 R1009 Path C total');
+    assert.equal((r1009PathA-r1009PathC).toFixed(2),'9210.00','12-04 R21 R1009 savings vs Path A');
+    assert.equal(((r1009PathA-r1009PathC)/r1009PathA*100).toFixed(2),'96.95','12-04 R21 R1009 pct savings vs Path A');
+    for(const r1009File of ['workshops/github-trending-radar/docs/headlessops-claptrap-vigil-vibebar-selection-faq.md','workshops/github-trending-radar/docs/headlessops-claptrap-vigil-vibebar-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r21-r1009-headlessops-claptrap-vigil-vibebar.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1009File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1009File+': contains exact 12-04 R21 R1009 headlessops+claptrap+vigil+vibebar closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
