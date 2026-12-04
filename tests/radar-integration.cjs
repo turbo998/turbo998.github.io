@@ -11797,6 +11797,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1002File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1002File+': contains exact 12-04 R14 R1002 superassistant+easymcp+clove+agmonitor closed-form parameters');
     }
+    const r1003PathA=5150.00+41.5*100.00;
+    assert.equal(r1003PathA.toFixed(2),'9300.00','12-04 R15 R1003 Path A total');
+    const r1003PathC=55.00+2.35*100.00;
+    assert.equal(r1003PathC.toFixed(2),'290.00','12-04 R15 R1003 Path C total');
+    assert.equal((r1003PathA-r1003PathC).toFixed(2),'9010.00','12-04 R15 R1003 savings vs Path A');
+    assert.equal(((r1003PathA-r1003PathC)/r1003PathA*100).toFixed(2),'96.88','12-04 R15 R1003 pct savings vs Path A');
+    for(const r1003File of ['workshops/github-trending-radar/docs/fewchat-wecom-blendermcp-mediastorm-selection-faq.md','workshops/github-trending-radar/docs/fewchat-wecom-blendermcp-mediastorm-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r15-r1003-fewchat-wecom-blendermcp-mediastorm.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1003File),'utf8');
+      assert.ok(txt.includes('5,150.00')&&txt.includes('4,150.00')&&txt.includes('9,300.00')&&txt.includes('55.00')&&txt.includes('235.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1003File+': contains exact 12-04 R15 R1003 fewchat+wecom+blendermcp+mediastorm closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
