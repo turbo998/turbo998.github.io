@@ -11827,6 +11827,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1005File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1005File+': contains exact 12-04 R17 R1005 agenthub+agybot+geminipc+musecua closed-form parameters');
     }
+    const r1006PathA=5350.00+42.5*100.00;
+    assert.equal(r1006PathA.toFixed(2),'9600.00','12-04 R18 R1006 Path A total');
+    const r1006PathC=58.00+2.32*100.00;
+    assert.equal(r1006PathC.toFixed(2),'290.00','12-04 R18 R1006 Path C total');
+    assert.equal((r1006PathA-r1006PathC).toFixed(2),'9310.00','12-04 R18 R1006 savings vs Path A');
+    assert.equal(((r1006PathA-r1006PathC)/r1006PathA*100).toFixed(2),'96.98','12-04 R18 R1006 pct savings vs Path A');
+    for(const r1006File of ['workshops/github-trending-radar/docs/hermespulse-seoturbo-caseflow-personalagent-selection-faq.md','workshops/github-trending-radar/docs/hermespulse-seoturbo-caseflow-personalagent-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r18-r1006-hermespulse-seoturbo-caseflow-personalagent.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1006File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1006File+': contains exact 12-04 R18 R1006 hermespulse+seoturbo+caseflow+personalagent closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
