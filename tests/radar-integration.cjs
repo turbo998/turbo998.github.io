@@ -11807,6 +11807,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1003File),'utf8');
       assert.ok(txt.includes('5,150.00')&&txt.includes('4,150.00')&&txt.includes('9,300.00')&&txt.includes('55.00')&&txt.includes('235.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1003File+': contains exact 12-04 R15 R1003 fewchat+wecom+blendermcp+mediastorm closed-form parameters');
     }
+    const r1004PathA=5300.00+42.0*100.00;
+    assert.equal(r1004PathA.toFixed(2),'9500.00','12-04 R16 R1004 Path A total');
+    const r1004PathC=60.00+2.30*100.00;
+    assert.equal(r1004PathC.toFixed(2),'290.00','12-04 R16 R1004 Path C total');
+    assert.equal((r1004PathA-r1004PathC).toFixed(2),'9210.00','12-04 R16 R1004 savings vs Path A');
+    assert.equal(((r1004PathA-r1004PathC)/r1004PathA*100).toFixed(2),'96.95','12-04 R16 R1004 pct savings vs Path A');
+    for(const r1004File of ['workshops/github-trending-radar/docs/orchestrator-flawrence-autoopt-tsuzuri-selection-faq.md','workshops/github-trending-radar/docs/orchestrator-flawrence-autoopt-tsuzuri-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r16-r1004-orchestrator-flawrence-autoopt-tsuzuri.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1004File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1004File+': contains exact 12-04 R16 R1004 orchestrator+flawrence+autoopt+tsuzuri closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
