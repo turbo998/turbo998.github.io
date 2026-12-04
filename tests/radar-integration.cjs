@@ -11707,6 +11707,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r993File),'utf8');
       assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r993File+': contains exact 12-04 R5 R993 stratavell+coworktree+melon+agentdesk closed-form parameters');
     }
+    const r994PathA=5300.00+43.0*100.00;
+    assert.equal(r994PathA.toFixed(2),'9600.00','12-04 R6 R994 Path A total');
+    const r994PathC=60.00+2.4*100.00;
+    assert.equal(r994PathC.toFixed(2),'300.00','12-04 R6 R994 Path C total');
+    assert.equal((r994PathA-r994PathC).toFixed(2),'9300.00','12-04 R6 R994 savings vs Path A');
+    assert.equal(((r994PathA-r994PathC)/r994PathA*100).toFixed(2),'96.88','12-04 R6 R994 pct savings vs Path A');
+    for(const r994File of ['workshops/github-trending-radar/docs/firmable-cloudmail-central-bossai-selection-faq.md','workshops/github-trending-radar/docs/firmable-cloudmail-central-bossai-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r6-r994-firmable-cloudmail-central-bossai.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r994File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,300.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r994File+': contains exact 12-04 R6 R994 firmable+cloudmail+central+bossai closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
