@@ -11897,6 +11897,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1012File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,100.00')&&txt.includes('9,300.00')&&txt.includes('55.00')&&txt.includes('235.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1012File+': contains exact 12-04 R24 R1012 ajia+contextmon+anywhere+openswarm closed-form parameters');
     }
+    const r1013PathA=5150.00+41.5*100.00;
+    assert.equal(r1013PathA.toFixed(2),'9300.00','12-04 R25 R1013 Path A total');
+    const r1013PathC=55.00+2.35*100.00;
+    assert.equal(r1013PathC.toFixed(2),'290.00','12-04 R25 R1013 Path C total');
+    assert.equal((r1013PathA-r1013PathC).toFixed(2),'9010.00','12-04 R25 R1013 savings vs Path A');
+    assert.equal(((r1013PathA-r1013PathC)/r1013PathA*100).toFixed(2),'96.88','12-04 R25 R1013 pct savings vs Path A');
+    for(const r1013File of ['workshops/github-trending-radar/docs/orzen-ucu-agentchecklist-loadout-selection-faq.md','workshops/github-trending-radar/docs/orzen-ucu-agentchecklist-loadout-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r25-r1013-orzen-ucu-agentchecklist-loadout.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1013File),'utf8');
+      assert.ok(txt.includes('5,150.00')&&txt.includes('4,150.00')&&txt.includes('9,300.00')&&txt.includes('55.00')&&txt.includes('235.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1013File+': contains exact 12-04 R25 R1013 orzen+ucu+agentchecklist+loadout closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
