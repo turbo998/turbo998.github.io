@@ -11697,6 +11697,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r992File),'utf8');
       assert.ok(txt.includes('5,240.00')&&txt.includes('4,260.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r992File+': contains exact 12-04 R4 R992 geonemo+claudemanager+ccmonitor+nerfaudit closed-form parameters');
     }
+    const r993PathA=5160.00+42.4*100.00;
+    assert.equal(r993PathA.toFixed(2),'9400.00','12-04 R5 R993 Path A total');
+    const r993PathC=58.00+2.32*100.00;
+    assert.equal(r993PathC.toFixed(2),'290.00','12-04 R5 R993 Path C total');
+    assert.equal((r993PathA-r993PathC).toFixed(2),'9110.00','12-04 R5 R993 savings vs Path A');
+    assert.equal(((r993PathA-r993PathC)/r993PathA*100).toFixed(2),'96.91','12-04 R5 R993 pct savings vs Path A');
+    for(const r993File of ['workshops/github-trending-radar/docs/stratavell-coworktree-melon-agentdesk-selection-faq.md','workshops/github-trending-radar/docs/stratavell-coworktree-melon-agentdesk-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r5-r993-stratavell-coworktree-melon-agentdesk.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r993File),'utf8');
+      assert.ok(txt.includes('5,160.00')&&txt.includes('4,240.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r993File+': contains exact 12-04 R5 R993 stratavell+coworktree+melon+agentdesk closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
