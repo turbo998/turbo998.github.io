@@ -11717,6 +11717,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r994File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,300.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r994File+': contains exact 12-04 R6 R994 firmable+cloudmail+central+bossai closed-form parameters');
     }
+    const r995PathA=5420.00+43.8*100.00;
+    assert.equal(r995PathA.toFixed(2),'9800.00','12-04 R7 R995 Path A total');
+    const r995PathC=60.00+2.4*100.00;
+    assert.equal(r995PathC.toFixed(2),'300.00','12-04 R7 R995 Path C total');
+    assert.equal((r995PathA-r995PathC).toFixed(2),'9500.00','12-04 R7 R995 savings vs Path A');
+    assert.equal(((r995PathA-r995PathC)/r995PathA*100).toFixed(2),'96.94','12-04 R7 R995 pct savings vs Path A');
+    for(const r995File of ['workshops/github-trending-radar/docs/trustgate-harness2-fewer-capsa-selection-faq.md','workshops/github-trending-radar/docs/trustgate-harness2-fewer-capsa-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r7-r995-trustgate-harness2-fewer-capsa.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r995File),'utf8');
+      assert.ok(txt.includes('5,420.00')&&txt.includes('4,380.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r995File+': contains exact 12-04 R7 R995 trustgate+harness2+fewer+capsa closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
