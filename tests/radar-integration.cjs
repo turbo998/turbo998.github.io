@@ -11727,6 +11727,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r995File),'utf8');
       assert.ok(txt.includes('5,420.00')&&txt.includes('4,380.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r995File+': contains exact 12-04 R7 R995 trustgate+harness2+fewer+capsa closed-form parameters');
     }
+    const r996PathA=5120.00+41.8*100.00;
+    assert.equal(r996PathA.toFixed(2),'9300.00','12-04 R8 R996 Path A total');
+    const r996PathC=58.00+2.32*100.00;
+    assert.equal(r996PathC.toFixed(2),'290.00','12-04 R8 R996 Path C total');
+    assert.equal((r996PathA-r996PathC).toFixed(2),'9010.00','12-04 R8 R996 savings vs Path A');
+    assert.equal(((r996PathA-r996PathC)/r996PathA*100).toFixed(2),'96.88','12-04 R8 R996 pct savings vs Path A');
+    for(const r996File of ['workshops/github-trending-radar/docs/velmamcp-leanui-eventhooks-shadowagent-selection-faq.md','workshops/github-trending-radar/docs/velmamcp-leanui-eventhooks-shadowagent-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r8-r996-velmamcp-leanui-eventhooks-shadowagent.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r996File),'utf8');
+      assert.ok(txt.includes('5,120.00')&&txt.includes('4,180.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r996File+': contains exact 12-04 R8 R996 velmamcp+leanui+eventhooks+shadowagent closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
