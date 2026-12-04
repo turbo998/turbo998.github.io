@@ -11777,6 +11777,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1000File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,500.00')&&txt.includes('10,000.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,700.00')&&txt.includes('97.00%')&&txt.includes('not_measured'),r1000File+': contains exact 12-04 R12 R1000 spock+agency+imece+agentrepro closed-form parameters');
     }
+    const r1001PathA=5400.00+43.0*100.00;
+    assert.equal(r1001PathA.toFixed(2),'9700.00','12-04 R13 R1001 Path A total');
+    const r1001PathC=58.00+2.32*100.00;
+    assert.equal(r1001PathC.toFixed(2),'290.00','12-04 R13 R1001 Path C total');
+    assert.equal((r1001PathA-r1001PathC).toFixed(2),'9410.00','12-04 R13 R1001 savings vs Path A');
+    assert.equal(((r1001PathA-r1001PathC)/r1001PathA*100).toFixed(2),'97.01','12-04 R13 R1001 pct savings vs Path A');
+    for(const r1001File of ['workshops/github-trending-radar/docs/muselink-web2mcp-seniormode-oi-selection-faq.md','workshops/github-trending-radar/docs/muselink-web2mcp-seniormode-oi-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r13-r1001-muselink-web2mcp-seniormode-oi.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1001File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1001File+': contains exact 12-04 R13 R1001 muselink+web2mcp+seniormode+oi closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
