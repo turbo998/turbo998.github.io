@@ -11737,6 +11737,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r996File),'utf8');
       assert.ok(txt.includes('5,120.00')&&txt.includes('4,180.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r996File+': contains exact 12-04 R8 R996 velmamcp+leanui+eventhooks+shadowagent closed-form parameters');
     }
+    const r997PathA=5340.00+43.6*100.00;
+    assert.equal(r997PathA.toFixed(2),'9700.00','12-04 R9 R997 Path A total');
+    const r997PathC=60.00+2.4*100.00;
+    assert.equal(r997PathC.toFixed(2),'300.00','12-04 R9 R997 Path C total');
+    assert.equal((r997PathA-r997PathC).toFixed(2),'9400.00','12-04 R9 R997 savings vs Path A');
+    assert.equal(((r997PathA-r997PathC)/r997PathA*100).toFixed(2),'96.91','12-04 R9 R997 pct savings vs Path A');
+    for(const r997File of ['workshops/github-trending-radar/docs/muster-cosmicphantom-agentgit-tracemetis-selection-faq.md','workshops/github-trending-radar/docs/muster-cosmicphantom-agentgit-tracemetis-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r9-r997-muster-cosmicphantom-agentgit-tracemetis.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r997File),'utf8');
+      assert.ok(txt.includes('5,340.00')&&txt.includes('4,360.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r997File+': contains exact 12-04 R9 R997 muster+cosmicphantom+agentgit+tracemetis closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
