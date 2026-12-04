@@ -11767,6 +11767,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r999File),'utf8');
       assert.ok(txt.includes('5,220.00')&&txt.includes('4,280.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r999File+': contains exact 12-04 R11 R999 bulbula+webai2pc+gemlatch+aigit closed-form parameters');
     }
+    const r1000PathA=5500.00+45.0*100.00;
+    assert.equal(r1000PathA.toFixed(2),'10000.00','12-04 R12 R1000 Path A total');
+    const r1000PathC=60.00+2.4*100.00;
+    assert.equal(r1000PathC.toFixed(2),'300.00','12-04 R12 R1000 Path C total');
+    assert.equal((r1000PathA-r1000PathC).toFixed(2),'9700.00','12-04 R12 R1000 savings vs Path A');
+    assert.equal(((r1000PathA-r1000PathC)/r1000PathA*100).toFixed(2),'97.00','12-04 R12 R1000 pct savings vs Path A');
+    for(const r1000File of ['workshops/github-trending-radar/docs/spock-agency-imece-agentrepro-selection-faq.md','workshops/github-trending-radar/docs/spock-agency-imece-agentrepro-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r12-r1000-spock-agency-imece-agentrepro.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1000File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,500.00')&&txt.includes('10,000.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,700.00')&&txt.includes('97.00%')&&txt.includes('not_measured'),r1000File+': contains exact 12-04 R12 R1000 spock+agency+imece+agentrepro closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
