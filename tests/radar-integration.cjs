@@ -11937,6 +11937,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1016File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1016File+': contains exact 12-04 R28 R1016 agentorch+rebuttalflow+mempalace+revela closed-form parameters');
     }
+    const r1017PathA=5300.00+42.0*100.00;
+    assert.equal(r1017PathA.toFixed(2),'9500.00','12-04 R29 R1017 Path A total');
+    const r1017PathC=58.00+2.32*100.00;
+    assert.equal(r1017PathC.toFixed(2),'290.00','12-04 R29 R1017 Path C total');
+    assert.equal((r1017PathA-r1017PathC).toFixed(2),'9210.00','12-04 R29 R1017 savings vs Path A');
+    assert.equal(((r1017PathA-r1017PathC)/r1017PathA*100).toFixed(2),'96.95','12-04 R29 R1017 pct savings vs Path A');
+    for(const r1017File of ['workshops/github-trending-radar/docs/agybyom-ganeko-pphtml-craftglossary-selection-faq.md','workshops/github-trending-radar/docs/agybyom-ganeko-pphtml-craftglossary-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r29-r1017-agybyom-ganeko-pphtml-craftglossary.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1017File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1017File+': contains exact 12-04 R29 R1017 agybyom+ganeko+pphtml+craftglossary closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
