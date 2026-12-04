@@ -11667,6 +11667,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r989File),'utf8');
       assert.ok(txt.includes('5,120.00')&&txt.includes('4,280.00')&&txt.includes('9,400.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,100.00')&&txt.includes('96.81%')&&txt.includes('not_measured'),r989File+': contains exact 12-04 R1 R989 mattpocock+openworker+forma+mcpfs closed-form parameters');
     }
+    const r990PathA=5360.00+43.4*100.00;
+    assert.equal(r990PathA.toFixed(2),'9700.00','12-04 R2 R990 Path A total');
+    const r990PathC=62.00+2.38*100.00;
+    assert.equal(r990PathC.toFixed(2),'300.00','12-04 R2 R990 Path C total');
+    assert.equal((r990PathA-r990PathC).toFixed(2),'9400.00','12-04 R2 R990 savings vs Path A');
+    assert.equal(((r990PathA-r990PathC)/r990PathA*100).toFixed(2),'96.91','12-04 R2 R990 pct savings vs Path A');
+    for(const r990File of ['workshops/github-trending-radar/docs/truss-artexpot-dictatorwin-tokedex-selection-faq.md','workshops/github-trending-radar/docs/truss-artexpot-dictatorwin-tokedex-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r2-r990-truss-artexpot-dictatorwin-tokedex.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r990File),'utf8');
+      assert.ok(txt.includes('5,360.00')&&txt.includes('4,340.00')&&txt.includes('9,700.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r990File+': contains exact 12-04 R2 R990 truss+artexpot+dictatorwin+tokedex closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
