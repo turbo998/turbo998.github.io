@@ -11757,6 +11757,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r998File),'utf8');
       assert.ok(txt.includes('5,080.00')&&txt.includes('4,120.00')&&txt.includes('9,200.00')&&txt.includes('56.00')&&txt.includes('224.00')&&txt.includes('280.00')&&txt.includes('8,920.00')&&txt.includes('96.96%')&&txt.includes('not_measured'),r998File+': contains exact 12-04 R10 R998 sidebyside+openbrowser+designtaste+continuity closed-form parameters');
     }
+    const r999PathA=5220.00+42.8*100.00;
+    assert.equal(r999PathA.toFixed(2),'9500.00','12-04 R11 R999 Path A total');
+    const r999PathC=58.00+2.32*100.00;
+    assert.equal(r999PathC.toFixed(2),'290.00','12-04 R11 R999 Path C total');
+    assert.equal((r999PathA-r999PathC).toFixed(2),'9210.00','12-04 R11 R999 savings vs Path A');
+    assert.equal(((r999PathA-r999PathC)/r999PathA*100).toFixed(2),'96.95','12-04 R11 R999 pct savings vs Path A');
+    for(const r999File of ['workshops/github-trending-radar/docs/bulbula-webai2pc-gemlatch-aigit-selection-faq.md','workshops/github-trending-radar/docs/bulbula-webai2pc-gemlatch-aigit-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r11-r999-bulbula-webai2pc-gemlatch-aigit.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r999File),'utf8');
+      assert.ok(txt.includes('5,220.00')&&txt.includes('4,280.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r999File+': contains exact 12-04 R11 R999 bulbula+webai2pc+gemlatch+aigit closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
