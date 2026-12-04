@@ -11947,6 +11947,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1017File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1017File+': contains exact 12-04 R29 R1017 agybyom+ganeko+pphtml+craftglossary closed-form parameters');
     }
+    const r1018PathA=5400.00+43.0*100.00;
+    assert.equal(r1018PathA.toFixed(2),'9700.00','12-04 R30 R1018 Path A total');
+    const r1018PathC=60.00+2.30*100.00;
+    assert.equal(r1018PathC.toFixed(2),'290.00','12-04 R30 R1018 Path C total');
+    assert.equal((r1018PathA-r1018PathC).toFixed(2),'9410.00','12-04 R30 R1018 savings vs Path A');
+    assert.equal(((r1018PathA-r1018PathC)/r1018PathA*100).toFixed(2),'97.01','12-04 R30 R1018 pct savings vs Path A');
+    for(const r1018File of ['workshops/github-trending-radar/docs/postiz-voidbox-atsa-factpack-selection-faq.md','workshops/github-trending-radar/docs/postiz-voidbox-atsa-factpack-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r30-r1018-postiz-voidbox-atsa-factpack.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1018File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1018File+': contains exact 12-04 R30 R1018 postiz+voidbox+atsa+factpack closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
