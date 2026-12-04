@@ -11837,6 +11837,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1006File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1006File+': contains exact 12-04 R18 R1006 hermespulse+seoturbo+caseflow+personalagent closed-form parameters');
     }
+    const r1007PathA=5200.00+41.0*100.00;
+    assert.equal(r1007PathA.toFixed(2),'9300.00','12-04 R19 R1007 Path A total');
+    const r1007PathC=58.00+2.32*100.00;
+    assert.equal(r1007PathC.toFixed(2),'290.00','12-04 R19 R1007 Path C total');
+    assert.equal((r1007PathA-r1007PathC).toFixed(2),'9010.00','12-04 R19 R1007 savings vs Path A');
+    assert.equal(((r1007PathA-r1007PathC)/r1007PathA*100).toFixed(2),'96.88','12-04 R19 R1007 pct savings vs Path A');
+    for(const r1007File of ['workshops/github-trending-radar/docs/openembed-shard-cadto3d-meshrepair-selection-faq.md','workshops/github-trending-radar/docs/openembed-shard-cadto3d-meshrepair-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r19-r1007-openembed-shard-cadto3d-meshrepair.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1007File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,100.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1007File+': contains exact 12-04 R19 R1007 openembed+shard+cadto3d+meshrepair closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
