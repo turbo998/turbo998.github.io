@@ -11967,6 +11967,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1019File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1019File+': contains exact 12-04 R31 R1019 selune+droid+browsercapture+ayushlm closed-form parameters');
     }
+    const r1020PathA=5500.00+43.0*100.00;
+    assert.equal(r1020PathA.toFixed(2),'9800.00','12-04 R32 R1020 Path A total');
+    const r1020PathC=60.00+2.40*100.00;
+    assert.equal(r1020PathC.toFixed(2),'300.00','12-04 R32 R1020 Path C total');
+    assert.equal((r1020PathA-r1020PathC).toFixed(2),'9500.00','12-04 R32 R1020 savings vs Path A');
+    assert.equal(((r1020PathA-r1020PathC)/r1020PathA*100).toFixed(2),'96.94','12-04 R32 R1020 pct savings vs Path A');
+    for(const r1020File of ['workshops/github-trending-radar/docs/tabc-tabernetes-loopui-eldo-selection-faq.md','workshops/github-trending-radar/docs/tabc-tabernetes-loopui-eldo-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r32-r1020-tabc-tabernetes-loopui-eldo.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1020File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1020File+': contains exact 12-04 R32 R1020 tabc+tabernetes+loopui+eldo closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
