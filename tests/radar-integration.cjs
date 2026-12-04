@@ -11787,6 +11787,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1001File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1001File+': contains exact 12-04 R13 R1001 muselink+web2mcp+seniormode+oi closed-form parameters');
     }
+    const r1002PathA=5250.00+41.5*100.00;
+    assert.equal(r1002PathA.toFixed(2),'9400.00','12-04 R14 R1002 Path A total');
+    const r1002PathC=58.00+2.32*100.00;
+    assert.equal(r1002PathC.toFixed(2),'290.00','12-04 R14 R1002 Path C total');
+    assert.equal((r1002PathA-r1002PathC).toFixed(2),'9110.00','12-04 R14 R1002 savings vs Path A');
+    assert.equal(((r1002PathA-r1002PathC)/r1002PathA*100).toFixed(2),'96.91','12-04 R14 R1002 pct savings vs Path A');
+    for(const r1002File of ['workshops/github-trending-radar/docs/superassistant-easymcp-clove-agmonitor-selection-faq.md','workshops/github-trending-radar/docs/superassistant-easymcp-clove-agmonitor-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r14-r1002-superassistant-easymcp-clove-agmonitor.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1002File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1002File+': contains exact 12-04 R14 R1002 superassistant+easymcp+clove+agmonitor closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
