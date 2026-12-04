@@ -11817,6 +11817,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1004File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1004File+': contains exact 12-04 R16 R1004 orchestrator+flawrence+autoopt+tsuzuri closed-form parameters');
     }
+    const r1005PathA=5450.00+43.5*100.00;
+    assert.equal(r1005PathA.toFixed(2),'9800.00','12-04 R17 R1005 Path A total');
+    const r1005PathC=60.00+2.40*100.00;
+    assert.equal(r1005PathC.toFixed(2),'300.00','12-04 R17 R1005 Path C total');
+    assert.equal((r1005PathA-r1005PathC).toFixed(2),'9500.00','12-04 R17 R1005 savings vs Path A');
+    assert.equal(((r1005PathA-r1005PathC)/r1005PathA*100).toFixed(2),'96.94','12-04 R17 R1005 pct savings vs Path A');
+    for(const r1005File of ['workshops/github-trending-radar/docs/agenthub-agybot-geminipc-musecua-selection-faq.md','workshops/github-trending-radar/docs/agenthub-agybot-geminipc-musecua-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r17-r1005-agenthub-agybot-geminipc-musecua.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1005File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1005File+': contains exact 12-04 R17 R1005 agenthub+agybot+geminipc+musecua closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
