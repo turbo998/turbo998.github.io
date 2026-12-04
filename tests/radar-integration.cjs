@@ -11847,6 +11847,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1007File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,100.00')&&txt.includes('9,300.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1007File+': contains exact 12-04 R19 R1007 openembed+shard+cadto3d+meshrepair closed-form parameters');
     }
+    const r1008PathA=5400.00+43.0*100.00;
+    assert.equal(r1008PathA.toFixed(2),'9700.00','12-04 R20 R1008 Path A total');
+    const r1008PathC=60.00+2.40*100.00;
+    assert.equal(r1008PathC.toFixed(2),'300.00','12-04 R20 R1008 Path C total');
+    assert.equal((r1008PathA-r1008PathC).toFixed(2),'9400.00','12-04 R20 R1008 savings vs Path A');
+    assert.equal(((r1008PathA-r1008PathC)/r1008PathA*100).toFixed(2),'96.91','12-04 R20 R1008 pct savings vs Path A');
+    for(const r1008File of ['workshops/github-trending-radar/docs/berri-osmemory-a2ahound-pqcaudit-selection-faq.md','workshops/github-trending-radar/docs/berri-osmemory-a2ahound-pqcaudit-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r20-r1008-berri-osmemory-a2ahound-pqcaudit.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1008File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1008File+': contains exact 12-04 R20 R1008 berri+osmemory+a2ahound+pqcaudit closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
