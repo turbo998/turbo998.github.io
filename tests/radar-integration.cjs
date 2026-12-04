@@ -11957,6 +11957,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1018File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('230.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1018File+': contains exact 12-04 R30 R1018 postiz+voidbox+atsa+factpack closed-form parameters');
     }
+    const r1019PathA=5250.00+41.5*100.00;
+    assert.equal(r1019PathA.toFixed(2),'9400.00','12-04 R31 R1019 Path A total');
+    const r1019PathC=58.00+2.32*100.00;
+    assert.equal(r1019PathC.toFixed(2),'290.00','12-04 R31 R1019 Path C total');
+    assert.equal((r1019PathA-r1019PathC).toFixed(2),'9110.00','12-04 R31 R1019 savings vs Path A');
+    assert.equal(((r1019PathA-r1019PathC)/r1019PathA*100).toFixed(2),'96.91','12-04 R31 R1019 pct savings vs Path A');
+    for(const r1019File of ['workshops/github-trending-radar/docs/selune-droid-browsercapture-ayushlm-selection-faq.md','workshops/github-trending-radar/docs/selune-droid-browsercapture-ayushlm-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r31-r1019-selune-droid-browsercapture-ayushlm.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1019File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1019File+': contains exact 12-04 R31 R1019 selune+droid+browsercapture+ayushlm closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
