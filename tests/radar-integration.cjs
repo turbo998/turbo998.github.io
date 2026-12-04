@@ -11639,6 +11639,34 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r988File),'utf8');
       assert.ok(txt.includes('5,020.00')&&txt.includes('4,080.00')&&txt.includes('9,100.00')&&txt.includes('56.00')&&txt.includes('224.00')&&txt.includes('280.00')&&txt.includes('8,820.00')&&txt.includes('96.92%')&&txt.includes('not_measured'),r988File+': contains exact 12-01 R44 R988 dropdrawer+typestash+relais+athar closed-form parameters');
     }
+    // 2026-12-04 Track A/B Raw Evidence & Night Round 1 (R989: mattpocock/skills + andrewyng/openworker + wrong-nebula/forma + openai/mcpfs) verification
+    const rawHtml1204=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','trending-daily-2026-12-04-raw.html'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawHtml1204),'26fbe3592d811e3991945fe6aad3dce37c7f20c2033b0b24a755813c0bb7821d','2026-12-04 raw HTML LF sha256');
+    const rawSearch1204Str=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','search-new-repos-2026-12-04-raw.json'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawSearch1204Str),'0b37f10cef94050e19ba6fa42b792335cffe812d4c5b377ff276f16e58316297','2026-12-04 raw Search API JSON LF sha256');
+    const rawSearch1204=JSON.parse(rawSearch1204Str);
+    const rawSearch1204Map=new Map(rawSearch1204.items.map(it=>[it.full_name,it]));
+    for(const item of reportJson.fastest_rising_leaderboard_2026_12_04.track_a_24h_star_surge){
+      assert.equal(item.provenance,'measured',item.full_name+': 12-04 Track A provenance');
+      assert.ok(rawHtml1204.includes(`href="/${item.full_name}"`),item.full_name+': present in 12-04 raw HTML');
+      assert.ok(rawHtml1204.includes(`${item.stars_today.toLocaleString('en-US')} stars today`),item.full_name+': exact stars_today in 12-04 raw HTML');
+    }
+    for(const item of reportJson.fastest_rising_leaderboard_2026_12_04.track_b_new_repo_breakout_slope){
+      assert.equal(item.stars_today,'not_measured',item.full_name+': 12-04 Track B stars_today must be not_measured');
+      assert.ok(rawSearch1204Map.has(item.full_name),item.full_name+': present in 12-04 Search API JSON');
+      assert.equal(item.stars_total_search_api,rawSearch1204Map.get(item.full_name).stargazers_count,item.full_name+': matches 12-04 Search API stargazers_count');
+      assert.equal(item.stars_per_day,Math.round(item.stars_total/item.age_days),item.full_name+': 12-04 stars_per_day closed-form');
+    }
+    const r989PathA=5120.00+42.8*100.00;
+    assert.equal(r989PathA.toFixed(2),'9400.00','12-04 R1 R989 Path A total');
+    const r989PathC=60.00+2.4*100.00;
+    assert.equal(r989PathC.toFixed(2),'300.00','12-04 R1 R989 Path C total');
+    assert.equal((r989PathA-r989PathC).toFixed(2),'9100.00','12-04 R1 R989 savings vs Path A');
+    assert.equal(((r989PathA-r989PathC)/r989PathA*100).toFixed(2),'96.81','12-04 R1 R989 pct savings vs Path A');
+    for(const r989File of ['workshops/github-trending-radar/docs/mattpocock-openworker-forma-mcpfs-selection-faq.md','workshops/github-trending-radar/docs/mattpocock-openworker-forma-mcpfs-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r1-r989-mattpocock-openworker-forma-mcpfs.svg','assets/github-ai-radar-2026-12-04.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r989File),'utf8');
+      assert.ok(txt.includes('5,120.00')&&txt.includes('4,280.00')&&txt.includes('9,400.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,100.00')&&txt.includes('96.81%')&&txt.includes('not_measured'),r989File+': contains exact 12-04 R1 R989 mattpocock+openworker+forma+mcpfs closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
