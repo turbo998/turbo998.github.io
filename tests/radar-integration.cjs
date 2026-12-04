@@ -11907,6 +11907,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1013File),'utf8');
       assert.ok(txt.includes('5,150.00')&&txt.includes('4,150.00')&&txt.includes('9,300.00')&&txt.includes('55.00')&&txt.includes('235.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1013File+': contains exact 12-04 R25 R1013 orzen+ucu+agentchecklist+loadout closed-form parameters');
     }
+    const r1014PathA=5350.00+42.5*100.00;
+    assert.equal(r1014PathA.toFixed(2),'9600.00','12-04 R26 R1014 Path A total');
+    const r1014PathC=58.00+2.32*100.00;
+    assert.equal(r1014PathC.toFixed(2),'290.00','12-04 R26 R1014 Path C total');
+    assert.equal((r1014PathA-r1014PathC).toFixed(2),'9310.00','12-04 R26 R1014 savings vs Path A');
+    assert.equal(((r1014PathA-r1014PathC)/r1014PathA*100).toFixed(2),'96.98','12-04 R26 R1014 pct savings vs Path A');
+    for(const r1014File of ['workshops/github-trending-radar/docs/byrgi-ankacloud-hallwaytest-wellmade-selection-faq.md','workshops/github-trending-radar/docs/byrgi-ankacloud-hallwaytest-wellmade-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r26-r1014-byrgi-ankacloud-hallwaytest-wellmade.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1014File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1014File+': contains exact 12-04 R26 R1014 byrgi+ankacloud+hallwaytest+wellmade closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
