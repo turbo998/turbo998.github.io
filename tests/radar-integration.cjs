@@ -11887,6 +11887,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1011File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1011File+': contains exact 12-04 R23 R1011 agentdream+synapsevault+sandbag+spectocanvas closed-form parameters');
     }
+    const r1012PathA=5200.00+41.0*100.00;
+    assert.equal(r1012PathA.toFixed(2),'9300.00','12-04 R24 R1012 Path A total');
+    const r1012PathC=55.00+2.35*100.00;
+    assert.equal(r1012PathC.toFixed(2),'290.00','12-04 R24 R1012 Path C total');
+    assert.equal((r1012PathA-r1012PathC).toFixed(2),'9010.00','12-04 R24 R1012 savings vs Path A');
+    assert.equal(((r1012PathA-r1012PathC)/r1012PathA*100).toFixed(2),'96.88','12-04 R24 R1012 pct savings vs Path A');
+    for(const r1012File of ['workshops/github-trending-radar/docs/ajia-contextmon-anywhere-openswarm-selection-faq.md','workshops/github-trending-radar/docs/ajia-contextmon-anywhere-openswarm-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r24-r1012-ajia-contextmon-anywhere-openswarm.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1012File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,100.00')&&txt.includes('9,300.00')&&txt.includes('55.00')&&txt.includes('235.00')&&txt.includes('290.00')&&txt.includes('9,010.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1012File+': contains exact 12-04 R24 R1012 ajia+contextmon+anywhere+openswarm closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
