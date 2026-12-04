@@ -11867,6 +11867,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1009File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1009File+': contains exact 12-04 R21 R1009 headlessops+claptrap+vigil+vibebar closed-form parameters');
     }
+    const r1010PathA=5500.00+43.0*100.00;
+    assert.equal(r1010PathA.toFixed(2),'9800.00','12-04 R22 R1010 Path A total');
+    const r1010PathC=60.00+2.40*100.00;
+    assert.equal(r1010PathC.toFixed(2),'300.00','12-04 R22 R1010 Path C total');
+    assert.equal((r1010PathA-r1010PathC).toFixed(2),'9500.00','12-04 R22 R1010 savings vs Path A');
+    assert.equal(((r1010PathA-r1010PathC)/r1010PathA*100).toFixed(2),'96.94','12-04 R22 R1010 pct savings vs Path A');
+    for(const r1010File of ['workshops/github-trending-radar/docs/aisdlcfactory-researchguard-netguard-sourcebook-selection-faq.md','workshops/github-trending-radar/docs/aisdlcfactory-researchguard-netguard-sourcebook-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r22-r1010-aisdlcfactory-researchguard-netguard-sourcebook.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1010File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1010File+': contains exact 12-04 R22 R1010 aisdlcfactory+researchguard+netguard+sourcebook closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
