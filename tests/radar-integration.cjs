@@ -11677,6 +11677,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r990File),'utf8');
       assert.ok(txt.includes('5,360.00')&&txt.includes('4,340.00')&&txt.includes('9,700.00')&&txt.includes('62.00')&&txt.includes('238.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r990File+': contains exact 12-04 R2 R990 truss+artexpot+dictatorwin+tokedex closed-form parameters');
     }
+    const r991PathA=5180.00+42.2*100.00;
+    assert.equal(r991PathA.toFixed(2),'9400.00','12-04 R3 R991 Path A total');
+    const r991PathC=58.00+2.32*100.00;
+    assert.equal(r991PathC.toFixed(2),'290.00','12-04 R3 R991 Path C total');
+    assert.equal((r991PathA-r991PathC).toFixed(2),'9110.00','12-04 R3 R991 savings vs Path A');
+    assert.equal(((r991PathA-r991PathC)/r991PathA*100).toFixed(2),'96.91','12-04 R3 R991 pct savings vs Path A');
+    for(const r991File of ['workshops/github-trending-radar/docs/sharpsearch-zapflow-browserpilot-drawio-selection-faq.md','workshops/github-trending-radar/docs/sharpsearch-zapflow-browserpilot-drawio-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r3-r991-sharpsearch-zapflow-browserpilot-drawio.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r991File),'utf8');
+      assert.ok(txt.includes('5,180.00')&&txt.includes('4,220.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r991File+': contains exact 12-04 R3 R991 sharpsearch+zapflow+browserpilot+drawio closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
