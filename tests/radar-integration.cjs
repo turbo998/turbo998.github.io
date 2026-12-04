@@ -11927,6 +11927,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1015File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1015File+': contains exact 12-04 R27 R1015 reelflow+videoeditor+jobpilot+magnet closed-form parameters');
     }
+    const r1016PathA=5250.00+41.5*100.00;
+    assert.equal(r1016PathA.toFixed(2),'9400.00','12-04 R28 R1016 Path A total');
+    const r1016PathC=58.00+2.32*100.00;
+    assert.equal(r1016PathC.toFixed(2),'290.00','12-04 R28 R1016 Path C total');
+    assert.equal((r1016PathA-r1016PathC).toFixed(2),'9110.00','12-04 R28 R1016 savings vs Path A');
+    assert.equal(((r1016PathA-r1016PathC)/r1016PathA*100).toFixed(2),'96.91','12-04 R28 R1016 pct savings vs Path A');
+    for(const r1016File of ['workshops/github-trending-radar/docs/agentorch-rebuttalflow-mempalace-revela-selection-faq.md','workshops/github-trending-radar/docs/agentorch-rebuttalflow-mempalace-revela-selection-faq.en.md','assets/github-ai-radar-2026-12-04-r28-r1016-agentorch-rebuttalflow-mempalace-revela.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-04-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1016File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1016File+': contains exact 12-04 R28 R1016 agentorch+rebuttalflow+mempalace+revela closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
