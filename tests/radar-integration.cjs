@@ -12097,6 +12097,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1032File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1032File+': contains exact 12-06 R12 R1032 roamcode+repoharness+adomcp+membrick closed-form parameters');
     }
+    const r1033PathA=5200.00+42.0*100.00;
+    assert.equal(r1033PathA.toFixed(2),'9400.00','12-06 R13 R1033 Path A total');
+    const r1033PathC=58.00+2.32*100.00;
+    assert.equal(r1033PathC.toFixed(2),'290.00','12-06 R13 R1033 Path C total');
+    assert.equal((r1033PathA-r1033PathC).toFixed(2),'9110.00','12-06 R13 R1033 savings vs Path A');
+    assert.equal(((r1033PathA-r1033PathC)/r1033PathA*100).toFixed(2),'96.91','12-06 R13 R1033 pct savings vs Path A');
+    for(const r1033File of ['workshops/github-trending-radar/docs/agentos-amux-ohmycpa-syrtis-selection-faq.md','workshops/github-trending-radar/docs/agentos-amux-ohmycpa-syrtis-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r13-r1033-agentos-amux-ohmycpa-syrtis.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1033File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1033File+': contains exact 12-06 R13 R1033 agentos+amux+ohmycpa+syrtis closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
