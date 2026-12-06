@@ -12027,6 +12027,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1025File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1025File+': contains exact 12-06 R5 R1025 openexecutive+deskcomm+obsidian+tradingmcp closed-form parameters');
     }
+    const r1026PathA=5150.00+42.5*100.00;
+    assert.equal(r1026PathA.toFixed(2),'9400.00','12-06 R6 R1026 Path A total');
+    const r1026PathC=58.00+2.32*100.00;
+    assert.equal(r1026PathC.toFixed(2),'290.00','12-06 R6 R1026 Path C total');
+    assert.equal((r1026PathA-r1026PathC).toFixed(2),'9110.00','12-06 R6 R1026 savings vs Path A');
+    assert.equal(((r1026PathA-r1026PathC)/r1026PathA*100).toFixed(2),'96.91','12-06 R6 R1026 pct savings vs Path A');
+    for(const r1026File of ['workshops/github-trending-radar/docs/agentnative-aoe-kirocrew-switch-selection-faq.md','workshops/github-trending-radar/docs/agentnative-aoe-kirocrew-switch-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r6-r1026-agentnative-aoe-kirocrew-switch.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1026File),'utf8');
+      assert.ok(txt.includes('5,150.00')&&txt.includes('4,250.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1026File+': contains exact 12-06 R6 R1026 agentnative+aoe+kirocrew+switch closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
