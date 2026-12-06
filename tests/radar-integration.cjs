@@ -12387,6 +12387,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1053File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1053File+': contains exact 12-06 R33 R1053 garcon+amq+flutterharness+automatos closed-form parameters');
     }
+    const r1054PathASaaS=5350.00,r1054PathAHours=42.5,r1054Rate=100.00,r1054PathALabor=r1054PathAHours*r1054Rate,r1054PathA=r1054PathASaaS+r1054PathALabor;
+    const r1054PathBSaaS=1640.00,r1054PathBHours=7.6,r1054PathBLabor=r1054PathBHours*r1054Rate,r1054PathB=r1054PathBSaaS+r1054PathBLabor;
+    const r1054PathCInfra=58.00,r1054PathCHours=2.32,r1054PathCLabor=r1054PathCHours*r1054Rate,r1054PathC=r1054PathCInfra+r1054PathCLabor;
+    assert.equal(r1054PathALabor.toFixed(2),'4250.00','12-06 R34 R1054 Path A labor');
+    assert.equal(r1054PathA.toFixed(2),'9600.00','12-06 R34 R1054 Path A total');
+    assert.equal(r1054PathBLabor.toFixed(2),'760.00','12-06 R34 R1054 Path B labor');
+    assert.equal(r1054PathB.toFixed(2),'2400.00','12-06 R34 R1054 Path B total');
+    assert.equal(r1054PathCLabor.toFixed(2),'232.00','12-06 R34 R1054 Path C labor');
+    assert.equal(r1054PathC.toFixed(2),'290.00','12-06 R34 R1054 Path C total');
+    assert.equal((r1054PathA-r1054PathC).toFixed(2),'9310.00','12-06 R34 R1054 net savings vs Path A');
+    assert.equal(((r1054PathA-r1054PathC)/r1054PathA*100).toFixed(2),'96.98','12-06 R34 R1054 pct savings vs Path A');
+    for(const r1054File of ['workshops/github-trending-radar/docs/picstandard-sapuimcp-docsmint-contextguru-selection-faq.md','workshops/github-trending-radar/docs/picstandard-sapuimcp-docsmint-contextguru-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r34-r1054-picstandard-sapuimcp-docsmint-contextguru.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1054File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1054File+': contains exact 12-06 R34 R1054 picstandard+sapuimcp+docsmint+contextguru closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
