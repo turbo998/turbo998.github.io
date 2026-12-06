@@ -12507,6 +12507,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1061File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1061File+': contains exact 12-06 R41 R1061 edition+mdvault+initebrain+ragleap closed-form parameters');
     }
+    const r1062PathASaaS=5350.00,r1062PathAHours=42.5,r1062Rate=100.00,r1062PathALabor=r1062PathAHours*r1062Rate,r1062PathA=r1062PathASaaS+r1062PathALabor;
+    const r1062PathBSaaS=1680.00,r1062PathBHours=7.7,r1062PathBLabor=r1062PathBHours*r1062Rate,r1062PathB=r1062PathBSaaS+r1062PathBLabor;
+    const r1062PathCInfra=58.00,r1062PathCHours=2.32,r1062PathCLabor=r1062PathCHours*r1062Rate,r1062PathC=r1062PathCInfra+r1062PathCLabor;
+    assert.equal(r1062PathALabor.toFixed(2),'4250.00','12-06 R42 R1062 Path A labor');
+    assert.equal(r1062PathA.toFixed(2),'9600.00','12-06 R42 R1062 Path A total');
+    assert.equal(r1062PathBLabor.toFixed(2),'770.00','12-06 R42 R1062 Path B labor');
+    assert.equal(r1062PathB.toFixed(2),'2450.00','12-06 R42 R1062 Path B total');
+    assert.equal(r1062PathCLabor.toFixed(2),'232.00','12-06 R42 R1062 Path C labor');
+    assert.equal(r1062PathC.toFixed(2),'290.00','12-06 R42 R1062 Path C total');
+    assert.equal((r1062PathA-r1062PathC).toFixed(2),'9310.00','12-06 R42 R1062 net savings vs Path A');
+    assert.equal(((r1062PathA-r1062PathC)/r1062PathA*100).toFixed(2),'96.98','12-06 R42 R1062 pct savings vs Path A');
+    for(const r1062File of ['workshops/github-trending-radar/docs/monoid-yopedia-mirador-qikly-selection-faq.md','workshops/github-trending-radar/docs/monoid-yopedia-mirador-qikly-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r42-r1062-monoid-yopedia-mirador-qikly.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1062File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1062File+': contains exact 12-06 R42 R1062 monoid+yopedia+mirador+qikly closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
