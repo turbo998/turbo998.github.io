@@ -12067,6 +12067,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1029File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1029File+': contains exact 12-06 R9 R1029 chunkhound+uniterm+nautilus+holguard closed-form parameters');
     }
+    const r1030PathA=5450.00+43.5*100.00;
+    assert.equal(r1030PathA.toFixed(2),'9800.00','12-06 R10 R1030 Path A total');
+    const r1030PathC=60.00+2.40*100.00;
+    assert.equal(r1030PathC.toFixed(2),'300.00','12-06 R10 R1030 Path C total');
+    assert.equal((r1030PathA-r1030PathC).toFixed(2),'9500.00','12-06 R10 R1030 savings vs Path A');
+    assert.equal(((r1030PathA-r1030PathC)/r1030PathA*100).toFixed(2),'96.94','12-06 R10 R1030 pct savings vs Path A');
+    for(const r1030File of ['workshops/github-trending-radar/docs/optio-memorix-pipelex-coi-selection-faq.md','workshops/github-trending-radar/docs/optio-memorix-pipelex-coi-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r10-r1030-optio-memorix-pipelex-coi.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1030File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1030File+': contains exact 12-06 R10 R1030 optio+memorix+pipelex+coi closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
