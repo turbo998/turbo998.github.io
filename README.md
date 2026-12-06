@@ -6,6 +6,14 @@
 
 ![Frontier AI Studio & Command Center Architecture](assets/command-center-architecture.svg)
 
+<!-- enterprise-data-night:start -->
+## Enterprise Data & AI Architecture / 企业数据与 AI 架构
+
+[English](research/enterprise-data-night/index.en.html) · [中文](research/enterprise-data-night/index.zh-CN.html) · [Public evidence manifest](research/enterprise-data-night/manifest.json) · [Research source](https://github.com/turbo998/Azure-Infra-Lab)
+
+22 independent bilingual scenarios; synthetic local reference designs only. No native cloud performance, savings or business-approval claim. / 22 个独立双语场景；仅本地合成参考设计，不声称原生云性能、节省或业务批准。
+<!-- enterprise-data-night:end -->
+
 ## 📌 执行摘要 (Executive Summary — 7-Track Frontier AI Studio)
 
 **学习路径 / Learning flow:** 架构解读 / Architecture → 技术测评 / Comparisons →
