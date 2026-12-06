@@ -12037,6 +12037,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1026File),'utf8');
       assert.ok(txt.includes('5,150.00')&&txt.includes('4,250.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1026File+': contains exact 12-06 R6 R1026 agentnative+aoe+kirocrew+switch closed-form parameters');
     }
+    const r1027PathA=5350.00+42.5*100.00;
+    assert.equal(r1027PathA.toFixed(2),'9600.00','12-06 R7 R1027 Path A total');
+    const r1027PathC=58.00+2.32*100.00;
+    assert.equal(r1027PathC.toFixed(2),'290.00','12-06 R7 R1027 Path C total');
+    assert.equal((r1027PathA-r1027PathC).toFixed(2),'9310.00','12-06 R7 R1027 savings vs Path A');
+    assert.equal(((r1027PathA-r1027PathC)/r1027PathA*100).toFixed(2),'96.98','12-06 R7 R1027 pct savings vs Path A');
+    for(const r1027File of ['workshops/github-trending-radar/docs/pidesktop-arcreel-echobird-qwenaudio-selection-faq.md','workshops/github-trending-radar/docs/pidesktop-arcreel-echobird-qwenaudio-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r7-r1027-pidesktop-arcreel-echobird-qwenaudio.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1027File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1027File+': contains exact 12-06 R7 R1027 pidesktop+arcreel+echobird+qwenaudio closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
