@@ -12252,6 +12252,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1044File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1044File+': contains exact 12-06 R24 R1044 verceltui+zot+localixcli+archlang closed-form parameters');
     }
+    const r1045PathASaaS=5450.00,r1045PathAHours=43.5,r1045Rate=100.00,r1045PathALabor=r1045PathAHours*r1045Rate,r1045PathA=r1045PathASaaS+r1045PathALabor;
+    const r1045PathBSaaS=1750.00,r1045PathBHours=8.0,r1045PathBLabor=r1045PathBHours*r1045Rate,r1045PathB=r1045PathBSaaS+r1045PathBLabor;
+    const r1045PathCInfra=60.00,r1045PathCHours=2.40,r1045PathCLabor=r1045PathCHours*r1045Rate,r1045PathC=r1045PathCInfra+r1045PathCLabor;
+    assert.equal(r1045PathALabor.toFixed(2),'4350.00','12-06 R25 R1045 Path A labor');
+    assert.equal(r1045PathA.toFixed(2),'9800.00','12-06 R25 R1045 Path A total');
+    assert.equal(r1045PathBLabor.toFixed(2),'800.00','12-06 R25 R1045 Path B labor');
+    assert.equal(r1045PathB.toFixed(2),'2550.00','12-06 R25 R1045 Path B total');
+    assert.equal(r1045PathCLabor.toFixed(2),'240.00','12-06 R25 R1045 Path C labor');
+    assert.equal(r1045PathC.toFixed(2),'300.00','12-06 R25 R1045 Path C total');
+    assert.equal((r1045PathA-r1045PathC).toFixed(2),'9500.00','12-06 R25 R1045 net savings vs Path A');
+    assert.equal(((r1045PathA-r1045PathC)/r1045PathA*100).toFixed(2),'96.94','12-06 R25 R1045 pct savings vs Path A');
+    for(const r1045File of ['workshops/github-trending-radar/docs/ralphloop-consensusosint-agentdeck-hivemtk-selection-faq.md','workshops/github-trending-radar/docs/ralphloop-consensusosint-agentdeck-hivemtk-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r25-r1045-ralphloop-consensusosint-agentdeck-hivemtk.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1045File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1045File+': contains exact 12-06 R25 R1045 ralphloop+consensusosint+agentdeck+hivemtk closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
