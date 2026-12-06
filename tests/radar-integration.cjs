@@ -12372,6 +12372,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1052File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1052File+': contains exact 12-06 R32 R1052 goodboy+aivory+issuerd+trvl closed-form parameters');
     }
+    const r1053PathASaaS=5250.00,r1053PathAHours=41.5,r1053Rate=100.00,r1053PathALabor=r1053PathAHours*r1053Rate,r1053PathA=r1053PathASaaS+r1053PathALabor;
+    const r1053PathBSaaS=1620.00,r1053PathBHours=7.8,r1053PathBLabor=r1053PathBHours*r1053Rate,r1053PathB=r1053PathBSaaS+r1053PathBLabor;
+    const r1053PathCInfra=58.00,r1053PathCHours=2.32,r1053PathCLabor=r1053PathCHours*r1053Rate,r1053PathC=r1053PathCInfra+r1053PathCLabor;
+    assert.equal(r1053PathALabor.toFixed(2),'4150.00','12-06 R33 R1053 Path A labor');
+    assert.equal(r1053PathA.toFixed(2),'9400.00','12-06 R33 R1053 Path A total');
+    assert.equal(r1053PathBLabor.toFixed(2),'780.00','12-06 R33 R1053 Path B labor');
+    assert.equal(r1053PathB.toFixed(2),'2400.00','12-06 R33 R1053 Path B total');
+    assert.equal(r1053PathCLabor.toFixed(2),'232.00','12-06 R33 R1053 Path C labor');
+    assert.equal(r1053PathC.toFixed(2),'290.00','12-06 R33 R1053 Path C total');
+    assert.equal((r1053PathA-r1053PathC).toFixed(2),'9110.00','12-06 R33 R1053 net savings vs Path A');
+    assert.equal(((r1053PathA-r1053PathC)/r1053PathA*100).toFixed(2),'96.91','12-06 R33 R1053 pct savings vs Path A');
+    for(const r1053File of ['workshops/github-trending-radar/docs/garcon-amq-flutterharness-automatos-selection-faq.md','workshops/github-trending-radar/docs/garcon-amq-flutterharness-automatos-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r33-r1053-garcon-amq-flutterharness-automatos.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1053File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1053File+': contains exact 12-06 R33 R1053 garcon+amq+flutterharness+automatos closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
