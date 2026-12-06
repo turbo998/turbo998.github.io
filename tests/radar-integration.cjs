@@ -12477,6 +12477,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1059File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1059File+': contains exact 12-06 R39 R1059 toolhive+aivision+plasmate+dbmcp closed-form parameters');
     }
+    const r1060PathASaaS=5500.00,r1060PathAHours=43.0,r1060Rate=100.00,r1060PathALabor=r1060PathAHours*r1060Rate,r1060PathA=r1060PathASaaS+r1060PathALabor;
+    const r1060PathBSaaS=1700.00,r1060PathBHours=8.0,r1060PathBLabor=r1060PathBHours*r1060Rate,r1060PathB=r1060PathBSaaS+r1060PathBLabor;
+    const r1060PathCInfra=60.00,r1060PathCHours=2.40,r1060PathCLabor=r1060PathCHours*r1060Rate,r1060PathC=r1060PathCInfra+r1060PathCLabor;
+    assert.equal(r1060PathALabor.toFixed(2),'4300.00','12-06 R40 R1060 Path A labor');
+    assert.equal(r1060PathA.toFixed(2),'9800.00','12-06 R40 R1060 Path A total');
+    assert.equal(r1060PathBLabor.toFixed(2),'800.00','12-06 R40 R1060 Path B labor');
+    assert.equal(r1060PathB.toFixed(2),'2500.00','12-06 R40 R1060 Path B total');
+    assert.equal(r1060PathCLabor.toFixed(2),'240.00','12-06 R40 R1060 Path C labor');
+    assert.equal(r1060PathC.toFixed(2),'300.00','12-06 R40 R1060 Path C total');
+    assert.equal((r1060PathA-r1060PathC).toFixed(2),'9500.00','12-06 R40 R1060 net savings vs Path A');
+    assert.equal(((r1060PathA-r1060PathC)/r1060PathA*100).toFixed(2),'96.94','12-06 R40 R1060 pct savings vs Path A');
+    for(const r1060File of ['workshops/github-trending-radar/docs/leon-tickstock-firstcoder-baton-selection-faq.md','workshops/github-trending-radar/docs/leon-tickstock-firstcoder-baton-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r40-r1060-leon-tickstock-firstcoder-baton.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1060File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1060File+': contains exact 12-06 R40 R1060 leon+tickstock+firstcoder+baton closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
