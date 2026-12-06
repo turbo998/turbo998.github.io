@@ -12327,6 +12327,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1049File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1049File+': contains exact 12-06 R29 R1049 abapadt+runx+hitkeep+softwarefactory closed-form parameters');
     }
+    const r1050PathASaaS=5450.00,r1050PathAHours=43.5,r1050Rate=100.00,r1050PathALabor=r1050PathAHours*r1050Rate,r1050PathA=r1050PathASaaS+r1050PathALabor;
+    const r1050PathBSaaS=1750.00,r1050PathBHours=8.0,r1050PathBLabor=r1050PathBHours*r1050Rate,r1050PathB=r1050PathBSaaS+r1050PathBLabor;
+    const r1050PathCInfra=60.00,r1050PathCHours=2.40,r1050PathCLabor=r1050PathCHours*r1050Rate,r1050PathC=r1050PathCInfra+r1050PathCLabor;
+    assert.equal(r1050PathALabor.toFixed(2),'4350.00','12-06 R30 R1050 Path A labor');
+    assert.equal(r1050PathA.toFixed(2),'9800.00','12-06 R30 R1050 Path A total');
+    assert.equal(r1050PathBLabor.toFixed(2),'800.00','12-06 R30 R1050 Path B labor');
+    assert.equal(r1050PathB.toFixed(2),'2550.00','12-06 R30 R1050 Path B total');
+    assert.equal(r1050PathCLabor.toFixed(2),'240.00','12-06 R30 R1050 Path C labor');
+    assert.equal(r1050PathC.toFixed(2),'300.00','12-06 R30 R1050 Path C total');
+    assert.equal((r1050PathA-r1050PathC).toFixed(2),'9500.00','12-06 R30 R1050 net savings vs Path A');
+    assert.equal(((r1050PathA-r1050PathC)/r1050PathA*100).toFixed(2),'96.94','12-06 R30 R1050 pct savings vs Path A');
+    for(const r1050File of ['workshops/github-trending-radar/docs/gori-redcat-omnisolidworks-altiummcp-selection-faq.md','workshops/github-trending-radar/docs/gori-redcat-omnisolidworks-altiummcp-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r30-r1050-gori-redcat-omnisolidworks-altiummcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1050File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1050File+': contains exact 12-06 R30 R1050 gori+redcat+omnisolidworks+altiummcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
