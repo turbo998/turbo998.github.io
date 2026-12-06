@@ -12537,6 +12537,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1063File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1063File+': contains exact 12-06 R43 R1063 navide+setcore+agnosticai+mcpmux closed-form parameters');
     }
+    const r1064PathASaaS=5450.00,r1064PathAHours=42.5,r1064Rate=100.00,r1064PathALabor=r1064PathAHours*r1064Rate,r1064PathA=r1064PathASaaS+r1064PathALabor;
+    const r1064PathBSaaS=1680.00,r1064PathBHours=7.7,r1064PathBLabor=r1064PathBHours*r1064Rate,r1064PathB=r1064PathBSaaS+r1064PathBLabor;
+    const r1064PathCInfra=58.00,r1064PathCHours=2.32,r1064PathCLabor=r1064PathCHours*r1064Rate,r1064PathC=r1064PathCInfra+r1064PathCLabor;
+    assert.equal(r1064PathALabor.toFixed(2),'4250.00','12-06 R44 R1064 Path A labor');
+    assert.equal(r1064PathA.toFixed(2),'9700.00','12-06 R44 R1064 Path A total');
+    assert.equal(r1064PathBLabor.toFixed(2),'770.00','12-06 R44 R1064 Path B labor');
+    assert.equal(r1064PathB.toFixed(2),'2450.00','12-06 R44 R1064 Path B total');
+    assert.equal(r1064PathCLabor.toFixed(2),'232.00','12-06 R44 R1064 Path C labor');
+    assert.equal(r1064PathC.toFixed(2),'290.00','12-06 R44 R1064 Path C total');
+    assert.equal((r1064PathA-r1064PathC).toFixed(2),'9410.00','12-06 R44 R1064 net savings vs Path A');
+    assert.equal(((r1064PathA-r1064PathC)/r1064PathA*100).toFixed(2),'97.01','12-06 R44 R1064 pct savings vs Path A');
+    for(const r1064File of ['workshops/github-trending-radar/docs/opensuperbot-leapmux-mycelium-cerebro-selection-faq.md','workshops/github-trending-radar/docs/opensuperbot-leapmux-mycelium-cerebro-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r44-r1064-opensuperbot-leapmux-mycelium-cerebro.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1064File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1064File+': contains exact 12-06 R44 R1064 opensuperbot+leapmux+mycelium+cerebro closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
