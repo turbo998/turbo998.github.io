@@ -12417,6 +12417,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1055File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1055File+': contains exact 12-06 R35 R1055 cmsharness+maity+incusspawn+agentafk closed-form parameters');
     }
+    const r1056PathASaaS=5250.00,r1056PathAHours=41.5,r1056Rate=100.00,r1056PathALabor=r1056PathAHours*r1056Rate,r1056PathA=r1056PathASaaS+r1056PathALabor;
+    const r1056PathBSaaS=1620.00,r1056PathBHours=7.8,r1056PathBLabor=r1056PathBHours*r1056Rate,r1056PathB=r1056PathBSaaS+r1056PathBLabor;
+    const r1056PathCInfra=58.00,r1056PathCHours=2.32,r1056PathCLabor=r1056PathCHours*r1056Rate,r1056PathC=r1056PathCInfra+r1056PathCLabor;
+    assert.equal(r1056PathALabor.toFixed(2),'4150.00','12-06 R36 R1056 Path A labor');
+    assert.equal(r1056PathA.toFixed(2),'9400.00','12-06 R36 R1056 Path A total');
+    assert.equal(r1056PathBLabor.toFixed(2),'780.00','12-06 R36 R1056 Path B labor');
+    assert.equal(r1056PathB.toFixed(2),'2400.00','12-06 R36 R1056 Path B total');
+    assert.equal(r1056PathCLabor.toFixed(2),'232.00','12-06 R36 R1056 Path C labor');
+    assert.equal(r1056PathC.toFixed(2),'290.00','12-06 R36 R1056 Path C total');
+    assert.equal((r1056PathA-r1056PathC).toFixed(2),'9110.00','12-06 R36 R1056 net savings vs Path A');
+    assert.equal(((r1056PathA-r1056PathC)/r1056PathA*100).toFixed(2),'96.91','12-06 R36 R1056 pct savings vs Path A');
+    for(const r1056File of ['workshops/github-trending-radar/docs/picoclaw-codehawk-openpe-astravia-selection-faq.md','workshops/github-trending-radar/docs/picoclaw-codehawk-openpe-astravia-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r36-r1056-picoclaw-codehawk-openpe-astravia.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1056File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1056File+': contains exact 12-06 R36 R1056 picoclaw+codehawk+openpe+astravia closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
