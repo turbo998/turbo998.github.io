@@ -12222,6 +12222,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1042File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1042File+': contains exact 12-06 R22 R1042 atomicagent+aisafetyhot+ctiexpert+dontbemichael closed-form parameters');
     }
+    const r1043PathASaaS=5300.00,r1043PathAHours=42.0,r1043Rate=100.00,r1043PathALabor=r1043PathAHours*r1043Rate,r1043PathA=r1043PathASaaS+r1043PathALabor;
+    const r1043PathBSaaS=1630.00,r1043PathBHours=7.7,r1043PathBLabor=r1043PathBHours*r1043Rate,r1043PathB=r1043PathBSaaS+r1043PathBLabor;
+    const r1043PathCInfra=58.00,r1043PathCHours=2.32,r1043PathCLabor=r1043PathCHours*r1043Rate,r1043PathC=r1043PathCInfra+r1043PathCLabor;
+    assert.equal(r1043PathALabor.toFixed(2),'4200.00','12-06 R23 R1043 Path A labor');
+    assert.equal(r1043PathA.toFixed(2),'9500.00','12-06 R23 R1043 Path A total');
+    assert.equal(r1043PathBLabor.toFixed(2),'770.00','12-06 R23 R1043 Path B labor');
+    assert.equal(r1043PathB.toFixed(2),'2400.00','12-06 R23 R1043 Path B total');
+    assert.equal(r1043PathCLabor.toFixed(2),'232.00','12-06 R23 R1043 Path C labor');
+    assert.equal(r1043PathC.toFixed(2),'290.00','12-06 R23 R1043 Path C total');
+    assert.equal((r1043PathA-r1043PathC).toFixed(2),'9210.00','12-06 R23 R1043 net savings vs Path A');
+    assert.equal(((r1043PathA-r1043PathC)/r1043PathA*100).toFixed(2),'96.95','12-06 R23 R1043 pct savings vs Path A');
+    for(const r1043File of ['workshops/github-trending-radar/docs/agentty-papilot-deepstudent-iphonecontrol-selection-faq.md','workshops/github-trending-radar/docs/agentty-papilot-deepstudent-iphonecontrol-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r23-r1043-agentty-papilot-deepstudent-iphonecontrol.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1043File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1043File+': contains exact 12-06 R23 R1043 agentty+papilot+deepstudent+iphonecontrol closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
