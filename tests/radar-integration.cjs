@@ -12192,6 +12192,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1040File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1040File+': contains exact 12-06 R20 R1040 autogpt+rubyllm+gptme+langroid closed-form parameters');
     }
+    const r1041PathASaaS=5300.00,r1041PathAHours=42.0,r1041Rate=100.00,r1041PathALabor=r1041PathAHours*r1041Rate,r1041PathA=r1041PathASaaS+r1041PathALabor;
+    const r1041PathBSaaS=1630.00,r1041PathBHours=7.7,r1041PathBLabor=r1041PathBHours*r1041Rate,r1041PathB=r1041PathBSaaS+r1041PathBLabor;
+    const r1041PathCInfra=58.00,r1041PathCHours=2.32,r1041PathCLabor=r1041PathCHours*r1041Rate,r1041PathC=r1041PathCInfra+r1041PathCLabor;
+    assert.equal(r1041PathALabor.toFixed(2),'4200.00','12-06 R21 R1041 Path A labor');
+    assert.equal(r1041PathA.toFixed(2),'9500.00','12-06 R21 R1041 Path A total');
+    assert.equal(r1041PathBLabor.toFixed(2),'770.00','12-06 R21 R1041 Path B labor');
+    assert.equal(r1041PathB.toFixed(2),'2400.00','12-06 R21 R1041 Path B total');
+    assert.equal(r1041PathCLabor.toFixed(2),'232.00','12-06 R21 R1041 Path C labor');
+    assert.equal(r1041PathC.toFixed(2),'290.00','12-06 R21 R1041 Path C total');
+    assert.equal((r1041PathA-r1041PathC).toFixed(2),'9210.00','12-06 R21 R1041 net savings vs Path A');
+    assert.equal(((r1041PathA-r1041PathC)/r1041PathA*100).toFixed(2),'96.95','12-06 R21 R1041 pct savings vs Path A');
+    for(const r1041File of ['workshops/github-trending-radar/docs/rocketmqrust-holplugins-alphacode-nomi-selection-faq.md','workshops/github-trending-radar/docs/rocketmqrust-holplugins-alphacode-nomi-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r21-r1041-rocketmqrust-holplugins-alphacode-nomi.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1041File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1041File+': contains exact 12-06 R21 R1041 rocketmqrust+holplugins+alphacode+nomi closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
