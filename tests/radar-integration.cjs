@@ -12147,6 +12147,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1037File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1037File+': contains exact 12-06 R17 R1037 keystone+nanocode+anolisa+flutteredgeai closed-form parameters');
     }
+    const r1038PathASaaS=5350.00,r1038PathAHours=42.5,r1038Rate=100.00,r1038PathALabor=r1038PathAHours*r1038Rate,r1038PathA=r1038PathASaaS+r1038PathALabor;
+    const r1038PathBSaaS=1640.00,r1038PathBHours=7.6,r1038PathBLabor=r1038PathBHours*r1038Rate,r1038PathB=r1038PathBSaaS+r1038PathBLabor;
+    const r1038PathCInfra=58.00,r1038PathCHours=2.32,r1038PathCLabor=r1038PathCHours*r1038Rate,r1038PathC=r1038PathCInfra+r1038PathCLabor;
+    assert.equal(r1038PathALabor.toFixed(2),'4250.00','12-06 R18 R1038 Path A labor');
+    assert.equal(r1038PathA.toFixed(2),'9600.00','12-06 R18 R1038 Path A total');
+    assert.equal(r1038PathBLabor.toFixed(2),'760.00','12-06 R18 R1038 Path B labor');
+    assert.equal(r1038PathB.toFixed(2),'2400.00','12-06 R18 R1038 Path B total');
+    assert.equal(r1038PathCLabor.toFixed(2),'232.00','12-06 R18 R1038 Path C labor');
+    assert.equal(r1038PathC.toFixed(2),'290.00','12-06 R18 R1038 Path C total');
+    assert.equal((r1038PathA-r1038PathC).toFixed(2),'9310.00','12-06 R18 R1038 net savings vs Path A');
+    assert.equal(((r1038PathA-r1038PathC)/r1038PathA*100).toFixed(2),'96.98','12-06 R18 R1038 pct savings vs Path A');
+    for(const r1038File of ['workshops/github-trending-radar/docs/oxideterm-ccsettings-opentakeoff-redditmcp-selection-faq.md','workshops/github-trending-radar/docs/oxideterm-ccsettings-opentakeoff-redditmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r18-r1038-oxideterm-ccsettings-opentakeoff-redditmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1038File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1038File+': contains exact 12-06 R18 R1038 oxideterm+ccsettings+opentakeoff+redditmcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
