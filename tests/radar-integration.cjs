@@ -12267,6 +12267,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1045File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1045File+': contains exact 12-06 R25 R1045 ralphloop+consensusosint+agentdeck+hivemtk closed-form parameters');
     }
+    const r1046PathASaaS=5350.00,r1046PathAHours=42.5,r1046Rate=100.00,r1046PathALabor=r1046PathAHours*r1046Rate,r1046PathA=r1046PathASaaS+r1046PathALabor;
+    const r1046PathBSaaS=1640.00,r1046PathBHours=7.6,r1046PathBLabor=r1046PathBHours*r1046Rate,r1046PathB=r1046PathBSaaS+r1046PathBLabor;
+    const r1046PathCInfra=58.00,r1046PathCHours=2.32,r1046PathCLabor=r1046PathCHours*r1046Rate,r1046PathC=r1046PathCInfra+r1046PathCLabor;
+    assert.equal(r1046PathALabor.toFixed(2),'4250.00','12-06 R26 R1046 Path A labor');
+    assert.equal(r1046PathA.toFixed(2),'9600.00','12-06 R26 R1046 Path A total');
+    assert.equal(r1046PathBLabor.toFixed(2),'760.00','12-06 R26 R1046 Path B labor');
+    assert.equal(r1046PathB.toFixed(2),'2400.00','12-06 R26 R1046 Path B total');
+    assert.equal(r1046PathCLabor.toFixed(2),'232.00','12-06 R26 R1046 Path C labor');
+    assert.equal(r1046PathC.toFixed(2),'290.00','12-06 R26 R1046 Path C total');
+    assert.equal((r1046PathA-r1046PathC).toFixed(2),'9310.00','12-06 R26 R1046 net savings vs Path A');
+    assert.equal(((r1046PathA-r1046PathC)/r1046PathA*100).toFixed(2),'96.98','12-06 R26 R1046 pct savings vs Path A');
+    for(const r1046File of ['workshops/github-trending-radar/docs/msagentframework-osmates-aiwg-asobeast-selection-faq.md','workshops/github-trending-radar/docs/msagentframework-osmates-aiwg-asobeast-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r26-r1046-msagentframework-osmates-aiwg-asobeast.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1046File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1046File+': contains exact 12-06 R26 R1046 msagentframework+osmates+aiwg+asobeast closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
