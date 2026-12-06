@@ -12447,6 +12447,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1057File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1057File+': contains exact 12-06 R37 R1057 cerbereag+helmkernel+attacksigs+aiagents closed-form parameters');
     }
+    const r1058PathASaaS=5350.00,r1058PathAHours=42.5,r1058Rate=100.00,r1058PathALabor=r1058PathAHours*r1058Rate,r1058PathA=r1058PathASaaS+r1058PathALabor;
+    const r1058PathBSaaS=1680.00,r1058PathBHours=7.7,r1058PathBLabor=r1058PathBHours*r1058Rate,r1058PathB=r1058PathBSaaS+r1058PathBLabor;
+    const r1058PathCInfra=58.00,r1058PathCHours=2.32,r1058PathCLabor=r1058PathCHours*r1058Rate,r1058PathC=r1058PathCInfra+r1058PathCLabor;
+    assert.equal(r1058PathALabor.toFixed(2),'4250.00','12-06 R38 R1058 Path A labor');
+    assert.equal(r1058PathA.toFixed(2),'9600.00','12-06 R38 R1058 Path A total');
+    assert.equal(r1058PathBLabor.toFixed(2),'770.00','12-06 R38 R1058 Path B labor');
+    assert.equal(r1058PathB.toFixed(2),'2450.00','12-06 R38 R1058 Path B total');
+    assert.equal(r1058PathCLabor.toFixed(2),'232.00','12-06 R38 R1058 Path C labor');
+    assert.equal(r1058PathC.toFixed(2),'290.00','12-06 R38 R1058 Path C total');
+    assert.equal((r1058PathA-r1058PathC).toFixed(2),'9310.00','12-06 R38 R1058 net savings vs Path A');
+    assert.equal(((r1058PathA-r1058PathC)/r1058PathA*100).toFixed(2),'96.98','12-06 R38 R1058 pct savings vs Path A');
+    for(const r1058File of ['workshops/github-trending-radar/docs/phpmyfaq-minisearch-alterzero-skeg-selection-faq.md','workshops/github-trending-radar/docs/phpmyfaq-minisearch-alterzero-skeg-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r38-r1058-phpmyfaq-minisearch-alterzero-skeg.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1058File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1058File+': contains exact 12-06 R38 R1058 phpmyfaq+minisearch+alterzero+skeg closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
