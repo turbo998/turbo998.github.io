@@ -12522,6 +12522,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1062File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1062File+': contains exact 12-06 R42 R1062 monoid+yopedia+mirador+qikly closed-form parameters');
     }
+    const r1063PathASaaS=5250.00,r1063PathAHours=41.5,r1063Rate=100.00,r1063PathALabor=r1063PathAHours*r1063Rate,r1063PathA=r1063PathASaaS+r1063PathALabor;
+    const r1063PathBSaaS=1620.00,r1063PathBHours=7.8,r1063PathBLabor=r1063PathBHours*r1063Rate,r1063PathB=r1063PathBSaaS+r1063PathBLabor;
+    const r1063PathCInfra=58.00,r1063PathCHours=2.32,r1063PathCLabor=r1063PathCHours*r1063Rate,r1063PathC=r1063PathCInfra+r1063PathCLabor;
+    assert.equal(r1063PathALabor.toFixed(2),'4150.00','12-06 R43 R1063 Path A labor');
+    assert.equal(r1063PathA.toFixed(2),'9400.00','12-06 R43 R1063 Path A total');
+    assert.equal(r1063PathBLabor.toFixed(2),'780.00','12-06 R43 R1063 Path B labor');
+    assert.equal(r1063PathB.toFixed(2),'2400.00','12-06 R43 R1063 Path B total');
+    assert.equal(r1063PathCLabor.toFixed(2),'232.00','12-06 R43 R1063 Path C labor');
+    assert.equal(r1063PathC.toFixed(2),'290.00','12-06 R43 R1063 Path C total');
+    assert.equal((r1063PathA-r1063PathC).toFixed(2),'9110.00','12-06 R43 R1063 net savings vs Path A');
+    assert.equal(((r1063PathA-r1063PathC)/r1063PathA*100).toFixed(2),'96.91','12-06 R43 R1063 pct savings vs Path A');
+    for(const r1063File of ['workshops/github-trending-radar/docs/navide-setcore-agnosticai-mcpmux-selection-faq.md','workshops/github-trending-radar/docs/navide-setcore-agnosticai-mcpmux-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r43-r1063-navide-setcore-agnosticai-mcpmux.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1063File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1063File+': contains exact 12-06 R43 R1063 navide+setcore+agnosticai+mcpmux closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
