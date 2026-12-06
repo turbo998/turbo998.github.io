@@ -12137,6 +12137,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1036File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1036File+': contains exact 12-06 R16 R1036 ohmyhermes+heym+okou+repopromptce closed-form parameters');
     }
+    const r1037PathA=5300.00+42.0*100.00;
+    assert.equal(r1037PathA.toFixed(2),'9500.00','12-06 R17 R1037 Path A total');
+    const r1037PathC=58.00+2.32*100.00;
+    assert.equal(r1037PathC.toFixed(2),'290.00','12-06 R17 R1037 Path C total');
+    assert.equal((r1037PathA-r1037PathC).toFixed(2),'9210.00','12-06 R17 R1037 savings vs Path A');
+    assert.equal(((r1037PathA-r1037PathC)/r1037PathA*100).toFixed(2),'96.95','12-06 R17 R1037 pct savings vs Path A');
+    for(const r1037File of ['workshops/github-trending-radar/docs/keystone-nanocode-anolisa-flutteredgeai-selection-faq.md','workshops/github-trending-radar/docs/keystone-nanocode-anolisa-flutteredgeai-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r17-r1037-keystone-nanocode-anolisa-flutteredgeai.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1037File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1037File+': contains exact 12-06 R17 R1037 keystone+nanocode+anolisa+flutteredgeai closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
