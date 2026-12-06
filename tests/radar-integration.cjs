@@ -12357,6 +12357,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1051File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1051File+': contains exact 12-06 R31 R1051 aegisai+quantumsafe+mcpls+agentssandbox closed-form parameters');
     }
+    const r1052PathASaaS=5300.00,r1052PathAHours=42.0,r1052Rate=100.00,r1052PathALabor=r1052PathAHours*r1052Rate,r1052PathA=r1052PathASaaS+r1052PathALabor;
+    const r1052PathBSaaS=1630.00,r1052PathBHours=7.7,r1052PathBLabor=r1052PathBHours*r1052Rate,r1052PathB=r1052PathBSaaS+r1052PathBLabor;
+    const r1052PathCInfra=58.00,r1052PathCHours=2.32,r1052PathCLabor=r1052PathCHours*r1052Rate,r1052PathC=r1052PathCInfra+r1052PathCLabor;
+    assert.equal(r1052PathALabor.toFixed(2),'4200.00','12-06 R32 R1052 Path A labor');
+    assert.equal(r1052PathA.toFixed(2),'9500.00','12-06 R32 R1052 Path A total');
+    assert.equal(r1052PathBLabor.toFixed(2),'770.00','12-06 R32 R1052 Path B labor');
+    assert.equal(r1052PathB.toFixed(2),'2400.00','12-06 R32 R1052 Path B total');
+    assert.equal(r1052PathCLabor.toFixed(2),'232.00','12-06 R32 R1052 Path C labor');
+    assert.equal(r1052PathC.toFixed(2),'290.00','12-06 R32 R1052 Path C total');
+    assert.equal((r1052PathA-r1052PathC).toFixed(2),'9210.00','12-06 R32 R1052 net savings vs Path A');
+    assert.equal(((r1052PathA-r1052PathC)/r1052PathA*100).toFixed(2),'96.95','12-06 R32 R1052 pct savings vs Path A');
+    for(const r1052File of ['workshops/github-trending-radar/docs/goodboy-aivory-issuerd-trvl-selection-faq.md','workshops/github-trending-radar/docs/goodboy-aivory-issuerd-trvl-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r32-r1052-goodboy-aivory-issuerd-trvl.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1052File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1052File+': contains exact 12-06 R32 R1052 goodboy+aivory+issuerd+trvl closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
