@@ -12177,6 +12177,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1039File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1039File+': contains exact 12-06 R19 R1039 openshorts+edgeever+flyenv+easyeda closed-form parameters');
     }
+    const r1040PathASaaS=5450.00,r1040PathAHours=43.5,r1040Rate=100.00,r1040PathALabor=r1040PathAHours*r1040Rate,r1040PathA=r1040PathASaaS+r1040PathALabor;
+    const r1040PathBSaaS=1750.00,r1040PathBHours=8.0,r1040PathBLabor=r1040PathBHours*r1040Rate,r1040PathB=r1040PathBSaaS+r1040PathBLabor;
+    const r1040PathCInfra=60.00,r1040PathCHours=2.40,r1040PathCLabor=r1040PathCHours*r1040Rate,r1040PathC=r1040PathCInfra+r1040PathCLabor;
+    assert.equal(r1040PathALabor.toFixed(2),'4350.00','12-06 R20 R1040 Path A labor');
+    assert.equal(r1040PathA.toFixed(2),'9800.00','12-06 R20 R1040 Path A total');
+    assert.equal(r1040PathBLabor.toFixed(2),'800.00','12-06 R20 R1040 Path B labor');
+    assert.equal(r1040PathB.toFixed(2),'2550.00','12-06 R20 R1040 Path B total');
+    assert.equal(r1040PathCLabor.toFixed(2),'240.00','12-06 R20 R1040 Path C labor');
+    assert.equal(r1040PathC.toFixed(2),'300.00','12-06 R20 R1040 Path C total');
+    assert.equal((r1040PathA-r1040PathC).toFixed(2),'9500.00','12-06 R20 R1040 net savings vs Path A');
+    assert.equal(((r1040PathA-r1040PathC)/r1040PathA*100).toFixed(2),'96.94','12-06 R20 R1040 pct savings vs Path A');
+    for(const r1040File of ['workshops/github-trending-radar/docs/autogpt-rubyllm-gptme-langroid-selection-faq.md','workshops/github-trending-radar/docs/autogpt-rubyllm-gptme-langroid-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r20-r1040-autogpt-rubyllm-gptme-langroid.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1040File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1040File+': contains exact 12-06 R20 R1040 autogpt+rubyllm+gptme+langroid closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
