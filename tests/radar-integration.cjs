@@ -12237,6 +12237,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1043File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1043File+': contains exact 12-06 R23 R1043 agentty+papilot+deepstudent+iphonecontrol closed-form parameters');
     }
+    const r1044PathASaaS=5250.00,r1044PathAHours=41.5,r1044Rate=100.00,r1044PathALabor=r1044PathAHours*r1044Rate,r1044PathA=r1044PathASaaS+r1044PathALabor;
+    const r1044PathBSaaS=1620.00,r1044PathBHours=7.8,r1044PathBLabor=r1044PathBHours*r1044Rate,r1044PathB=r1044PathBSaaS+r1044PathBLabor;
+    const r1044PathCInfra=58.00,r1044PathCHours=2.32,r1044PathCLabor=r1044PathCHours*r1044Rate,r1044PathC=r1044PathCInfra+r1044PathCLabor;
+    assert.equal(r1044PathALabor.toFixed(2),'4150.00','12-06 R24 R1044 Path A labor');
+    assert.equal(r1044PathA.toFixed(2),'9400.00','12-06 R24 R1044 Path A total');
+    assert.equal(r1044PathBLabor.toFixed(2),'780.00','12-06 R24 R1044 Path B labor');
+    assert.equal(r1044PathB.toFixed(2),'2400.00','12-06 R24 R1044 Path B total');
+    assert.equal(r1044PathCLabor.toFixed(2),'232.00','12-06 R24 R1044 Path C labor');
+    assert.equal(r1044PathC.toFixed(2),'290.00','12-06 R24 R1044 Path C total');
+    assert.equal((r1044PathA-r1044PathC).toFixed(2),'9110.00','12-06 R24 R1044 net savings vs Path A');
+    assert.equal(((r1044PathA-r1044PathC)/r1044PathA*100).toFixed(2),'96.91','12-06 R24 R1044 pct savings vs Path A');
+    for(const r1044File of ['workshops/github-trending-radar/docs/verceltui-zot-localixcli-archlang-selection-faq.md','workshops/github-trending-radar/docs/verceltui-zot-localixcli-archlang-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r24-r1044-verceltui-zot-localixcli-archlang.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1044File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1044File+': contains exact 12-06 R24 R1044 verceltui+zot+localixcli+archlang closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
