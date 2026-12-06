@@ -12282,6 +12282,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1046File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1046File+': contains exact 12-06 R26 R1046 msagentframework+osmates+aiwg+asobeast closed-form parameters');
     }
+    const r1047PathASaaS=5300.00,r1047PathAHours=42.0,r1047Rate=100.00,r1047PathALabor=r1047PathAHours*r1047Rate,r1047PathA=r1047PathASaaS+r1047PathALabor;
+    const r1047PathBSaaS=1630.00,r1047PathBHours=7.7,r1047PathBLabor=r1047PathBHours*r1047Rate,r1047PathB=r1047PathBSaaS+r1047PathBLabor;
+    const r1047PathCInfra=58.00,r1047PathCHours=2.32,r1047PathCLabor=r1047PathCHours*r1047Rate,r1047PathC=r1047PathCInfra+r1047PathCLabor;
+    assert.equal(r1047PathALabor.toFixed(2),'4200.00','12-06 R27 R1047 Path A labor');
+    assert.equal(r1047PathA.toFixed(2),'9500.00','12-06 R27 R1047 Path A total');
+    assert.equal(r1047PathBLabor.toFixed(2),'770.00','12-06 R27 R1047 Path B labor');
+    assert.equal(r1047PathB.toFixed(2),'2400.00','12-06 R27 R1047 Path B total');
+    assert.equal(r1047PathCLabor.toFixed(2),'232.00','12-06 R27 R1047 Path C labor');
+    assert.equal(r1047PathC.toFixed(2),'290.00','12-06 R27 R1047 Path C total');
+    assert.equal((r1047PathA-r1047PathC).toFixed(2),'9210.00','12-06 R27 R1047 net savings vs Path A');
+    assert.equal(((r1047PathA-r1047PathC)/r1047PathA*100).toFixed(2),'96.95','12-06 R27 R1047 pct savings vs Path A');
+    for(const r1047File of ['workshops/github-trending-radar/docs/walle-rove-geefox-agenticclaims-selection-faq.md','workshops/github-trending-radar/docs/walle-rove-geefox-agenticclaims-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r27-r1047-walle-rove-geefox-agenticclaims.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1047File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1047File+': contains exact 12-06 R27 R1047 walle+rove+geefox+agenticclaims closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
