@@ -12107,6 +12107,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1033File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1033File+': contains exact 12-06 R13 R1033 agentos+amux+ohmycpa+syrtis closed-form parameters');
     }
+    const r1034PathA=5300.00+42.0*100.00;
+    assert.equal(r1034PathA.toFixed(2),'9500.00','12-06 R14 R1034 Path A total');
+    const r1034PathC=58.00+2.32*100.00;
+    assert.equal(r1034PathC.toFixed(2),'290.00','12-06 R14 R1034 Path C total');
+    assert.equal((r1034PathA-r1034PathC).toFixed(2),'9210.00','12-06 R14 R1034 savings vs Path A');
+    assert.equal(((r1034PathA-r1034PathC)/r1034PathA*100).toFixed(2),'96.95','12-06 R14 R1034 pct savings vs Path A');
+    for(const r1034File of ['workshops/github-trending-radar/docs/openworkbuddy-ai4j-lumen-nodedb-selection-faq.md','workshops/github-trending-radar/docs/openworkbuddy-ai4j-lumen-nodedb-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r14-r1034-openworkbuddy-ai4j-lumen-nodedb.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1034File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1034File+': contains exact 12-06 R14 R1034 openworkbuddy+ai4j+lumen+nodedb closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
