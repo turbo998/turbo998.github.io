@@ -11977,6 +11977,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1020File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1020File+': contains exact 12-04 R32 R1020 tabc+tabernetes+loopui+eldo closed-form parameters');
     }
+    const r1021PathA=5300.00+43.0*100.00;
+    assert.equal(r1021PathA.toFixed(2),'9600.00','12-06 R1 R1021 Path A total');
+    const r1021PathC=60.00+2.40*100.00;
+    assert.equal(r1021PathC.toFixed(2),'300.00','12-06 R1 R1021 Path C total');
+    assert.equal((r1021PathA-r1021PathC).toFixed(2),'9300.00','12-06 R1 R1021 savings vs Path A');
+    assert.equal(((r1021PathA-r1021PathC)/r1021PathA*100).toFixed(2),'96.88','12-06 R1 R1021 pct savings vs Path A');
+    for(const r1021File of ['workshops/github-trending-radar/docs/icmarchitect-gstack-hindsight-opensandbox-selection-faq.md','workshops/github-trending-radar/docs/icmarchitect-gstack-hindsight-opensandbox-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r1-r1021-icmarchitect-gstack-hindsight-opensandbox.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1021File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,300.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1021File+': contains exact 12-06 R1 R1021 icmarchitect+gstack+hindsight+opensandbox closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
