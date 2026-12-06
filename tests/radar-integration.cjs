@@ -12077,6 +12077,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1030File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1030File+': contains exact 12-06 R10 R1030 optio+memorix+pipelex+coi closed-form parameters');
     }
+    const r1031PathA=5250.00+42.5*100.00;
+    assert.equal(r1031PathA.toFixed(2),'9500.00','12-06 R11 R1031 Path A total');
+    const r1031PathC=58.00+2.32*100.00;
+    assert.equal(r1031PathC.toFixed(2),'290.00','12-06 R11 R1031 Path C total');
+    assert.equal((r1031PathA-r1031PathC).toFixed(2),'9210.00','12-06 R11 R1031 savings vs Path A');
+    assert.equal(((r1031PathA-r1031PathC)/r1031PathA*100).toFixed(2),'96.95','12-06 R11 R1031 pct savings vs Path A');
+    for(const r1031File of ['workshops/github-trending-radar/docs/ragvia-caura-ratel-misakanet-selection-faq.md','workshops/github-trending-radar/docs/ragvia-caura-ratel-misakanet-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r11-r1031-ragvia-caura-ratel-misakanet.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1031File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1031File+': contains exact 12-06 R11 R1031 ragvia+caura+ratel+misakanet closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
