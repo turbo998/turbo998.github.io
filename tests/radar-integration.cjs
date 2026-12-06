@@ -12402,6 +12402,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1054File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1054File+': contains exact 12-06 R34 R1054 picstandard+sapuimcp+docsmint+contextguru closed-form parameters');
     }
+    const r1055PathASaaS=5450.00,r1055PathAHours=43.5,r1055Rate=100.00,r1055PathALabor=r1055PathAHours*r1055Rate,r1055PathA=r1055PathASaaS+r1055PathALabor;
+    const r1055PathBSaaS=1750.00,r1055PathBHours=8.0,r1055PathBLabor=r1055PathBHours*r1055Rate,r1055PathB=r1055PathBSaaS+r1055PathBLabor;
+    const r1055PathCInfra=60.00,r1055PathCHours=2.40,r1055PathCLabor=r1055PathCHours*r1055Rate,r1055PathC=r1055PathCInfra+r1055PathCLabor;
+    assert.equal(r1055PathALabor.toFixed(2),'4350.00','12-06 R35 R1055 Path A labor');
+    assert.equal(r1055PathA.toFixed(2),'9800.00','12-06 R35 R1055 Path A total');
+    assert.equal(r1055PathBLabor.toFixed(2),'800.00','12-06 R35 R1055 Path B labor');
+    assert.equal(r1055PathB.toFixed(2),'2550.00','12-06 R35 R1055 Path B total');
+    assert.equal(r1055PathCLabor.toFixed(2),'240.00','12-06 R35 R1055 Path C labor');
+    assert.equal(r1055PathC.toFixed(2),'300.00','12-06 R35 R1055 Path C total');
+    assert.equal((r1055PathA-r1055PathC).toFixed(2),'9500.00','12-06 R35 R1055 net savings vs Path A');
+    assert.equal(((r1055PathA-r1055PathC)/r1055PathA*100).toFixed(2),'96.94','12-06 R35 R1055 pct savings vs Path A');
+    for(const r1055File of ['workshops/github-trending-radar/docs/cmsharness-maity-incusspawn-agentafk-selection-faq.md','workshops/github-trending-radar/docs/cmsharness-maity-incusspawn-agentafk-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r35-r1055-cmsharness-maity-incusspawn-agentafk.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1055File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1055File+': contains exact 12-06 R35 R1055 cmsharness+maity+incusspawn+agentafk closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
