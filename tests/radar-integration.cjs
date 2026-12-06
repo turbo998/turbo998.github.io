@@ -12057,6 +12057,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1028File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1028File+': contains exact 12-06 R8 R1028 openharness+commonly+agentdeck+kandev closed-form parameters');
     }
+    const r1029PathA=5300.00+42.0*100.00;
+    assert.equal(r1029PathA.toFixed(2),'9500.00','12-06 R9 R1029 Path A total');
+    const r1029PathC=58.00+2.32*100.00;
+    assert.equal(r1029PathC.toFixed(2),'290.00','12-06 R9 R1029 Path C total');
+    assert.equal((r1029PathA-r1029PathC).toFixed(2),'9210.00','12-06 R9 R1029 savings vs Path A');
+    assert.equal(((r1029PathA-r1029PathC)/r1029PathA*100).toFixed(2),'96.95','12-06 R9 R1029 pct savings vs Path A');
+    for(const r1029File of ['workshops/github-trending-radar/docs/chunkhound-uniterm-nautilus-holguard-selection-faq.md','workshops/github-trending-radar/docs/chunkhound-uniterm-nautilus-holguard-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r9-r1029-chunkhound-uniterm-nautilus-holguard.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1029File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1029File+': contains exact 12-06 R9 R1029 chunkhound+uniterm+nautilus+holguard closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
