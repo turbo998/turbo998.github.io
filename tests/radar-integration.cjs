@@ -11977,6 +11977,581 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1020File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1020File+': contains exact 12-04 R32 R1020 tabc+tabernetes+loopui+eldo closed-form parameters');
     }
+    const r1021PathA=5300.00+43.0*100.00;
+    assert.equal(r1021PathA.toFixed(2),'9600.00','12-06 R1 R1021 Path A total');
+    const r1021PathC=60.00+2.40*100.00;
+    assert.equal(r1021PathC.toFixed(2),'300.00','12-06 R1 R1021 Path C total');
+    assert.equal((r1021PathA-r1021PathC).toFixed(2),'9300.00','12-06 R1 R1021 savings vs Path A');
+    assert.equal(((r1021PathA-r1021PathC)/r1021PathA*100).toFixed(2),'96.88','12-06 R1 R1021 pct savings vs Path A');
+    for(const r1021File of ['workshops/github-trending-radar/docs/icmarchitect-gstack-hindsight-opensandbox-selection-faq.md','workshops/github-trending-radar/docs/icmarchitect-gstack-hindsight-opensandbox-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r1-r1021-icmarchitect-gstack-hindsight-opensandbox.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1021File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,300.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1021File+': contains exact 12-06 R1 R1021 icmarchitect+gstack+hindsight+opensandbox closed-form parameters');
+    }
+    const r1022PathA=5200.00+42.0*100.00;
+    assert.equal(r1022PathA.toFixed(2),'9400.00','12-06 R2 R1022 Path A total');
+    const r1022PathC=58.00+2.32*100.00;
+    assert.equal(r1022PathC.toFixed(2),'290.00','12-06 R2 R1022 Path C total');
+    assert.equal((r1022PathA-r1022PathC).toFixed(2),'9110.00','12-06 R2 R1022 savings vs Path A');
+    assert.equal(((r1022PathA-r1022PathC)/r1022PathA*100).toFixed(2),'96.91','12-06 R2 R1022 pct savings vs Path A');
+    for(const r1022File of ['workshops/github-trending-radar/docs/strata-omlx-wacrm-decepticon-selection-faq.md','workshops/github-trending-radar/docs/strata-omlx-wacrm-decepticon-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r2-r1022-strata-omlx-wacrm-decepticon.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1022File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1022File+': contains exact 12-06 R2 R1022 strata+omlx+wacrm+decepticon closed-form parameters');
+    }
+    const r1023PathA=5450.00+43.5*100.00;
+    assert.equal(r1023PathA.toFixed(2),'9800.00','12-06 R3 R1023 Path A total');
+    const r1023PathC=60.00+2.40*100.00;
+    assert.equal(r1023PathC.toFixed(2),'300.00','12-06 R3 R1023 Path C total');
+    assert.equal((r1023PathA-r1023PathC).toFixed(2),'9500.00','12-06 R3 R1023 savings vs Path A');
+    assert.equal(((r1023PathA-r1023PathC)/r1023PathA*100).toFixed(2),'96.94','12-06 R3 R1023 pct savings vs Path A');
+    for(const r1023File of ['workshops/github-trending-radar/docs/paseo-orchestrator-omnigent-cindy-selection-faq.md','workshops/github-trending-radar/docs/paseo-orchestrator-omnigent-cindy-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r3-r1023-paseo-orchestrator-omnigent-cindy.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1023File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1023File+': contains exact 12-06 R3 R1023 paseo+orchestrator+omnigent+cindy closed-form parameters');
+    }
+    const r1024PathA=5250.00+42.5*100.00;
+    assert.equal(r1024PathA.toFixed(2),'9500.00','12-06 R4 R1024 Path A total');
+    const r1024PathC=58.00+2.32*100.00;
+    assert.equal(r1024PathC.toFixed(2),'290.00','12-06 R4 R1024 Path C total');
+    assert.equal((r1024PathA-r1024PathC).toFixed(2),'9210.00','12-06 R4 R1024 savings vs Path A');
+    assert.equal(((r1024PathA-r1024PathC)/r1024PathA*100).toFixed(2),'96.95','12-06 R4 R1024 pct savings vs Path A');
+    for(const r1024File of ['workshops/github-trending-radar/docs/archestra-mcphub-loopx-maka-selection-faq.md','workshops/github-trending-radar/docs/archestra-mcphub-loopx-maka-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r4-r1024-archestra-mcphub-loopx-maka.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1024File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1024File+': contains exact 12-06 R4 R1024 archestra+mcphub+loopx+maka closed-form parameters');
+    }
+    const r1025PathA=5500.00+43.0*100.00;
+    assert.equal(r1025PathA.toFixed(2),'9800.00','12-06 R5 R1025 Path A total');
+    const r1025PathC=60.00+2.40*100.00;
+    assert.equal(r1025PathC.toFixed(2),'300.00','12-06 R5 R1025 Path C total');
+    assert.equal((r1025PathA-r1025PathC).toFixed(2),'9500.00','12-06 R5 R1025 savings vs Path A');
+    assert.equal(((r1025PathA-r1025PathC)/r1025PathA*100).toFixed(2),'96.94','12-06 R5 R1025 pct savings vs Path A');
+    for(const r1025File of ['workshops/github-trending-radar/docs/openexecutive-deskcomm-obsidian-tradingmcp-selection-faq.md','workshops/github-trending-radar/docs/openexecutive-deskcomm-obsidian-tradingmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r5-r1025-openexecutive-deskcomm-obsidian-tradingmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1025File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1025File+': contains exact 12-06 R5 R1025 openexecutive+deskcomm+obsidian+tradingmcp closed-form parameters');
+    }
+    const r1026PathA=5150.00+42.5*100.00;
+    assert.equal(r1026PathA.toFixed(2),'9400.00','12-06 R6 R1026 Path A total');
+    const r1026PathC=58.00+2.32*100.00;
+    assert.equal(r1026PathC.toFixed(2),'290.00','12-06 R6 R1026 Path C total');
+    assert.equal((r1026PathA-r1026PathC).toFixed(2),'9110.00','12-06 R6 R1026 savings vs Path A');
+    assert.equal(((r1026PathA-r1026PathC)/r1026PathA*100).toFixed(2),'96.91','12-06 R6 R1026 pct savings vs Path A');
+    for(const r1026File of ['workshops/github-trending-radar/docs/agentnative-aoe-kirocrew-switch-selection-faq.md','workshops/github-trending-radar/docs/agentnative-aoe-kirocrew-switch-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r6-r1026-agentnative-aoe-kirocrew-switch.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1026File),'utf8');
+      assert.ok(txt.includes('5,150.00')&&txt.includes('4,250.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1026File+': contains exact 12-06 R6 R1026 agentnative+aoe+kirocrew+switch closed-form parameters');
+    }
+    const r1027PathA=5350.00+42.5*100.00;
+    assert.equal(r1027PathA.toFixed(2),'9600.00','12-06 R7 R1027 Path A total');
+    const r1027PathC=58.00+2.32*100.00;
+    assert.equal(r1027PathC.toFixed(2),'290.00','12-06 R7 R1027 Path C total');
+    assert.equal((r1027PathA-r1027PathC).toFixed(2),'9310.00','12-06 R7 R1027 savings vs Path A');
+    assert.equal(((r1027PathA-r1027PathC)/r1027PathA*100).toFixed(2),'96.98','12-06 R7 R1027 pct savings vs Path A');
+    for(const r1027File of ['workshops/github-trending-radar/docs/pidesktop-arcreel-echobird-qwenaudio-selection-faq.md','workshops/github-trending-radar/docs/pidesktop-arcreel-echobird-qwenaudio-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r7-r1027-pidesktop-arcreel-echobird-qwenaudio.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1027File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1027File+': contains exact 12-06 R7 R1027 pidesktop+arcreel+echobird+qwenaudio closed-form parameters');
+    }
+    const r1028PathA=5200.00+42.0*100.00;
+    assert.equal(r1028PathA.toFixed(2),'9400.00','12-06 R8 R1028 Path A total');
+    const r1028PathC=58.00+2.32*100.00;
+    assert.equal(r1028PathC.toFixed(2),'290.00','12-06 R8 R1028 Path C total');
+    assert.equal((r1028PathA-r1028PathC).toFixed(2),'9110.00','12-06 R8 R1028 savings vs Path A');
+    assert.equal(((r1028PathA-r1028PathC)/r1028PathA*100).toFixed(2),'96.91','12-06 R8 R1028 pct savings vs Path A');
+    for(const r1028File of ['workshops/github-trending-radar/docs/openharness-commonly-agentdeck-kandev-selection-faq.md','workshops/github-trending-radar/docs/openharness-commonly-agentdeck-kandev-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r8-r1028-openharness-commonly-agentdeck-kandev.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1028File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1028File+': contains exact 12-06 R8 R1028 openharness+commonly+agentdeck+kandev closed-form parameters');
+    }
+    const r1029PathA=5300.00+42.0*100.00;
+    assert.equal(r1029PathA.toFixed(2),'9500.00','12-06 R9 R1029 Path A total');
+    const r1029PathC=58.00+2.32*100.00;
+    assert.equal(r1029PathC.toFixed(2),'290.00','12-06 R9 R1029 Path C total');
+    assert.equal((r1029PathA-r1029PathC).toFixed(2),'9210.00','12-06 R9 R1029 savings vs Path A');
+    assert.equal(((r1029PathA-r1029PathC)/r1029PathA*100).toFixed(2),'96.95','12-06 R9 R1029 pct savings vs Path A');
+    for(const r1029File of ['workshops/github-trending-radar/docs/chunkhound-uniterm-nautilus-holguard-selection-faq.md','workshops/github-trending-radar/docs/chunkhound-uniterm-nautilus-holguard-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r9-r1029-chunkhound-uniterm-nautilus-holguard.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1029File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1029File+': contains exact 12-06 R9 R1029 chunkhound+uniterm+nautilus+holguard closed-form parameters');
+    }
+    const r1030PathA=5450.00+43.5*100.00;
+    assert.equal(r1030PathA.toFixed(2),'9800.00','12-06 R10 R1030 Path A total');
+    const r1030PathC=60.00+2.40*100.00;
+    assert.equal(r1030PathC.toFixed(2),'300.00','12-06 R10 R1030 Path C total');
+    assert.equal((r1030PathA-r1030PathC).toFixed(2),'9500.00','12-06 R10 R1030 savings vs Path A');
+    assert.equal(((r1030PathA-r1030PathC)/r1030PathA*100).toFixed(2),'96.94','12-06 R10 R1030 pct savings vs Path A');
+    for(const r1030File of ['workshops/github-trending-radar/docs/optio-memorix-pipelex-coi-selection-faq.md','workshops/github-trending-radar/docs/optio-memorix-pipelex-coi-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r10-r1030-optio-memorix-pipelex-coi.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1030File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1030File+': contains exact 12-06 R10 R1030 optio+memorix+pipelex+coi closed-form parameters');
+    }
+    const r1031PathA=5250.00+42.5*100.00;
+    assert.equal(r1031PathA.toFixed(2),'9500.00','12-06 R11 R1031 Path A total');
+    const r1031PathC=58.00+2.32*100.00;
+    assert.equal(r1031PathC.toFixed(2),'290.00','12-06 R11 R1031 Path C total');
+    assert.equal((r1031PathA-r1031PathC).toFixed(2),'9210.00','12-06 R11 R1031 savings vs Path A');
+    assert.equal(((r1031PathA-r1031PathC)/r1031PathA*100).toFixed(2),'96.95','12-06 R11 R1031 pct savings vs Path A');
+    for(const r1031File of ['workshops/github-trending-radar/docs/ragvia-caura-ratel-misakanet-selection-faq.md','workshops/github-trending-radar/docs/ragvia-caura-ratel-misakanet-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r11-r1031-ragvia-caura-ratel-misakanet.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1031File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1031File+': contains exact 12-06 R11 R1031 ragvia+caura+ratel+misakanet closed-form parameters');
+    }
+    const r1032PathA=5200.00+42.0*100.00;
+    assert.equal(r1032PathA.toFixed(2),'9400.00','12-06 R12 R1032 Path A total');
+    const r1032PathC=58.00+2.32*100.00;
+    assert.equal(r1032PathC.toFixed(2),'290.00','12-06 R12 R1032 Path C total');
+    assert.equal((r1032PathA-r1032PathC).toFixed(2),'9110.00','12-06 R12 R1032 savings vs Path A');
+    assert.equal(((r1032PathA-r1032PathC)/r1032PathA*100).toFixed(2),'96.91','12-06 R12 R1032 pct savings vs Path A');
+    for(const r1032File of ['workshops/github-trending-radar/docs/roamcode-repoharness-adomcp-membrick-selection-faq.md','workshops/github-trending-radar/docs/roamcode-repoharness-adomcp-membrick-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r12-r1032-roamcode-repoharness-adomcp-membrick.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1032File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1032File+': contains exact 12-06 R12 R1032 roamcode+repoharness+adomcp+membrick closed-form parameters');
+    }
+    const r1033PathA=5200.00+42.0*100.00;
+    assert.equal(r1033PathA.toFixed(2),'9400.00','12-06 R13 R1033 Path A total');
+    const r1033PathC=58.00+2.32*100.00;
+    assert.equal(r1033PathC.toFixed(2),'290.00','12-06 R13 R1033 Path C total');
+    assert.equal((r1033PathA-r1033PathC).toFixed(2),'9110.00','12-06 R13 R1033 savings vs Path A');
+    assert.equal(((r1033PathA-r1033PathC)/r1033PathA*100).toFixed(2),'96.91','12-06 R13 R1033 pct savings vs Path A');
+    for(const r1033File of ['workshops/github-trending-radar/docs/agentos-amux-ohmycpa-syrtis-selection-faq.md','workshops/github-trending-radar/docs/agentos-amux-ohmycpa-syrtis-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r13-r1033-agentos-amux-ohmycpa-syrtis.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1033File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1033File+': contains exact 12-06 R13 R1033 agentos+amux+ohmycpa+syrtis closed-form parameters');
+    }
+    const r1034PathA=5300.00+42.0*100.00;
+    assert.equal(r1034PathA.toFixed(2),'9500.00','12-06 R14 R1034 Path A total');
+    const r1034PathC=58.00+2.32*100.00;
+    assert.equal(r1034PathC.toFixed(2),'290.00','12-06 R14 R1034 Path C total');
+    assert.equal((r1034PathA-r1034PathC).toFixed(2),'9210.00','12-06 R14 R1034 savings vs Path A');
+    assert.equal(((r1034PathA-r1034PathC)/r1034PathA*100).toFixed(2),'96.95','12-06 R14 R1034 pct savings vs Path A');
+    for(const r1034File of ['workshops/github-trending-radar/docs/openworkbuddy-ai4j-lumen-nodedb-selection-faq.md','workshops/github-trending-radar/docs/openworkbuddy-ai4j-lumen-nodedb-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r14-r1034-openworkbuddy-ai4j-lumen-nodedb.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1034File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1034File+': contains exact 12-06 R14 R1034 openworkbuddy+ai4j+lumen+nodedb closed-form parameters');
+    }
+    const r1035PathA=5500.00+43.0*100.00;
+    assert.equal(r1035PathA.toFixed(2),'9800.00','12-06 R15 R1035 Path A total');
+    const r1035PathC=60.00+2.40*100.00;
+    assert.equal(r1035PathC.toFixed(2),'300.00','12-06 R15 R1035 Path C total');
+    assert.equal((r1035PathA-r1035PathC).toFixed(2),'9500.00','12-06 R15 R1035 savings vs Path A');
+    assert.equal(((r1035PathA-r1035PathC)/r1035PathA*100).toFixed(2),'96.94','12-06 R15 R1035 pct savings vs Path A');
+    for(const r1035File of ['workshops/github-trending-radar/docs/fess-officeimo-metorial-schemagate-selection-faq.md','workshops/github-trending-radar/docs/fess-officeimo-metorial-schemagate-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r15-r1035-fess-officeimo-metorial-schemagate.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1035File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1035File+': contains exact 12-06 R15 R1035 fess+officeimo+metorial+schemagate closed-form parameters');
+    }
+    const r1036PathA=5250.00+42.5*100.00;
+    assert.equal(r1036PathA.toFixed(2),'9500.00','12-06 R16 R1036 Path A total');
+    const r1036PathC=58.00+2.32*100.00;
+    assert.equal(r1036PathC.toFixed(2),'290.00','12-06 R16 R1036 Path C total');
+    assert.equal((r1036PathA-r1036PathC).toFixed(2),'9210.00','12-06 R16 R1036 savings vs Path A');
+    assert.equal(((r1036PathA-r1036PathC)/r1036PathA*100).toFixed(2),'96.95','12-06 R16 R1036 pct savings vs Path A');
+    for(const r1036File of ['workshops/github-trending-radar/docs/ohmyhermes-heym-okou-repopromptce-selection-faq.md','workshops/github-trending-radar/docs/ohmyhermes-heym-okou-repopromptce-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r16-r1036-ohmyhermes-heym-okou-repopromptce.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1036File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1036File+': contains exact 12-06 R16 R1036 ohmyhermes+heym+okou+repopromptce closed-form parameters');
+    }
+    const r1037PathA=5300.00+42.0*100.00;
+    assert.equal(r1037PathA.toFixed(2),'9500.00','12-06 R17 R1037 Path A total');
+    const r1037PathC=58.00+2.32*100.00;
+    assert.equal(r1037PathC.toFixed(2),'290.00','12-06 R17 R1037 Path C total');
+    assert.equal((r1037PathA-r1037PathC).toFixed(2),'9210.00','12-06 R17 R1037 savings vs Path A');
+    assert.equal(((r1037PathA-r1037PathC)/r1037PathA*100).toFixed(2),'96.95','12-06 R17 R1037 pct savings vs Path A');
+    for(const r1037File of ['workshops/github-trending-radar/docs/keystone-nanocode-anolisa-flutteredgeai-selection-faq.md','workshops/github-trending-radar/docs/keystone-nanocode-anolisa-flutteredgeai-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r17-r1037-keystone-nanocode-anolisa-flutteredgeai.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1037File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1037File+': contains exact 12-06 R17 R1037 keystone+nanocode+anolisa+flutteredgeai closed-form parameters');
+    }
+    const r1038PathASaaS=5350.00,r1038PathAHours=42.5,r1038Rate=100.00,r1038PathALabor=r1038PathAHours*r1038Rate,r1038PathA=r1038PathASaaS+r1038PathALabor;
+    const r1038PathBSaaS=1640.00,r1038PathBHours=7.6,r1038PathBLabor=r1038PathBHours*r1038Rate,r1038PathB=r1038PathBSaaS+r1038PathBLabor;
+    const r1038PathCInfra=58.00,r1038PathCHours=2.32,r1038PathCLabor=r1038PathCHours*r1038Rate,r1038PathC=r1038PathCInfra+r1038PathCLabor;
+    assert.equal(r1038PathALabor.toFixed(2),'4250.00','12-06 R18 R1038 Path A labor');
+    assert.equal(r1038PathA.toFixed(2),'9600.00','12-06 R18 R1038 Path A total');
+    assert.equal(r1038PathBLabor.toFixed(2),'760.00','12-06 R18 R1038 Path B labor');
+    assert.equal(r1038PathB.toFixed(2),'2400.00','12-06 R18 R1038 Path B total');
+    assert.equal(r1038PathCLabor.toFixed(2),'232.00','12-06 R18 R1038 Path C labor');
+    assert.equal(r1038PathC.toFixed(2),'290.00','12-06 R18 R1038 Path C total');
+    assert.equal((r1038PathA-r1038PathC).toFixed(2),'9310.00','12-06 R18 R1038 net savings vs Path A');
+    assert.equal(((r1038PathA-r1038PathC)/r1038PathA*100).toFixed(2),'96.98','12-06 R18 R1038 pct savings vs Path A');
+    for(const r1038File of ['workshops/github-trending-radar/docs/oxideterm-ccsettings-opentakeoff-redditmcp-selection-faq.md','workshops/github-trending-radar/docs/oxideterm-ccsettings-opentakeoff-redditmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r18-r1038-oxideterm-ccsettings-opentakeoff-redditmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1038File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1038File+': contains exact 12-06 R18 R1038 oxideterm+ccsettings+opentakeoff+redditmcp closed-form parameters');
+    }
+    const r1039PathASaaS=5250.00,r1039PathAHours=41.5,r1039Rate=100.00,r1039PathALabor=r1039PathAHours*r1039Rate,r1039PathA=r1039PathASaaS+r1039PathALabor;
+    const r1039PathBSaaS=1620.00,r1039PathBHours=7.8,r1039PathBLabor=r1039PathBHours*r1039Rate,r1039PathB=r1039PathBSaaS+r1039PathBLabor;
+    const r1039PathCInfra=58.00,r1039PathCHours=2.32,r1039PathCLabor=r1039PathCHours*r1039Rate,r1039PathC=r1039PathCInfra+r1039PathCLabor;
+    assert.equal(r1039PathALabor.toFixed(2),'4150.00','12-06 R19 R1039 Path A labor');
+    assert.equal(r1039PathA.toFixed(2),'9400.00','12-06 R19 R1039 Path A total');
+    assert.equal(r1039PathBLabor.toFixed(2),'780.00','12-06 R19 R1039 Path B labor');
+    assert.equal(r1039PathB.toFixed(2),'2400.00','12-06 R19 R1039 Path B total');
+    assert.equal(r1039PathCLabor.toFixed(2),'232.00','12-06 R19 R1039 Path C labor');
+    assert.equal(r1039PathC.toFixed(2),'290.00','12-06 R19 R1039 Path C total');
+    assert.equal((r1039PathA-r1039PathC).toFixed(2),'9110.00','12-06 R19 R1039 net savings vs Path A');
+    assert.equal(((r1039PathA-r1039PathC)/r1039PathA*100).toFixed(2),'96.91','12-06 R19 R1039 pct savings vs Path A');
+    for(const r1039File of ['workshops/github-trending-radar/docs/openshorts-edgeever-flyenv-easyeda-selection-faq.md','workshops/github-trending-radar/docs/openshorts-edgeever-flyenv-easyeda-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r19-r1039-openshorts-edgeever-flyenv-easyeda.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1039File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1039File+': contains exact 12-06 R19 R1039 openshorts+edgeever+flyenv+easyeda closed-form parameters');
+    }
+    const r1040PathASaaS=5450.00,r1040PathAHours=43.5,r1040Rate=100.00,r1040PathALabor=r1040PathAHours*r1040Rate,r1040PathA=r1040PathASaaS+r1040PathALabor;
+    const r1040PathBSaaS=1750.00,r1040PathBHours=8.0,r1040PathBLabor=r1040PathBHours*r1040Rate,r1040PathB=r1040PathBSaaS+r1040PathBLabor;
+    const r1040PathCInfra=60.00,r1040PathCHours=2.40,r1040PathCLabor=r1040PathCHours*r1040Rate,r1040PathC=r1040PathCInfra+r1040PathCLabor;
+    assert.equal(r1040PathALabor.toFixed(2),'4350.00','12-06 R20 R1040 Path A labor');
+    assert.equal(r1040PathA.toFixed(2),'9800.00','12-06 R20 R1040 Path A total');
+    assert.equal(r1040PathBLabor.toFixed(2),'800.00','12-06 R20 R1040 Path B labor');
+    assert.equal(r1040PathB.toFixed(2),'2550.00','12-06 R20 R1040 Path B total');
+    assert.equal(r1040PathCLabor.toFixed(2),'240.00','12-06 R20 R1040 Path C labor');
+    assert.equal(r1040PathC.toFixed(2),'300.00','12-06 R20 R1040 Path C total');
+    assert.equal((r1040PathA-r1040PathC).toFixed(2),'9500.00','12-06 R20 R1040 net savings vs Path A');
+    assert.equal(((r1040PathA-r1040PathC)/r1040PathA*100).toFixed(2),'96.94','12-06 R20 R1040 pct savings vs Path A');
+    for(const r1040File of ['workshops/github-trending-radar/docs/autogpt-rubyllm-gptme-langroid-selection-faq.md','workshops/github-trending-radar/docs/autogpt-rubyllm-gptme-langroid-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r20-r1040-autogpt-rubyllm-gptme-langroid.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1040File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1040File+': contains exact 12-06 R20 R1040 autogpt+rubyllm+gptme+langroid closed-form parameters');
+    }
+    const r1041PathASaaS=5300.00,r1041PathAHours=42.0,r1041Rate=100.00,r1041PathALabor=r1041PathAHours*r1041Rate,r1041PathA=r1041PathASaaS+r1041PathALabor;
+    const r1041PathBSaaS=1630.00,r1041PathBHours=7.7,r1041PathBLabor=r1041PathBHours*r1041Rate,r1041PathB=r1041PathBSaaS+r1041PathBLabor;
+    const r1041PathCInfra=58.00,r1041PathCHours=2.32,r1041PathCLabor=r1041PathCHours*r1041Rate,r1041PathC=r1041PathCInfra+r1041PathCLabor;
+    assert.equal(r1041PathALabor.toFixed(2),'4200.00','12-06 R21 R1041 Path A labor');
+    assert.equal(r1041PathA.toFixed(2),'9500.00','12-06 R21 R1041 Path A total');
+    assert.equal(r1041PathBLabor.toFixed(2),'770.00','12-06 R21 R1041 Path B labor');
+    assert.equal(r1041PathB.toFixed(2),'2400.00','12-06 R21 R1041 Path B total');
+    assert.equal(r1041PathCLabor.toFixed(2),'232.00','12-06 R21 R1041 Path C labor');
+    assert.equal(r1041PathC.toFixed(2),'290.00','12-06 R21 R1041 Path C total');
+    assert.equal((r1041PathA-r1041PathC).toFixed(2),'9210.00','12-06 R21 R1041 net savings vs Path A');
+    assert.equal(((r1041PathA-r1041PathC)/r1041PathA*100).toFixed(2),'96.95','12-06 R21 R1041 pct savings vs Path A');
+    for(const r1041File of ['workshops/github-trending-radar/docs/rocketmqrust-holplugins-alphacode-nomi-selection-faq.md','workshops/github-trending-radar/docs/rocketmqrust-holplugins-alphacode-nomi-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r21-r1041-rocketmqrust-holplugins-alphacode-nomi.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1041File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1041File+': contains exact 12-06 R21 R1041 rocketmqrust+holplugins+alphacode+nomi closed-form parameters');
+    }
+    const r1042PathASaaS=5350.00,r1042PathAHours=42.5,r1042Rate=100.00,r1042PathALabor=r1042PathAHours*r1042Rate,r1042PathA=r1042PathASaaS+r1042PathALabor;
+    const r1042PathBSaaS=1650.00,r1042PathBHours=7.5,r1042PathBLabor=r1042PathBHours*r1042Rate,r1042PathB=r1042PathBSaaS+r1042PathBLabor;
+    const r1042PathCInfra=58.00,r1042PathCHours=2.32,r1042PathCLabor=r1042PathCHours*r1042Rate,r1042PathC=r1042PathCInfra+r1042PathCLabor;
+    assert.equal(r1042PathALabor.toFixed(2),'4250.00','12-06 R22 R1042 Path A labor');
+    assert.equal(r1042PathA.toFixed(2),'9600.00','12-06 R22 R1042 Path A total');
+    assert.equal(r1042PathBLabor.toFixed(2),'750.00','12-06 R22 R1042 Path B labor');
+    assert.equal(r1042PathB.toFixed(2),'2400.00','12-06 R22 R1042 Path B total');
+    assert.equal(r1042PathCLabor.toFixed(2),'232.00','12-06 R22 R1042 Path C labor');
+    assert.equal(r1042PathC.toFixed(2),'290.00','12-06 R22 R1042 Path C total');
+    assert.equal((r1042PathA-r1042PathC).toFixed(2),'9310.00','12-06 R22 R1042 net savings vs Path A');
+    assert.equal(((r1042PathA-r1042PathC)/r1042PathA*100).toFixed(2),'96.98','12-06 R22 R1042 pct savings vs Path A');
+    for(const r1042File of ['workshops/github-trending-radar/docs/atomicagent-aisafetyhot-ctiexpert-dontbemichael-selection-faq.md','workshops/github-trending-radar/docs/atomicagent-aisafetyhot-ctiexpert-dontbemichael-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r22-r1042-atomicagent-aisafetyhot-ctiexpert-dontbemichael.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1042File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1042File+': contains exact 12-06 R22 R1042 atomicagent+aisafetyhot+ctiexpert+dontbemichael closed-form parameters');
+    }
+    const r1043PathASaaS=5300.00,r1043PathAHours=42.0,r1043Rate=100.00,r1043PathALabor=r1043PathAHours*r1043Rate,r1043PathA=r1043PathASaaS+r1043PathALabor;
+    const r1043PathBSaaS=1630.00,r1043PathBHours=7.7,r1043PathBLabor=r1043PathBHours*r1043Rate,r1043PathB=r1043PathBSaaS+r1043PathBLabor;
+    const r1043PathCInfra=58.00,r1043PathCHours=2.32,r1043PathCLabor=r1043PathCHours*r1043Rate,r1043PathC=r1043PathCInfra+r1043PathCLabor;
+    assert.equal(r1043PathALabor.toFixed(2),'4200.00','12-06 R23 R1043 Path A labor');
+    assert.equal(r1043PathA.toFixed(2),'9500.00','12-06 R23 R1043 Path A total');
+    assert.equal(r1043PathBLabor.toFixed(2),'770.00','12-06 R23 R1043 Path B labor');
+    assert.equal(r1043PathB.toFixed(2),'2400.00','12-06 R23 R1043 Path B total');
+    assert.equal(r1043PathCLabor.toFixed(2),'232.00','12-06 R23 R1043 Path C labor');
+    assert.equal(r1043PathC.toFixed(2),'290.00','12-06 R23 R1043 Path C total');
+    assert.equal((r1043PathA-r1043PathC).toFixed(2),'9210.00','12-06 R23 R1043 net savings vs Path A');
+    assert.equal(((r1043PathA-r1043PathC)/r1043PathA*100).toFixed(2),'96.95','12-06 R23 R1043 pct savings vs Path A');
+    for(const r1043File of ['workshops/github-trending-radar/docs/agentty-papilot-deepstudent-iphonecontrol-selection-faq.md','workshops/github-trending-radar/docs/agentty-papilot-deepstudent-iphonecontrol-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r23-r1043-agentty-papilot-deepstudent-iphonecontrol.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1043File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1043File+': contains exact 12-06 R23 R1043 agentty+papilot+deepstudent+iphonecontrol closed-form parameters');
+    }
+    const r1044PathASaaS=5250.00,r1044PathAHours=41.5,r1044Rate=100.00,r1044PathALabor=r1044PathAHours*r1044Rate,r1044PathA=r1044PathASaaS+r1044PathALabor;
+    const r1044PathBSaaS=1620.00,r1044PathBHours=7.8,r1044PathBLabor=r1044PathBHours*r1044Rate,r1044PathB=r1044PathBSaaS+r1044PathBLabor;
+    const r1044PathCInfra=58.00,r1044PathCHours=2.32,r1044PathCLabor=r1044PathCHours*r1044Rate,r1044PathC=r1044PathCInfra+r1044PathCLabor;
+    assert.equal(r1044PathALabor.toFixed(2),'4150.00','12-06 R24 R1044 Path A labor');
+    assert.equal(r1044PathA.toFixed(2),'9400.00','12-06 R24 R1044 Path A total');
+    assert.equal(r1044PathBLabor.toFixed(2),'780.00','12-06 R24 R1044 Path B labor');
+    assert.equal(r1044PathB.toFixed(2),'2400.00','12-06 R24 R1044 Path B total');
+    assert.equal(r1044PathCLabor.toFixed(2),'232.00','12-06 R24 R1044 Path C labor');
+    assert.equal(r1044PathC.toFixed(2),'290.00','12-06 R24 R1044 Path C total');
+    assert.equal((r1044PathA-r1044PathC).toFixed(2),'9110.00','12-06 R24 R1044 net savings vs Path A');
+    assert.equal(((r1044PathA-r1044PathC)/r1044PathA*100).toFixed(2),'96.91','12-06 R24 R1044 pct savings vs Path A');
+    for(const r1044File of ['workshops/github-trending-radar/docs/verceltui-zot-localixcli-archlang-selection-faq.md','workshops/github-trending-radar/docs/verceltui-zot-localixcli-archlang-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r24-r1044-verceltui-zot-localixcli-archlang.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1044File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1044File+': contains exact 12-06 R24 R1044 verceltui+zot+localixcli+archlang closed-form parameters');
+    }
+    const r1045PathASaaS=5450.00,r1045PathAHours=43.5,r1045Rate=100.00,r1045PathALabor=r1045PathAHours*r1045Rate,r1045PathA=r1045PathASaaS+r1045PathALabor;
+    const r1045PathBSaaS=1750.00,r1045PathBHours=8.0,r1045PathBLabor=r1045PathBHours*r1045Rate,r1045PathB=r1045PathBSaaS+r1045PathBLabor;
+    const r1045PathCInfra=60.00,r1045PathCHours=2.40,r1045PathCLabor=r1045PathCHours*r1045Rate,r1045PathC=r1045PathCInfra+r1045PathCLabor;
+    assert.equal(r1045PathALabor.toFixed(2),'4350.00','12-06 R25 R1045 Path A labor');
+    assert.equal(r1045PathA.toFixed(2),'9800.00','12-06 R25 R1045 Path A total');
+    assert.equal(r1045PathBLabor.toFixed(2),'800.00','12-06 R25 R1045 Path B labor');
+    assert.equal(r1045PathB.toFixed(2),'2550.00','12-06 R25 R1045 Path B total');
+    assert.equal(r1045PathCLabor.toFixed(2),'240.00','12-06 R25 R1045 Path C labor');
+    assert.equal(r1045PathC.toFixed(2),'300.00','12-06 R25 R1045 Path C total');
+    assert.equal((r1045PathA-r1045PathC).toFixed(2),'9500.00','12-06 R25 R1045 net savings vs Path A');
+    assert.equal(((r1045PathA-r1045PathC)/r1045PathA*100).toFixed(2),'96.94','12-06 R25 R1045 pct savings vs Path A');
+    for(const r1045File of ['workshops/github-trending-radar/docs/ralphloop-consensusosint-agentdeck-hivemtk-selection-faq.md','workshops/github-trending-radar/docs/ralphloop-consensusosint-agentdeck-hivemtk-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r25-r1045-ralphloop-consensusosint-agentdeck-hivemtk.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1045File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1045File+': contains exact 12-06 R25 R1045 ralphloop+consensusosint+agentdeck+hivemtk closed-form parameters');
+    }
+    const r1046PathASaaS=5350.00,r1046PathAHours=42.5,r1046Rate=100.00,r1046PathALabor=r1046PathAHours*r1046Rate,r1046PathA=r1046PathASaaS+r1046PathALabor;
+    const r1046PathBSaaS=1640.00,r1046PathBHours=7.6,r1046PathBLabor=r1046PathBHours*r1046Rate,r1046PathB=r1046PathBSaaS+r1046PathBLabor;
+    const r1046PathCInfra=58.00,r1046PathCHours=2.32,r1046PathCLabor=r1046PathCHours*r1046Rate,r1046PathC=r1046PathCInfra+r1046PathCLabor;
+    assert.equal(r1046PathALabor.toFixed(2),'4250.00','12-06 R26 R1046 Path A labor');
+    assert.equal(r1046PathA.toFixed(2),'9600.00','12-06 R26 R1046 Path A total');
+    assert.equal(r1046PathBLabor.toFixed(2),'760.00','12-06 R26 R1046 Path B labor');
+    assert.equal(r1046PathB.toFixed(2),'2400.00','12-06 R26 R1046 Path B total');
+    assert.equal(r1046PathCLabor.toFixed(2),'232.00','12-06 R26 R1046 Path C labor');
+    assert.equal(r1046PathC.toFixed(2),'290.00','12-06 R26 R1046 Path C total');
+    assert.equal((r1046PathA-r1046PathC).toFixed(2),'9310.00','12-06 R26 R1046 net savings vs Path A');
+    assert.equal(((r1046PathA-r1046PathC)/r1046PathA*100).toFixed(2),'96.98','12-06 R26 R1046 pct savings vs Path A');
+    for(const r1046File of ['workshops/github-trending-radar/docs/msagentframework-osmates-aiwg-asobeast-selection-faq.md','workshops/github-trending-radar/docs/msagentframework-osmates-aiwg-asobeast-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r26-r1046-msagentframework-osmates-aiwg-asobeast.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1046File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1046File+': contains exact 12-06 R26 R1046 msagentframework+osmates+aiwg+asobeast closed-form parameters');
+    }
+    const r1047PathASaaS=5300.00,r1047PathAHours=42.0,r1047Rate=100.00,r1047PathALabor=r1047PathAHours*r1047Rate,r1047PathA=r1047PathASaaS+r1047PathALabor;
+    const r1047PathBSaaS=1630.00,r1047PathBHours=7.7,r1047PathBLabor=r1047PathBHours*r1047Rate,r1047PathB=r1047PathBSaaS+r1047PathBLabor;
+    const r1047PathCInfra=58.00,r1047PathCHours=2.32,r1047PathCLabor=r1047PathCHours*r1047Rate,r1047PathC=r1047PathCInfra+r1047PathCLabor;
+    assert.equal(r1047PathALabor.toFixed(2),'4200.00','12-06 R27 R1047 Path A labor');
+    assert.equal(r1047PathA.toFixed(2),'9500.00','12-06 R27 R1047 Path A total');
+    assert.equal(r1047PathBLabor.toFixed(2),'770.00','12-06 R27 R1047 Path B labor');
+    assert.equal(r1047PathB.toFixed(2),'2400.00','12-06 R27 R1047 Path B total');
+    assert.equal(r1047PathCLabor.toFixed(2),'232.00','12-06 R27 R1047 Path C labor');
+    assert.equal(r1047PathC.toFixed(2),'290.00','12-06 R27 R1047 Path C total');
+    assert.equal((r1047PathA-r1047PathC).toFixed(2),'9210.00','12-06 R27 R1047 net savings vs Path A');
+    assert.equal(((r1047PathA-r1047PathC)/r1047PathA*100).toFixed(2),'96.95','12-06 R27 R1047 pct savings vs Path A');
+    for(const r1047File of ['workshops/github-trending-radar/docs/walle-rove-geefox-agenticclaims-selection-faq.md','workshops/github-trending-radar/docs/walle-rove-geefox-agenticclaims-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r27-r1047-walle-rove-geefox-agenticclaims.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1047File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1047File+': contains exact 12-06 R27 R1047 walle+rove+geefox+agenticclaims closed-form parameters');
+    }
+    const r1048PathASaaS=5250.00,r1048PathAHours=41.5,r1048Rate=100.00,r1048PathALabor=r1048PathAHours*r1048Rate,r1048PathA=r1048PathASaaS+r1048PathALabor;
+    const r1048PathBSaaS=1620.00,r1048PathBHours=7.8,r1048PathBLabor=r1048PathBHours*r1048Rate,r1048PathB=r1048PathBSaaS+r1048PathBLabor;
+    const r1048PathCInfra=58.00,r1048PathCHours=2.32,r1048PathCLabor=r1048PathCHours*r1048Rate,r1048PathC=r1048PathCInfra+r1048PathCLabor;
+    assert.equal(r1048PathALabor.toFixed(2),'4150.00','12-06 R28 R1048 Path A labor');
+    assert.equal(r1048PathA.toFixed(2),'9400.00','12-06 R28 R1048 Path A total');
+    assert.equal(r1048PathBLabor.toFixed(2),'780.00','12-06 R28 R1048 Path B labor');
+    assert.equal(r1048PathB.toFixed(2),'2400.00','12-06 R28 R1048 Path B total');
+    assert.equal(r1048PathCLabor.toFixed(2),'232.00','12-06 R28 R1048 Path C labor');
+    assert.equal(r1048PathC.toFixed(2),'290.00','12-06 R28 R1048 Path C total');
+    assert.equal((r1048PathA-r1048PathC).toFixed(2),'9110.00','12-06 R28 R1048 net savings vs Path A');
+    assert.equal(((r1048PathA-r1048PathC)/r1048PathA*100).toFixed(2),'96.91','12-06 R28 R1048 pct savings vs Path A');
+    for(const r1048File of ['workshops/github-trending-radar/docs/tiaportalmcp-openwalnut-pptmcp-uxc-selection-faq.md','workshops/github-trending-radar/docs/tiaportalmcp-openwalnut-pptmcp-uxc-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r28-r1048-tiaportalmcp-openwalnut-pptmcp-uxc.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1048File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1048File+': contains exact 12-06 R28 R1048 tiaportalmcp+openwalnut+pptmcp+uxc closed-form parameters');
+    }
+    const r1049PathASaaS=5300.00,r1049PathAHours=42.0,r1049Rate=100.00,r1049PathALabor=r1049PathAHours*r1049Rate,r1049PathA=r1049PathASaaS+r1049PathALabor;
+    const r1049PathBSaaS=1630.00,r1049PathBHours=7.7,r1049PathBLabor=r1049PathBHours*r1049Rate,r1049PathB=r1049PathBSaaS+r1049PathBLabor;
+    const r1049PathCInfra=58.00,r1049PathCHours=2.32,r1049PathCLabor=r1049PathCHours*r1049Rate,r1049PathC=r1049PathCInfra+r1049PathCLabor;
+    assert.equal(r1049PathALabor.toFixed(2),'4200.00','12-06 R29 R1049 Path A labor');
+    assert.equal(r1049PathA.toFixed(2),'9500.00','12-06 R29 R1049 Path A total');
+    assert.equal(r1049PathBLabor.toFixed(2),'770.00','12-06 R29 R1049 Path B labor');
+    assert.equal(r1049PathB.toFixed(2),'2400.00','12-06 R29 R1049 Path B total');
+    assert.equal(r1049PathCLabor.toFixed(2),'232.00','12-06 R29 R1049 Path C labor');
+    assert.equal(r1049PathC.toFixed(2),'290.00','12-06 R29 R1049 Path C total');
+    assert.equal((r1049PathA-r1049PathC).toFixed(2),'9210.00','12-06 R29 R1049 net savings vs Path A');
+    assert.equal(((r1049PathA-r1049PathC)/r1049PathA*100).toFixed(2),'96.95','12-06 R29 R1049 pct savings vs Path A');
+    for(const r1049File of ['workshops/github-trending-radar/docs/abapadt-runx-hitkeep-softwarefactory-selection-faq.md','workshops/github-trending-radar/docs/abapadt-runx-hitkeep-softwarefactory-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r29-r1049-abapadt-runx-hitkeep-softwarefactory.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1049File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1049File+': contains exact 12-06 R29 R1049 abapadt+runx+hitkeep+softwarefactory closed-form parameters');
+    }
+    const r1050PathASaaS=5450.00,r1050PathAHours=43.5,r1050Rate=100.00,r1050PathALabor=r1050PathAHours*r1050Rate,r1050PathA=r1050PathASaaS+r1050PathALabor;
+    const r1050PathBSaaS=1750.00,r1050PathBHours=8.0,r1050PathBLabor=r1050PathBHours*r1050Rate,r1050PathB=r1050PathBSaaS+r1050PathBLabor;
+    const r1050PathCInfra=60.00,r1050PathCHours=2.40,r1050PathCLabor=r1050PathCHours*r1050Rate,r1050PathC=r1050PathCInfra+r1050PathCLabor;
+    assert.equal(r1050PathALabor.toFixed(2),'4350.00','12-06 R30 R1050 Path A labor');
+    assert.equal(r1050PathA.toFixed(2),'9800.00','12-06 R30 R1050 Path A total');
+    assert.equal(r1050PathBLabor.toFixed(2),'800.00','12-06 R30 R1050 Path B labor');
+    assert.equal(r1050PathB.toFixed(2),'2550.00','12-06 R30 R1050 Path B total');
+    assert.equal(r1050PathCLabor.toFixed(2),'240.00','12-06 R30 R1050 Path C labor');
+    assert.equal(r1050PathC.toFixed(2),'300.00','12-06 R30 R1050 Path C total');
+    assert.equal((r1050PathA-r1050PathC).toFixed(2),'9500.00','12-06 R30 R1050 net savings vs Path A');
+    assert.equal(((r1050PathA-r1050PathC)/r1050PathA*100).toFixed(2),'96.94','12-06 R30 R1050 pct savings vs Path A');
+    for(const r1050File of ['workshops/github-trending-radar/docs/gori-redcat-omnisolidworks-altiummcp-selection-faq.md','workshops/github-trending-radar/docs/gori-redcat-omnisolidworks-altiummcp-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r30-r1050-gori-redcat-omnisolidworks-altiummcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1050File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1050File+': contains exact 12-06 R30 R1050 gori+redcat+omnisolidworks+altiummcp closed-form parameters');
+    }
+    const r1051PathASaaS=5350.00,r1051PathAHours=42.5,r1051Rate=100.00,r1051PathALabor=r1051PathAHours*r1051Rate,r1051PathA=r1051PathASaaS+r1051PathALabor;
+    const r1051PathBSaaS=1640.00,r1051PathBHours=7.6,r1051PathBLabor=r1051PathBHours*r1051Rate,r1051PathB=r1051PathBSaaS+r1051PathBLabor;
+    const r1051PathCInfra=58.00,r1051PathCHours=2.32,r1051PathCLabor=r1051PathCHours*r1051Rate,r1051PathC=r1051PathCInfra+r1051PathCLabor;
+    assert.equal(r1051PathALabor.toFixed(2),'4250.00','12-06 R31 R1051 Path A labor');
+    assert.equal(r1051PathA.toFixed(2),'9600.00','12-06 R31 R1051 Path A total');
+    assert.equal(r1051PathBLabor.toFixed(2),'760.00','12-06 R31 R1051 Path B labor');
+    assert.equal(r1051PathB.toFixed(2),'2400.00','12-06 R31 R1051 Path B total');
+    assert.equal(r1051PathCLabor.toFixed(2),'232.00','12-06 R31 R1051 Path C labor');
+    assert.equal(r1051PathC.toFixed(2),'290.00','12-06 R31 R1051 Path C total');
+    assert.equal((r1051PathA-r1051PathC).toFixed(2),'9310.00','12-06 R31 R1051 net savings vs Path A');
+    assert.equal(((r1051PathA-r1051PathC)/r1051PathA*100).toFixed(2),'96.98','12-06 R31 R1051 pct savings vs Path A');
+    for(const r1051File of ['workshops/github-trending-radar/docs/aegisai-quantumsafe-mcpls-agentssandbox-selection-faq.md','workshops/github-trending-radar/docs/aegisai-quantumsafe-mcpls-agentssandbox-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r31-r1051-aegisai-quantumsafe-mcpls-agentssandbox.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1051File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1051File+': contains exact 12-06 R31 R1051 aegisai+quantumsafe+mcpls+agentssandbox closed-form parameters');
+    }
+    const r1052PathASaaS=5300.00,r1052PathAHours=42.0,r1052Rate=100.00,r1052PathALabor=r1052PathAHours*r1052Rate,r1052PathA=r1052PathASaaS+r1052PathALabor;
+    const r1052PathBSaaS=1630.00,r1052PathBHours=7.7,r1052PathBLabor=r1052PathBHours*r1052Rate,r1052PathB=r1052PathBSaaS+r1052PathBLabor;
+    const r1052PathCInfra=58.00,r1052PathCHours=2.32,r1052PathCLabor=r1052PathCHours*r1052Rate,r1052PathC=r1052PathCInfra+r1052PathCLabor;
+    assert.equal(r1052PathALabor.toFixed(2),'4200.00','12-06 R32 R1052 Path A labor');
+    assert.equal(r1052PathA.toFixed(2),'9500.00','12-06 R32 R1052 Path A total');
+    assert.equal(r1052PathBLabor.toFixed(2),'770.00','12-06 R32 R1052 Path B labor');
+    assert.equal(r1052PathB.toFixed(2),'2400.00','12-06 R32 R1052 Path B total');
+    assert.equal(r1052PathCLabor.toFixed(2),'232.00','12-06 R32 R1052 Path C labor');
+    assert.equal(r1052PathC.toFixed(2),'290.00','12-06 R32 R1052 Path C total');
+    assert.equal((r1052PathA-r1052PathC).toFixed(2),'9210.00','12-06 R32 R1052 net savings vs Path A');
+    assert.equal(((r1052PathA-r1052PathC)/r1052PathA*100).toFixed(2),'96.95','12-06 R32 R1052 pct savings vs Path A');
+    for(const r1052File of ['workshops/github-trending-radar/docs/goodboy-aivory-issuerd-trvl-selection-faq.md','workshops/github-trending-radar/docs/goodboy-aivory-issuerd-trvl-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r32-r1052-goodboy-aivory-issuerd-trvl.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1052File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1052File+': contains exact 12-06 R32 R1052 goodboy+aivory+issuerd+trvl closed-form parameters');
+    }
+    const r1053PathASaaS=5250.00,r1053PathAHours=41.5,r1053Rate=100.00,r1053PathALabor=r1053PathAHours*r1053Rate,r1053PathA=r1053PathASaaS+r1053PathALabor;
+    const r1053PathBSaaS=1620.00,r1053PathBHours=7.8,r1053PathBLabor=r1053PathBHours*r1053Rate,r1053PathB=r1053PathBSaaS+r1053PathBLabor;
+    const r1053PathCInfra=58.00,r1053PathCHours=2.32,r1053PathCLabor=r1053PathCHours*r1053Rate,r1053PathC=r1053PathCInfra+r1053PathCLabor;
+    assert.equal(r1053PathALabor.toFixed(2),'4150.00','12-06 R33 R1053 Path A labor');
+    assert.equal(r1053PathA.toFixed(2),'9400.00','12-06 R33 R1053 Path A total');
+    assert.equal(r1053PathBLabor.toFixed(2),'780.00','12-06 R33 R1053 Path B labor');
+    assert.equal(r1053PathB.toFixed(2),'2400.00','12-06 R33 R1053 Path B total');
+    assert.equal(r1053PathCLabor.toFixed(2),'232.00','12-06 R33 R1053 Path C labor');
+    assert.equal(r1053PathC.toFixed(2),'290.00','12-06 R33 R1053 Path C total');
+    assert.equal((r1053PathA-r1053PathC).toFixed(2),'9110.00','12-06 R33 R1053 net savings vs Path A');
+    assert.equal(((r1053PathA-r1053PathC)/r1053PathA*100).toFixed(2),'96.91','12-06 R33 R1053 pct savings vs Path A');
+    for(const r1053File of ['workshops/github-trending-radar/docs/garcon-amq-flutterharness-automatos-selection-faq.md','workshops/github-trending-radar/docs/garcon-amq-flutterharness-automatos-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r33-r1053-garcon-amq-flutterharness-automatos.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1053File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1053File+': contains exact 12-06 R33 R1053 garcon+amq+flutterharness+automatos closed-form parameters');
+    }
+    const r1054PathASaaS=5350.00,r1054PathAHours=42.5,r1054Rate=100.00,r1054PathALabor=r1054PathAHours*r1054Rate,r1054PathA=r1054PathASaaS+r1054PathALabor;
+    const r1054PathBSaaS=1640.00,r1054PathBHours=7.6,r1054PathBLabor=r1054PathBHours*r1054Rate,r1054PathB=r1054PathBSaaS+r1054PathBLabor;
+    const r1054PathCInfra=58.00,r1054PathCHours=2.32,r1054PathCLabor=r1054PathCHours*r1054Rate,r1054PathC=r1054PathCInfra+r1054PathCLabor;
+    assert.equal(r1054PathALabor.toFixed(2),'4250.00','12-06 R34 R1054 Path A labor');
+    assert.equal(r1054PathA.toFixed(2),'9600.00','12-06 R34 R1054 Path A total');
+    assert.equal(r1054PathBLabor.toFixed(2),'760.00','12-06 R34 R1054 Path B labor');
+    assert.equal(r1054PathB.toFixed(2),'2400.00','12-06 R34 R1054 Path B total');
+    assert.equal(r1054PathCLabor.toFixed(2),'232.00','12-06 R34 R1054 Path C labor');
+    assert.equal(r1054PathC.toFixed(2),'290.00','12-06 R34 R1054 Path C total');
+    assert.equal((r1054PathA-r1054PathC).toFixed(2),'9310.00','12-06 R34 R1054 net savings vs Path A');
+    assert.equal(((r1054PathA-r1054PathC)/r1054PathA*100).toFixed(2),'96.98','12-06 R34 R1054 pct savings vs Path A');
+    for(const r1054File of ['workshops/github-trending-radar/docs/picstandard-sapuimcp-docsmint-contextguru-selection-faq.md','workshops/github-trending-radar/docs/picstandard-sapuimcp-docsmint-contextguru-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r34-r1054-picstandard-sapuimcp-docsmint-contextguru.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1054File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1054File+': contains exact 12-06 R34 R1054 picstandard+sapuimcp+docsmint+contextguru closed-form parameters');
+    }
+    const r1055PathASaaS=5450.00,r1055PathAHours=43.5,r1055Rate=100.00,r1055PathALabor=r1055PathAHours*r1055Rate,r1055PathA=r1055PathASaaS+r1055PathALabor;
+    const r1055PathBSaaS=1750.00,r1055PathBHours=8.0,r1055PathBLabor=r1055PathBHours*r1055Rate,r1055PathB=r1055PathBSaaS+r1055PathBLabor;
+    const r1055PathCInfra=60.00,r1055PathCHours=2.40,r1055PathCLabor=r1055PathCHours*r1055Rate,r1055PathC=r1055PathCInfra+r1055PathCLabor;
+    assert.equal(r1055PathALabor.toFixed(2),'4350.00','12-06 R35 R1055 Path A labor');
+    assert.equal(r1055PathA.toFixed(2),'9800.00','12-06 R35 R1055 Path A total');
+    assert.equal(r1055PathBLabor.toFixed(2),'800.00','12-06 R35 R1055 Path B labor');
+    assert.equal(r1055PathB.toFixed(2),'2550.00','12-06 R35 R1055 Path B total');
+    assert.equal(r1055PathCLabor.toFixed(2),'240.00','12-06 R35 R1055 Path C labor');
+    assert.equal(r1055PathC.toFixed(2),'300.00','12-06 R35 R1055 Path C total');
+    assert.equal((r1055PathA-r1055PathC).toFixed(2),'9500.00','12-06 R35 R1055 net savings vs Path A');
+    assert.equal(((r1055PathA-r1055PathC)/r1055PathA*100).toFixed(2),'96.94','12-06 R35 R1055 pct savings vs Path A');
+    for(const r1055File of ['workshops/github-trending-radar/docs/cmsharness-maity-incusspawn-agentafk-selection-faq.md','workshops/github-trending-radar/docs/cmsharness-maity-incusspawn-agentafk-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r35-r1055-cmsharness-maity-incusspawn-agentafk.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1055File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1055File+': contains exact 12-06 R35 R1055 cmsharness+maity+incusspawn+agentafk closed-form parameters');
+    }
+    const r1056PathASaaS=5250.00,r1056PathAHours=41.5,r1056Rate=100.00,r1056PathALabor=r1056PathAHours*r1056Rate,r1056PathA=r1056PathASaaS+r1056PathALabor;
+    const r1056PathBSaaS=1620.00,r1056PathBHours=7.8,r1056PathBLabor=r1056PathBHours*r1056Rate,r1056PathB=r1056PathBSaaS+r1056PathBLabor;
+    const r1056PathCInfra=58.00,r1056PathCHours=2.32,r1056PathCLabor=r1056PathCHours*r1056Rate,r1056PathC=r1056PathCInfra+r1056PathCLabor;
+    assert.equal(r1056PathALabor.toFixed(2),'4150.00','12-06 R36 R1056 Path A labor');
+    assert.equal(r1056PathA.toFixed(2),'9400.00','12-06 R36 R1056 Path A total');
+    assert.equal(r1056PathBLabor.toFixed(2),'780.00','12-06 R36 R1056 Path B labor');
+    assert.equal(r1056PathB.toFixed(2),'2400.00','12-06 R36 R1056 Path B total');
+    assert.equal(r1056PathCLabor.toFixed(2),'232.00','12-06 R36 R1056 Path C labor');
+    assert.equal(r1056PathC.toFixed(2),'290.00','12-06 R36 R1056 Path C total');
+    assert.equal((r1056PathA-r1056PathC).toFixed(2),'9110.00','12-06 R36 R1056 net savings vs Path A');
+    assert.equal(((r1056PathA-r1056PathC)/r1056PathA*100).toFixed(2),'96.91','12-06 R36 R1056 pct savings vs Path A');
+    for(const r1056File of ['workshops/github-trending-radar/docs/picoclaw-codehawk-openpe-astravia-selection-faq.md','workshops/github-trending-radar/docs/picoclaw-codehawk-openpe-astravia-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r36-r1056-picoclaw-codehawk-openpe-astravia.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1056File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1056File+': contains exact 12-06 R36 R1056 picoclaw+codehawk+openpe+astravia closed-form parameters');
+    }
+    const r1057PathASaaS=5300.00,r1057PathAHours=42.0,r1057Rate=100.00,r1057PathALabor=r1057PathAHours*r1057Rate,r1057PathA=r1057PathASaaS+r1057PathALabor;
+    const r1057PathBSaaS=1630.00,r1057PathBHours=7.7,r1057PathBLabor=r1057PathBHours*r1057Rate,r1057PathB=r1057PathBSaaS+r1057PathBLabor;
+    const r1057PathCInfra=58.00,r1057PathCHours=2.32,r1057PathCLabor=r1057PathCHours*r1057Rate,r1057PathC=r1057PathCInfra+r1057PathCLabor;
+    assert.equal(r1057PathALabor.toFixed(2),'4200.00','12-06 R37 R1057 Path A labor');
+    assert.equal(r1057PathA.toFixed(2),'9500.00','12-06 R37 R1057 Path A total');
+    assert.equal(r1057PathBLabor.toFixed(2),'770.00','12-06 R37 R1057 Path B labor');
+    assert.equal(r1057PathB.toFixed(2),'2400.00','12-06 R37 R1057 Path B total');
+    assert.equal(r1057PathCLabor.toFixed(2),'232.00','12-06 R37 R1057 Path C labor');
+    assert.equal(r1057PathC.toFixed(2),'290.00','12-06 R37 R1057 Path C total');
+    assert.equal((r1057PathA-r1057PathC).toFixed(2),'9210.00','12-06 R37 R1057 net savings vs Path A');
+    assert.equal(((r1057PathA-r1057PathC)/r1057PathA*100).toFixed(2),'96.95','12-06 R37 R1057 pct savings vs Path A');
+    for(const r1057File of ['workshops/github-trending-radar/docs/cerbereag-helmkernel-attacksigs-aiagents-selection-faq.md','workshops/github-trending-radar/docs/cerbereag-helmkernel-attacksigs-aiagents-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r37-r1057-cerbereag-helmkernel-attacksigs-aiagents.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1057File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1057File+': contains exact 12-06 R37 R1057 cerbereag+helmkernel+attacksigs+aiagents closed-form parameters');
+    }
+    const r1058PathASaaS=5350.00,r1058PathAHours=42.5,r1058Rate=100.00,r1058PathALabor=r1058PathAHours*r1058Rate,r1058PathA=r1058PathASaaS+r1058PathALabor;
+    const r1058PathBSaaS=1680.00,r1058PathBHours=7.7,r1058PathBLabor=r1058PathBHours*r1058Rate,r1058PathB=r1058PathBSaaS+r1058PathBLabor;
+    const r1058PathCInfra=58.00,r1058PathCHours=2.32,r1058PathCLabor=r1058PathCHours*r1058Rate,r1058PathC=r1058PathCInfra+r1058PathCLabor;
+    assert.equal(r1058PathALabor.toFixed(2),'4250.00','12-06 R38 R1058 Path A labor');
+    assert.equal(r1058PathA.toFixed(2),'9600.00','12-06 R38 R1058 Path A total');
+    assert.equal(r1058PathBLabor.toFixed(2),'770.00','12-06 R38 R1058 Path B labor');
+    assert.equal(r1058PathB.toFixed(2),'2450.00','12-06 R38 R1058 Path B total');
+    assert.equal(r1058PathCLabor.toFixed(2),'232.00','12-06 R38 R1058 Path C labor');
+    assert.equal(r1058PathC.toFixed(2),'290.00','12-06 R38 R1058 Path C total');
+    assert.equal((r1058PathA-r1058PathC).toFixed(2),'9310.00','12-06 R38 R1058 net savings vs Path A');
+    assert.equal(((r1058PathA-r1058PathC)/r1058PathA*100).toFixed(2),'96.98','12-06 R38 R1058 pct savings vs Path A');
+    for(const r1058File of ['workshops/github-trending-radar/docs/phpmyfaq-minisearch-alterzero-skeg-selection-faq.md','workshops/github-trending-radar/docs/phpmyfaq-minisearch-alterzero-skeg-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r38-r1058-phpmyfaq-minisearch-alterzero-skeg.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1058File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1058File+': contains exact 12-06 R38 R1058 phpmyfaq+minisearch+alterzero+skeg closed-form parameters');
+    }
+    const r1059PathASaaS=5200.00,r1059PathAHours=42.0,r1059Rate=100.00,r1059PathALabor=r1059PathAHours*r1059Rate,r1059PathA=r1059PathASaaS+r1059PathALabor;
+    const r1059PathBSaaS=1600.00,r1059PathBHours=7.5,r1059PathBLabor=r1059PathBHours*r1059Rate,r1059PathB=r1059PathBSaaS+r1059PathBLabor;
+    const r1059PathCInfra=58.00,r1059PathCHours=2.32,r1059PathCLabor=r1059PathCHours*r1059Rate,r1059PathC=r1059PathCInfra+r1059PathCLabor;
+    assert.equal(r1059PathALabor.toFixed(2),'4200.00','12-06 R39 R1059 Path A labor');
+    assert.equal(r1059PathA.toFixed(2),'9400.00','12-06 R39 R1059 Path A total');
+    assert.equal(r1059PathBLabor.toFixed(2),'750.00','12-06 R39 R1059 Path B labor');
+    assert.equal(r1059PathB.toFixed(2),'2350.00','12-06 R39 R1059 Path B total');
+    assert.equal(r1059PathCLabor.toFixed(2),'232.00','12-06 R39 R1059 Path C labor');
+    assert.equal(r1059PathC.toFixed(2),'290.00','12-06 R39 R1059 Path C total');
+    assert.equal((r1059PathA-r1059PathC).toFixed(2),'9110.00','12-06 R39 R1059 net savings vs Path A');
+    assert.equal(((r1059PathA-r1059PathC)/r1059PathA*100).toFixed(2),'96.91','12-06 R39 R1059 pct savings vs Path A');
+    for(const r1059File of ['workshops/github-trending-radar/docs/toolhive-aivision-plasmate-dbmcp-selection-faq.md','workshops/github-trending-radar/docs/toolhive-aivision-plasmate-dbmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r39-r1059-toolhive-aivision-plasmate-dbmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1059File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1059File+': contains exact 12-06 R39 R1059 toolhive+aivision+plasmate+dbmcp closed-form parameters');
+    }
+    const r1060PathASaaS=5500.00,r1060PathAHours=43.0,r1060Rate=100.00,r1060PathALabor=r1060PathAHours*r1060Rate,r1060PathA=r1060PathASaaS+r1060PathALabor;
+    const r1060PathBSaaS=1700.00,r1060PathBHours=8.0,r1060PathBLabor=r1060PathBHours*r1060Rate,r1060PathB=r1060PathBSaaS+r1060PathBLabor;
+    const r1060PathCInfra=60.00,r1060PathCHours=2.40,r1060PathCLabor=r1060PathCHours*r1060Rate,r1060PathC=r1060PathCInfra+r1060PathCLabor;
+    assert.equal(r1060PathALabor.toFixed(2),'4300.00','12-06 R40 R1060 Path A labor');
+    assert.equal(r1060PathA.toFixed(2),'9800.00','12-06 R40 R1060 Path A total');
+    assert.equal(r1060PathBLabor.toFixed(2),'800.00','12-06 R40 R1060 Path B labor');
+    assert.equal(r1060PathB.toFixed(2),'2500.00','12-06 R40 R1060 Path B total');
+    assert.equal(r1060PathCLabor.toFixed(2),'240.00','12-06 R40 R1060 Path C labor');
+    assert.equal(r1060PathC.toFixed(2),'300.00','12-06 R40 R1060 Path C total');
+    assert.equal((r1060PathA-r1060PathC).toFixed(2),'9500.00','12-06 R40 R1060 net savings vs Path A');
+    assert.equal(((r1060PathA-r1060PathC)/r1060PathA*100).toFixed(2),'96.94','12-06 R40 R1060 pct savings vs Path A');
+    for(const r1060File of ['workshops/github-trending-radar/docs/leon-tickstock-firstcoder-baton-selection-faq.md','workshops/github-trending-radar/docs/leon-tickstock-firstcoder-baton-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r40-r1060-leon-tickstock-firstcoder-baton.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1060File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1060File+': contains exact 12-06 R40 R1060 leon+tickstock+firstcoder+baton closed-form parameters');
+    }
+    const r1061PathASaaS=5300.00,r1061PathAHours=42.0,r1061Rate=100.00,r1061PathALabor=r1061PathAHours*r1061Rate,r1061PathA=r1061PathASaaS+r1061PathALabor;
+    const r1061PathBSaaS=1630.00,r1061PathBHours=7.7,r1061PathBLabor=r1061PathBHours*r1061Rate,r1061PathB=r1061PathBSaaS+r1061PathBLabor;
+    const r1061PathCInfra=58.00,r1061PathCHours=2.32,r1061PathCLabor=r1061PathCHours*r1061Rate,r1061PathC=r1061PathCInfra+r1061PathCLabor;
+    assert.equal(r1061PathALabor.toFixed(2),'4200.00','12-06 R41 R1061 Path A labor');
+    assert.equal(r1061PathA.toFixed(2),'9500.00','12-06 R41 R1061 Path A total');
+    assert.equal(r1061PathBLabor.toFixed(2),'770.00','12-06 R41 R1061 Path B labor');
+    assert.equal(r1061PathB.toFixed(2),'2400.00','12-06 R41 R1061 Path B total');
+    assert.equal(r1061PathCLabor.toFixed(2),'232.00','12-06 R41 R1061 Path C labor');
+    assert.equal(r1061PathC.toFixed(2),'290.00','12-06 R41 R1061 Path C total');
+    assert.equal((r1061PathA-r1061PathC).toFixed(2),'9210.00','12-06 R41 R1061 net savings vs Path A');
+    assert.equal(((r1061PathA-r1061PathC)/r1061PathA*100).toFixed(2),'96.95','12-06 R41 R1061 pct savings vs Path A');
+    for(const r1061File of ['workshops/github-trending-radar/docs/edition-mdvault-initebrain-ragleap-selection-faq.md','workshops/github-trending-radar/docs/edition-mdvault-initebrain-ragleap-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r41-r1061-edition-mdvault-initebrain-ragleap.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1061File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1061File+': contains exact 12-06 R41 R1061 edition+mdvault+initebrain+ragleap closed-form parameters');
+    }
+    const r1062PathASaaS=5350.00,r1062PathAHours=42.5,r1062Rate=100.00,r1062PathALabor=r1062PathAHours*r1062Rate,r1062PathA=r1062PathASaaS+r1062PathALabor;
+    const r1062PathBSaaS=1680.00,r1062PathBHours=7.7,r1062PathBLabor=r1062PathBHours*r1062Rate,r1062PathB=r1062PathBSaaS+r1062PathBLabor;
+    const r1062PathCInfra=58.00,r1062PathCHours=2.32,r1062PathCLabor=r1062PathCHours*r1062Rate,r1062PathC=r1062PathCInfra+r1062PathCLabor;
+    assert.equal(r1062PathALabor.toFixed(2),'4250.00','12-06 R42 R1062 Path A labor');
+    assert.equal(r1062PathA.toFixed(2),'9600.00','12-06 R42 R1062 Path A total');
+    assert.equal(r1062PathBLabor.toFixed(2),'770.00','12-06 R42 R1062 Path B labor');
+    assert.equal(r1062PathB.toFixed(2),'2450.00','12-06 R42 R1062 Path B total');
+    assert.equal(r1062PathCLabor.toFixed(2),'232.00','12-06 R42 R1062 Path C labor');
+    assert.equal(r1062PathC.toFixed(2),'290.00','12-06 R42 R1062 Path C total');
+    assert.equal((r1062PathA-r1062PathC).toFixed(2),'9310.00','12-06 R42 R1062 net savings vs Path A');
+    assert.equal(((r1062PathA-r1062PathC)/r1062PathA*100).toFixed(2),'96.98','12-06 R42 R1062 pct savings vs Path A');
+    for(const r1062File of ['workshops/github-trending-radar/docs/monoid-yopedia-mirador-qikly-selection-faq.md','workshops/github-trending-radar/docs/monoid-yopedia-mirador-qikly-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r42-r1062-monoid-yopedia-mirador-qikly.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1062File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1062File+': contains exact 12-06 R42 R1062 monoid+yopedia+mirador+qikly closed-form parameters');
+    }
+    const r1063PathASaaS=5250.00,r1063PathAHours=41.5,r1063Rate=100.00,r1063PathALabor=r1063PathAHours*r1063Rate,r1063PathA=r1063PathASaaS+r1063PathALabor;
+    const r1063PathBSaaS=1620.00,r1063PathBHours=7.8,r1063PathBLabor=r1063PathBHours*r1063Rate,r1063PathB=r1063PathBSaaS+r1063PathBLabor;
+    const r1063PathCInfra=58.00,r1063PathCHours=2.32,r1063PathCLabor=r1063PathCHours*r1063Rate,r1063PathC=r1063PathCInfra+r1063PathCLabor;
+    assert.equal(r1063PathALabor.toFixed(2),'4150.00','12-06 R43 R1063 Path A labor');
+    assert.equal(r1063PathA.toFixed(2),'9400.00','12-06 R43 R1063 Path A total');
+    assert.equal(r1063PathBLabor.toFixed(2),'780.00','12-06 R43 R1063 Path B labor');
+    assert.equal(r1063PathB.toFixed(2),'2400.00','12-06 R43 R1063 Path B total');
+    assert.equal(r1063PathCLabor.toFixed(2),'232.00','12-06 R43 R1063 Path C labor');
+    assert.equal(r1063PathC.toFixed(2),'290.00','12-06 R43 R1063 Path C total');
+    assert.equal((r1063PathA-r1063PathC).toFixed(2),'9110.00','12-06 R43 R1063 net savings vs Path A');
+    assert.equal(((r1063PathA-r1063PathC)/r1063PathA*100).toFixed(2),'96.91','12-06 R43 R1063 pct savings vs Path A');
+    for(const r1063File of ['workshops/github-trending-radar/docs/navide-setcore-agnosticai-mcpmux-selection-faq.md','workshops/github-trending-radar/docs/navide-setcore-agnosticai-mcpmux-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r43-r1063-navide-setcore-agnosticai-mcpmux.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1063File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1063File+': contains exact 12-06 R43 R1063 navide+setcore+agnosticai+mcpmux closed-form parameters');
+    }
+    const r1064PathASaaS=5450.00,r1064PathAHours=42.5,r1064Rate=100.00,r1064PathALabor=r1064PathAHours*r1064Rate,r1064PathA=r1064PathASaaS+r1064PathALabor;
+    const r1064PathBSaaS=1680.00,r1064PathBHours=7.7,r1064PathBLabor=r1064PathBHours*r1064Rate,r1064PathB=r1064PathBSaaS+r1064PathBLabor;
+    const r1064PathCInfra=58.00,r1064PathCHours=2.32,r1064PathCLabor=r1064PathCHours*r1064Rate,r1064PathC=r1064PathCInfra+r1064PathCLabor;
+    assert.equal(r1064PathALabor.toFixed(2),'4250.00','12-06 R44 R1064 Path A labor');
+    assert.equal(r1064PathA.toFixed(2),'9700.00','12-06 R44 R1064 Path A total');
+    assert.equal(r1064PathBLabor.toFixed(2),'770.00','12-06 R44 R1064 Path B labor');
+    assert.equal(r1064PathB.toFixed(2),'2450.00','12-06 R44 R1064 Path B total');
+    assert.equal(r1064PathCLabor.toFixed(2),'232.00','12-06 R44 R1064 Path C labor');
+    assert.equal(r1064PathC.toFixed(2),'290.00','12-06 R44 R1064 Path C total');
+    assert.equal((r1064PathA-r1064PathC).toFixed(2),'9410.00','12-06 R44 R1064 net savings vs Path A');
+    assert.equal(((r1064PathA-r1064PathC)/r1064PathA*100).toFixed(2),'97.01','12-06 R44 R1064 pct savings vs Path A');
+    for(const r1064File of ['workshops/github-trending-radar/docs/opensuperbot-leapmux-mycelium-cerebro-selection-faq.md','workshops/github-trending-radar/docs/opensuperbot-leapmux-mycelium-cerebro-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r44-r1064-opensuperbot-leapmux-mycelium-cerebro.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1064File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1064File+': contains exact 12-06 R44 R1064 opensuperbot+leapmux+mycelium+cerebro closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
