@@ -12492,6 +12492,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1060File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1060File+': contains exact 12-06 R40 R1060 leon+tickstock+firstcoder+baton closed-form parameters');
     }
+    const r1061PathASaaS=5300.00,r1061PathAHours=42.0,r1061Rate=100.00,r1061PathALabor=r1061PathAHours*r1061Rate,r1061PathA=r1061PathASaaS+r1061PathALabor;
+    const r1061PathBSaaS=1630.00,r1061PathBHours=7.7,r1061PathBLabor=r1061PathBHours*r1061Rate,r1061PathB=r1061PathBSaaS+r1061PathBLabor;
+    const r1061PathCInfra=58.00,r1061PathCHours=2.32,r1061PathCLabor=r1061PathCHours*r1061Rate,r1061PathC=r1061PathCInfra+r1061PathCLabor;
+    assert.equal(r1061PathALabor.toFixed(2),'4200.00','12-06 R41 R1061 Path A labor');
+    assert.equal(r1061PathA.toFixed(2),'9500.00','12-06 R41 R1061 Path A total');
+    assert.equal(r1061PathBLabor.toFixed(2),'770.00','12-06 R41 R1061 Path B labor');
+    assert.equal(r1061PathB.toFixed(2),'2400.00','12-06 R41 R1061 Path B total');
+    assert.equal(r1061PathCLabor.toFixed(2),'232.00','12-06 R41 R1061 Path C labor');
+    assert.equal(r1061PathC.toFixed(2),'290.00','12-06 R41 R1061 Path C total');
+    assert.equal((r1061PathA-r1061PathC).toFixed(2),'9210.00','12-06 R41 R1061 net savings vs Path A');
+    assert.equal(((r1061PathA-r1061PathC)/r1061PathA*100).toFixed(2),'96.95','12-06 R41 R1061 pct savings vs Path A');
+    for(const r1061File of ['workshops/github-trending-radar/docs/edition-mdvault-initebrain-ragleap-selection-faq.md','workshops/github-trending-radar/docs/edition-mdvault-initebrain-ragleap-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r41-r1061-edition-mdvault-initebrain-ragleap.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1061File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1061File+': contains exact 12-06 R41 R1061 edition+mdvault+initebrain+ragleap closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
