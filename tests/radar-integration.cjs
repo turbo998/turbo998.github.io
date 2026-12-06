@@ -11987,6 +11987,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1021File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,300.00')&&txt.includes('9,600.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,300.00')&&txt.includes('96.88%')&&txt.includes('not_measured'),r1021File+': contains exact 12-06 R1 R1021 icmarchitect+gstack+hindsight+opensandbox closed-form parameters');
     }
+    const r1022PathA=5200.00+42.0*100.00;
+    assert.equal(r1022PathA.toFixed(2),'9400.00','12-06 R2 R1022 Path A total');
+    const r1022PathC=58.00+2.32*100.00;
+    assert.equal(r1022PathC.toFixed(2),'290.00','12-06 R2 R1022 Path C total');
+    assert.equal((r1022PathA-r1022PathC).toFixed(2),'9110.00','12-06 R2 R1022 savings vs Path A');
+    assert.equal(((r1022PathA-r1022PathC)/r1022PathA*100).toFixed(2),'96.91','12-06 R2 R1022 pct savings vs Path A');
+    for(const r1022File of ['workshops/github-trending-radar/docs/strata-omlx-wacrm-decepticon-selection-faq.md','workshops/github-trending-radar/docs/strata-omlx-wacrm-decepticon-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r2-r1022-strata-omlx-wacrm-decepticon.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1022File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1022File+': contains exact 12-06 R2 R1022 strata+omlx+wacrm+decepticon closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
