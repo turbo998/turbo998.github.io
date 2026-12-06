@@ -12462,6 +12462,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1058File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1058File+': contains exact 12-06 R38 R1058 phpmyfaq+minisearch+alterzero+skeg closed-form parameters');
     }
+    const r1059PathASaaS=5200.00,r1059PathAHours=42.0,r1059Rate=100.00,r1059PathALabor=r1059PathAHours*r1059Rate,r1059PathA=r1059PathASaaS+r1059PathALabor;
+    const r1059PathBSaaS=1600.00,r1059PathBHours=7.5,r1059PathBLabor=r1059PathBHours*r1059Rate,r1059PathB=r1059PathBSaaS+r1059PathBLabor;
+    const r1059PathCInfra=58.00,r1059PathCHours=2.32,r1059PathCLabor=r1059PathCHours*r1059Rate,r1059PathC=r1059PathCInfra+r1059PathCLabor;
+    assert.equal(r1059PathALabor.toFixed(2),'4200.00','12-06 R39 R1059 Path A labor');
+    assert.equal(r1059PathA.toFixed(2),'9400.00','12-06 R39 R1059 Path A total');
+    assert.equal(r1059PathBLabor.toFixed(2),'750.00','12-06 R39 R1059 Path B labor');
+    assert.equal(r1059PathB.toFixed(2),'2350.00','12-06 R39 R1059 Path B total');
+    assert.equal(r1059PathCLabor.toFixed(2),'232.00','12-06 R39 R1059 Path C labor');
+    assert.equal(r1059PathC.toFixed(2),'290.00','12-06 R39 R1059 Path C total');
+    assert.equal((r1059PathA-r1059PathC).toFixed(2),'9110.00','12-06 R39 R1059 net savings vs Path A');
+    assert.equal(((r1059PathA-r1059PathC)/r1059PathA*100).toFixed(2),'96.91','12-06 R39 R1059 pct savings vs Path A');
+    for(const r1059File of ['workshops/github-trending-radar/docs/toolhive-aivision-plasmate-dbmcp-selection-faq.md','workshops/github-trending-radar/docs/toolhive-aivision-plasmate-dbmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r39-r1059-toolhive-aivision-plasmate-dbmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1059File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1059File+': contains exact 12-06 R39 R1059 toolhive+aivision+plasmate+dbmcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
