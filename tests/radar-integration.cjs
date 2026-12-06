@@ -11997,6 +11997,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1022File),'utf8');
       assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1022File+': contains exact 12-06 R2 R1022 strata+omlx+wacrm+decepticon closed-form parameters');
     }
+    const r1023PathA=5450.00+43.5*100.00;
+    assert.equal(r1023PathA.toFixed(2),'9800.00','12-06 R3 R1023 Path A total');
+    const r1023PathC=60.00+2.40*100.00;
+    assert.equal(r1023PathC.toFixed(2),'300.00','12-06 R3 R1023 Path C total');
+    assert.equal((r1023PathA-r1023PathC).toFixed(2),'9500.00','12-06 R3 R1023 savings vs Path A');
+    assert.equal(((r1023PathA-r1023PathC)/r1023PathA*100).toFixed(2),'96.94','12-06 R3 R1023 pct savings vs Path A');
+    for(const r1023File of ['workshops/github-trending-radar/docs/paseo-orchestrator-omnigent-cindy-selection-faq.md','workshops/github-trending-radar/docs/paseo-orchestrator-omnigent-cindy-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r3-r1023-paseo-orchestrator-omnigent-cindy.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1023File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1023File+': contains exact 12-06 R3 R1023 paseo+orchestrator+omnigent+cindy closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
