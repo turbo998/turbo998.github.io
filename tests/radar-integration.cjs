@@ -12087,6 +12087,16 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1031File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1031File+': contains exact 12-06 R11 R1031 ragvia+caura+ratel+misakanet closed-form parameters');
     }
+    const r1032PathA=5200.00+42.0*100.00;
+    assert.equal(r1032PathA.toFixed(2),'9400.00','12-06 R12 R1032 Path A total');
+    const r1032PathC=58.00+2.32*100.00;
+    assert.equal(r1032PathC.toFixed(2),'290.00','12-06 R12 R1032 Path C total');
+    assert.equal((r1032PathA-r1032PathC).toFixed(2),'9110.00','12-06 R12 R1032 savings vs Path A');
+    assert.equal(((r1032PathA-r1032PathC)/r1032PathA*100).toFixed(2),'96.91','12-06 R12 R1032 pct savings vs Path A');
+    for(const r1032File of ['workshops/github-trending-radar/docs/roamcode-repoharness-adomcp-membrick-selection-faq.md','workshops/github-trending-radar/docs/roamcode-repoharness-adomcp-membrick-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r12-r1032-roamcode-repoharness-adomcp-membrick.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1032File),'utf8');
+      assert.ok(txt.includes('5,200.00')&&txt.includes('4,200.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1032File+': contains exact 12-06 R12 R1032 roamcode+repoharness+adomcp+membrick closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
