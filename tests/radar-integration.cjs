@@ -12312,6 +12312,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1048File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1048File+': contains exact 12-06 R28 R1048 tiaportalmcp+openwalnut+pptmcp+uxc closed-form parameters');
     }
+    const r1049PathASaaS=5300.00,r1049PathAHours=42.0,r1049Rate=100.00,r1049PathALabor=r1049PathAHours*r1049Rate,r1049PathA=r1049PathASaaS+r1049PathALabor;
+    const r1049PathBSaaS=1630.00,r1049PathBHours=7.7,r1049PathBLabor=r1049PathBHours*r1049Rate,r1049PathB=r1049PathBSaaS+r1049PathBLabor;
+    const r1049PathCInfra=58.00,r1049PathCHours=2.32,r1049PathCLabor=r1049PathCHours*r1049Rate,r1049PathC=r1049PathCInfra+r1049PathCLabor;
+    assert.equal(r1049PathALabor.toFixed(2),'4200.00','12-06 R29 R1049 Path A labor');
+    assert.equal(r1049PathA.toFixed(2),'9500.00','12-06 R29 R1049 Path A total');
+    assert.equal(r1049PathBLabor.toFixed(2),'770.00','12-06 R29 R1049 Path B labor');
+    assert.equal(r1049PathB.toFixed(2),'2400.00','12-06 R29 R1049 Path B total');
+    assert.equal(r1049PathCLabor.toFixed(2),'232.00','12-06 R29 R1049 Path C labor');
+    assert.equal(r1049PathC.toFixed(2),'290.00','12-06 R29 R1049 Path C total');
+    assert.equal((r1049PathA-r1049PathC).toFixed(2),'9210.00','12-06 R29 R1049 net savings vs Path A');
+    assert.equal(((r1049PathA-r1049PathC)/r1049PathA*100).toFixed(2),'96.95','12-06 R29 R1049 pct savings vs Path A');
+    for(const r1049File of ['workshops/github-trending-radar/docs/abapadt-runx-hitkeep-softwarefactory-selection-faq.md','workshops/github-trending-radar/docs/abapadt-runx-hitkeep-softwarefactory-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r29-r1049-abapadt-runx-hitkeep-softwarefactory.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1049File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1049File+': contains exact 12-06 R29 R1049 abapadt+runx+hitkeep+softwarefactory closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
