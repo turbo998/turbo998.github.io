@@ -12342,6 +12342,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1050File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,350.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1050File+': contains exact 12-06 R30 R1050 gori+redcat+omnisolidworks+altiummcp closed-form parameters');
     }
+    const r1051PathASaaS=5350.00,r1051PathAHours=42.5,r1051Rate=100.00,r1051PathALabor=r1051PathAHours*r1051Rate,r1051PathA=r1051PathASaaS+r1051PathALabor;
+    const r1051PathBSaaS=1640.00,r1051PathBHours=7.6,r1051PathBLabor=r1051PathBHours*r1051Rate,r1051PathB=r1051PathBSaaS+r1051PathBLabor;
+    const r1051PathCInfra=58.00,r1051PathCHours=2.32,r1051PathCLabor=r1051PathCHours*r1051Rate,r1051PathC=r1051PathCInfra+r1051PathCLabor;
+    assert.equal(r1051PathALabor.toFixed(2),'4250.00','12-06 R31 R1051 Path A labor');
+    assert.equal(r1051PathA.toFixed(2),'9600.00','12-06 R31 R1051 Path A total');
+    assert.equal(r1051PathBLabor.toFixed(2),'760.00','12-06 R31 R1051 Path B labor');
+    assert.equal(r1051PathB.toFixed(2),'2400.00','12-06 R31 R1051 Path B total');
+    assert.equal(r1051PathCLabor.toFixed(2),'232.00','12-06 R31 R1051 Path C labor');
+    assert.equal(r1051PathC.toFixed(2),'290.00','12-06 R31 R1051 Path C total');
+    assert.equal((r1051PathA-r1051PathC).toFixed(2),'9310.00','12-06 R31 R1051 net savings vs Path A');
+    assert.equal(((r1051PathA-r1051PathC)/r1051PathA*100).toFixed(2),'96.98','12-06 R31 R1051 pct savings vs Path A');
+    for(const r1051File of ['workshops/github-trending-radar/docs/aegisai-quantumsafe-mcpls-agentssandbox-selection-faq.md','workshops/github-trending-radar/docs/aegisai-quantumsafe-mcpls-agentssandbox-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r31-r1051-aegisai-quantumsafe-mcpls-agentssandbox.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1051File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1051File+': contains exact 12-06 R31 R1051 aegisai+quantumsafe+mcpls+agentssandbox closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
