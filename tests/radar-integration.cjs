@@ -12432,6 +12432,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1056File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,150.00')&&txt.includes('9,400.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,110.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1056File+': contains exact 12-06 R36 R1056 picoclaw+codehawk+openpe+astravia closed-form parameters');
     }
+    const r1057PathASaaS=5300.00,r1057PathAHours=42.0,r1057Rate=100.00,r1057PathALabor=r1057PathAHours*r1057Rate,r1057PathA=r1057PathASaaS+r1057PathALabor;
+    const r1057PathBSaaS=1630.00,r1057PathBHours=7.7,r1057PathBLabor=r1057PathBHours*r1057Rate,r1057PathB=r1057PathBSaaS+r1057PathBLabor;
+    const r1057PathCInfra=58.00,r1057PathCHours=2.32,r1057PathCLabor=r1057PathCHours*r1057Rate,r1057PathC=r1057PathCInfra+r1057PathCLabor;
+    assert.equal(r1057PathALabor.toFixed(2),'4200.00','12-06 R37 R1057 Path A labor');
+    assert.equal(r1057PathA.toFixed(2),'9500.00','12-06 R37 R1057 Path A total');
+    assert.equal(r1057PathBLabor.toFixed(2),'770.00','12-06 R37 R1057 Path B labor');
+    assert.equal(r1057PathB.toFixed(2),'2400.00','12-06 R37 R1057 Path B total');
+    assert.equal(r1057PathCLabor.toFixed(2),'232.00','12-06 R37 R1057 Path C labor');
+    assert.equal(r1057PathC.toFixed(2),'290.00','12-06 R37 R1057 Path C total');
+    assert.equal((r1057PathA-r1057PathC).toFixed(2),'9210.00','12-06 R37 R1057 net savings vs Path A');
+    assert.equal(((r1057PathA-r1057PathC)/r1057PathA*100).toFixed(2),'96.95','12-06 R37 R1057 pct savings vs Path A');
+    for(const r1057File of ['workshops/github-trending-radar/docs/cerbereag-helmkernel-attacksigs-aiagents-selection-faq.md','workshops/github-trending-radar/docs/cerbereag-helmkernel-attacksigs-aiagents-selection-faq.en.md','assets/github-ai-radar-2026-12-06-r37-r1057-cerbereag-helmkernel-attacksigs-aiagents.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-06-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1057File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1057File+': contains exact 12-06 R37 R1057 cerbereag+helmkernel+attacksigs+aiagents closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
