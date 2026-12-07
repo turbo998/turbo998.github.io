@@ -12842,6 +12842,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1083File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1083File+': contains exact 12-07 R19 R1083 zvecgrep+nvidiaskills+jarvisregistry+dsharnessremote closed-form parameters');
     }
+    const r1084PathASaaS=5400.00,r1084PathAHours=43.0,r1084Rate=100.00,r1084PathALabor=r1084PathAHours*r1084Rate,r1084PathA=r1084PathASaaS+r1084PathALabor;
+    const r1084PathBSaaS=1680.00,r1084PathBHours=7.7,r1084PathBLabor=r1084PathBHours*r1084Rate,r1084PathB=r1084PathBSaaS+r1084PathBLabor;
+    const r1084PathCInfra=60.00,r1084PathCHours=2.40,r1084PathCLabor=r1084PathCHours*r1084Rate,r1084PathC=r1084PathCInfra+r1084PathCLabor;
+    assert.equal(r1084PathALabor.toFixed(2),'4300.00','12-07 R20 R1084 Path A labor');
+    assert.equal(r1084PathA.toFixed(2),'9700.00','12-07 R20 R1084 Path A total');
+    assert.equal(r1084PathBLabor.toFixed(2),'770.00','12-07 R20 R1084 Path B labor');
+    assert.equal(r1084PathB.toFixed(2),'2450.00','12-07 R20 R1084 Path B total');
+    assert.equal(r1084PathCLabor.toFixed(2),'240.00','12-07 R20 R1084 Path C labor');
+    assert.equal(r1084PathC.toFixed(2),'300.00','12-07 R20 R1084 Path C total');
+    assert.equal((r1084PathA-r1084PathC).toFixed(2),'9400.00','12-07 R20 R1084 net savings vs Path A');
+    assert.equal(((r1084PathA-r1084PathC)/r1084PathA*100).toFixed(2),'96.91','12-07 R20 R1084 pct savings vs Path A');
+    for(const r1084File of ['workshops/github-trending-radar/docs/dingtalkcli-tokenmonitor-playwriter-agenticregistry-selection-faq.md','workshops/github-trending-radar/docs/dingtalkcli-tokenmonitor-playwriter-agenticregistry-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r20-r1084-dingtalkcli-tokenmonitor-playwriter-agenticregistry.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1084File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1084File+': contains exact 12-07 R20 R1084 dingtalkcli+tokenmonitor+playwriter+agenticregistry closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
