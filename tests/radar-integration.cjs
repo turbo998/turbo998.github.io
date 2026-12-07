@@ -12827,6 +12827,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1082File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1082File+': contains exact 12-07 R18 R1082 kagent+harnessrouter+flintchart+apm closed-form parameters');
     }
+    const r1083PathASaaS=5350.00,r1083PathAHours=42.5,r1083Rate=100.00,r1083PathALabor=r1083PathAHours*r1083Rate,r1083PathA=r1083PathASaaS+r1083PathALabor;
+    const r1083PathBSaaS=1640.00,r1083PathBHours=7.6,r1083PathBLabor=r1083PathBHours*r1083Rate,r1083PathB=r1083PathBSaaS+r1083PathBLabor;
+    const r1083PathCInfra=58.00,r1083PathCHours=2.32,r1083PathCLabor=r1083PathCHours*r1083Rate,r1083PathC=r1083PathCInfra+r1083PathCLabor;
+    assert.equal(r1083PathALabor.toFixed(2),'4250.00','12-07 R19 R1083 Path A labor');
+    assert.equal(r1083PathA.toFixed(2),'9600.00','12-07 R19 R1083 Path A total');
+    assert.equal(r1083PathBLabor.toFixed(2),'760.00','12-07 R19 R1083 Path B labor');
+    assert.equal(r1083PathB.toFixed(2),'2400.00','12-07 R19 R1083 Path B total');
+    assert.equal(r1083PathCLabor.toFixed(2),'232.00','12-07 R19 R1083 Path C labor');
+    assert.equal(r1083PathC.toFixed(2),'290.00','12-07 R19 R1083 Path C total');
+    assert.equal((r1083PathA-r1083PathC).toFixed(2),'9310.00','12-07 R19 R1083 net savings vs Path A');
+    assert.equal(((r1083PathA-r1083PathC)/r1083PathA*100).toFixed(2),'96.98','12-07 R19 R1083 pct savings vs Path A');
+    for(const r1083File of ['workshops/github-trending-radar/docs/zvecgrep-nvidiaskills-jarvisregistry-dsharnessremote-selection-faq.md','workshops/github-trending-radar/docs/zvecgrep-nvidiaskills-jarvisregistry-dsharnessremote-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r19-r1083-zvecgrep-nvidiaskills-jarvisregistry-dsharnessremote.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1083File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1083File+': contains exact 12-07 R19 R1083 zvecgrep+nvidiaskills+jarvisregistry+dsharnessremote closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
