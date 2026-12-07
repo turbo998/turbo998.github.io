@@ -12677,6 +12677,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1072File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1072File+': contains exact 12-07 R8 R1072 nanobrowser+windowsmcp+mcpinspector+tambo closed-form parameters');
     }
+    const r1073PathASaaS=5400.00,r1073PathAHours=43.0,r1073Rate=100.00,r1073PathALabor=r1073PathAHours*r1073Rate,r1073PathA=r1073PathASaaS+r1073PathALabor;
+    const r1073PathBSaaS=1680.00,r1073PathBHours=7.7,r1073PathBLabor=r1073PathBHours*r1073Rate,r1073PathB=r1073PathBSaaS+r1073PathBLabor;
+    const r1073PathCInfra=60.00,r1073PathCHours=2.40,r1073PathCLabor=r1073PathCHours*r1073Rate,r1073PathC=r1073PathCInfra+r1073PathCLabor;
+    assert.equal(r1073PathALabor.toFixed(2),'4300.00','12-07 R9 R1073 Path A labor');
+    assert.equal(r1073PathA.toFixed(2),'9700.00','12-07 R9 R1073 Path A total');
+    assert.equal(r1073PathBLabor.toFixed(2),'770.00','12-07 R9 R1073 Path B labor');
+    assert.equal(r1073PathB.toFixed(2),'2450.00','12-07 R9 R1073 Path B total');
+    assert.equal(r1073PathCLabor.toFixed(2),'240.00','12-07 R9 R1073 Path C labor');
+    assert.equal(r1073PathC.toFixed(2),'300.00','12-07 R9 R1073 Path C total');
+    assert.equal((r1073PathA-r1073PathC).toFixed(2),'9400.00','12-07 R9 R1073 net savings vs Path A');
+    assert.equal(((r1073PathA-r1073PathC)/r1073PathA*100).toFixed(2),'96.91','12-07 R9 R1073 pct savings vs Path A');
+    for(const r1073File of ['workshops/github-trending-radar/docs/hive-browserskill-desktopcommander-soduwork-selection-faq.md','workshops/github-trending-radar/docs/hive-browserskill-desktopcommander-soduwork-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r9-r1073-hive-browserskill-desktopcommander-soduwork.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1073File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1073File+': contains exact 12-07 R9 R1073 hive+browserskill+desktopcommander+soduwork closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
