@@ -12662,6 +12662,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1071File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1071File+': contains exact 12-07 R7 R1071 openbot+copilotopenbot+memu+browseros closed-form parameters');
     }
+    const r1072PathASaaS=5350.00,r1072PathAHours=42.5,r1072Rate=100.00,r1072PathALabor=r1072PathAHours*r1072Rate,r1072PathA=r1072PathASaaS+r1072PathALabor;
+    const r1072PathBSaaS=1640.00,r1072PathBHours=7.6,r1072PathBLabor=r1072PathBHours*r1072Rate,r1072PathB=r1072PathBSaaS+r1072PathBLabor;
+    const r1072PathCInfra=58.00,r1072PathCHours=2.32,r1072PathCLabor=r1072PathCHours*r1072Rate,r1072PathC=r1072PathCInfra+r1072PathCLabor;
+    assert.equal(r1072PathALabor.toFixed(2),'4250.00','12-07 R8 R1072 Path A labor');
+    assert.equal(r1072PathA.toFixed(2),'9600.00','12-07 R8 R1072 Path A total');
+    assert.equal(r1072PathBLabor.toFixed(2),'760.00','12-07 R8 R1072 Path B labor');
+    assert.equal(r1072PathB.toFixed(2),'2400.00','12-07 R8 R1072 Path B total');
+    assert.equal(r1072PathCLabor.toFixed(2),'232.00','12-07 R8 R1072 Path C labor');
+    assert.equal(r1072PathC.toFixed(2),'290.00','12-07 R8 R1072 Path C total');
+    assert.equal((r1072PathA-r1072PathC).toFixed(2),'9310.00','12-07 R8 R1072 net savings vs Path A');
+    assert.equal(((r1072PathA-r1072PathC)/r1072PathA*100).toFixed(2),'96.98','12-07 R8 R1072 pct savings vs Path A');
+    for(const r1072File of ['workshops/github-trending-radar/docs/nanobrowser-windowsmcp-mcpinspector-tambo-selection-faq.md','workshops/github-trending-radar/docs/nanobrowser-windowsmcp-mcpinspector-tambo-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r8-r1072-nanobrowser-windowsmcp-mcpinspector-tambo.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1072File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1072File+': contains exact 12-07 R8 R1072 nanobrowser+windowsmcp+mcpinspector+tambo closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
