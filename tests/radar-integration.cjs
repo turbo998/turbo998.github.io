@@ -13067,6 +13067,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1098File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1098File+': contains exact 12-07 R34 R1098 autocontext+agentdock+moaiadk+agenui closed-form parameters');
     }
+    const r1099PathASaaS=5450.00,r1099PathAHours=42.5,r1099Rate=100.00,r1099PathALabor=r1099PathAHours*r1099Rate,r1099PathA=r1099PathASaaS+r1099PathALabor;
+    const r1099PathBSaaS=1680.00,r1099PathBHours=7.7,r1099PathBLabor=r1099PathBHours*r1099Rate,r1099PathB=r1099PathBSaaS+r1099PathBLabor;
+    const r1099PathCInfra=60.00,r1099PathCHours=2.40,r1099PathCLabor=r1099PathCHours*r1099Rate,r1099PathC=r1099PathCInfra+r1099PathCLabor;
+    assert.equal(r1099PathALabor.toFixed(2),'4250.00','12-07 R35 R1099 Path A labor');
+    assert.equal(r1099PathA.toFixed(2),'9700.00','12-07 R35 R1099 Path A total');
+    assert.equal(r1099PathBLabor.toFixed(2),'770.00','12-07 R35 R1099 Path B labor');
+    assert.equal(r1099PathB.toFixed(2),'2450.00','12-07 R35 R1099 Path B total');
+    assert.equal(r1099PathCLabor.toFixed(2),'240.00','12-07 R35 R1099 Path C labor');
+    assert.equal(r1099PathC.toFixed(2),'300.00','12-07 R35 R1099 Path C total');
+    assert.equal((r1099PathA-r1099PathC).toFixed(2),'9400.00','12-07 R35 R1099 net savings vs Path A');
+    assert.equal(((r1099PathA-r1099PathC)/r1099PathA*100).toFixed(2),'96.91','12-07 R35 R1099 pct savings vs Path A');
+    for(const r1099File of ['workshops/github-trending-radar/docs/cezar-dshmnemon-cugaagent-searchcli-selection-faq.md','workshops/github-trending-radar/docs/cezar-dshmnemon-cugaagent-searchcli-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r35-r1099-cezar-dshmnemon-cugaagent-searchcli.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1099File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1099File+': contains exact 12-07 R35 R1099 cezar+dshmnemon+cugaagent+searchcli closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
