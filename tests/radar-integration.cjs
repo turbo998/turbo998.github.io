@@ -12932,6 +12932,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1089File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1089File+': contains exact 12-07 R25 R1089 socraticode+claudetap+snykagentscan+argent closed-form parameters');
     }
+    const r1090PathASaaS=5500.00,r1090PathAHours=43.0,r1090Rate=100.00,r1090PathALabor=r1090PathAHours*r1090Rate,r1090PathA=r1090PathASaaS+r1090PathALabor;
+    const r1090PathBSaaS=1750.00,r1090PathBHours=8.0,r1090PathBLabor=r1090PathBHours*r1090Rate,r1090PathB=r1090PathBSaaS+r1090PathBLabor;
+    const r1090PathCInfra=60.00,r1090PathCHours=2.40,r1090PathCLabor=r1090PathCHours*r1090Rate,r1090PathC=r1090PathCInfra+r1090PathCLabor;
+    assert.equal(r1090PathALabor.toFixed(2),'4300.00','12-07 R26 R1090 Path A labor');
+    assert.equal(r1090PathA.toFixed(2),'9800.00','12-07 R26 R1090 Path A total');
+    assert.equal(r1090PathBLabor.toFixed(2),'800.00','12-07 R26 R1090 Path B labor');
+    assert.equal(r1090PathB.toFixed(2),'2550.00','12-07 R26 R1090 Path B total');
+    assert.equal(r1090PathCLabor.toFixed(2),'240.00','12-07 R26 R1090 Path C labor');
+    assert.equal(r1090PathC.toFixed(2),'300.00','12-07 R26 R1090 Path C total');
+    assert.equal((r1090PathA-r1090PathC).toFixed(2),'9500.00','12-07 R26 R1090 net savings vs Path A');
+    assert.equal(((r1090PathA-r1090PathC)/r1090PathA*100).toFixed(2),'96.94','12-07 R26 R1090 pct savings vs Path A');
+    for(const r1090File of ['workshops/github-trending-radar/docs/seekdb-openlit-swirlsearch-memsearch-selection-faq.md','workshops/github-trending-radar/docs/seekdb-openlit-swirlsearch-memsearch-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r26-r1090-seekdb-openlit-swirlsearch-memsearch.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1090File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1090File+': contains exact 12-07 R26 R1090 seekdb+openlit+swirlsearch+memsearch closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
