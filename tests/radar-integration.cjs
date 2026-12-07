@@ -13112,6 +13112,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1101File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1101File+': contains exact 12-07 R37 R1101 moss+kernelimages+artex+lokimode closed-form parameters');
     }
+    const r1102PathASaaS=5450.00,r1102PathAHours=42.5,r1102Rate=100.00,r1102PathALabor=r1102PathAHours*r1102Rate,r1102PathA=r1102PathASaaS+r1102PathALabor;
+    const r1102PathBSaaS=1680.00,r1102PathBHours=7.7,r1102PathBLabor=r1102PathBHours*r1102Rate,r1102PathB=r1102PathBSaaS+r1102PathBLabor;
+    const r1102PathCInfra=60.00,r1102PathCHours=2.40,r1102PathCLabor=r1102PathCHours*r1102Rate,r1102PathC=r1102PathCInfra+r1102PathCLabor;
+    assert.equal(r1102PathALabor.toFixed(2),'4250.00','12-07 R38 R1102 Path A labor');
+    assert.equal(r1102PathA.toFixed(2),'9700.00','12-07 R38 R1102 Path A total');
+    assert.equal(r1102PathBLabor.toFixed(2),'770.00','12-07 R38 R1102 Path B labor');
+    assert.equal(r1102PathB.toFixed(2),'2450.00','12-07 R38 R1102 Path B total');
+    assert.equal(r1102PathCLabor.toFixed(2),'240.00','12-07 R38 R1102 Path C labor');
+    assert.equal(r1102PathC.toFixed(2),'300.00','12-07 R38 R1102 Path C total');
+    assert.equal((r1102PathA-r1102PathC).toFixed(2),'9400.00','12-07 R38 R1102 net savings vs Path A');
+    assert.equal(((r1102PathA-r1102PathC)/r1102PathA*100).toFixed(2),'96.91','12-07 R38 R1102 pct savings vs Path A');
+    for(const r1102File of ['workshops/github-trending-radar/docs/curvine-openartifacts-comark-mcphubdesktop-selection-faq.md','workshops/github-trending-radar/docs/curvine-openartifacts-comark-mcphubdesktop-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r38-r1102-curvine-openartifacts-comark-mcphubdesktop.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1102File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1102File+': contains exact 12-07 R38 R1102 curvine+openartifacts+comark+mcphubdesktop closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
