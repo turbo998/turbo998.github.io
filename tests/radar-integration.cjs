@@ -12782,6 +12782,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1079File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1079File+': contains exact 12-07 R15 R1079 devspace+peekaboo+axonhub+pstackclaude closed-form parameters');
     }
+    const r1080PathASaaS=5500.00,r1080PathAHours=43.0,r1080Rate=100.00,r1080PathALabor=r1080PathAHours*r1080Rate,r1080PathA=r1080PathASaaS+r1080PathALabor;
+    const r1080PathBSaaS=1750.00,r1080PathBHours=8.0,r1080PathBLabor=r1080PathBHours*r1080Rate,r1080PathB=r1080PathBSaaS+r1080PathBLabor;
+    const r1080PathCInfra=60.00,r1080PathCHours=2.40,r1080PathCLabor=r1080PathCHours*r1080Rate,r1080PathC=r1080PathCInfra+r1080PathCLabor;
+    assert.equal(r1080PathALabor.toFixed(2),'4300.00','12-07 R16 R1080 Path A labor');
+    assert.equal(r1080PathA.toFixed(2),'9800.00','12-07 R16 R1080 Path A total');
+    assert.equal(r1080PathBLabor.toFixed(2),'800.00','12-07 R16 R1080 Path B labor');
+    assert.equal(r1080PathB.toFixed(2),'2550.00','12-07 R16 R1080 Path B total');
+    assert.equal(r1080PathCLabor.toFixed(2),'240.00','12-07 R16 R1080 Path C labor');
+    assert.equal(r1080PathC.toFixed(2),'300.00','12-07 R16 R1080 Path C total');
+    assert.equal((r1080PathA-r1080PathC).toFixed(2),'9500.00','12-07 R16 R1080 net savings vs Path A');
+    assert.equal(((r1080PathA-r1080PathC)/r1080PathA*100).toFixed(2),'96.94','12-07 R16 R1080 pct savings vs Path A');
+    for(const r1080File of ['workshops/github-trending-radar/docs/pyrit-freehand-agentsandbox-cerbos-selection-faq.md','workshops/github-trending-radar/docs/pyrit-freehand-agentsandbox-cerbos-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r16-r1080-pyrit-freehand-agentsandbox-cerbos.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1080File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1080File+': contains exact 12-07 R16 R1080 pyrit+freehand+agentsandbox+cerbos closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
