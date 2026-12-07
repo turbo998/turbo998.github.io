@@ -12572,6 +12572,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1065File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1065File+': contains exact 12-07 R1 R1065 archify+devtools+opencli+magnitude closed-form parameters');
     }
+    const r1066PathASaaS=5250.00,r1066PathAHours=42.5,r1066Rate=100.00,r1066PathALabor=r1066PathAHours*r1066Rate,r1066PathA=r1066PathASaaS+r1066PathALabor;
+    const r1066PathBSaaS=1630.00,r1066PathBHours=7.7,r1066PathBLabor=r1066PathBHours*r1066Rate,r1066PathB=r1066PathBSaaS+r1066PathBLabor;
+    const r1066PathCInfra=58.00,r1066PathCHours=2.32,r1066PathCLabor=r1066PathCHours*r1066Rate,r1066PathC=r1066PathCInfra+r1066PathCLabor;
+    assert.equal(r1066PathALabor.toFixed(2),'4250.00','12-07 R2 R1066 Path A labor');
+    assert.equal(r1066PathA.toFixed(2),'9500.00','12-07 R2 R1066 Path A total');
+    assert.equal(r1066PathBLabor.toFixed(2),'770.00','12-07 R2 R1066 Path B labor');
+    assert.equal(r1066PathB.toFixed(2),'2400.00','12-07 R2 R1066 Path B total');
+    assert.equal(r1066PathCLabor.toFixed(2),'232.00','12-07 R2 R1066 Path C labor');
+    assert.equal(r1066PathC.toFixed(2),'290.00','12-07 R2 R1066 Path C total');
+    assert.equal((r1066PathA-r1066PathC).toFixed(2),'9210.00','12-07 R2 R1066 net savings vs Path A');
+    assert.equal(((r1066PathA-r1066PathC)/r1066PathA*100).toFixed(2),'96.95','12-07 R2 R1066 pct savings vs Path A');
+    for(const r1066File of ['workshops/github-trending-radar/docs/unsloth-sculta-unlimitedsvg-gameanything-selection-faq.md','workshops/github-trending-radar/docs/unsloth-sculta-unlimitedsvg-gameanything-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r2-r1066-unsloth-sculta-unlimitedsvg-gameanything.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1066File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1066File+': contains exact 12-07 R2 R1066 unsloth+sculta+unlimitedsvg+gameanything closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
