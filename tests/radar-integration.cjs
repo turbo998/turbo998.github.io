@@ -12707,6 +12707,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1074File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1074File+': contains exact 12-07 R10 R1074 gentleai+morphic+openrig+deepsec closed-form parameters');
     }
+    const r1075PathASaaS=5500.00,r1075PathAHours=43.0,r1075Rate=100.00,r1075PathALabor=r1075PathAHours*r1075Rate,r1075PathA=r1075PathASaaS+r1075PathALabor;
+    const r1075PathBSaaS=1750.00,r1075PathBHours=8.0,r1075PathBLabor=r1075PathBHours*r1075Rate,r1075PathB=r1075PathBSaaS+r1075PathBLabor;
+    const r1075PathCInfra=60.00,r1075PathCHours=2.40,r1075PathCLabor=r1075PathCHours*r1075Rate,r1075PathC=r1075PathCInfra+r1075PathCLabor;
+    assert.equal(r1075PathALabor.toFixed(2),'4300.00','12-07 R11 R1075 Path A labor');
+    assert.equal(r1075PathA.toFixed(2),'9800.00','12-07 R11 R1075 Path A total');
+    assert.equal(r1075PathBLabor.toFixed(2),'800.00','12-07 R11 R1075 Path B labor');
+    assert.equal(r1075PathB.toFixed(2),'2550.00','12-07 R11 R1075 Path B total');
+    assert.equal(r1075PathCLabor.toFixed(2),'240.00','12-07 R11 R1075 Path C labor');
+    assert.equal(r1075PathC.toFixed(2),'300.00','12-07 R11 R1075 Path C total');
+    assert.equal((r1075PathA-r1075PathC).toFixed(2),'9500.00','12-07 R11 R1075 net savings vs Path A');
+    assert.equal(((r1075PathA-r1075PathC)/r1075PathA*100).toFixed(2),'96.94','12-07 R11 R1075 pct savings vs Path A');
+    for(const r1075File of ['workshops/github-trending-radar/docs/honcho-yao-steelbrowser-orkas-selection-faq.md','workshops/github-trending-radar/docs/honcho-yao-steelbrowser-orkas-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r11-r1075-honcho-yao-steelbrowser-orkas.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1075File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1075File+': contains exact 12-07 R11 R1075 honcho+yao+steelbrowser+orkas closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
