@@ -13202,6 +13202,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1107File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1107File+': contains exact 12-07 R43 R1107 nuwax+codeaf+whip+pasteguard closed-form parameters');
     }
+    const r1108PathASaaS=5350.00,r1108PathAHours=42.5,r1108Rate=100.00,r1108PathALabor=r1108PathAHours*r1108Rate,r1108PathA=r1108PathASaaS+r1108PathALabor;
+    const r1108PathBSaaS=1640.00,r1108PathBHours=7.6,r1108PathBLabor=r1108PathBHours*r1108Rate,r1108PathB=r1108PathBSaaS+r1108PathBLabor;
+    const r1108PathCInfra=58.00,r1108PathCHours=2.32,r1108PathCLabor=r1108PathCHours*r1108Rate,r1108PathC=r1108PathCInfra+r1108PathCLabor;
+    assert.equal(r1108PathALabor.toFixed(2),'4250.00','12-07 R44 R1108 Path A labor');
+    assert.equal(r1108PathA.toFixed(2),'9600.00','12-07 R44 R1108 Path A total');
+    assert.equal(r1108PathBLabor.toFixed(2),'760.00','12-07 R44 R1108 Path B labor');
+    assert.equal(r1108PathB.toFixed(2),'2400.00','12-07 R44 R1108 Path B total');
+    assert.equal(r1108PathCLabor.toFixed(2),'232.00','12-07 R44 R1108 Path C labor');
+    assert.equal(r1108PathC.toFixed(2),'290.00','12-07 R44 R1108 Path C total');
+    assert.equal((r1108PathA-r1108PathC).toFixed(2),'9310.00','12-07 R44 R1108 net savings vs Path A');
+    assert.equal(((r1108PathA-r1108PathC)/r1108PathA*100).toFixed(2),'96.98','12-07 R44 R1108 pct savings vs Path A');
+    for(const r1108File of ['workshops/github-trending-radar/docs/lcmx-pullboard-fablecut-trinity-selection-faq.md','workshops/github-trending-radar/docs/lcmx-pullboard-fablecut-trinity-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r44-r1108-lcmx-pullboard-fablecut-trinity.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1108File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1108File+': contains exact 12-07 R44 R1108 lcmx+pullboard+fablecut+trinity closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
