@@ -12617,6 +12617,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1068File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1068File+': contains exact 12-07 R4 R1068 obscura+supermemory+deepagents+agentmemory closed-form parameters');
     }
+    const r1069PathASaaS=5450.00,r1069PathAHours=42.5,r1069Rate=100.00,r1069PathALabor=r1069PathAHours*r1069Rate,r1069PathA=r1069PathASaaS+r1069PathALabor;
+    const r1069PathBSaaS=1680.00,r1069PathBHours=7.7,r1069PathBLabor=r1069PathBHours*r1069Rate,r1069PathB=r1069PathBSaaS+r1069PathBLabor;
+    const r1069PathCInfra=60.00,r1069PathCHours=2.40,r1069PathCLabor=r1069PathCHours*r1069Rate,r1069PathC=r1069PathCInfra+r1069PathCLabor;
+    assert.equal(r1069PathALabor.toFixed(2),'4250.00','12-07 R5 R1069 Path A labor');
+    assert.equal(r1069PathA.toFixed(2),'9700.00','12-07 R5 R1069 Path A total');
+    assert.equal(r1069PathBLabor.toFixed(2),'770.00','12-07 R5 R1069 Path B labor');
+    assert.equal(r1069PathB.toFixed(2),'2450.00','12-07 R5 R1069 Path B total');
+    assert.equal(r1069PathCLabor.toFixed(2),'240.00','12-07 R5 R1069 Path C labor');
+    assert.equal(r1069PathC.toFixed(2),'300.00','12-07 R5 R1069 Path C total');
+    assert.equal((r1069PathA-r1069PathC).toFixed(2),'9400.00','12-07 R5 R1069 net savings vs Path A');
+    assert.equal(((r1069PathA-r1069PathC)/r1069PathA*100).toFixed(2),'96.91','12-07 R5 R1069 pct savings vs Path A');
+    for(const r1069File of ['workshops/github-trending-radar/docs/egolite-stagehand-xerj-browserharness-selection-faq.md','workshops/github-trending-radar/docs/egolite-stagehand-xerj-browserharness-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r5-r1069-egolite-stagehand-xerj-browserharness.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1069File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1069File+': contains exact 12-07 R5 R1069 egolite+stagehand+xerj+browserharness closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
