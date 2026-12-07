@@ -12722,6 +12722,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1075File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1075File+': contains exact 12-07 R11 R1075 honcho+yao+steelbrowser+orkas closed-form parameters');
     }
+    const r1076PathASaaS=5300.00,r1076PathAHours=42.0,r1076Rate=100.00,r1076PathALabor=r1076PathAHours*r1076Rate,r1076PathA=r1076PathASaaS+r1076PathALabor;
+    const r1076PathBSaaS=1630.00,r1076PathBHours=7.7,r1076PathBLabor=r1076PathBHours*r1076Rate,r1076PathB=r1076PathBSaaS+r1076PathBLabor;
+    const r1076PathCInfra=58.00,r1076PathCHours=2.32,r1076PathCLabor=r1076PathCHours*r1076Rate,r1076PathC=r1076PathCInfra+r1076PathCLabor;
+    assert.equal(r1076PathALabor.toFixed(2),'4200.00','12-07 R12 R1076 Path A labor');
+    assert.equal(r1076PathA.toFixed(2),'9500.00','12-07 R12 R1076 Path A total');
+    assert.equal(r1076PathBLabor.toFixed(2),'770.00','12-07 R12 R1076 Path B labor');
+    assert.equal(r1076PathB.toFixed(2),'2400.00','12-07 R12 R1076 Path B total');
+    assert.equal(r1076PathCLabor.toFixed(2),'232.00','12-07 R12 R1076 Path C labor');
+    assert.equal(r1076PathC.toFixed(2),'290.00','12-07 R12 R1076 Path C total');
+    assert.equal((r1076PathA-r1076PathC).toFixed(2),'9210.00','12-07 R12 R1076 net savings vs Path A');
+    assert.equal(((r1076PathA-r1076PathC)/r1076PathA*100).toFixed(2),'96.95','12-07 R12 R1076 pct savings vs Path A');
+    for(const r1076File of ['workshops/github-trending-radar/docs/waha-ipollowork-mcpregistry-hermesworkspace-selection-faq.md','workshops/github-trending-radar/docs/waha-ipollowork-mcpregistry-hermesworkspace-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r12-r1076-waha-ipollowork-mcpregistry-hermesworkspace.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1076File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1076File+': contains exact 12-07 R12 R1076 waha+ipollowork+mcpregistry+hermesworkspace closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
