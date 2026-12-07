@@ -13007,6 +13007,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1094File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1094File+': contains exact 12-07 R30 R1094 matrixone+openadapt+reasonnetwork+adkjava closed-form parameters');
     }
+    const r1095PathASaaS=5500.00,r1095PathAHours=43.0,r1095Rate=100.00,r1095PathALabor=r1095PathAHours*r1095Rate,r1095PathA=r1095PathASaaS+r1095PathALabor;
+    const r1095PathBSaaS=1750.00,r1095PathBHours=8.0,r1095PathBLabor=r1095PathBHours*r1095Rate,r1095PathB=r1095PathBSaaS+r1095PathBLabor;
+    const r1095PathCInfra=60.00,r1095PathCHours=2.40,r1095PathCLabor=r1095PathCHours*r1095Rate,r1095PathC=r1095PathCInfra+r1095PathCLabor;
+    assert.equal(r1095PathALabor.toFixed(2),'4300.00','12-07 R31 R1095 Path A labor');
+    assert.equal(r1095PathA.toFixed(2),'9800.00','12-07 R31 R1095 Path A total');
+    assert.equal(r1095PathBLabor.toFixed(2),'800.00','12-07 R31 R1095 Path B labor');
+    assert.equal(r1095PathB.toFixed(2),'2550.00','12-07 R31 R1095 Path B total');
+    assert.equal(r1095PathCLabor.toFixed(2),'240.00','12-07 R31 R1095 Path C labor');
+    assert.equal(r1095PathC.toFixed(2),'300.00','12-07 R31 R1095 Path C total');
+    assert.equal((r1095PathA-r1095PathC).toFixed(2),'9500.00','12-07 R31 R1095 net savings vs Path A');
+    assert.equal(((r1095PathA-r1095PathC)/r1095PathA*100).toFixed(2),'96.94','12-07 R31 R1095 pct savings vs Path A');
+    for(const r1095File of ['workshops/github-trending-radar/docs/speckitty-dejavu-pixeltable-rivetagents-selection-faq.md','workshops/github-trending-radar/docs/speckitty-dejavu-pixeltable-rivetagents-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r31-r1095-speckitty-dejavu-pixeltable-rivetagents.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1095File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1095File+': contains exact 12-07 R31 R1095 speckitty+dejavu+pixeltable+rivetagents closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
