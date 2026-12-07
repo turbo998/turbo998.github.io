@@ -12797,6 +12797,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1080File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1080File+': contains exact 12-07 R16 R1080 pyrit+freehand+agentsandbox+cerbos closed-form parameters');
     }
+    const r1081PathASaaS=5300.00,r1081PathAHours=42.0,r1081Rate=100.00,r1081PathALabor=r1081PathAHours*r1081Rate,r1081PathA=r1081PathASaaS+r1081PathALabor;
+    const r1081PathBSaaS=1630.00,r1081PathBHours=7.7,r1081PathBLabor=r1081PathBHours*r1081Rate,r1081PathB=r1081PathBSaaS+r1081PathBLabor;
+    const r1081PathCInfra=58.00,r1081PathCHours=2.32,r1081PathCLabor=r1081PathCHours*r1081Rate,r1081PathC=r1081PathCInfra+r1081PathCLabor;
+    assert.equal(r1081PathALabor.toFixed(2),'4200.00','12-07 R17 R1081 Path A labor');
+    assert.equal(r1081PathA.toFixed(2),'9500.00','12-07 R17 R1081 Path A total');
+    assert.equal(r1081PathBLabor.toFixed(2),'770.00','12-07 R17 R1081 Path B labor');
+    assert.equal(r1081PathB.toFixed(2),'2400.00','12-07 R17 R1081 Path B total');
+    assert.equal(r1081PathCLabor.toFixed(2),'232.00','12-07 R17 R1081 Path C labor');
+    assert.equal(r1081PathC.toFixed(2),'290.00','12-07 R17 R1081 Path C total');
+    assert.equal((r1081PathA-r1081PathC).toFixed(2),'9210.00','12-07 R17 R1081 net savings vs Path A');
+    assert.equal(((r1081PathA-r1081PathC)/r1081PathA*100).toFixed(2),'96.95','12-07 R17 R1081 pct savings vs Path A');
+    for(const r1081File of ['workshops/github-trending-radar/docs/executor-latitude-dockeragent-koog-selection-faq.md','workshops/github-trending-radar/docs/executor-latitude-dockeragent-koog-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r17-r1081-executor-latitude-dockeragent-koog.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1081File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1081File+': contains exact 12-07 R17 R1081 executor+latitude+dockeragent+koog closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
