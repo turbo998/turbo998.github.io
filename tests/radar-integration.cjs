@@ -13052,6 +13052,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1097File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1097File+': contains exact 12-07 R33 R1097 cccc+reticle+embedanything+neo4jgraphrag closed-form parameters');
     }
+    const r1098PathASaaS=5250.00,r1098PathAHours=42.5,r1098Rate=100.00,r1098PathALabor=r1098PathAHours*r1098Rate,r1098PathA=r1098PathASaaS+r1098PathALabor;
+    const r1098PathBSaaS=1640.00,r1098PathBHours=7.6,r1098PathBLabor=r1098PathBHours*r1098Rate,r1098PathB=r1098PathBSaaS+r1098PathBLabor;
+    const r1098PathCInfra=58.00,r1098PathCHours=2.32,r1098PathCLabor=r1098PathCHours*r1098Rate,r1098PathC=r1098PathCInfra+r1098PathCLabor;
+    assert.equal(r1098PathALabor.toFixed(2),'4250.00','12-07 R34 R1098 Path A labor');
+    assert.equal(r1098PathA.toFixed(2),'9500.00','12-07 R34 R1098 Path A total');
+    assert.equal(r1098PathBLabor.toFixed(2),'760.00','12-07 R34 R1098 Path B labor');
+    assert.equal(r1098PathB.toFixed(2),'2400.00','12-07 R34 R1098 Path B total');
+    assert.equal(r1098PathCLabor.toFixed(2),'232.00','12-07 R34 R1098 Path C labor');
+    assert.equal(r1098PathC.toFixed(2),'290.00','12-07 R34 R1098 Path C total');
+    assert.equal((r1098PathA-r1098PathC).toFixed(2),'9210.00','12-07 R34 R1098 net savings vs Path A');
+    assert.equal(((r1098PathA-r1098PathC)/r1098PathA*100).toFixed(2),'96.95','12-07 R34 R1098 pct savings vs Path A');
+    for(const r1098File of ['workshops/github-trending-radar/docs/autocontext-agentdock-moaiadk-agenui-selection-faq.md','workshops/github-trending-radar/docs/autocontext-agentdock-moaiadk-agenui-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r34-r1098-autocontext-agentdock-moaiadk-agenui.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1098File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1098File+': contains exact 12-07 R34 R1098 autocontext+agentdock+moaiadk+agenui closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
