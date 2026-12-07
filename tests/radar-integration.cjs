@@ -12767,6 +12767,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1078File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1078File+': contains exact 12-07 R14 R1078 zoteromcp+lobsterai+dshcontext+agentdevice closed-form parameters');
     }
+    const r1079PathASaaS=5400.00,r1079PathAHours=43.0,r1079Rate=100.00,r1079PathALabor=r1079PathAHours*r1079Rate,r1079PathA=r1079PathASaaS+r1079PathALabor;
+    const r1079PathBSaaS=1680.00,r1079PathBHours=7.7,r1079PathBLabor=r1079PathBHours*r1079Rate,r1079PathB=r1079PathBSaaS+r1079PathBLabor;
+    const r1079PathCInfra=60.00,r1079PathCHours=2.40,r1079PathCLabor=r1079PathCHours*r1079Rate,r1079PathC=r1079PathCInfra+r1079PathCLabor;
+    assert.equal(r1079PathALabor.toFixed(2),'4300.00','12-07 R15 R1079 Path A labor');
+    assert.equal(r1079PathA.toFixed(2),'9700.00','12-07 R15 R1079 Path A total');
+    assert.equal(r1079PathBLabor.toFixed(2),'770.00','12-07 R15 R1079 Path B labor');
+    assert.equal(r1079PathB.toFixed(2),'2450.00','12-07 R15 R1079 Path B total');
+    assert.equal(r1079PathCLabor.toFixed(2),'240.00','12-07 R15 R1079 Path C labor');
+    assert.equal(r1079PathC.toFixed(2),'300.00','12-07 R15 R1079 Path C total');
+    assert.equal((r1079PathA-r1079PathC).toFixed(2),'9400.00','12-07 R15 R1079 net savings vs Path A');
+    assert.equal(((r1079PathA-r1079PathC)/r1079PathA*100).toFixed(2),'96.91','12-07 R15 R1079 pct savings vs Path A');
+    for(const r1079File of ['workshops/github-trending-radar/docs/devspace-peekaboo-axonhub-pstackclaude-selection-faq.md','workshops/github-trending-radar/docs/devspace-peekaboo-axonhub-pstackclaude-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r15-r1079-devspace-peekaboo-axonhub-pstackclaude.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1079File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1079File+': contains exact 12-07 R15 R1079 devspace+peekaboo+axonhub+pstackclaude closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
