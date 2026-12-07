@@ -12947,6 +12947,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1090File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1090File+': contains exact 12-07 R26 R1090 seekdb+openlit+swirlsearch+memsearch closed-form parameters');
     }
+    const r1091PathASaaS=5350.00,r1091PathAHours=42.5,r1091Rate=100.00,r1091PathALabor=r1091PathAHours*r1091Rate,r1091PathA=r1091PathASaaS+r1091PathALabor;
+    const r1091PathBSaaS=1640.00,r1091PathBHours=7.6,r1091PathBLabor=r1091PathBHours*r1091Rate,r1091PathB=r1091PathBSaaS+r1091PathBLabor;
+    const r1091PathCInfra=58.00,r1091PathCHours=2.32,r1091PathCLabor=r1091PathCHours*r1091Rate,r1091PathC=r1091PathCInfra+r1091PathCLabor;
+    assert.equal(r1091PathALabor.toFixed(2),'4250.00','12-07 R27 R1091 Path A labor');
+    assert.equal(r1091PathA.toFixed(2),'9600.00','12-07 R27 R1091 Path A total');
+    assert.equal(r1091PathBLabor.toFixed(2),'760.00','12-07 R27 R1091 Path B labor');
+    assert.equal(r1091PathB.toFixed(2),'2400.00','12-07 R27 R1091 Path B total');
+    assert.equal(r1091PathCLabor.toFixed(2),'232.00','12-07 R27 R1091 Path C labor');
+    assert.equal(r1091PathC.toFixed(2),'290.00','12-07 R27 R1091 Path C total');
+    assert.equal((r1091PathA-r1091PathC).toFixed(2),'9310.00','12-07 R27 R1091 net savings vs Path A');
+    assert.equal(((r1091PathA-r1091PathC)/r1091PathA*100).toFixed(2),'96.98','12-07 R27 R1091 pct savings vs Path A');
+    for(const r1091File of ['workshops/github-trending-radar/docs/pinky-gentleshell-cocoindexcode-autoflow-selection-faq.md','workshops/github-trending-radar/docs/pinky-gentleshell-cocoindexcode-autoflow-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r27-r1091-pinky-gentleshell-cocoindexcode-autoflow.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1091File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1091File+': contains exact 12-07 R27 R1091 pinky+gentleshell+cocoindexcode+autoflow closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
