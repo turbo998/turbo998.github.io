@@ -12752,6 +12752,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1077File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1077File+': contains exact 12-07 R13 R1077 agentgateway+semble+raven+ouroboros closed-form parameters');
     }
+    const r1078PathASaaS=5350.00,r1078PathAHours=42.5,r1078Rate=100.00,r1078PathALabor=r1078PathAHours*r1078Rate,r1078PathA=r1078PathASaaS+r1078PathALabor;
+    const r1078PathBSaaS=1640.00,r1078PathBHours=7.6,r1078PathBLabor=r1078PathBHours*r1078Rate,r1078PathB=r1078PathBSaaS+r1078PathBLabor;
+    const r1078PathCInfra=58.00,r1078PathCHours=2.32,r1078PathCLabor=r1078PathCHours*r1078Rate,r1078PathC=r1078PathCInfra+r1078PathCLabor;
+    assert.equal(r1078PathALabor.toFixed(2),'4250.00','12-07 R14 R1078 Path A labor');
+    assert.equal(r1078PathA.toFixed(2),'9600.00','12-07 R14 R1078 Path A total');
+    assert.equal(r1078PathBLabor.toFixed(2),'760.00','12-07 R14 R1078 Path B labor');
+    assert.equal(r1078PathB.toFixed(2),'2400.00','12-07 R14 R1078 Path B total');
+    assert.equal(r1078PathCLabor.toFixed(2),'232.00','12-07 R14 R1078 Path C labor');
+    assert.equal(r1078PathC.toFixed(2),'290.00','12-07 R14 R1078 Path C total');
+    assert.equal((r1078PathA-r1078PathC).toFixed(2),'9310.00','12-07 R14 R1078 net savings vs Path A');
+    assert.equal(((r1078PathA-r1078PathC)/r1078PathA*100).toFixed(2),'96.98','12-07 R14 R1078 pct savings vs Path A');
+    for(const r1078File of ['workshops/github-trending-radar/docs/zoteromcp-lobsterai-dshcontext-agentdevice-selection-faq.md','workshops/github-trending-radar/docs/zoteromcp-lobsterai-dshcontext-agentdevice-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r14-r1078-zoteromcp-lobsterai-dshcontext-agentdevice.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1078File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1078File+': contains exact 12-07 R14 R1078 zoteromcp+lobsterai+dshcontext+agentdevice closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
