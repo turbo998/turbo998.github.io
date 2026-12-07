@@ -12887,6 +12887,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1086File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1086File+': contains exact 12-07 R22 R1086 awstoolkit+evalscope+solpi+trulens closed-form parameters');
     }
+    const r1087PathASaaS=5450.00,r1087PathAHours=42.5,r1087Rate=100.00,r1087PathALabor=r1087PathAHours*r1087Rate,r1087PathA=r1087PathASaaS+r1087PathALabor;
+    const r1087PathBSaaS=1680.00,r1087PathBHours=7.7,r1087PathBLabor=r1087PathBHours*r1087Rate,r1087PathB=r1087PathBSaaS+r1087PathBLabor;
+    const r1087PathCInfra=60.00,r1087PathCHours=2.40,r1087PathCLabor=r1087PathCHours*r1087Rate,r1087PathC=r1087PathCInfra+r1087PathCLabor;
+    assert.equal(r1087PathALabor.toFixed(2),'4250.00','12-07 R23 R1087 Path A labor');
+    assert.equal(r1087PathA.toFixed(2),'9700.00','12-07 R23 R1087 Path A total');
+    assert.equal(r1087PathBLabor.toFixed(2),'770.00','12-07 R23 R1087 Path B labor');
+    assert.equal(r1087PathB.toFixed(2),'2450.00','12-07 R23 R1087 Path B total');
+    assert.equal(r1087PathCLabor.toFixed(2),'240.00','12-07 R23 R1087 Path C labor');
+    assert.equal(r1087PathC.toFixed(2),'300.00','12-07 R23 R1087 Path C total');
+    assert.equal((r1087PathA-r1087PathC).toFixed(2),'9400.00','12-07 R23 R1087 net savings vs Path A');
+    assert.equal(((r1087PathA-r1087PathC)/r1087PathA*100).toFixed(2),'96.91','12-07 R23 R1087 pct savings vs Path A');
+    for(const r1087File of ['workshops/github-trending-radar/docs/onecli-googleworkspacemcp-skillshare-anycrawl-selection-faq.md','workshops/github-trending-radar/docs/onecli-googleworkspacemcp-skillshare-anycrawl-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r23-r1087-onecli-googleworkspacemcp-skillshare-anycrawl.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1087File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1087File+': contains exact 12-07 R23 R1087 onecli+googleworkspacemcp+skillshare+anycrawl closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
