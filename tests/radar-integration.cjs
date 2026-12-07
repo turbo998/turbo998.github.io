@@ -13172,6 +13172,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1105File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1105File+': contains exact 12-07 R41 R1105 obelisk+agilerl+selfhostai+claweval closed-form parameters');
     }
+    const r1106PathASaaS=5350.00,r1106PathAHours=42.5,r1106Rate=100.00,r1106PathALabor=r1106PathAHours*r1106Rate,r1106PathA=r1106PathASaaS+r1106PathALabor;
+    const r1106PathBSaaS=1640.00,r1106PathBHours=7.6,r1106PathBLabor=r1106PathBHours*r1106Rate,r1106PathB=r1106PathBSaaS+r1106PathBLabor;
+    const r1106PathCInfra=58.00,r1106PathCHours=2.32,r1106PathCLabor=r1106PathCHours*r1106Rate,r1106PathC=r1106PathCInfra+r1106PathCLabor;
+    assert.equal(r1106PathALabor.toFixed(2),'4250.00','12-07 R42 R1106 Path A labor');
+    assert.equal(r1106PathA.toFixed(2),'9600.00','12-07 R42 R1106 Path A total');
+    assert.equal(r1106PathBLabor.toFixed(2),'760.00','12-07 R42 R1106 Path B labor');
+    assert.equal(r1106PathB.toFixed(2),'2400.00','12-07 R42 R1106 Path B total');
+    assert.equal(r1106PathCLabor.toFixed(2),'232.00','12-07 R42 R1106 Path C labor');
+    assert.equal(r1106PathC.toFixed(2),'290.00','12-07 R42 R1106 Path C total');
+    assert.equal((r1106PathA-r1106PathC).toFixed(2),'9310.00','12-07 R42 R1106 net savings vs Path A');
+    assert.equal(((r1106PathA-r1106PathC)/r1106PathA*100).toFixed(2),'96.98','12-07 R42 R1106 pct savings vs Path A');
+    for(const r1106File of ['workshops/github-trending-radar/docs/agentsessions-cavemancode-citadel-cyrus-selection-faq.md','workshops/github-trending-radar/docs/agentsessions-cavemancode-citadel-cyrus-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r42-r1106-agentsessions-cavemancode-citadel-cyrus.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1106File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1106File+': contains exact 12-07 R42 R1106 agentsessions+cavemancode+citadel+cyrus closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
