@@ -13082,6 +13082,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1099File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1099File+': contains exact 12-07 R35 R1099 cezar+dshmnemon+cugaagent+searchcli closed-form parameters');
     }
+    const r1100PathASaaS=5500.00,r1100PathAHours=43.0,r1100Rate=100.00,r1100PathALabor=r1100PathAHours*r1100Rate,r1100PathA=r1100PathASaaS+r1100PathALabor;
+    const r1100PathBSaaS=1750.00,r1100PathBHours=8.0,r1100PathBLabor=r1100PathBHours*r1100Rate,r1100PathB=r1100PathBSaaS+r1100PathBLabor;
+    const r1100PathCInfra=60.00,r1100PathCHours=2.40,r1100PathCLabor=r1100PathCHours*r1100Rate,r1100PathC=r1100PathCInfra+r1100PathCLabor;
+    assert.equal(r1100PathALabor.toFixed(2),'4300.00','12-07 R36 R1100 Path A labor');
+    assert.equal(r1100PathA.toFixed(2),'9800.00','12-07 R36 R1100 Path A total');
+    assert.equal(r1100PathBLabor.toFixed(2),'800.00','12-07 R36 R1100 Path B labor');
+    assert.equal(r1100PathB.toFixed(2),'2550.00','12-07 R36 R1100 Path B total');
+    assert.equal(r1100PathCLabor.toFixed(2),'240.00','12-07 R36 R1100 Path C labor');
+    assert.equal(r1100PathC.toFixed(2),'300.00','12-07 R36 R1100 Path C total');
+    assert.equal((r1100PathA-r1100PathC).toFixed(2),'9500.00','12-07 R36 R1100 net savings vs Path A');
+    assert.equal(((r1100PathA-r1100PathC)/r1100PathA*100).toFixed(2),'96.94','12-07 R36 R1100 pct savings vs Path A');
+    for(const r1100File of ['workshops/github-trending-radar/docs/agentlandingzone-clawbench-browser4-auditpilot-selection-faq.md','workshops/github-trending-radar/docs/agentlandingzone-clawbench-browser4-auditpilot-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r36-r1100-agentlandingzone-clawbench-browser4-auditpilot.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1100File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1100File+': contains exact 12-07 R36 R1100 agentlandingzone+clawbench+browser4+auditpilot closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
