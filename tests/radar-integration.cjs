@@ -12872,6 +12872,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1085File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1085File+': contains exact 12-07 R21 R1085 dbhub+lettacode+leanctx+agnesharness closed-form parameters');
     }
+    const r1086PathASaaS=5350.00,r1086PathAHours=42.5,r1086Rate=100.00,r1086PathALabor=r1086PathAHours*r1086Rate,r1086PathA=r1086PathASaaS+r1086PathALabor;
+    const r1086PathBSaaS=1640.00,r1086PathBHours=7.6,r1086PathBLabor=r1086PathBHours*r1086Rate,r1086PathB=r1086PathBSaaS+r1086PathBLabor;
+    const r1086PathCInfra=58.00,r1086PathCHours=2.32,r1086PathCLabor=r1086PathCHours*r1086Rate,r1086PathC=r1086PathCInfra+r1086PathCLabor;
+    assert.equal(r1086PathALabor.toFixed(2),'4250.00','12-07 R22 R1086 Path A labor');
+    assert.equal(r1086PathA.toFixed(2),'9600.00','12-07 R22 R1086 Path A total');
+    assert.equal(r1086PathBLabor.toFixed(2),'760.00','12-07 R22 R1086 Path B labor');
+    assert.equal(r1086PathB.toFixed(2),'2400.00','12-07 R22 R1086 Path B total');
+    assert.equal(r1086PathCLabor.toFixed(2),'232.00','12-07 R22 R1086 Path C labor');
+    assert.equal(r1086PathC.toFixed(2),'290.00','12-07 R22 R1086 Path C total');
+    assert.equal((r1086PathA-r1086PathC).toFixed(2),'9310.00','12-07 R22 R1086 net savings vs Path A');
+    assert.equal(((r1086PathA-r1086PathC)/r1086PathA*100).toFixed(2),'96.98','12-07 R22 R1086 pct savings vs Path A');
+    for(const r1086File of ['workshops/github-trending-radar/docs/awstoolkit-evalscope-solpi-trulens-selection-faq.md','workshops/github-trending-radar/docs/awstoolkit-evalscope-solpi-trulens-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r22-r1086-awstoolkit-evalscope-solpi-trulens.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1086File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1086File+': contains exact 12-07 R22 R1086 awstoolkit+evalscope+solpi+trulens closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
