@@ -2,7 +2,7 @@
 
 > 🌐 **Language / 语言**: **中文** | [English (`asset-taxonomy.en.md`)](asset-taxonomy.en.md)
 
-本索引以 **云与 AI 解决方案架构师（Cloud & AI Solution Architect）** 视角，对 `turbo998/generative-visual-lab` 中的 **485 项交互式视觉演示、Blender 4.5 LTS MCP 建模管线、科学数据集、中英双语架构选型指南与自动化验证资产** 进行全景归档。仓库严格聚焦生成式视觉、多模态音画、3D/4D 世界模型与企业级 AIGC 生产架构，不含任何非 AI 范畴的经典物理或机械传感器参数实验台。
+本索引以 **云与 AI 解决方案架构师（Cloud & AI Solution Architect）** 视角，对 `turbo998/generative-visual-lab` 中的 **570 项交互式视觉演示（`112×5` 五大企业域全对称大满贯）、Blender 4.5 LTS MCP 建模管线、科学数据集、中英双语架构选型指南与自动化验证资产** 进行全景归档。仓库严格聚焦生成式视觉、多模态音画、3D/4D 世界模型与企业级 AIGC 生产架构，不含任何非 AI 范畴的经典物理或机械传感器参数实验台。
 
 ---
 
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | **1. 实时程序造景与科学可视化** | `demos/feitian/` · `demos/astra-planet/` · `demos/rocket-launch/` | **3 项核心应用**：Canvas 2D / Three.js 实时渲染、Blender Cycles 离线烘焙与 NASA MOLA 实测地形融合 | MIT 原创代码 + NASA PDS 公共领域数据 |
 | **2. 前沿多模态、4D 运镜与 3D 世界模型导演台** | `demos/*-director/` · `demos/*-studio/` · `demos/pelican-bicycle-arena/` | **7 套前沿工作室**：AI 工程套件评测、可编程知识动画、4DGS 相机控制、双流音画拟音、物理世界模型、神经重打光与可玩世界记忆 | MIT 原创架构工作台 |
-| **3. 企业级 AIGC 生产管线与 FinOps 工作台** | `demos/*-workbench/` · `demos/*-studio/` · `demos/*-pipeline/` | **475 套企业架构沙盘（`95×5` 全对称大满贯！总计 485 项工作台 & 970 篇双语指南！）**：覆盖历史性第 485 项暨 970 篇双语指南里程碑企业级 AIGC 解决方案架构师（SA）ROI/TCO 容量精算与 25 项投产准入总控台（第 485 项 / Domain 1 第 95 项）、跨区域双活容灾 SVG + Canvas 2D 20k-RPS + Rive 仲裁沙盘（第 484 项）、游戏关卡白模 OpenUSD NavMesh + TRELLIS + SPZ 3DGS 群落管线（第 483 项）、企业 HR 岗位 JD 转 15/85 Closed-GOP 招聘短视频管线（第 482 项）与服装换季 Lookbook DensePose CatVTON 多地域模特换装管线（第 481 项） | MIT 原创代码 + 7-Card 视觉评测卡 |
+| **3. 企业级 AIGC 生产管线与 FinOps 工作台** | `demos/*-workbench/` · `demos/*-studio/` · `demos/*-pipeline/` | **560 套企业架构沙盘（`112×5` 全对称大满贯！总计 570 项工作台 & 1,140 篇双语指南！）**：覆盖历史性第 570 座工作台暨 1,140 篇双语指南里程碑《2026 企业级生成式视觉与可编程多模态架构总蓝图（Three-Pillar Blueprint）》总控台（第 570 项 / Domain 1 第 112 项）、CTO/CISO 零信任微隔离（SPIFFE/SPIRE mTLS）与东西向横向移动阻断沙盘（第 569 项 / Domain 5 第 112 项）、自动化集装箱码头岸桥（STS Crane）吊具旋锁（ISO 3874）探伤与起升钢丝绳（ISO 4309）20MB SPZ 3DGS 孪生管线（第 568 项 / Domain 4 第 112 项）、财产险与车险（P&C Auto & Home）续保保费桥接与车房联保 12/88 MuseTalk 视频管线（第 567 项 / Domain 3 第 112 项）与家居模块化沙发圈绒羊羔毛（Bouclé）8K 纹理锁、三防红酒滚落与 1:1 客厅比例视频管线（第 566 项 / Domain 2 第 112 项） | MIT 原创代码 + 7-Card 视觉评测卡 |
 | **4. Blender 4.5 LTS MCP 无头管线与二进制资产** | `scripts/blender/` · `demos/*/assets/` · `demos/astra-planet/public/data/` | 无头 JSON-RPC 守护进程、确定性建模烘焙脚本、`.glb` 硬表面套件、微表面法线贴图与火星测高数据包 | MIT 原创脚本与烘焙产物 |
 | **5. 双语深度研究与架构师选型 FAQ** | `docs/*.md` · `docs/*.en.md`（编译至 `dist/research/*.html`） | **9 组深度专题报告 + 396 组企业 AIGC 选型 FAQ**（中英双语共 812+ 篇文档） | MIT 原创双语技术文档 |
 | **6. 视觉总结图集与自动化测试门禁** | `docs/evidence/` · `docs/benchmarks/` · `tests/` | 架构信息图 SVG、Blender Cycles 光追渲染图、Vitest 单元测试与 Playwright 多视口 E2E 视觉预算门禁 | 实测与架构验证产物 |
