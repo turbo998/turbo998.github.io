@@ -13022,6 +13022,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1095File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1095File+': contains exact 12-07 R31 R1095 speckitty+dejavu+pixeltable+rivetagents closed-form parameters');
     }
+    const r1096PathASaaS=5350.00,r1096PathAHours=42.5,r1096Rate=100.00,r1096PathALabor=r1096PathAHours*r1096Rate,r1096PathA=r1096PathASaaS+r1096PathALabor;
+    const r1096PathBSaaS=1640.00,r1096PathBHours=7.6,r1096PathBLabor=r1096PathBHours*r1096Rate,r1096PathB=r1096PathBSaaS+r1096PathBLabor;
+    const r1096PathCInfra=58.00,r1096PathCHours=2.32,r1096PathCLabor=r1096PathCHours*r1096Rate,r1096PathC=r1096PathCInfra+r1096PathCLabor;
+    assert.equal(r1096PathALabor.toFixed(2),'4250.00','12-07 R32 R1096 Path A labor');
+    assert.equal(r1096PathA.toFixed(2),'9600.00','12-07 R32 R1096 Path A total');
+    assert.equal(r1096PathBLabor.toFixed(2),'760.00','12-07 R32 R1096 Path B labor');
+    assert.equal(r1096PathB.toFixed(2),'2400.00','12-07 R32 R1096 Path B total');
+    assert.equal(r1096PathCLabor.toFixed(2),'232.00','12-07 R32 R1096 Path C labor');
+    assert.equal(r1096PathC.toFixed(2),'290.00','12-07 R32 R1096 Path C total');
+    assert.equal((r1096PathA-r1096PathC).toFixed(2),'9310.00','12-07 R32 R1096 net savings vs Path A');
+    assert.equal(((r1096PathA-r1096PathC)/r1096PathA*100).toFixed(2),'96.98','12-07 R32 R1096 pct savings vs Path A');
+    for(const r1096File of ['workshops/github-trending-radar/docs/adkjs-inkeepagents-takt-crit-selection-faq.md','workshops/github-trending-radar/docs/adkjs-inkeepagents-takt-crit-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r32-r1096-adkjs-inkeepagents-takt-crit.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1096File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1096File+': contains exact 12-07 R32 R1096 adkjs+inkeepagents+takt+crit closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
