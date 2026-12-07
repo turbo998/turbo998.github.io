@@ -12917,6 +12917,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1088File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1088File+': contains exact 12-07 R24 R1088 githubsquad+beeai+shrt+tanstackai closed-form parameters');
     }
+    const r1089PathASaaS=5450.00,r1089PathAHours=42.5,r1089Rate=100.00,r1089PathALabor=r1089PathAHours*r1089Rate,r1089PathA=r1089PathASaaS+r1089PathALabor;
+    const r1089PathBSaaS=1680.00,r1089PathBHours=7.7,r1089PathBLabor=r1089PathBHours*r1089Rate,r1089PathB=r1089PathBSaaS+r1089PathBLabor;
+    const r1089PathCInfra=60.00,r1089PathCHours=2.40,r1089PathCLabor=r1089PathCHours*r1089Rate,r1089PathC=r1089PathCInfra+r1089PathCLabor;
+    assert.equal(r1089PathALabor.toFixed(2),'4250.00','12-07 R25 R1089 Path A labor');
+    assert.equal(r1089PathA.toFixed(2),'9700.00','12-07 R25 R1089 Path A total');
+    assert.equal(r1089PathBLabor.toFixed(2),'770.00','12-07 R25 R1089 Path B labor');
+    assert.equal(r1089PathB.toFixed(2),'2450.00','12-07 R25 R1089 Path B total');
+    assert.equal(r1089PathCLabor.toFixed(2),'240.00','12-07 R25 R1089 Path C labor');
+    assert.equal(r1089PathC.toFixed(2),'300.00','12-07 R25 R1089 Path C total');
+    assert.equal((r1089PathA-r1089PathC).toFixed(2),'9400.00','12-07 R25 R1089 net savings vs Path A');
+    assert.equal(((r1089PathA-r1089PathC)/r1089PathA*100).toFixed(2),'96.91','12-07 R25 R1089 pct savings vs Path A');
+    for(const r1089File of ['workshops/github-trending-radar/docs/socraticode-claudetap-snykagentscan-argent-selection-faq.md','workshops/github-trending-radar/docs/socraticode-claudetap-snykagentscan-argent-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r25-r1089-socraticode-claudetap-snykagentscan-argent.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1089File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1089File+': contains exact 12-07 R25 R1089 socraticode+claudetap+snykagentscan+argent closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
