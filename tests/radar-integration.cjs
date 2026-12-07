@@ -13142,6 +13142,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1103File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1103File+': contains exact 12-07 R39 R1103 buggregator+chromemgo+dynamiq+fastembedrs closed-form parameters');
     }
+    const r1104PathASaaS=5450.00,r1104PathAHours=42.5,r1104Rate=100.00,r1104PathALabor=r1104PathAHours*r1104Rate,r1104PathA=r1104PathASaaS+r1104PathALabor;
+    const r1104PathBSaaS=1680.00,r1104PathBHours=7.7,r1104PathBLabor=r1104PathBHours*r1104Rate,r1104PathB=r1104PathBSaaS+r1104PathBLabor;
+    const r1104PathCInfra=60.00,r1104PathCHours=2.40,r1104PathCLabor=r1104PathCHours*r1104Rate,r1104PathC=r1104PathCInfra+r1104PathCLabor;
+    assert.equal(r1104PathALabor.toFixed(2),'4250.00','12-07 R40 R1104 Path A labor');
+    assert.equal(r1104PathA.toFixed(2),'9700.00','12-07 R40 R1104 Path A total');
+    assert.equal(r1104PathBLabor.toFixed(2),'770.00','12-07 R40 R1104 Path B labor');
+    assert.equal(r1104PathB.toFixed(2),'2450.00','12-07 R40 R1104 Path B total');
+    assert.equal(r1104PathCLabor.toFixed(2),'240.00','12-07 R40 R1104 Path C labor');
+    assert.equal(r1104PathC.toFixed(2),'300.00','12-07 R40 R1104 Path C total');
+    assert.equal((r1104PathA-r1104PathC).toFixed(2),'9400.00','12-07 R40 R1104 net savings vs Path A');
+    assert.equal(((r1104PathA-r1104PathC)/r1104PathA*100).toFixed(2),'96.91','12-07 R40 R1104 pct savings vs Path A');
+    for(const r1104File of ['workshops/github-trending-radar/docs/kody-lazymind-snostation-lingstack-selection-faq.md','workshops/github-trending-radar/docs/kody-lazymind-snostation-lingstack-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r40-r1104-kody-lazymind-snostation-lingstack.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1104File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1104File+': contains exact 12-07 R40 R1104 kody+lazymind+snostation+lingstack closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
