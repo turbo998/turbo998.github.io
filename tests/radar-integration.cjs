@@ -12962,6 +12962,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1091File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1091File+': contains exact 12-07 R27 R1091 pinky+gentleshell+cocoindexcode+autoflow closed-form parameters');
     }
+    const r1092PathASaaS=5400.00,r1092PathAHours=43.0,r1092Rate=100.00,r1092PathALabor=r1092PathAHours*r1092Rate,r1092PathA=r1092PathASaaS+r1092PathALabor;
+    const r1092PathBSaaS=1680.00,r1092PathBHours=7.7,r1092PathBLabor=r1092PathBHours*r1092Rate,r1092PathB=r1092PathBSaaS+r1092PathBLabor;
+    const r1092PathCInfra=60.00,r1092PathCHours=2.40,r1092PathCLabor=r1092PathCHours*r1092Rate,r1092PathC=r1092PathCInfra+r1092PathCLabor;
+    assert.equal(r1092PathALabor.toFixed(2),'4300.00','12-07 R28 R1092 Path A labor');
+    assert.equal(r1092PathA.toFixed(2),'9700.00','12-07 R28 R1092 Path A total');
+    assert.equal(r1092PathBLabor.toFixed(2),'770.00','12-07 R28 R1092 Path B labor');
+    assert.equal(r1092PathB.toFixed(2),'2450.00','12-07 R28 R1092 Path B total');
+    assert.equal(r1092PathCLabor.toFixed(2),'240.00','12-07 R28 R1092 Path C labor');
+    assert.equal(r1092PathC.toFixed(2),'300.00','12-07 R28 R1092 Path C total');
+    assert.equal((r1092PathA-r1092PathC).toFixed(2),'9400.00','12-07 R28 R1092 net savings vs Path A');
+    assert.equal(((r1092PathA-r1092PathC)/r1092PathA*100).toFixed(2),'96.91','12-07 R28 R1092 pct savings vs Path A');
+    for(const r1092File of ['workshops/github-trending-radar/docs/moltis-compozy-agentfield-agentvault-selection-faq.md','workshops/github-trending-radar/docs/moltis-compozy-agentfield-agentvault-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r28-r1092-moltis-compozy-agentfield-agentvault.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1092File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1092File+': contains exact 12-07 R28 R1092 moltis+compozy+agentfield+agentvault closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
