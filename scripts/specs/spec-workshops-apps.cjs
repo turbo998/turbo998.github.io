@@ -66,6 +66,38 @@ const APPS_SPECS = {
       ['Gate High-Impact Mutations Deterministicly', '资金划拨、外发邮件与权限变更必须强制人工或规则复核', 'Separate read-only exploration tools from state-mutating actions requiring explicit confirmation.', '严格拆分只读查询工具与写操作工具，对外部通信与核心账务变更实施确定性二次确认门禁。']
     ]
   ),
+  'workshops/ai-security/foundry-entra-hardening/index': entry(
+    'ai-security',
+    'Microsoft Foundry Entra ID Security Hardening Hub · 4 Progressive Patterns, 6 Desensitized Videos & Root MG Policy',
+    'Microsoft Foundry Entra ID 安全加固中心 · 四类身份加固方案、6 节脱敏演示视频与根管理组策略闭环',
+    [
+      s('KEYLESS RBAC · P1', '方案 01 · 原生无密钥 RBAC', 'Entra ID OAuth2 + Cognitive Services OpenAI User', '短生命周期 JWT 令牌与最小权限角色授权', 'Eliminates static API keys with auditable principal attribution and instant RBAC revocation', '用可审计主体令牌与即时 RBAC 回收取代不可归因的静态长效共享 API Key', 'transitions legacy', '兼容旧接口与托管凭证'),
+      s('TRANSITION · P2', '方案 02 · Key Vault 托管过渡', 'Azure Key Vault RBAC + BYO Secret Reference', '集中密钥托管、软删除防误删与 90 天自动轮换', 'Centralizes legacy static keys under Key Vault Secrets User RBAC while decoupling app configs', '面向暂不支持无密钥协议的存量应用，通过 Key Vault RBAC 集中收口明文密钥', 'removes secrets', '升级至云内零密钥托管标识'),
+      s('ZERO-SECRET · P3/P4', '方案 03/04 · 托管标识与 X.509 证书', 'SAMI / UAMI (Azure) & RSA-2048 Cert (Hybrid)', '云内 IMDS 零密钥与跨云非对称证书客户端断言', 'Zero stored credentials on Azure compute via Managed Identity; RSA-2048 private_key_jwt off-Azure', 'Azure 托管算力使用系统/用户托管标识零密钥认证，跨云与本地以 RSA-2048 证书取代弱口令', 'seals estate', '全租户禁用本地密钥防回归'),
+      s('POLICY CLOSURE', '治理收口 · 根管理组策略封堵', 'disableLocalAuth=true + Azure Policy Modify', 'ARM 属性级 403 硬拦截与存量/新建资源自动修复', 'Enforces HTTP 403 rejection for api-key headers while auto-remediating new Cognitive Services accounts', '关闭本地密钥通道使 api-key 稳定返回 403，并以 Tenant Root MG Modify 策略阻断配置回漂')
+    ],
+    [
+      ['Control-Plane vs Data-Plane RBAC Must Stay Separated', '严格拆分控制面管理权限与数据面模型推理权限', 'Assign Cognitive Services OpenAI User for inference rather than broad Contributor or Owner roles.', '业务调用方仅授予数据面推理角色，避免因宽泛控制面权限导致 listKeys 密钥提权与越权变更。'],
+      ['Prefer Managed Identity on Azure, X.509 Certs Off-Azure', 'Azure 原生算力首选托管标识，跨云与本地首选非对称证书', 'Reserve Key Vault hosting strictly as a time-boxed transition layer for legacy SDKs.', 'Managed Identity 实现零凭证落地，非 Azure 环境采用 RSA-2048 证书客户端断言，Key Vault 仅作过渡。'],
+      ['Close the Loop With disableLocalAuth + Root MG Policy', '必须通过 disableLocalAuth=true 与根管理组策略彻底收口', 'Wait for Entra RBAC verification to pass HTTP 200 before disabling local auth and enforcing Modify policy.', '先验证 Entra ID 业务全量 HTTP 200 放行，再批量禁用本地认证并挂载根管理组策略防回归。']
+    ]
+  ),
+  'workshops/ai-security/foundry-entra-hardening/playbook': entry(
+    'ai-security',
+    'Microsoft Foundry Security Hardening 6-Lab Interactive Playbook · Dynamic Variable Injection & Acceptance Sign-Off',
+    'Microsoft Foundry 安全加固六大交互式实验操作手册 · 动态参数注入、故障排查与验收签字闭环',
+    [
+      s('LAB 00 · BASELINE', 'Lab 00 · 环境与工具基线', 'CLI Auth, Foundry Account & RBAC Pre-Check', '订阅切换、核心变量绑定与基础身份连通性校验', 'Injects sanitized resource parameters across every command block with zero plaintext secret persistence', '统一配置脱敏占位变量并实时替换全文 CLI/SDK 命令，确保演练零明文凭据残留', 'proves keyless', '推进无密钥与密钥托管实验'),
+      s('LAB 01–02 · RBAC & KV', 'Lab 01–02 · Entra RBAC 与 Key Vault', 'Keyless Token Call + Key Vault Secrets User', '个人主体 RBAC 推理验证与 Key Vault 过渡托管实验', 'Verifies Entra Bearer inference (HTTP 200) and RBAC-governed Key Vault secret retrieval', '对比直连无密钥调用与 Key Vault RBAC 密钥收口两条路径的权限边界与调用表现', 'scales workloads', '切换生产级工作负载身份'),
+      s('LAB 03–04 · WORKLOADS', 'Lab 03–04 · 托管标识与证书 SPN', 'SAMI/UAMI IMDS Token + OpenSSL RSA-2048 Cert', '托管标识零密钥推理与 X.509 证书服务主体认证', 'Validates zero-secret Managed Identity and CertificateCredential client assertion flows', '实操验证云原生托管标识与跨云非对称证书认证流程，提供完整排错与回滚命令', 'locks tenant', '完成禁用本地认证与验收归档'),
+      s('LAB 05 · GOVERNANCE', 'Lab 05 · 禁用本地认证与策略验收', 'disableLocalAuth=true · 403/200 · Report Export', '批量治理脚本、HTTP 403 拦截核验与 Markdown 验收导出', 'Confirms API Key HTTP 403 rejection alongside Entra HTTP 200 continuity and exports sign-off report', '验证旧 Key 请求返回 HTTP 403 且 Entra 流量保持 200，一键导出结构化安全验收报告')
+    ],
+    [
+      ['Always Validate HTTP 200 on Entra Before Disabling Keys', '先验收 Entra ID 通路 200，再执行 disableLocalAuth=true', 'Run side-by-side canary checks before flipping disableLocalAuth across production Foundry accounts.', '生产割接前务必完成 Entra ID 旁路灰度与全量 200 验证，避免存量 Key 业务突发性中断。'],
+      ['Account for RBAC Propagation & Custom Subdomain Rules', '留意 RBAC 权限传播延迟与 customSubDomainName 前置约束', 'Entra Bearer auth requires a configured customSubDomainName and up to 5 minutes of RBAC propagation.', 'Microsoft Foundry 启用 Entra 认证必须配置自定义子域名，新增角色分配需预留 1–5 分钟生效窗口。'],
+      ['Archive Structured Sign-Off Evidence Per Lab', '逐实验勾选验收检查项并导出可审计交付报告', 'Capture HTTP 403/200 verification outputs and Policy compliance states for security governance sign-off.', '结合内置清单记录关键验证截图与策略合规状态，沉淀可直接交付客户安全团队的验收文档。']
+    ]
+  ),
   'workshops/agent-harness-coevolution/index': entry(
     'agentic',
     'Agent Harness Co-Evolution · Model Capability Shifts, Thin vs Thick Scaffolding & Verification Loops',
