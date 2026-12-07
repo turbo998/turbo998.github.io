@@ -12992,6 +12992,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1093File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1093File+': contains exact 12-07 R29 R1093 cloudroom+ccsafetynet+agentset+powercontext closed-form parameters');
     }
+    const r1094PathASaaS=5450.00,r1094PathAHours=42.5,r1094Rate=100.00,r1094PathALabor=r1094PathAHours*r1094Rate,r1094PathA=r1094PathASaaS+r1094PathALabor;
+    const r1094PathBSaaS=1680.00,r1094PathBHours=7.7,r1094PathBLabor=r1094PathBHours*r1094Rate,r1094PathB=r1094PathBSaaS+r1094PathBLabor;
+    const r1094PathCInfra=60.00,r1094PathCHours=2.40,r1094PathCLabor=r1094PathCHours*r1094Rate,r1094PathC=r1094PathCInfra+r1094PathCLabor;
+    assert.equal(r1094PathALabor.toFixed(2),'4250.00','12-07 R30 R1094 Path A labor');
+    assert.equal(r1094PathA.toFixed(2),'9700.00','12-07 R30 R1094 Path A total');
+    assert.equal(r1094PathBLabor.toFixed(2),'770.00','12-07 R30 R1094 Path B labor');
+    assert.equal(r1094PathB.toFixed(2),'2450.00','12-07 R30 R1094 Path B total');
+    assert.equal(r1094PathCLabor.toFixed(2),'240.00','12-07 R30 R1094 Path C labor');
+    assert.equal(r1094PathC.toFixed(2),'300.00','12-07 R30 R1094 Path C total');
+    assert.equal((r1094PathA-r1094PathC).toFixed(2),'9400.00','12-07 R30 R1094 net savings vs Path A');
+    assert.equal(((r1094PathA-r1094PathC)/r1094PathA*100).toFixed(2),'96.91','12-07 R30 R1094 pct savings vs Path A');
+    for(const r1094File of ['workshops/github-trending-radar/docs/matrixone-openadapt-reasonnetwork-adkjava-selection-faq.md','workshops/github-trending-radar/docs/matrixone-openadapt-reasonnetwork-adkjava-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r30-r1094-matrixone-openadapt-reasonnetwork-adkjava.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1094File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1094File+': contains exact 12-07 R30 R1094 matrixone+openadapt+reasonnetwork+adkjava closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
