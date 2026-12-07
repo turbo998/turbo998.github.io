@@ -12587,6 +12587,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1066File),'utf8');
       assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1066File+': contains exact 12-07 R2 R1066 unsloth+sculta+unlimitedsvg+gameanything closed-form parameters');
     }
+    const r1067PathASaaS=5500.00,r1067PathAHours=43.0,r1067Rate=100.00,r1067PathALabor=r1067PathAHours*r1067Rate,r1067PathA=r1067PathASaaS+r1067PathALabor;
+    const r1067PathBSaaS=1750.00,r1067PathBHours=8.0,r1067PathBLabor=r1067PathBHours*r1067Rate,r1067PathB=r1067PathBSaaS+r1067PathBLabor;
+    const r1067PathCInfra=60.00,r1067PathCHours=2.40,r1067PathCLabor=r1067PathCHours*r1067Rate,r1067PathC=r1067PathCInfra+r1067PathCLabor;
+    assert.equal(r1067PathALabor.toFixed(2),'4300.00','12-07 R3 R1067 Path A labor');
+    assert.equal(r1067PathA.toFixed(2),'9800.00','12-07 R3 R1067 Path A total');
+    assert.equal(r1067PathBLabor.toFixed(2),'800.00','12-07 R3 R1067 Path B labor');
+    assert.equal(r1067PathB.toFixed(2),'2550.00','12-07 R3 R1067 Path B total');
+    assert.equal(r1067PathCLabor.toFixed(2),'240.00','12-07 R3 R1067 Path C labor');
+    assert.equal(r1067PathC.toFixed(2),'300.00','12-07 R3 R1067 Path C total');
+    assert.equal((r1067PathA-r1067PathC).toFixed(2),'9500.00','12-07 R3 R1067 net savings vs Path A');
+    assert.equal(((r1067PathA-r1067PathC)/r1067PathA*100).toFixed(2),'96.94','12-07 R3 R1067 pct savings vs Path A');
+    for(const r1067File of ['workshops/github-trending-radar/docs/geminicli-privategpt-openviking-playwrightmcp-selection-faq.md','workshops/github-trending-radar/docs/geminicli-privategpt-openviking-playwrightmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r3-r1067-geminicli-privategpt-openviking-playwrightmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1067File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1067File+': contains exact 12-07 R3 R1067 geminicli+privategpt+openviking+playwrightmcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
