@@ -13037,6 +13037,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1096File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1096File+': contains exact 12-07 R32 R1096 adkjs+inkeepagents+takt+crit closed-form parameters');
     }
+    const r1097PathASaaS=5450.00,r1097PathAHours=42.5,r1097Rate=100.00,r1097PathALabor=r1097PathAHours*r1097Rate,r1097PathA=r1097PathASaaS+r1097PathALabor;
+    const r1097PathBSaaS=1680.00,r1097PathBHours=7.7,r1097PathBLabor=r1097PathBHours*r1097Rate,r1097PathB=r1097PathBSaaS+r1097PathBLabor;
+    const r1097PathCInfra=60.00,r1097PathCHours=2.40,r1097PathCLabor=r1097PathCHours*r1097Rate,r1097PathC=r1097PathCInfra+r1097PathCLabor;
+    assert.equal(r1097PathALabor.toFixed(2),'4250.00','12-07 R33 R1097 Path A labor');
+    assert.equal(r1097PathA.toFixed(2),'9700.00','12-07 R33 R1097 Path A total');
+    assert.equal(r1097PathBLabor.toFixed(2),'770.00','12-07 R33 R1097 Path B labor');
+    assert.equal(r1097PathB.toFixed(2),'2450.00','12-07 R33 R1097 Path B total');
+    assert.equal(r1097PathCLabor.toFixed(2),'240.00','12-07 R33 R1097 Path C labor');
+    assert.equal(r1097PathC.toFixed(2),'300.00','12-07 R33 R1097 Path C total');
+    assert.equal((r1097PathA-r1097PathC).toFixed(2),'9400.00','12-07 R33 R1097 net savings vs Path A');
+    assert.equal(((r1097PathA-r1097PathC)/r1097PathA*100).toFixed(2),'96.91','12-07 R33 R1097 pct savings vs Path A');
+    for(const r1097File of ['workshops/github-trending-radar/docs/cccc-reticle-embedanything-neo4jgraphrag-selection-faq.md','workshops/github-trending-radar/docs/cccc-reticle-embedanything-neo4jgraphrag-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r33-r1097-cccc-reticle-embedanything-neo4jgraphrag.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1097File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1097File+': contains exact 12-07 R33 R1097 cccc+reticle+embedanything+neo4jgraphrag closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
