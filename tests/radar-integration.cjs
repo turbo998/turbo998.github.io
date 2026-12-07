@@ -13097,6 +13097,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1100File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1100File+': contains exact 12-07 R36 R1100 agentlandingzone+clawbench+browser4+auditpilot closed-form parameters');
     }
+    const r1101PathASaaS=5350.00,r1101PathAHours=42.5,r1101Rate=100.00,r1101PathALabor=r1101PathAHours*r1101Rate,r1101PathA=r1101PathASaaS+r1101PathALabor;
+    const r1101PathBSaaS=1640.00,r1101PathBHours=7.6,r1101PathBLabor=r1101PathBHours*r1101Rate,r1101PathB=r1101PathBSaaS+r1101PathBLabor;
+    const r1101PathCInfra=58.00,r1101PathCHours=2.32,r1101PathCLabor=r1101PathCHours*r1101Rate,r1101PathC=r1101PathCInfra+r1101PathCLabor;
+    assert.equal(r1101PathALabor.toFixed(2),'4250.00','12-07 R37 R1101 Path A labor');
+    assert.equal(r1101PathA.toFixed(2),'9600.00','12-07 R37 R1101 Path A total');
+    assert.equal(r1101PathBLabor.toFixed(2),'760.00','12-07 R37 R1101 Path B labor');
+    assert.equal(r1101PathB.toFixed(2),'2400.00','12-07 R37 R1101 Path B total');
+    assert.equal(r1101PathCLabor.toFixed(2),'232.00','12-07 R37 R1101 Path C labor');
+    assert.equal(r1101PathC.toFixed(2),'290.00','12-07 R37 R1101 Path C total');
+    assert.equal((r1101PathA-r1101PathC).toFixed(2),'9310.00','12-07 R37 R1101 net savings vs Path A');
+    assert.equal(((r1101PathA-r1101PathC)/r1101PathA*100).toFixed(2),'96.98','12-07 R37 R1101 pct savings vs Path A');
+    for(const r1101File of ['workshops/github-trending-radar/docs/moss-kernelimages-artex-lokimode-selection-faq.md','workshops/github-trending-radar/docs/moss-kernelimages-artex-lokimode-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r37-r1101-moss-kernelimages-artex-lokimode.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1101File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1101File+': contains exact 12-07 R37 R1101 moss+kernelimages+artex+lokimode closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
