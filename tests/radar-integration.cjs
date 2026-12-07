@@ -12857,6 +12857,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1084File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1084File+': contains exact 12-07 R20 R1084 dingtalkcli+tokenmonitor+playwriter+agenticregistry closed-form parameters');
     }
+    const r1085PathASaaS=5500.00,r1085PathAHours=43.0,r1085Rate=100.00,r1085PathALabor=r1085PathAHours*r1085Rate,r1085PathA=r1085PathASaaS+r1085PathALabor;
+    const r1085PathBSaaS=1750.00,r1085PathBHours=8.0,r1085PathBLabor=r1085PathBHours*r1085Rate,r1085PathB=r1085PathBSaaS+r1085PathBLabor;
+    const r1085PathCInfra=60.00,r1085PathCHours=2.40,r1085PathCLabor=r1085PathCHours*r1085Rate,r1085PathC=r1085PathCInfra+r1085PathCLabor;
+    assert.equal(r1085PathALabor.toFixed(2),'4300.00','12-07 R21 R1085 Path A labor');
+    assert.equal(r1085PathA.toFixed(2),'9800.00','12-07 R21 R1085 Path A total');
+    assert.equal(r1085PathBLabor.toFixed(2),'800.00','12-07 R21 R1085 Path B labor');
+    assert.equal(r1085PathB.toFixed(2),'2550.00','12-07 R21 R1085 Path B total');
+    assert.equal(r1085PathCLabor.toFixed(2),'240.00','12-07 R21 R1085 Path C labor');
+    assert.equal(r1085PathC.toFixed(2),'300.00','12-07 R21 R1085 Path C total');
+    assert.equal((r1085PathA-r1085PathC).toFixed(2),'9500.00','12-07 R21 R1085 net savings vs Path A');
+    assert.equal(((r1085PathA-r1085PathC)/r1085PathA*100).toFixed(2),'96.94','12-07 R21 R1085 pct savings vs Path A');
+    for(const r1085File of ['workshops/github-trending-radar/docs/dbhub-lettacode-leanctx-agnesharness-selection-faq.md','workshops/github-trending-radar/docs/dbhub-lettacode-leanctx-agnesharness-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r21-r1085-dbhub-lettacode-leanctx-agnesharness.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1085File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1085File+': contains exact 12-07 R21 R1085 dbhub+lettacode+leanctx+agnesharness closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
