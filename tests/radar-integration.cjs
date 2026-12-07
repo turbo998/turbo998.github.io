@@ -13187,6 +13187,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1106File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1106File+': contains exact 12-07 R42 R1106 agentsessions+cavemancode+citadel+cyrus closed-form parameters');
     }
+    const r1107PathASaaS=5450.00,r1107PathAHours=42.5,r1107Rate=100.00,r1107PathALabor=r1107PathAHours*r1107Rate,r1107PathA=r1107PathASaaS+r1107PathALabor;
+    const r1107PathBSaaS=1680.00,r1107PathBHours=7.7,r1107PathBLabor=r1107PathBHours*r1107Rate,r1107PathB=r1107PathBSaaS+r1107PathBLabor;
+    const r1107PathCInfra=60.00,r1107PathCHours=2.40,r1107PathCLabor=r1107PathCHours*r1107Rate,r1107PathC=r1107PathCInfra+r1107PathCLabor;
+    assert.equal(r1107PathALabor.toFixed(2),'4250.00','12-07 R43 R1107 Path A labor');
+    assert.equal(r1107PathA.toFixed(2),'9700.00','12-07 R43 R1107 Path A total');
+    assert.equal(r1107PathBLabor.toFixed(2),'770.00','12-07 R43 R1107 Path B labor');
+    assert.equal(r1107PathB.toFixed(2),'2450.00','12-07 R43 R1107 Path B total');
+    assert.equal(r1107PathCLabor.toFixed(2),'240.00','12-07 R43 R1107 Path C labor');
+    assert.equal(r1107PathC.toFixed(2),'300.00','12-07 R43 R1107 Path C total');
+    assert.equal((r1107PathA-r1107PathC).toFixed(2),'9400.00','12-07 R43 R1107 net savings vs Path A');
+    assert.equal(((r1107PathA-r1107PathC)/r1107PathA*100).toFixed(2),'96.91','12-07 R43 R1107 pct savings vs Path A');
+    for(const r1107File of ['workshops/github-trending-radar/docs/nuwax-codeaf-whip-pasteguard-selection-faq.md','workshops/github-trending-radar/docs/nuwax-codeaf-whip-pasteguard-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r43-r1107-nuwax-codeaf-whip-pasteguard.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1107File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1107File+': contains exact 12-07 R43 R1107 nuwax+codeaf+whip+pasteguard closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
