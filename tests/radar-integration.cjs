@@ -13127,6 +13127,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1102File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1102File+': contains exact 12-07 R38 R1102 curvine+openartifacts+comark+mcphubdesktop closed-form parameters');
     }
+    const r1103PathASaaS=5250.00,r1103PathAHours=42.5,r1103Rate=100.00,r1103PathALabor=r1103PathAHours*r1103Rate,r1103PathA=r1103PathASaaS+r1103PathALabor;
+    const r1103PathBSaaS=1640.00,r1103PathBHours=7.6,r1103PathBLabor=r1103PathBHours*r1103Rate,r1103PathB=r1103PathBSaaS+r1103PathBLabor;
+    const r1103PathCInfra=58.00,r1103PathCHours=2.32,r1103PathCLabor=r1103PathCHours*r1103Rate,r1103PathC=r1103PathCInfra+r1103PathCLabor;
+    assert.equal(r1103PathALabor.toFixed(2),'4250.00','12-07 R39 R1103 Path A labor');
+    assert.equal(r1103PathA.toFixed(2),'9500.00','12-07 R39 R1103 Path A total');
+    assert.equal(r1103PathBLabor.toFixed(2),'760.00','12-07 R39 R1103 Path B labor');
+    assert.equal(r1103PathB.toFixed(2),'2400.00','12-07 R39 R1103 Path B total');
+    assert.equal(r1103PathCLabor.toFixed(2),'232.00','12-07 R39 R1103 Path C labor');
+    assert.equal(r1103PathC.toFixed(2),'290.00','12-07 R39 R1103 Path C total');
+    assert.equal((r1103PathA-r1103PathC).toFixed(2),'9210.00','12-07 R39 R1103 net savings vs Path A');
+    assert.equal(((r1103PathA-r1103PathC)/r1103PathA*100).toFixed(2),'96.95','12-07 R39 R1103 pct savings vs Path A');
+    for(const r1103File of ['workshops/github-trending-radar/docs/buggregator-chromemgo-dynamiq-fastembedrs-selection-faq.md','workshops/github-trending-radar/docs/buggregator-chromemgo-dynamiq-fastembedrs-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r39-r1103-buggregator-chromemgo-dynamiq-fastembedrs.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1103File),'utf8');
+      assert.ok(txt.includes('5,250.00')&&txt.includes('4,250.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1103File+': contains exact 12-07 R39 R1103 buggregator+chromemgo+dynamiq+fastembedrs closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
