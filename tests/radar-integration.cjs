@@ -12552,6 +12552,26 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1064File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1064File+': contains exact 12-06 R44 R1064 opensuperbot+leapmux+mycelium+cerebro closed-form parameters');
     }
+    // 2026-12-07 Evidence & Night Round 1 (R1065 Milestone: archify + chrome-devtools-mcp + OpenCLI + magnitude) verification
+    const rawHtml1207=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','trending-daily-2026-12-07-raw.html'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawHtml1207),'d25455feca39ac0b44edddc00d2d6b07b296e6d2554aec9c7ce6c6adb6d5176c','2026-12-07 raw HTML LF sha256');
+    const rawSearch1207=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','search-new-repos-2026-12-07-raw.json'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawSearch1207),'ae6aad1f81c5799f50ddf42c912e4b99ce677d831281388f6a3c8a9552e82c53','2026-12-07 raw Search API JSON LF sha256');
+    const r1065PathASaaS=5400.00,r1065PathAHours=43.0,r1065Rate=100.00,r1065PathALabor=r1065PathAHours*r1065Rate,r1065PathA=r1065PathASaaS+r1065PathALabor;
+    const r1065PathBSaaS=1680.00,r1065PathBHours=7.7,r1065PathBLabor=r1065PathBHours*r1065Rate,r1065PathB=r1065PathBSaaS+r1065PathBLabor;
+    const r1065PathCInfra=60.00,r1065PathCHours=2.40,r1065PathCLabor=r1065PathCHours*r1065Rate,r1065PathC=r1065PathCInfra+r1065PathCLabor;
+    assert.equal(r1065PathALabor.toFixed(2),'4300.00','12-07 R1 R1065 Path A labor');
+    assert.equal(r1065PathA.toFixed(2),'9700.00','12-07 R1 R1065 Path A total');
+    assert.equal(r1065PathBLabor.toFixed(2),'770.00','12-07 R1 R1065 Path B labor');
+    assert.equal(r1065PathB.toFixed(2),'2450.00','12-07 R1 R1065 Path B total');
+    assert.equal(r1065PathCLabor.toFixed(2),'240.00','12-07 R1 R1065 Path C labor');
+    assert.equal(r1065PathC.toFixed(2),'300.00','12-07 R1 R1065 Path C total');
+    assert.equal((r1065PathA-r1065PathC).toFixed(2),'9400.00','12-07 R1 R1065 net savings vs Path A');
+    assert.equal(((r1065PathA-r1065PathC)/r1065PathA*100).toFixed(2),'96.91','12-07 R1 R1065 pct savings vs Path A');
+    for(const r1065File of ['workshops/github-trending-radar/docs/archify-devtools-opencli-magnitude-selection-faq.md','workshops/github-trending-radar/docs/archify-devtools-opencli-magnitude-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r1-r1065-archify-devtools-opencli-magnitude.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1065File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1065File+': contains exact 12-07 R1 R1065 archify+devtools+opencli+magnitude closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
