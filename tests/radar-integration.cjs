@@ -12737,6 +12737,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1076File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1076File+': contains exact 12-07 R12 R1076 waha+ipollowork+mcpregistry+hermesworkspace closed-form parameters');
     }
+    const r1077PathASaaS=5450.00,r1077PathAHours=42.5,r1077Rate=100.00,r1077PathALabor=r1077PathAHours*r1077Rate,r1077PathA=r1077PathASaaS+r1077PathALabor;
+    const r1077PathBSaaS=1680.00,r1077PathBHours=7.7,r1077PathBLabor=r1077PathBHours*r1077Rate,r1077PathB=r1077PathBSaaS+r1077PathBLabor;
+    const r1077PathCInfra=60.00,r1077PathCHours=2.40,r1077PathCLabor=r1077PathCHours*r1077Rate,r1077PathC=r1077PathCInfra+r1077PathCLabor;
+    assert.equal(r1077PathALabor.toFixed(2),'4250.00','12-07 R13 R1077 Path A labor');
+    assert.equal(r1077PathA.toFixed(2),'9700.00','12-07 R13 R1077 Path A total');
+    assert.equal(r1077PathBLabor.toFixed(2),'770.00','12-07 R13 R1077 Path B labor');
+    assert.equal(r1077PathB.toFixed(2),'2450.00','12-07 R13 R1077 Path B total');
+    assert.equal(r1077PathCLabor.toFixed(2),'240.00','12-07 R13 R1077 Path C labor');
+    assert.equal(r1077PathC.toFixed(2),'300.00','12-07 R13 R1077 Path C total');
+    assert.equal((r1077PathA-r1077PathC).toFixed(2),'9400.00','12-07 R13 R1077 net savings vs Path A');
+    assert.equal(((r1077PathA-r1077PathC)/r1077PathA*100).toFixed(2),'96.91','12-07 R13 R1077 pct savings vs Path A');
+    for(const r1077File of ['workshops/github-trending-radar/docs/agentgateway-semble-raven-ouroboros-selection-faq.md','workshops/github-trending-radar/docs/agentgateway-semble-raven-ouroboros-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r13-r1077-agentgateway-semble-raven-ouroboros.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1077File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1077File+': contains exact 12-07 R13 R1077 agentgateway+semble+raven+ouroboros closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
