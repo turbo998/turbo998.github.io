@@ -12602,6 +12602,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1067File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1067File+': contains exact 12-07 R3 R1067 geminicli+privategpt+openviking+playwrightmcp closed-form parameters');
     }
+    const r1068PathASaaS=5350.00,r1068PathAHours=42.5,r1068Rate=100.00,r1068PathALabor=r1068PathAHours*r1068Rate,r1068PathA=r1068PathASaaS+r1068PathALabor;
+    const r1068PathBSaaS=1640.00,r1068PathBHours=7.6,r1068PathBLabor=r1068PathBHours*r1068Rate,r1068PathB=r1068PathBSaaS+r1068PathBLabor;
+    const r1068PathCInfra=58.00,r1068PathCHours=2.32,r1068PathCLabor=r1068PathCHours*r1068Rate,r1068PathC=r1068PathCInfra+r1068PathCLabor;
+    assert.equal(r1068PathALabor.toFixed(2),'4250.00','12-07 R4 R1068 Path A labor');
+    assert.equal(r1068PathA.toFixed(2),'9600.00','12-07 R4 R1068 Path A total');
+    assert.equal(r1068PathBLabor.toFixed(2),'760.00','12-07 R4 R1068 Path B labor');
+    assert.equal(r1068PathB.toFixed(2),'2400.00','12-07 R4 R1068 Path B total');
+    assert.equal(r1068PathCLabor.toFixed(2),'232.00','12-07 R4 R1068 Path C labor');
+    assert.equal(r1068PathC.toFixed(2),'290.00','12-07 R4 R1068 Path C total');
+    assert.equal((r1068PathA-r1068PathC).toFixed(2),'9310.00','12-07 R4 R1068 net savings vs Path A');
+    assert.equal(((r1068PathA-r1068PathC)/r1068PathA*100).toFixed(2),'96.98','12-07 R4 R1068 pct savings vs Path A');
+    for(const r1068File of ['workshops/github-trending-radar/docs/obscura-supermemory-deepagents-agentmemory-selection-faq.md','workshops/github-trending-radar/docs/obscura-supermemory-deepagents-agentmemory-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r4-r1068-obscura-supermemory-deepagents-agentmemory.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1068File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1068File+': contains exact 12-07 R4 R1068 obscura+supermemory+deepagents+agentmemory closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
