@@ -13157,6 +13157,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1104File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1104File+': contains exact 12-07 R40 R1104 kody+lazymind+snostation+lingstack closed-form parameters');
     }
+    const r1105PathASaaS=5500.00,r1105PathAHours=43.0,r1105Rate=100.00,r1105PathALabor=r1105PathAHours*r1105Rate,r1105PathA=r1105PathASaaS+r1105PathALabor;
+    const r1105PathBSaaS=1750.00,r1105PathBHours=8.0,r1105PathBLabor=r1105PathBHours*r1105Rate,r1105PathB=r1105PathBSaaS+r1105PathBLabor;
+    const r1105PathCInfra=60.00,r1105PathCHours=2.40,r1105PathCLabor=r1105PathCHours*r1105Rate,r1105PathC=r1105PathCInfra+r1105PathCLabor;
+    assert.equal(r1105PathALabor.toFixed(2),'4300.00','12-07 R41 R1105 Path A labor');
+    assert.equal(r1105PathA.toFixed(2),'9800.00','12-07 R41 R1105 Path A total');
+    assert.equal(r1105PathBLabor.toFixed(2),'800.00','12-07 R41 R1105 Path B labor');
+    assert.equal(r1105PathB.toFixed(2),'2550.00','12-07 R41 R1105 Path B total');
+    assert.equal(r1105PathCLabor.toFixed(2),'240.00','12-07 R41 R1105 Path C labor');
+    assert.equal(r1105PathC.toFixed(2),'300.00','12-07 R41 R1105 Path C total');
+    assert.equal((r1105PathA-r1105PathC).toFixed(2),'9500.00','12-07 R41 R1105 net savings vs Path A');
+    assert.equal(((r1105PathA-r1105PathC)/r1105PathA*100).toFixed(2),'96.94','12-07 R41 R1105 pct savings vs Path A');
+    for(const r1105File of ['workshops/github-trending-radar/docs/obelisk-agilerl-selfhostai-claweval-selection-faq.md','workshops/github-trending-radar/docs/obelisk-agilerl-selfhostai-claweval-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r41-r1105-obelisk-agilerl-selfhostai-claweval.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1105File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1105File+': contains exact 12-07 R41 R1105 obelisk+agilerl+selfhostai+claweval closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
