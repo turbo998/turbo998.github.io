@@ -12692,6 +12692,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1073File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1073File+': contains exact 12-07 R9 R1073 hive+browserskill+desktopcommander+soduwork closed-form parameters');
     }
+    const r1074PathASaaS=5450.00,r1074PathAHours=42.5,r1074Rate=100.00,r1074PathALabor=r1074PathAHours*r1074Rate,r1074PathA=r1074PathASaaS+r1074PathALabor;
+    const r1074PathBSaaS=1680.00,r1074PathBHours=7.7,r1074PathBLabor=r1074PathBHours*r1074Rate,r1074PathB=r1074PathBSaaS+r1074PathBLabor;
+    const r1074PathCInfra=58.00,r1074PathCHours=2.32,r1074PathCLabor=r1074PathCHours*r1074Rate,r1074PathC=r1074PathCInfra+r1074PathCLabor;
+    assert.equal(r1074PathALabor.toFixed(2),'4250.00','12-07 R10 R1074 Path A labor');
+    assert.equal(r1074PathA.toFixed(2),'9700.00','12-07 R10 R1074 Path A total');
+    assert.equal(r1074PathBLabor.toFixed(2),'770.00','12-07 R10 R1074 Path B labor');
+    assert.equal(r1074PathB.toFixed(2),'2450.00','12-07 R10 R1074 Path B total');
+    assert.equal(r1074PathCLabor.toFixed(2),'232.00','12-07 R10 R1074 Path C labor');
+    assert.equal(r1074PathC.toFixed(2),'290.00','12-07 R10 R1074 Path C total');
+    assert.equal((r1074PathA-r1074PathC).toFixed(2),'9410.00','12-07 R10 R1074 net savings vs Path A');
+    assert.equal(((r1074PathA-r1074PathC)/r1074PathA*100).toFixed(2),'97.01','12-07 R10 R1074 pct savings vs Path A');
+    for(const r1074File of ['workshops/github-trending-radar/docs/gentleai-morphic-openrig-deepsec-selection-faq.md','workshops/github-trending-radar/docs/gentleai-morphic-openrig-deepsec-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r10-r1074-gentleai-morphic-openrig-deepsec.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1074File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,410.00')&&txt.includes('97.01%')&&txt.includes('not_measured'),r1074File+': contains exact 12-07 R10 R1074 gentleai+morphic+openrig+deepsec closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
