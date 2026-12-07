@@ -124,10 +124,6 @@ function finalizeSite() {
     'workshops/diamond-demos/contoso-kitchen/fabric-studio.en.html',
     'workshops/diamond-demos/contoso-kitchen/playbook.html',
     'workshops/diamond-demos/contoso-kitchen/playbook.en.html',
-    'workshops/ai-security/foundry-entra-hardening/index.html',
-    'workshops/ai-security/foundry-entra-hardening/index.en.html',
-    'workshops/ai-security/foundry-entra-hardening/playbook.html',
-    'workshops/ai-security/foundry-entra-hardening/playbook.en.html',
     'articles/openmausbot-architecture.html',
     'articles/openmausbot-architecture.en.html'
   ]);
@@ -146,7 +142,7 @@ function finalizeSite() {
   const docsH5Files=fs.existsSync(path.join(root,'docs/h5'))?fs.readdirSync(path.join(root,'docs/h5')).filter(f=>f.endsWith('.html')).map(f=>'docs/h5/'+f):[];
   const allTargets=[...new Set([...htmlFiles(),...docsH5Files])];
   for(const file of allTargets) {
-    if(/^(?:docs\/)?h5-academy\/|^research\/enterprise-data-night\//.test(file))continue;
+    if(/^(?:docs\/)?h5-academy\//.test(file))continue;
     const isAuxiliaryOnly=file.startsWith('docs/h5/')||file.startsWith('workshops/azure-agent-infra/h5/')||singleEditionSealed.has(file)||(!pairs.has(file)&&/^(?:(?:animation|generative-visual-lab)\/demos\/|workshops\/diamond-demos\/contoso-fabric\/)/.test(file));
     const absolute=path.join(root,file);let html=fs.readFileSync(absolute,'utf8');
     const motionExhibit=Object.values(motionDemoRoutes).includes(file);
