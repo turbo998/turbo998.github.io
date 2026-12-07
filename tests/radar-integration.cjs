@@ -12647,6 +12647,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1070File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1070File+': contains exact 12-07 R6 R1070 nocobase+moli+qm+skillseekers closed-form parameters');
     }
+    const r1071PathASaaS=5300.00,r1071PathAHours=42.0,r1071Rate=100.00,r1071PathALabor=r1071PathAHours*r1071Rate,r1071PathA=r1071PathASaaS+r1071PathALabor;
+    const r1071PathBSaaS=1620.00,r1071PathBHours=7.8,r1071PathBLabor=r1071PathBHours*r1071Rate,r1071PathB=r1071PathBSaaS+r1071PathBLabor;
+    const r1071PathCInfra=58.00,r1071PathCHours=2.32,r1071PathCLabor=r1071PathCHours*r1071Rate,r1071PathC=r1071PathCInfra+r1071PathCLabor;
+    assert.equal(r1071PathALabor.toFixed(2),'4200.00','12-07 R7 R1071 Path A labor');
+    assert.equal(r1071PathA.toFixed(2),'9500.00','12-07 R7 R1071 Path A total');
+    assert.equal(r1071PathBLabor.toFixed(2),'780.00','12-07 R7 R1071 Path B labor');
+    assert.equal(r1071PathB.toFixed(2),'2400.00','12-07 R7 R1071 Path B total');
+    assert.equal(r1071PathCLabor.toFixed(2),'232.00','12-07 R7 R1071 Path C labor');
+    assert.equal(r1071PathC.toFixed(2),'290.00','12-07 R7 R1071 Path C total');
+    assert.equal((r1071PathA-r1071PathC).toFixed(2),'9210.00','12-07 R7 R1071 net savings vs Path A');
+    assert.equal(((r1071PathA-r1071PathC)/r1071PathA*100).toFixed(2),'96.95','12-07 R7 R1071 pct savings vs Path A');
+    for(const r1071File of ['workshops/github-trending-radar/docs/openbot-copilotopenbot-memu-browseros-selection-faq.md','workshops/github-trending-radar/docs/openbot-copilotopenbot-memu-browseros-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r7-r1071-openbot-copilotopenbot-memu-browseros.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1071File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1071File+': contains exact 12-07 R7 R1071 openbot+copilotopenbot+memu+browseros closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
