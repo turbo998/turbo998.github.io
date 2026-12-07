@@ -12632,6 +12632,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1069File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1069File+': contains exact 12-07 R5 R1069 egolite+stagehand+xerj+browserharness closed-form parameters');
     }
+    const r1070PathASaaS=5500.00,r1070PathAHours=43.0,r1070Rate=100.00,r1070PathALabor=r1070PathAHours*r1070Rate,r1070PathA=r1070PathASaaS+r1070PathALabor;
+    const r1070PathBSaaS=1750.00,r1070PathBHours=8.0,r1070PathBLabor=r1070PathBHours*r1070Rate,r1070PathB=r1070PathBSaaS+r1070PathBLabor;
+    const r1070PathCInfra=60.00,r1070PathCHours=2.40,r1070PathCLabor=r1070PathCHours*r1070Rate,r1070PathC=r1070PathCInfra+r1070PathCLabor;
+    assert.equal(r1070PathALabor.toFixed(2),'4300.00','12-07 R6 R1070 Path A labor');
+    assert.equal(r1070PathA.toFixed(2),'9800.00','12-07 R6 R1070 Path A total');
+    assert.equal(r1070PathBLabor.toFixed(2),'800.00','12-07 R6 R1070 Path B labor');
+    assert.equal(r1070PathB.toFixed(2),'2550.00','12-07 R6 R1070 Path B total');
+    assert.equal(r1070PathCLabor.toFixed(2),'240.00','12-07 R6 R1070 Path C labor');
+    assert.equal(r1070PathC.toFixed(2),'300.00','12-07 R6 R1070 Path C total');
+    assert.equal((r1070PathA-r1070PathC).toFixed(2),'9500.00','12-07 R6 R1070 net savings vs Path A');
+    assert.equal(((r1070PathA-r1070PathC)/r1070PathA*100).toFixed(2),'96.94','12-07 R6 R1070 pct savings vs Path A');
+    for(const r1070File of ['workshops/github-trending-radar/docs/nocobase-moli-qm-skillseekers-selection-faq.md','workshops/github-trending-radar/docs/nocobase-moli-qm-skillseekers-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r6-r1070-nocobase-moli-qm-skillseekers.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1070File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1070File+': contains exact 12-07 R6 R1070 nocobase+moli+qm+skillseekers closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
