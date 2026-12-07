@@ -12812,6 +12812,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1081File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1081File+': contains exact 12-07 R17 R1081 executor+latitude+dockeragent+koog closed-form parameters');
     }
+    const r1082PathASaaS=5450.00,r1082PathAHours=42.5,r1082Rate=100.00,r1082PathALabor=r1082PathAHours*r1082Rate,r1082PathA=r1082PathASaaS+r1082PathALabor;
+    const r1082PathBSaaS=1680.00,r1082PathBHours=7.7,r1082PathBLabor=r1082PathBHours*r1082Rate,r1082PathB=r1082PathBSaaS+r1082PathBLabor;
+    const r1082PathCInfra=60.00,r1082PathCHours=2.40,r1082PathCLabor=r1082PathCHours*r1082Rate,r1082PathC=r1082PathCInfra+r1082PathCLabor;
+    assert.equal(r1082PathALabor.toFixed(2),'4250.00','12-07 R18 R1082 Path A labor');
+    assert.equal(r1082PathA.toFixed(2),'9700.00','12-07 R18 R1082 Path A total');
+    assert.equal(r1082PathBLabor.toFixed(2),'770.00','12-07 R18 R1082 Path B labor');
+    assert.equal(r1082PathB.toFixed(2),'2450.00','12-07 R18 R1082 Path B total');
+    assert.equal(r1082PathCLabor.toFixed(2),'240.00','12-07 R18 R1082 Path C labor');
+    assert.equal(r1082PathC.toFixed(2),'300.00','12-07 R18 R1082 Path C total');
+    assert.equal((r1082PathA-r1082PathC).toFixed(2),'9400.00','12-07 R18 R1082 net savings vs Path A');
+    assert.equal(((r1082PathA-r1082PathC)/r1082PathA*100).toFixed(2),'96.91','12-07 R18 R1082 pct savings vs Path A');
+    for(const r1082File of ['workshops/github-trending-radar/docs/kagent-harnessrouter-flintchart-apm-selection-faq.md','workshops/github-trending-radar/docs/kagent-harnessrouter-flintchart-apm-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r18-r1082-kagent-harnessrouter-flintchart-apm.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1082File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1082File+': contains exact 12-07 R18 R1082 kagent+harnessrouter+flintchart+apm closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
