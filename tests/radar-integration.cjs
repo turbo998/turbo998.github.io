@@ -12902,6 +12902,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1087File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1087File+': contains exact 12-07 R23 R1087 onecli+googleworkspacemcp+skillshare+anycrawl closed-form parameters');
     }
+    const r1088PathASaaS=5300.00,r1088PathAHours=42.0,r1088Rate=100.00,r1088PathALabor=r1088PathAHours*r1088Rate,r1088PathA=r1088PathASaaS+r1088PathALabor;
+    const r1088PathBSaaS=1630.00,r1088PathBHours=7.7,r1088PathBLabor=r1088PathBHours*r1088Rate,r1088PathB=r1088PathBSaaS+r1088PathBLabor;
+    const r1088PathCInfra=58.00,r1088PathCHours=2.32,r1088PathCLabor=r1088PathCHours*r1088Rate,r1088PathC=r1088PathCInfra+r1088PathCLabor;
+    assert.equal(r1088PathALabor.toFixed(2),'4200.00','12-07 R24 R1088 Path A labor');
+    assert.equal(r1088PathA.toFixed(2),'9500.00','12-07 R24 R1088 Path A total');
+    assert.equal(r1088PathBLabor.toFixed(2),'770.00','12-07 R24 R1088 Path B labor');
+    assert.equal(r1088PathB.toFixed(2),'2400.00','12-07 R24 R1088 Path B total');
+    assert.equal(r1088PathCLabor.toFixed(2),'232.00','12-07 R24 R1088 Path C labor');
+    assert.equal(r1088PathC.toFixed(2),'290.00','12-07 R24 R1088 Path C total');
+    assert.equal((r1088PathA-r1088PathC).toFixed(2),'9210.00','12-07 R24 R1088 net savings vs Path A');
+    assert.equal(((r1088PathA-r1088PathC)/r1088PathA*100).toFixed(2),'96.95','12-07 R24 R1088 pct savings vs Path A');
+    for(const r1088File of ['workshops/github-trending-radar/docs/githubsquad-beeai-shrt-tanstackai-selection-faq.md','workshops/github-trending-radar/docs/githubsquad-beeai-shrt-tanstackai-selection-faq.en.md','assets/github-ai-radar-2026-12-07-r24-r1088-githubsquad-beeai-shrt-tanstackai.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-07-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1088File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1088File+': contains exact 12-07 R24 R1088 githubsquad+beeai+shrt+tanstackai closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
