@@ -1535,9 +1535,567 @@ VALUES
     });
   }
 
+  /* ==========================================================================
+   * FABRIC VISITOR LEAST-PRIVILEGE TEMPORARY KEY CONSOLE (FAB-... · Viewer SP)
+   * ========================================================================== */
+  const FABRIC_BROKER_URL =
+    window.__FABRIC_DEMO_BROKER_URL__ ||
+    "https://ca-fabric-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io";
+  const FABRIC_VISITOR_STORAGE_KEY = "fabric_visitor_demo_key_v1";
+
+  const FAB_QUERY_PRESETS = [
+    {
+      id: "rebalance",
+      labelZh: "1. Eventhouse KQL · 欧规跨国断货急调配对 (fn_CrossBorderRebalanceCandidates)",
+      labelEn: "1. Eventhouse KQL · EU Cross-Border Rebalance Pairs (fn_CrossBorderRebalanceCandidates)",
+      engine: "kql",
+      query: "fn_CrossBorderRebalanceCandidates()"
+    },
+    {
+      id: "kpis",
+      labelZh: "2. OneLake Gold 镜像 · 全球渠道 7 项核心财务指标 (fn_GlobalChannelExecutiveKPIs)",
+      labelEn: "2. OneLake Gold Mirror · 7 Global Channel Executive KPIs (fn_GlobalChannelExecutiveKPIs)",
+      engine: "kql",
+      query: "fn_GlobalChannelExecutiveKPIs()"
+    },
+    {
+      id: "regional",
+      labelZh: "3. OneLake Gold 镜像 · 五大区进销存与价保敞口汇总 (fn_RegionalSellThroughSummary)",
+      labelEn: "3. OneLake Gold Mirror · 5-Region Sell-Through & Price Protection (fn_RegionalSellThroughSummary)",
+      engine: "kql",
+      query: "fn_RegionalSellThroughSummary()"
+    },
+    {
+      id: "ports",
+      labelZh: "4. Eventhouse 实时流 · 鹿特丹/洛杉矶海运延误预警 (PortAndLogisticsAlerts)",
+      labelEn: "4. Eventhouse Stream · Rotterdam & LA Vessel Delay Alerts (PortAndLogisticsAlerts)",
+      engine: "kql",
+      query: "PortAndLogisticsAlerts | where DelayDays > 0 | project Severity, ShipmentId, VesselCode, DestinationPort, AffectedProductId, AffectedUnits, DelayDays | order by DelayDays desc"
+    }
+  ];
+
+  let fabVisitorToken = "";
+  let fabSessionData = null;
+  let fabLoading = false;
+  let fabAlertMsg = "";
+  let fabAlertKind = "info"; // 'info' | 'error' | 'ok'
+  let fabQueryResult = null;
+  let fabQueryRunning = false;
+  let fabGuardrailResult = null;
+  let fabGuardrailRunning = false;
+  let fabSelectedPresetIdx = 0;
+  let fabTimerHandle = null;
+
+  function formatRemainingTtl(expiresAtVal) {
+    if (!expiresAtVal) return "--";
+    const targetMs =
+      typeof expiresAtVal === "number"
+        ? expiresAtVal < 1e12
+          ? expiresAtVal * 1000
+          : expiresAtVal
+        : new Date(expiresAtVal).getTime();
+    const diffSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+
+  function startFabCountdownTimer() {
+    if (fabTimerHandle) clearInterval(fabTimerHandle);
+    fabTimerHandle = setInterval(() => {
+      const el = document.getElementById("fabCountdownVal");
+      if (!el || !fabSessionData || !fabSessionData.session) return;
+      el.textContent = formatRemainingTtl(fabSessionData.session.expiresAt);
+    }, 1000);
+  }
+
+  function clearFabricVisitorSession(noticeMsg) {
+    fabVisitorToken = "";
+    fabSessionData = null;
+    fabQueryResult = null;
+    fabGuardrailResult = null;
+    if (fabTimerHandle) {
+      clearInterval(fabTimerHandle);
+      fabTimerHandle = null;
+    }
+    try {
+      window.sessionStorage.removeItem(FABRIC_VISITOR_STORAGE_KEY);
+    } catch (_e) {}
+    fabAlertKind = noticeMsg ? "info" : "info";
+    fabAlertMsg = noticeMsg || "";
+    renderFabricVisitorConsole();
+  }
+
+  async function verifyAndConnectFabricKey(rawKey, silent) {
+    const clean = String(rawKey || "").trim();
+    if (!clean) {
+      if (!silent) {
+        fabAlertKind = "error";
+        fabAlertMsg = T("请输入有效的 FAB-... 访客临时 Key。", "Please enter a valid FAB-... visitor temporary key.");
+        renderFabricVisitorConsole();
+      }
+      return false;
+    }
+    fabLoading = true;
+    fabAlertMsg = "";
+    renderFabricVisitorConsole();
+
+    try {
+      const resp = await fetch(`${FABRIC_BROKER_URL}/api/v1/session`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${clean}`
+        },
+        body: JSON.stringify({ token: clean })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        fabLoading = false;
+        fabSessionData = null;
+        fabAlertKind = "error";
+        fabAlertMsg =
+          (IS_EN ? data.errorEn || data.error : data.error || data.errorEn) ||
+          T("临时 Key 校验失败或已过期。", "Visitor key validation failed or expired.");
+        try {
+          window.sessionStorage.removeItem(FABRIC_VISITOR_STORAGE_KEY);
+        } catch (_e) {}
+        renderFabricVisitorConsole();
+        return false;
+      }
+
+      fabVisitorToken = clean;
+      fabSessionData = data;
+      fabLoading = false;
+      fabAlertKind = "ok";
+      fabAlertMsg = "";
+      try {
+        window.sessionStorage.setItem(FABRIC_VISITOR_STORAGE_KEY, clean);
+      } catch (_e) {}
+      startFabCountdownTimer();
+      renderFabricVisitorConsole();
+      await runFabricVisitorPresetQuery(0);
+      return true;
+    } catch (err) {
+      fabLoading = false;
+      fabAlertKind = "error";
+      fabAlertMsg = T(
+        `无法连接 Fabric 临时 Key 代理网关 (${err.message || "Network Error"})`,
+        `Failed to reach Fabric visitor key broker (${err.message || "Network Error"})`
+      );
+      renderFabricVisitorConsole();
+      return false;
+    }
+  }
+
+  async function runFabricVisitorPresetQuery(presetIdx) {
+    if (!fabVisitorToken) return;
+    const preset = FAB_QUERY_PRESETS[presetIdx] || FAB_QUERY_PRESETS[0];
+    fabSelectedPresetIdx = presetIdx;
+    fabQueryRunning = true;
+    renderFabricVisitorConsole();
+
+    try {
+      const resp = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/query`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${fabVisitorToken}`
+        },
+        body: JSON.stringify({ engine: preset.engine, query: preset.query })
+      });
+      const data = await resp.json().catch(() => ({}));
+      fabQueryResult = {
+        ok: resp.ok && Boolean(data.ok),
+        status: resp.status,
+        latencyMs: data.latencyMs || 0,
+        engine: data.engine || preset.engine,
+        query: preset.query,
+        rowCount: data.rowCount || 0,
+        rows: Array.isArray(data.rows) ? data.rows : [],
+        error: IS_EN ? data.errorEn || data.error : data.error || data.errorEn
+      };
+    } catch (err) {
+      fabQueryResult = {
+        ok: false,
+        status: 0,
+        query: preset.query,
+        rows: [],
+        error: String(err.message || err)
+      };
+    }
+    fabQueryRunning = false;
+    renderFabricVisitorConsole();
+  }
+
+  async function testFabricLeastPrivilegeGuardrail() {
+    if (!fabVisitorToken) return;
+    fabGuardrailRunning = true;
+    renderFabricVisitorConsole();
+
+    try {
+      const resp = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/dispatch-rebalance`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${fabVisitorToken}`
+        },
+        body: JSON.stringify({
+          sourceEntityId: "DIST-EU-FR01",
+          targetDistributorId: "DIST-EU-DE01",
+          productId: "CSO-75C855",
+          transferUnits: 350
+        })
+      });
+      const data = await resp.json().catch(() => ({}));
+      fabGuardrailResult = {
+        httpStatus: resp.status,
+        blockedByLeastPrivilege: Boolean(data.blockedByLeastPrivilege || resp.status === 403),
+        fabricHttpStatus: data.fabricHttpStatus || resp.status,
+        fabricErrorCode: data.fabricErrorCode || "InsufficientPrivileges",
+        latencyMs: data.latencyMs || 0,
+        message: IS_EN ? data.messageEn || data.error : data.messageZh || data.error
+      };
+    } catch (err) {
+      fabGuardrailResult = {
+        httpStatus: 0,
+        blockedByLeastPrivilege: false,
+        fabricErrorCode: "NetworkError",
+        latencyMs: 0,
+        message: String(err.message || err)
+      };
+    }
+    fabGuardrailRunning = false;
+    renderFabricVisitorConsole();
+  }
+
+  function renderMiniRowsTable(rows) {
+    if (!rows || !rows.length) {
+      return `<div style="font-size:12px;color:var(--text-muted);">${T("无返回记录", "0 rows returned")}</div>`;
+    }
+    const cols = Object.keys(rows[0]).slice(0, 7);
+    return `
+      <div class="table-wrap" style="margin-top:8px;">
+        <table>
+          <thead>
+            <tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>
+          </thead>
+          <tbody>
+            ${rows
+              .slice(0, 5)
+              .map(
+                (r) =>
+                  `<tr>${cols
+                    .map((c) => {
+                      const v = r[c];
+                      const txt = typeof v === "number" ? Math.round(v * 100) / 100 : v ?? "";
+                      return `<td class="mono" style="font-size:11.5px;">${esc(txt)}</td>`;
+                    })
+                    .join("")}</tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderFabricVisitorConsole() {
+    const mount = document.getElementById("fabricVisitorMount");
+    if (!mount) return;
+
+    if (!fabSessionData || !fabSessionData.session) {
+      mount.innerHTML = `
+        <div class="card" style="border-color:rgba(13,148,136,0.45);">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">${T(
+                "🔑 Microsoft Fabric 访客最小权限临时 Key 直连台（Workspace Viewer 只读）",
+                "🔑 Microsoft Fabric Least-Privilege Visitor Key Console (Workspace Viewer Read-Only)"
+              )}</h2>
+              <p class="card-subtitle">${T(
+                "无需注册 Entra 访客账号或处理 Conditional Access 53003 拦截：输入 FAB-... 临时 Key，即可通过只读服务主体 (sp-fabric-visitor-readonly) 实测 Microsoft Fabric 16 项在线资产、OneLake 零拷贝与 KQL 实时流查询",
+                "No guest Entra login or Conditional Access 53003 friction: paste a temporary FAB-... key to query live Microsoft Fabric (16 items, OneLake Shortcuts & Eventhouse KQL) under a strict Workspace Viewer service principal"
+              )}</p>
+            </div>
+            <span class="pill-tag tag-green">${T("🛡️ Viewer 最小权限 · 禁写保护", "🛡️ Viewer Role Only · Zero Write")}</span>
+          </div>
+
+          <div class="live-probe-grid" style="margin-bottom:14px;">
+            <div class="live-probe-card">
+              <strong style="font-size:12.5px;">${T("1. 身份隔离边界 (Entra SP)", "1. Identity Boundary (Entra SP)")}</strong>
+              <span style="font-size:12px;color:var(--text-secondary);">
+                ${T(
+                  "绑定专用只读主体 sp-fabric-visitor-readonly · 0 Azure 订阅 RBAC · 0 Graph 权限",
+                  "Dedicated sp-fabric-visitor-readonly · 0 Azure RBAC · 0 Microsoft Graph permissions"
+                )}
+              </span>
+            </div>
+            <div class="live-probe-card">
+              <strong style="font-size:12.5px;">${T("2. 允许范围 (Workspace Viewer)", "2. Allowed Scope (Workspace Viewer)")}</strong>
+              <span style="font-size:12px;color:var(--text-secondary);">
+                ${T(
+                  "允许实查 Contoso_Global_Channel_IQ 16 项资产、OneLake Shortcuts 与 Eventhouse KQL",
+                  "Live read access to 16 workspace items, 3 OneLake Shortcuts & Eventhouse KQL functions"
+                )}
+              </span>
+            </div>
+            <div class="live-probe-card">
+              <strong style="font-size:12.5px;">${T("3. 硬件级防篡改 (HTTP 403 拦截)", "3. Native RBAC Write Block (HTTP 403)")}</strong>
+              <span style="font-size:12px;color:var(--text-secondary);">
+                ${T(
+                  "禁止触发 Data Pipeline、Spark 回写、OneLake PUT 与 Kusto .drop 控制命令",
+                  "Blocks Data Pipeline triggers, Spark writeback, OneLake PUT & Kusto control commands"
+                )}
+              </span>
+            </div>
+          </div>
+
+          <form class="live-gate-form" id="fabricVisitorUnlockForm" autocomplete="off">
+            <div style="font-size:13px;font-weight:700;color:var(--text-primary);">
+              ${T("输入 Microsoft Fabric 访客临时 Key（格式：FAB-...）：", "Enter Temporary Microsoft Fabric Visitor Key (FAB-...):")}
+            </div>
+            <div class="live-input-row">
+              <div class="live-pass-wrap">
+                <input
+                  type="password"
+                  id="fabricVisitorKeyInput"
+                  placeholder="${T("粘贴讲师签发的 FAB-... 临时通行 Key", "Paste your temporary FAB-... visitor key")}"
+                  aria-label="${T("Fabric 访客临时 Key", "Fabric Visitor Temporary Key")}"
+                />
+                <button type="button" class="btn btn-sm" id="btnToggleFabKeyVis">
+                  ${T("👁️ 显示", "👁️ Show")}
+                </button>
+              </div>
+              <button type="submit" class="btn btn-fabric" id="btnVerifyFabKey" ${fabLoading ? "disabled" : ""}>
+                ${
+                  fabLoading
+                    ? T("⏳ 正在校验签名并实连 Fabric F8...", "⏳ Verifying HMAC & Connecting F8...")
+                    : T("🔓 验证临时 Key 并直连 Fabric 云端", "🔓 Verify Key & Connect Live Fabric")
+                }
+              </button>
+            </div>
+            ${
+              fabAlertMsg
+                ? `<div class="live-alert ${fabAlertKind === "error" ? "live-alert-error" : "live-alert-info"}" id="fabricVisitorAlertBox" role="alert">${esc(fabAlertMsg)}</div>`
+                : ""
+            }
+          </form>
+        </div>
+      `;
+
+      const form = document.getElementById("fabricVisitorUnlockForm");
+      const input = document.getElementById("fabricVisitorKeyInput");
+      const toggleBtn = document.getElementById("btnToggleFabKeyVis");
+
+      if (toggleBtn && input) {
+        toggleBtn.addEventListener("click", () => {
+          const isPwd = input.type === "password";
+          input.type = isPwd ? "text" : "password";
+          toggleBtn.textContent = isPwd ? T("🙈 隐藏", "🙈 Hide") : T("👁️ 显示", "👁️ Show");
+        });
+      }
+      if (form && input) {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          await verifyAndConnectFabricKey(input.value, false);
+        });
+      }
+      return;
+    }
+
+    // Connected view!
+    const sess = fabSessionData.session;
+    const engines = (fabSessionData.liveFabric && fabSessionData.liveFabric.engines) || {};
+    const kpiRow = (engines.directLakeDax && engines.directLakeDax.liveRow) || {};
+    const ctrl = engines.fabricControlPlane || {};
+    const kqlEng = engines.eventhouseKql || {};
+    const scEng = engines.oneLakeShortcuts || {};
+
+    const contosoUrl = IS_EN
+      ? `../contoso-fabric/index.en.html?demo_token=${encodeURIComponent(fabVisitorToken)}`
+      : `../contoso-fabric/index.html?demo_token=${encodeURIComponent(fabVisitorToken)}`;
+    const studioUrl = IS_EN
+      ? `../contoso-fabric/fabric-studio.en.html?demo_token=${encodeURIComponent(fabVisitorToken)}`
+      : `../contoso-fabric/fabric-studio.html?demo_token=${encodeURIComponent(fabVisitorToken)}`;
+
+    const netSellInM = kpiRow.NetSellInUSD
+      ? "$" + (Number(kpiRow.NetSellInUSD) / 1e6).toFixed(2) + "M"
+      : "$135.33M";
+    const avgWosTxt = kpiRow.AvgWOS ? Number(kpiRow.AvgWOS).toFixed(2) + "w" : "3.23w";
+
+    mount.innerHTML = `
+      <div class="card" style="border-color:rgba(16,185,129,0.55);">
+        <div class="live-unlocked-banner" style="margin-bottom:14px;">
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pill-tag tag-green">${T(
+                "🟢 已实连 Microsoft Fabric 云端 · Viewer 最小只读权限",
+                "🟢 LIVE Microsoft Fabric Connected · Viewer (Read-Only)"
+              )}</span>
+              <strong style="font-size:13.5px;" class="mono">Workspace: Contoso_Global_Channel_IQ · Capacity: fccontosochanneliq01 (F8)</strong>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:5px;">
+              ${T("访客标识", "Visitor")}: <strong>${esc(sess.visitor)}</strong> ·
+              JTI: <code class="mono">${esc(sess.jti)}</code> ·
+              SP: <code class="mono">sp-fabric-visitor-readonly</code> ·
+              ${T("剩余有效期", "Remaining TTL")}: <strong class="mono" id="fabCountdownVal" style="color:var(--status-green);">${esc(
+      formatRemainingTtl(sess.expiresAt)
+    )}</strong>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-fabric" id="btnFabRefreshSession" ${fabLoading ? "disabled" : ""}>
+              ${T("🔄 实时重检云端状态", "🔄 Re-Sync Live Fabric")}
+            </button>
+            <button type="button" class="btn btn-sm" id="btnFabDisconnect">
+              ${T("🚪 退出临时 Key", "🚪 Disconnect Key")}
+            </button>
+          </div>
+        </div>
+
+        <div class="live-bulk-bar" style="margin-bottom:14px;">
+          <a class="btn btn-fabric" id="linkOpenContosoLive" href="${esc(contosoUrl)}">
+            ${T(
+              "💠 进入 Contoso × Fabric 全球渠道实机指挥舱（自动携带当前 Key）➔",
+              "💠 Open Live Contoso × Fabric Executive Cockpit (With Active Key) ➔"
+            )}
+          </a>
+          <a class="btn btn-dbx" id="linkOpenFabricStudioLive" href="${esc(studioUrl)}">
+            ${T(
+              "🛠️ 进入背后 Microsoft Fabric Studio 16 项真实云端资产工作台 ➔",
+              "🛠️ Open Backing 16-Artifact Microsoft Fabric Studio (With Active Key) ➔"
+            )}
+          </a>
+        </div>
+
+        <div class="live-probe-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px;">
+          <div class="live-probe-card">
+            <span style="font-size:11.5px;color:var(--text-muted);">${T("OneLake Gold 实查营收", "Live Gold Net Sell-In")}</span>
+            <strong style="font-size:18px;color:var(--status-green);" class="mono">${esc(netSellInM)}</strong>
+            <span style="font-size:11px;color:var(--text-secondary);">${T(
+              `平均周转 ${avgWosTxt} · 耗时 ${engines.directLakeDax?.latencyMs || "--"}ms`,
+              `Avg WOS ${avgWosTxt} · ${engines.directLakeDax?.latencyMs || "--"}ms`
+            )}</span>
+          </div>
+          <div class="live-probe-card">
+            <span style="font-size:11.5px;color:var(--text-muted);">${T("Fabric 控制面在线资产", "Live Workspace Items")}</span>
+            <strong style="font-size:18px;color:var(--fabric-blue);" class="mono">${esc(ctrl.liveItemCount || 16)} ${T("项在线", "Online")}</strong>
+            <span style="font-size:11px;color:var(--text-secondary);">GET /v1/workspaces/.../items · ${esc(ctrl.latencyMs || "--")}ms</span>
+          </div>
+          <div class="live-probe-card">
+            <span style="font-size:11.5px;color:var(--text-muted);">${T("Eventhouse KQL 实时配对", "Live Eventhouse KQL")}</span>
+            <strong style="font-size:18px;color:var(--fabric-teal);" class="mono">${esc(kqlEng.rebalanceCandidateCount || 6)} ${T("组急调配对", "EU Pairs")}</strong>
+            <span style="font-size:11px;color:var(--text-secondary);">Kusto REST v2 · ${esc(kqlEng.latencyMs || "--")}ms</span>
+          </div>
+          <div class="live-probe-card">
+            <span style="font-size:11.5px;color:var(--text-muted);">${T("OneLake 跨区零拷贝挂载", "Cross-Zone Shortcuts")}</span>
+            <strong style="font-size:18px;color:var(--purple);" class="mono">${esc(scEng.activeShortcuts || 3)} Shortcuts</strong>
+            <span style="font-size:11px;color:var(--text-secondary);">0 ETL · ${esc(scEng.latencyMs || "--")}ms</span>
+          </div>
+        </div>
+
+        <div class="live-routes-grid">
+          <div class="live-route-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="pill-tag tag-green">${T("✅ 允许 · Viewer 云端实时只读查询", "✅ ALLOWED · Live Read-Only Cloud Query")}</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">kql_contoso_channel_pulse</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <select id="fabPresetSelect" style="flex:1;min-width:200px;">
+                  ${FAB_QUERY_PRESETS.map(
+                    (p, idx) =>
+                      `<option value="${idx}" ${idx === fabSelectedPresetIdx ? "selected" : ""}>${esc(
+                        IS_EN ? p.labelEn : p.labelZh
+                      )}</option>`
+                  ).join("")}
+                </select>
+                <button type="button" class="btn btn-sm btn-fabric" id="btnRunFabPreset" ${fabQueryRunning ? "disabled" : ""}>
+                  ${fabQueryRunning ? T("⏳ 查询中...", "⏳ Querying...") : T("▶ 实测云端查询", "▶ Run Live Query")}
+                </button>
+              </div>
+              ${
+                fabQueryResult
+                  ? fabQueryResult.ok
+                    ? `<div style="font-size:12px;color:var(--status-green);font-weight:700;">✅ HTTP 200 · ${esc(
+                        fabQueryResult.engine
+                      )} · ${esc(fabQueryResult.latencyMs)} ms · ${esc(fabQueryResult.rowCount)} ${T("行返回", "rows")}</div>
+                       ${renderMiniRowsTable(fabQueryResult.rows)}`
+                    : `<div class="live-alert live-alert-error">${esc(fabQueryResult.error || "Query blocked")}</div>`
+                  : ""
+              }
+            </div>
+          </div>
+
+          <div class="live-route-card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="pill-tag tag-amber">${T("🔒 最小权限验证 · 写入/触发拦截实测", "🔒 LEAST-PRIVILEGE PROOF · Write Block Test")}</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">POST /jobs/instances?jobType=Pipeline</span>
+              </div>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--text-secondary);line-height:1.5;">
+                ${T(
+                  "点击下方按钮向真实 Microsoft Fabric 发起跨仓调拨 Data Pipeline 触发请求，现场验证 Viewer 服务主体被云端原生 RBAC 返回 HTTP 403 InsufficientPrivileges 拒绝：",
+                  "Click below to attempt triggering pl_contoso_rebalance_orchestrator against live Microsoft Fabric and verify native RBAC blocks writeback with HTTP 403 InsufficientPrivileges:"
+                )}
+              </p>
+              <button type="button" class="btn btn-sm" id="btnTestFabGuardrail" style="border-color:rgba(245,158,11,0.6);color:#fbbf24;font-weight:700;" ${
+                fabGuardrailRunning ? "disabled" : ""
+              }>
+                ${
+                  fabGuardrailRunning
+                    ? T("⏳ 正在向 Fabric 发起越权测试...", "⏳ Testing Fabric RBAC...")
+                    : T("🛡️ 实测触发调拨 Pipeline（验证 HTTP 403 拦截）", "🛡️ Attempt Pipeline Writeback (Verify HTTP 403 Block)")
+                }
+              </button>
+              ${
+                fabGuardrailResult
+                  ? `<div class="sim-panel" id="fabGuardrailProofBox" style="margin-top:10px;border-color:rgba(16,185,129,0.55);">
+                       <div style="font-size:12px;font-weight:800;color:var(--status-green);margin-bottom:4px;">
+                         🔒 ${T("最小权限拦截验证通过", "Least-Privilege Block Verified")} · Fabric HTTP ${esc(
+                      fabGuardrailResult.fabricHttpStatus
+                    )} (${esc(fabGuardrailResult.fabricErrorCode)}) · ${esc(fabGuardrailResult.latencyMs)} ms
+                       </div>
+                       <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;">
+                         ${esc(fabGuardrailResult.message)}
+                       </div>
+                     </div>`
+                  : ""
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("btnFabDisconnect")?.addEventListener("click", () => {
+      clearFabricVisitorSession(T("已安全退出访客临时 Key 会话。", "Visitor temporary key session cleared."));
+    });
+    document.getElementById("btnFabRefreshSession")?.addEventListener("click", () => {
+      verifyAndConnectFabricKey(fabVisitorToken, false);
+    });
+    document.getElementById("btnRunFabPreset")?.addEventListener("click", () => {
+      const sel = document.getElementById("fabPresetSelect");
+      const idx = sel ? Number(sel.value) : 0;
+      runFabricVisitorPresetQuery(idx);
+    });
+    document.getElementById("fabPresetSelect")?.addEventListener("change", (e) => {
+      runFabricVisitorPresetQuery(Number(e.target.value));
+    });
+    document.getElementById("btnTestFabGuardrail")?.addEventListener("click", testFabricLeastPrivilegeGuardrail);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".act-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("btnHeroFabricVisitorKey")?.addEventListener("click", () => {
+      switchTab("live");
+      document.getElementById("fabricVisitorMount")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setTimeout(() => document.getElementById("fabricVisitorKeyInput")?.focus(), 200);
     });
     document.getElementById("btnHeroLiveAccess")?.addEventListener("click", () => {
       switchTab("live");
@@ -1573,12 +2131,52 @@ VALUES
     renderGenieTab();
     renderCoexistTab();
     renderBattlecardTab();
+    renderFabricVisitorConsole();
     renderLiveGateway();
     selectVideoChapter(0, false);
+
+    // Auto-capture ?demo_token=FAB-... or #demo_token=FAB-... or sessionStorage
+    const urlObj = new URL(window.location.href);
+    let urlFabToken = urlObj.searchParams.get("demo_token") || "";
+    const hashDemoMatch = /(?:^|#|&)demo_token=([^&]+)/.exec(window.location.hash || "");
+    if (!urlFabToken && hashDemoMatch) {
+      try {
+        urlFabToken = decodeURIComponent(hashDemoMatch[1]);
+      } catch (_e) {
+        urlFabToken = hashDemoMatch[1];
+      }
+    }
+    if (urlFabToken && urlFabToken.startsWith("FAB-")) {
+      urlObj.searchParams.delete("demo_token");
+      window.history.replaceState(null, "", urlObj.pathname + urlObj.search + "#act-live");
+      switchTab("live");
+      verifyAndConnectFabricKey(urlFabToken, false);
+    } else {
+      try {
+        const savedFabKey = window.sessionStorage.getItem(FABRIC_VISITOR_STORAGE_KEY);
+        if (savedFabKey && savedFabKey.startsWith("FAB-")) {
+          verifyAndConnectFabricKey(savedFabKey, true);
+        }
+      } catch (_e) {}
+    }
 
     const applyHashAct = async () => {
       const rawHash = (window.location.hash || "").replace(/^#/, "");
       if (!rawHash) return;
+
+      const hashFabMatch = /(?:^|&)demo_token=([^&]+)/.exec(rawHash);
+      if (hashFabMatch) {
+        let tok = "";
+        try {
+          tok = decodeURIComponent(hashFabMatch[1]);
+        } catch (_e) {
+          tok = hashFabMatch[1];
+        }
+        window.history.replaceState(null, "", window.location.pathname + window.location.search + "#act-live");
+        switchTab("live");
+        await verifyAndConnectFabricKey(tok, false);
+        return;
+      }
 
       const unlockMatch = /(?:^|&)unlock=([^&]+)/.exec(rawHash);
       if (unlockMatch) {

@@ -428,10 +428,244 @@ FILTER(
     window.__LIVE_FABRIC_GATEWAY__ === true ||
     new URLSearchParams(window.location.search).get("gateway") === "1";
 
+  const FABRIC_BROKER_URL =
+    window.__FABRIC_DEMO_BROKER_URL__ ||
+    "https://ca-fabric-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io";
+  const FABRIC_VISITOR_STORAGE_KEY = "fabric_visitor_demo_key_v1";
+
   let STATE = window.__INITIAL_BUNDLE__ || null;
   let currentTab = "tab-overview";
   let selectedOntologyEntityId = "ChannelPartner";
   let showCue = true;
+
+  let visitorToken = "";
+  let visitorSession = null;
+  let visitorBarOpen = false;
+  let visitorLoading = false;
+  let visitorError = "";
+  let visitorTimer = null;
+
+  function formatVisitorTtl(expiresAtVal) {
+    if (!expiresAtVal) return "--";
+    const targetMs =
+      typeof expiresAtVal === "number"
+        ? expiresAtVal < 1e12
+          ? expiresAtVal * 1000
+          : expiresAtVal
+        : new Date(expiresAtVal).getTime();
+    const sec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+
+  function updateStudioHandoffLink() {
+    const studioLink = document.getElementById("btnSwitchFabricStudio");
+    if (!studioLink) return;
+    const baseHref = IS_EN ? "fabric-studio.en.html" : "fabric-studio.html";
+    studioLink.href = visitorToken
+      ? `${baseHref}?demo_token=${encodeURIComponent(visitorToken)}`
+      : baseHref;
+  }
+
+  function renderVisitorKeyBar() {
+    const bar = document.getElementById("visitorKeyBar");
+    const toggleBtn = document.getElementById("btnVisitorKeyToggle");
+    if (!bar) return;
+
+    if (toggleBtn) {
+      if (visitorSession) {
+        toggleBtn.innerHTML = IS_EN
+          ? `🟢 Viewer Key (${esc(visitorSession.jti)})`
+          : `🟢 只读 Key 在线 (${esc(visitorSession.jti)})`;
+      } else {
+        toggleBtn.innerHTML = IS_EN ? "🔑 Visitor Key" : "🔑 访客临时 Key";
+      }
+    }
+
+    if (!visitorSession && !visitorBarOpen) {
+      bar.style.display = "none";
+      bar.innerHTML = "";
+      return;
+    }
+
+    bar.style.display = "block";
+    if (visitorSession) {
+      bar.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:#e2e8f0;">
+            <span class="crisis-tag tag-green">🟢 ${
+              IS_EN
+                ? "LIVE Microsoft Fabric · Viewer (Read-Only)"
+                : "LIVE Microsoft Fabric 实连 · Viewer 最小只读权限"
+            }</span>
+            <span>${IS_EN ? "Visitor" : "访客"}: <strong>${esc(visitorSession.visitor)}</strong></span>
+            <span>JTI: <code class="mono" style="color:#93c5fd;">${esc(visitorSession.jti)}</code></span>
+            <span>SP: <code class="mono" style="color:#6ee7b7;">sp-fabric-visitor-readonly</code></span>
+            <span>${IS_EN ? "TTL" : "剩余有效期"}: <strong class="mono" id="visitorBarCountdown" style="color:#34d399;">${esc(
+              formatVisitorTtl(visitorSession.expiresAt)
+            )}</strong></span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-sm" id="btnDisconnectVisitorKey">
+              ${IS_EN ? "🚪 Disconnect Key" : "🚪 退出临时 Key"}
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById("btnDisconnectVisitorKey")?.addEventListener("click", () => {
+        visitorToken = "";
+        visitorSession = null;
+        visitorBarOpen = false;
+        visitorError = "";
+        if (visitorTimer) {
+          clearInterval(visitorTimer);
+          visitorTimer = null;
+        }
+        try {
+          window.sessionStorage.removeItem(FABRIC_VISITOR_STORAGE_KEY);
+        } catch (_) {}
+        if (STATE && STATE.liveFabric) {
+          STATE.liveFabric = { connected: false, mode: "SNAPSHOT", telemetryLog: [] };
+        }
+        updateStudioHandoffLink();
+        renderVisitorKeyBar();
+        renderLiveHeader();
+      });
+      return;
+    }
+
+    bar.innerHTML = `
+      <form id="visitorKeyForm" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;" autocomplete="off">
+        <strong style="font-size:12.5px;color:#f8fafc;">
+          ${
+            IS_EN
+              ? "🔑 Temporary Fabric Visitor Key (Workspace Viewer · Read-Only):"
+              : "🔑 输入 Microsoft Fabric 访客临时 Key（Workspace Viewer 最小只读权限）："
+          }
+        </strong>
+        <input
+          type="password"
+          id="visitorKeyInput"
+          placeholder="${IS_EN ? "Paste FAB-... temporary key" : "粘贴讲师签发的 FAB-... 临时 Key"}"
+          style="flex:1;min-width:260px;max-width:460px;padding:7px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.35);background:#020617;color:#f8fafc;font-family:monospace;font-size:12.5px;"
+        />
+        <button type="submit" class="btn btn-sm btn-primary" id="btnSubmitVisitorKey" ${visitorLoading ? "disabled" : ""}>
+          ${
+            visitorLoading
+              ? IS_EN
+                ? "⏳ Verifying..."
+                : "⏳ 校验中..."
+              : IS_EN
+              ? "🔓 Verify & Connect Live Fabric"
+              : "🔓 验证并实连 Fabric 云端"
+          }
+        </button>
+        <button type="button" class="btn btn-sm" id="btnCloseVisitorBar">
+          ${IS_EN ? "Close" : "收起"}
+        </button>
+        ${
+          visitorError
+            ? `<div id="visitorKeyErrorMsg" style="width:100%;font-size:12px;color:#fca5a5;margin-top:4px;">❌ ${esc(visitorError)}</div>`
+            : ""
+        }
+      </form>
+    `;
+    document.getElementById("btnCloseVisitorBar")?.addEventListener("click", () => {
+      visitorBarOpen = false;
+      visitorError = "";
+      renderVisitorKeyBar();
+    });
+    document.getElementById("visitorKeyForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = document.getElementById("visitorKeyInput")?.value || "";
+      await activateVisitorKey(val, false);
+    });
+  }
+
+  async function activateVisitorKey(rawKey, silent) {
+    const clean = String(rawKey || "").trim();
+    if (!clean) {
+      if (!silent) {
+        visitorError = IS_EN ? "Please enter a valid FAB-... key." : "请输入有效的 FAB-... 访客临时 Key。";
+        renderVisitorKeyBar();
+      }
+      return false;
+    }
+    visitorLoading = true;
+    visitorError = "";
+    visitorBarOpen = true;
+    renderVisitorKeyBar();
+
+    try {
+      const resp = await fetch(`${FABRIC_BROKER_URL}/api/v1/session`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${clean}`,
+        },
+        body: JSON.stringify({ token: clean }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        visitorLoading = false;
+        visitorSession = null;
+        visitorToken = "";
+        visitorError =
+          (IS_EN ? data.errorEn || data.error : data.error || data.errorEn) ||
+          (IS_EN ? "Invalid or expired temporary key." : "临时 Key 无效或已过期。");
+        try {
+          window.sessionStorage.removeItem(FABRIC_VISITOR_STORAGE_KEY);
+        } catch (_) {}
+        renderVisitorKeyBar();
+        return false;
+      }
+
+      visitorToken = clean;
+      visitorSession = data.session;
+      visitorLoading = false;
+      visitorError = "";
+      try {
+        window.sessionStorage.setItem(FABRIC_VISITOR_STORAGE_KEY, clean);
+      } catch (_) {}
+
+      if (STATE && data.liveFabric) {
+        STATE.liveFabric = data.liveFabric;
+        const liveRow = data.liveFabric.engines?.directLakeDax?.liveRow;
+        if (liveRow && STATE.kpis) {
+          if (liveRow.NetSellInUSD) STATE.kpis.netSellInUSD = Number(liveRow.NetSellInUSD);
+          if (liveRow.RetailSellOutGMV) STATE.kpis.retailSellOutGMV = Number(liveRow.RetailSellOutGMV);
+          if (liveRow.LatestStockUSD) STATE.kpis.latestStockUSD = Number(liveRow.LatestStockUSD);
+          if (liveRow.AvgWOS) STATE.kpis.avgWOS = Number(liveRow.AvgWOS);
+          if (liveRow.PriceProtUSD) STATE.kpis.priceProtUSD = Number(liveRow.PriceProtUSD);
+          if (liveRow.BlockedRebateUSD) STATE.kpis.blockedRebateUSD = Number(liveRow.BlockedRebateUSD);
+        }
+      }
+
+      if (visitorTimer) clearInterval(visitorTimer);
+      visitorTimer = setInterval(() => {
+        const el = document.getElementById("visitorBarCountdown");
+        if (el && visitorSession) {
+          el.textContent = formatVisitorTtl(visitorSession.expiresAt);
+        }
+      }, 1000);
+
+      updateStudioHandoffLink();
+      renderVisitorKeyBar();
+      renderLiveHeader();
+      renderOverview();
+      return true;
+    } catch (err) {
+      visitorLoading = false;
+      visitorError = IS_EN
+        ? `Network error contacting Fabric broker (${err.message || err})`
+        : `连接 Fabric 临时 Key 代理网关失败 (${err.message || err})`;
+      renderVisitorKeyBar();
+      return false;
+    }
+  }
 
   function evaluateQueryOffline(engine, query) {
     const q = String(query || "");
@@ -600,7 +834,14 @@ FILTER(
     const pills = document.getElementById("engineStatusPills");
 
     if (live.connected) {
-      badge.textContent = IS_EN ? "LIVE · Cloud Connected" : "LIVE · Diamond 云端实时在线";
+      const isVisitorKey = Boolean(visitorSession);
+      badge.textContent = isVisitorKey
+        ? IS_EN
+          ? "LIVE · Viewer Read-Only Key"
+          : "LIVE · 访客最小只读 Key 实连"
+        : IS_EN
+        ? "LIVE · Cloud Connected"
+        : "LIVE · Diamond 云端实时在线";
       badge.style.background = "rgba(16, 185, 129, 0.2)";
       const daxMs = live.engines?.directLakeDax?.latencyMs || "--";
       const kqlMs = live.engines?.eventhouseKql?.latencyMs || "--";
@@ -1437,7 +1678,25 @@ FILTER(
 
     let liveMeta = IS_EN ? "📦 Verified Cloud Snapshot Sandbox" : "📦 云端实采快照沙盘";
     let rowsHtml = "";
-    if (IS_LOCAL_GATEWAY) {
+    if (visitorToken) {
+      try {
+        const resp = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/query`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${visitorToken}`,
+          },
+          body: JSON.stringify({ engine: p.engine, query: p.query }),
+        });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          liveMeta = IS_EN
+            ? `🟢 LIVE Viewer Key Query · ${data.engine} · ${data.latencyMs} ms · ${data.rowCount} rows`
+            : `🟢 LIVE 访客只读 Key 实测 · ${data.engine} · 耗时 ${data.latencyMs} ms · 返回 ${data.rowCount} 行`;
+          rowsHtml = buildMiniTableHtml((data.rows || []).slice(0, 6));
+        }
+      } catch (_) {}
+    } else if (IS_LOCAL_GATEWAY) {
       try {
         const resp = await fetch("/api/fabric/query", {
           method: "POST",
@@ -1575,6 +1834,41 @@ FILTER(
         : "⏳ 正在向 Diamond Fabric 发送 Job Scheduler 请求启动管道 <code>pl_contoso_rebalance_orchestrator</code>..."
     }</span>`;
 
+    if (visitorToken) {
+      try {
+        const resp = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/dispatch-rebalance`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${visitorToken}`,
+          },
+          body: JSON.stringify(payload),
+        });
+        const res = await resp.json().catch(() => ({}));
+        if (resp.status === 403 || res.blockedByLeastPrivilege) {
+          statusBox.style.borderColor = "rgba(245,158,11,0.75)";
+          statusBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="color:#fbbf24;">🔒 ${
+                IS_EN
+                  ? `Least-Privilege Guardrail Verified · Fabric HTTP ${esc(res.fabricHttpStatus || 403)} (${esc(res.fabricErrorCode || "InsufficientPrivileges")})`
+                  : `最小权限只读保护已生效 · Fabric HTTP ${esc(res.fabricHttpStatus || 403)} (${esc(res.fabricErrorCode || "InsufficientPrivileges")})`
+              }</strong>
+              <span class="crisis-tag tag-green">${esc(res.latencyMs || "--")} ms · Role: Viewer</span>
+            </div>
+            <div style="font-size:12.5px;color:#e2e8f0;margin-top:6px;line-height:1.5;">
+              ${esc(
+                IS_EN
+                  ? res.messageEn || "Visitor temporary key is strictly bound to Workspace Viewer (Read-Only). Native Microsoft Fabric RBAC blocked Pipeline execution & OneLake writeback."
+                  : res.messageZh || "当前访客临时 Key 严格绑定 Workspace Viewer 只读身份 (sp-fabric-visitor-readonly)，Microsoft Fabric 原生 RBAC 已拒绝触发 Data Pipeline 与 OneLake 数据回写。"
+              )}
+            </div>
+          `;
+          return;
+        }
+      } catch (_) {}
+    }
+
     if (IS_LOCAL_GATEWAY) {
       try {
         const resp = await fetch("/api/fabric/dispatch-rebalance", {
@@ -1675,6 +1969,32 @@ FILTER(
       IS_EN ? `⏳ Executing ${eng.toUpperCase()} query...` : `⏳ 正在执行 ${eng.toUpperCase()} 查询...`
     }</span>`;
     wrap.innerHTML = "";
+    if (visitorToken) {
+      try {
+        const resp = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/query`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${visitorToken}`,
+          },
+          body: JSON.stringify({ engine: eng, query }),
+        });
+        const res = await resp.json().catch(() => ({}));
+        if (!resp.ok || !res.ok) {
+          meta.innerHTML = `<span style="color:#fbbf24;font-weight:700;">🔒 ${
+            IS_EN ? "Blocked by Least-Privilege Policy: " : "最小权限策略已拦截："
+          }${esc((IS_EN ? res.errorEn || res.error : res.error || res.errorEn) || `HTTP ${resp.status}`)}</span>`;
+          return;
+        }
+        meta.innerHTML = `<span style="color:#6ee7b7;font-weight:700;">✅ ${
+          IS_EN
+            ? `LIVE Viewer Key Execution · Engine: ${esc(res.engine)} · Latency: ${res.latencyMs} ms · Rows: ${res.rowCount}`
+            : `LIVE 访客只读 Key 实查成功 · 引擎: ${esc(res.engine)} · 往返耗时: ${res.latencyMs} ms · 行数: ${res.rowCount}`
+        }</span>`;
+        wrap.innerHTML = buildMiniTableHtml((res.rows || []).slice(0, 30));
+        return;
+      } catch (_) {}
+    }
     if (IS_LOCAL_GATEWAY) {
       try {
         const resp = await fetch("/api/fabric/query", {
@@ -1746,12 +2066,36 @@ FILTER(
     document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
     document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
 
+    document.getElementById("btnVisitorKeyToggle")?.addEventListener("click", () => {
+      visitorBarOpen = !visitorBarOpen;
+      renderVisitorKeyBar();
+      if (visitorBarOpen && !visitorSession) {
+        setTimeout(() => document.getElementById("visitorKeyInput")?.focus(), 100);
+      }
+    });
+
     document.getElementById("btnLiveSync").addEventListener("click", async (e) => {
       const btn = e.currentTarget;
       const orig = btn.textContent;
       btn.textContent = IS_EN ? "⏳ Syncing..." : "⏳ 云端同步中...";
       btn.disabled = true;
-      if (IS_LOCAL_GATEWAY) {
+      if (visitorToken) {
+        try {
+          const r = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/live-sync`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${visitorToken}`,
+            },
+          });
+          const live = await r.json();
+          if (r.ok && live.ok) {
+            STATE.liveFabric = live;
+            renderLiveHeader();
+            renderOverview();
+          }
+        } catch (_) {}
+      } else if (IS_LOCAL_GATEWAY) {
         try {
           const r = await fetch("/api/fabric/live-sync", { method: "POST" });
           const live = await r.json();
@@ -1772,6 +2116,41 @@ FILTER(
       banner.textContent = IS_EN
         ? "⏳ Invoking Eventhouse KQL function fn_CrossBorderRebalanceCandidates()..."
         : "⏳ 正在请求 Eventhouse KQL 函数 fn_CrossBorderRebalanceCandidates()...";
+      if (visitorToken) {
+        try {
+          const r = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/query`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${visitorToken}`,
+            },
+            body: JSON.stringify({ engine: "kql", query: "fn_CrossBorderRebalanceCandidates()" }),
+          });
+          const data = await r.json();
+          if (r.ok && data.ok && data.rows && data.rows.length) {
+            banner.textContent = IS_EN
+              ? `✅ LIVE Viewer Key Eventhouse KQL (${data.latencyMs} ms) — ${data.rowCount} EU rebalance pairs matched!`
+              : `✅ LIVE 访客只读 Key 实连 Eventhouse 重算完成 (${data.latencyMs} ms)，共锁定 ${data.rowCount} 组欧规跨国调拨配对！`;
+            const mapped = data.rows.map((x) => ({
+              productId: x.ProductId,
+              shortagePartnerId: x.TargetPartnerId || x.ShortagePartnerId,
+              shortagePartnerName: x.TargetPartner || x.ShortagePartner,
+              shortageCountry: x.TargetCountry || x.ShortageCountry,
+              shortageUnits: x.TargetOnHand ?? x.ShortageUnits,
+              shortageWos: x.TargetWOS ?? x.ShortageWOS,
+              donorPartnerId: x.DonorPartnerId,
+              donorPartnerName: x.DonorPartner,
+              donorCountry: x.DonorCountry,
+              donorUnits: x.DonorOnHand ?? x.DonorUnits,
+              donorWos: x.DonorWOS,
+              suggestedTransferUnits:
+                x.RecommendedTransferUnits ?? Math.min(350, Math.max(120, Math.round(Number(x.DonorOnHand ?? x.DonorUnits) * 0.35))),
+            }));
+            renderRebalancePairs(mapped);
+            return;
+          }
+        } catch (_) {}
+      }
       if (IS_LOCAL_GATEWAY) {
         try {
           const r = await fetch("/api/fabric/query", {
@@ -1864,7 +2243,33 @@ FILTER(
     if (STATE) {
       renderAll();
     }
-    if (IS_LOCAL_GATEWAY) {
+
+    // Auto-capture ?demo_token=FAB-... or #demo_token=FAB-... or sessionStorage
+    const urlObj = new URL(window.location.href);
+    let urlFabToken = urlObj.searchParams.get("demo_token") || "";
+    const hashDemoMatch = /(?:^|#|&)demo_token=([^&]+)/.exec(window.location.hash || "");
+    if (!urlFabToken && hashDemoMatch) {
+      try {
+        urlFabToken = decodeURIComponent(hashDemoMatch[1]);
+      } catch (_) {
+        urlFabToken = hashDemoMatch[1];
+      }
+    }
+    if (urlFabToken && urlFabToken.startsWith("FAB-")) {
+      urlObj.searchParams.delete("demo_token");
+      const cleanHash = (window.location.hash || "").replace(/([#&])demo_token=[^&]+&?/, "$1").replace(/^[#&]$/, "");
+      window.history.replaceState(null, "", urlObj.pathname + urlObj.search + cleanHash);
+      await activateVisitorKey(urlFabToken, false);
+    } else {
+      try {
+        const saved = window.sessionStorage.getItem(FABRIC_VISITOR_STORAGE_KEY);
+        if (saved && saved.startsWith("FAB-")) {
+          await activateVisitorKey(saved, true);
+        }
+      } catch (_) {}
+    }
+
+    if (IS_LOCAL_GATEWAY && !visitorToken) {
       try {
         const resp = await fetch("/api/bootstrap");
         if (resp.ok) {

@@ -468,6 +468,9 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         <span class="dot"></span>
         <span id="portalConnText">LIVE FABRIC CLOUD · 已连接</span>
       </div>
+      <button type="button" class="btn-switch-h5" id="btnStudioVisitorKey" style="cursor:pointer;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.5);color:#6ee7b7;" title="输入 FAB-... 访客最小权限临时 Key，以 Workspace Viewer 只读身份实查背后 16 项云端资产">
+        🔑 访客临时 Key
+      </button>
       <a href="index.html" class="btn-switch-h5" id="btnBackToBusinessH5">
         📊 返回前台业务指挥舱 (消费电子 H5)
       </a>
@@ -480,6 +483,7 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
       </div>
     </div>
   </header>
+  <div id="studioVisitorBar" style="display:none;background:#0f172a;border-bottom:1px solid rgba(16,185,129,0.45);padding:10px 20px;font-size:12.5px;color:#e2e8f0;"></div>
 
   <div class="fab-shell">
     <!-- Left Microsoft Fabric Navigation Rail -->
@@ -1325,9 +1329,162 @@ raw_df.select(*aligned_cols).write.format("delta").mode("append") \
       ).join('');
     }
 
+    const FABRIC_BROKER_URL =
+      window.__FABRIC_DEMO_BROKER_URL__ ||
+      'https://ca-fabric-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io';
+    const FABRIC_VISITOR_STORAGE_KEY = 'fabric_visitor_demo_key_v1';
+
+    let studioVisitorToken = '';
+    let studioVisitorSession = null;
+    let studioBarOpen = false;
+    let studioKeyError = '';
+    let studioKeyLoading = false;
+
+    function escHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderStudioVisitorBar() {
+      const bar = document.getElementById('studioVisitorBar');
+      const btn = document.getElementById('btnStudioVisitorKey');
+      const backBtn = document.getElementById('btnBackToBusinessH5');
+      if (backBtn) {
+        backBtn.href = studioVisitorToken ? `index.html?demo_token=${encodeURIComponent(studioVisitorToken)}` : 'index.html';
+      }
+      if (btn) {
+        btn.textContent = studioVisitorSession ? `🟢 只读 Key (${studioVisitorSession.jti})` : '🔑 访客临时 Key';
+      }
+      if (!bar) return;
+      if (!studioVisitorSession && !studioBarOpen) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'block';
+      if (studioVisitorSession) {
+        bar.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="badge b-online">🟢 LIVE FABRIC · Viewer 最小只读权限</span>
+              <span>访客: <strong>${escHtml(studioVisitorSession.visitor)}</strong></span>
+              <span>JTI: <code class="mono">${escHtml(studioVisitorSession.jti)}</code></span>
+              <span>SP: <code class="mono">sp-fabric-visitor-readonly</code></span>
+            </div>
+            <button type="button" class="btn-switch-h5" id="btnStudioDisconnectKey" style="cursor:pointer;">🚪 退出临时 Key</button>
+          </div>
+        `;
+        document.getElementById('btnStudioDisconnectKey')?.addEventListener('click', () => {
+          studioVisitorToken = '';
+          studioVisitorSession = null;
+          studioBarOpen = false;
+          try { window.sessionStorage.removeItem(FABRIC_VISITOR_STORAGE_KEY); } catch (e) {}
+          renderStudioVisitorBar();
+          refreshPortalCloud();
+        });
+        return;
+      }
+      bar.innerHTML = `
+        <form id="studioVisitorForm" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;" autocomplete="off">
+          <strong>🔑 输入 Microsoft Fabric 访客临时 Key (Workspace Viewer 只读):</strong>
+          <input type="password" id="studioVisitorInput" placeholder="粘贴 FAB-... 临时通行 Key" style="flex:1;min-width:240px;max-width:440px;padding:6px 10px;border-radius:6px;border:1px solid #334155;background:#020617;color:#f8fafc;font-family:monospace;" />
+          <button type="submit" class="btn-switch-h5" style="cursor:pointer;background:#0d9488;color:#fff;border-color:#0d9488;" ${studioKeyLoading ? 'disabled' : ''}>
+            ${studioKeyLoading ? '⏳ 校验实连中...' : '🔓 验证并实连 16 项云端资产'}
+          </button>
+          <button type="button" class="btn-switch-h5" id="btnStudioCloseBar" style="cursor:pointer;">收起</button>
+          ${studioKeyError ? `<div id="studioKeyErr" style="width:100%;color:#fca5a5;">❌ ${escHtml(studioKeyError)}</div>` : ''}
+        </form>
+      `;
+      document.getElementById('btnStudioCloseBar')?.addEventListener('click', () => {
+        studioBarOpen = false;
+        studioKeyError = '';
+        renderStudioVisitorBar();
+      });
+      document.getElementById('studioVisitorForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await activateStudioVisitorKey(document.getElementById('studioVisitorInput')?.value || '', false);
+      });
+    }
+
+    async function activateStudioVisitorKey(rawKey, silent) {
+      const clean = String(rawKey || '').trim();
+      if (!clean) {
+        if (!silent) {
+          studioKeyError = '请输入有效的 FAB-... 访客临时 Key。';
+          studioBarOpen = true;
+          renderStudioVisitorBar();
+        }
+        return false;
+      }
+      studioKeyLoading = true;
+      studioKeyError = '';
+      studioBarOpen = true;
+      renderStudioVisitorBar();
+      try {
+        const r = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/portal-state`, {
+          headers: { Authorization: `Bearer ${clean}` }
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.ok) {
+          studioKeyLoading = false;
+          studioVisitorToken = '';
+          studioVisitorSession = null;
+          studioKeyError = data.error || '临时 Key 无效或已过期。';
+          try { window.sessionStorage.removeItem(FABRIC_VISITOR_STORAGE_KEY); } catch (e) {}
+          renderStudioVisitorBar();
+          return false;
+        }
+        studioVisitorToken = clean;
+        studioVisitorSession = data.session;
+        studioKeyLoading = false;
+        PORTAL_STATE = data;
+        try { window.sessionStorage.setItem(FABRIC_VISITOR_STORAGE_KEY, clean); } catch (e) {}
+        document.getElementById('portalConnText').textContent =
+          `LIVE FABRIC · Viewer Key (${data.session.jti}) · ${data.liveItems?.length || 16} 项实连`;
+        renderStudioVisitorBar();
+        renderWorkspaceItems();
+        renderLakehouseExplorer();
+        loadKqlPreset(currentKqlKey);
+        renderMonitoringJobs();
+        return true;
+      } catch (err) {
+        studioKeyLoading = false;
+        studioKeyError = '连接 Fabric 临时 Key 代理网关失败: ' + (err.message || err);
+        renderStudioVisitorBar();
+        return false;
+      }
+    }
+
+    document.getElementById('btnStudioVisitorKey')?.addEventListener('click', () => {
+      studioBarOpen = !studioBarOpen;
+      renderStudioVisitorBar();
+    });
+
     async function executeLiveKqlInStudio() {
       const badge = document.getElementById('kqlLatencyBadge');
       const query = document.getElementById('kqlEditorBox').textContent.replace(/^\/\/.*$/gm, '').trim();
+      if (studioVisitorToken) {
+        badge.textContent = '⏳ 正在通过 Viewer 临时 Key 向 Kusto 集群发起实时 KQL...';
+        try {
+          const r = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/query`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${studioVisitorToken}`
+            },
+            body: JSON.stringify({ engine: 'kql', query })
+          });
+          const data = await r.json();
+          if (r.ok && data.ok && data.rows) {
+            badge.textContent = `🟢 LIVE Viewer Key KUSTO HTTP 200 · 耗时 ${data.latencyMs} ms`;
+            renderKqlRows(data.rows, `Live Kusto Cluster · Viewer Key (${data.latencyMs} ms)`);
+            return;
+          }
+          if (!r.ok) {
+            badge.textContent = `🔒 最小权限拦截 (${r.status}): ${data.error || 'Read-Only Enforced'}`;
+            return;
+          }
+        } catch (e) {}
+      }
       if (IS_LOCAL_GATEWAY) {
         badge.textContent = '⏳ 正在向 trd-bszpdhgv44g8s3zutr.z5.kusto.fabric.microsoft.com 发起实时 KQL...';
         try {
@@ -1350,9 +1507,27 @@ raw_df.select(*aligned_cols).write.format("delta").mode("append") \
 
     async function executeLiveDaxInStudio() {
       const badge = document.getElementById('daxLiveStatusBadge');
+      const dax = `EVALUATE ROW("NetSellInUSD", [Total Net Sell-In USD], "RetailSellOutGMV", [Total Retail Sell-Out GMV USD], "LatestStockUSD", [Latest Channel Inventory USD], "AvgWOS", [Avg Channel Weeks of Supply], "PriceProtUSD", [Price Protection Exposure USD], "BlockedRebateUSD", [Blocked Stuffing Rebate USD])`;
+      if (studioVisitorToken) {
+        badge.textContent = '⏳ 正在通过 Viewer 临时 Key 查询语义指标...';
+        try {
+          const r = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/query`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${studioVisitorToken}`
+            },
+            body: JSON.stringify({ engine: 'dax', query: dax })
+          });
+          const data = await r.json();
+          if (r.ok && data.ok && data.rows && data.rows[0]) {
+            badge.textContent = `🟢 LIVE Viewer Key (${data.latencyMs} ms)`;
+            return;
+          }
+        } catch (e) {}
+      }
       if (IS_LOCAL_GATEWAY) {
         badge.textContent = '⏳ Querying DirectLake...';
-        const dax = `EVALUATE ROW("NetSellInUSD", [Total Net Sell-In USD], "RetailSellOutGMV", [Total Retail Sell-Out GMV USD], "LatestStockUSD", [Latest Channel Inventory USD], "AvgWOS", [Avg Channel Weeks of Supply], "PriceProtUSD", [Price Protection Exposure USD], "BlockedRebateUSD", [Blocked Stuffing Rebate USD])`;
         try {
           const r = await fetch('/api/fabric/query', {
             method: 'POST',
@@ -1390,18 +1565,19 @@ raw_df.select(*aligned_cols).write.format("delta").mode("append") \
       ];
       const tbody = document.getElementById('monitoringJobsTbody');
       tbody.innerHTML = jobs.map(j => {
-        const ok = j.status === 'Completed' || j.status === 'InProgress' || j.status === 'NotStarted';
         const stBadge = j.status === 'Completed'
           ? '<span class="badge b-online">✓ Completed (回写成功)</span>'
-          : (j.status === 'Failed' ? '<span class="badge b-warn">Historical Schema Test</span>' : `<span class="badge b-shortcut">${j.status}</span>`);
+          : (String(j.status || '').includes('Blocked')
+              ? `<span class="badge b-warn">🔒 ${escHtml(j.status)}</span>`
+              : (j.status === 'Failed' ? '<span class="badge b-warn">Historical Schema Test</span>' : `<span class="badge b-shortcut">${escHtml(j.status)}</span>`));
         return `<tr>
           <td><strong>pl_contoso_rebalance_orchestrator</strong></td>
-          <td>${j.jobType || 'Pipeline'}</td>
-          <td>${j.invokeType || 'REST API / Agent'}</td>
+          <td>${escHtml(j.jobType || 'Pipeline')}</td>
+          <td>${escHtml(j.invokeType || 'REST API / Agent')}</td>
           <td>${stBadge}</td>
-          <td class="mono">${(j.startTimeUtc || '').replace('T', ' ').slice(0, 19)}</td>
-          <td class="mono">${(j.endTimeUtc || '').replace('T', ' ').slice(0, 19)}</td>
-          <td class="mono">${j.id}</td>
+          <td class="mono">${escHtml((j.startTimeUtc || '').replace('T', ' ').slice(0, 19))}</td>
+          <td class="mono">${escHtml((j.endTimeUtc || '').replace('T', ' ').slice(0, 19))}</td>
+          <td class="mono">${escHtml(j.id)}</td>
         </tr>`;
       }).join('');
     }
@@ -1409,6 +1585,38 @@ raw_df.select(*aligned_cols).write.format("delta").mode("append") \
     async function triggerPipelineFromStudio() {
       const btn = document.getElementById('btnTriggerPipelineStudio');
       btn.textContent = '⏳ 正在触发 Fabric 云端 Pipeline...';
+      if (studioVisitorToken) {
+        try {
+          const r = await fetch(`${FABRIC_BROKER_URL}/api/v1/fabric/dispatch-rebalance`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${studioVisitorToken}`
+            },
+            body: JSON.stringify({
+              sourceEntityId: 'DIST-EU-FR01',
+              targetDistributorId: 'DIST-EU-DE01',
+              productId: 'CSO-75C855',
+              transferUnits: 350
+            })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (r.status === 403 || d.blockedByLeastPrivilege) {
+            btn.textContent = `🔒 HTTP 403 已拦截 (Viewer 最小只读权限生效 · ${d.latencyMs || '--'}ms)`;
+            PORTAL_STATE.liveJobs = PORTAL_STATE.liveJobs || [];
+            PORTAL_STATE.liveJobs.unshift({
+              id: `rbac-403-${(studioVisitorSession?.jti || 'viewer')}`,
+              jobType: 'Pipeline',
+              invokeType: 'Viewer Key Attempt',
+              status: `Blocked (HTTP ${d.fabricHttpStatus || 403} ${d.fabricErrorCode || 'InsufficientPrivileges'})`,
+              startTimeUtc: new Date().toISOString(),
+              endTimeUtc: new Date().toISOString()
+            });
+            renderMonitoringJobs();
+            return;
+          }
+        } catch (e) {}
+      }
       if (IS_LOCAL_GATEWAY) {
         try {
           const r = await fetch('/api/fabric/dispatch-rebalance', {
@@ -1453,6 +1661,10 @@ raw_df.select(*aligned_cols).write.format("delta").mode("append") \
     }
 
     async function refreshPortalCloud() {
+      if (studioVisitorToken) {
+        await activateStudioVisitorKey(studioVisitorToken, true);
+        return;
+      }
       if (!IS_LOCAL_GATEWAY) {
         document.getElementById('portalConnText').textContent = 'VERIFIED CLOUD SNAPSHOT · 16 项资产在线';
         return;
@@ -1479,11 +1691,30 @@ raw_df.select(*aligned_cols).write.format("delta").mode("append") \
     loadKqlPreset('rebalance');
     inspectOntologyEntity('ChannelPartner');
     renderMonitoringJobs();
-    refreshPortalCloud();
 
-    const initParams = new URLSearchParams(window.location.search);
+    const initUrlObj = new URL(window.location.href);
+    const initParams = initUrlObj.searchParams;
     if (initParams.get('view')) switchFabricView(initParams.get('view'));
     if (initParams.get('wsmode') === 'lineage') toggleWsMode('lineage');
+
+    let initStudioKey = initParams.get('demo_token') || '';
+    const hashDemoM = /(?:^|#|&)demo_token=([^&]+)/.exec(window.location.hash || '');
+    if (!initStudioKey && hashDemoM) {
+      try { initStudioKey = decodeURIComponent(hashDemoM[1]); } catch (e) { initStudioKey = hashDemoM[1]; }
+    }
+    if (initStudioKey && initStudioKey.startsWith('FAB-')) {
+      initUrlObj.searchParams.delete('demo_token');
+      window.history.replaceState({}, '', initUrlObj.pathname + initUrlObj.search);
+      activateStudioVisitorKey(initStudioKey, false);
+    } else {
+      let savedKey = '';
+      try { savedKey = window.sessionStorage.getItem(FABRIC_VISITOR_STORAGE_KEY) || ''; } catch (e) {}
+      if (savedKey && savedKey.startsWith('FAB-')) {
+        activateStudioVisitorKey(savedKey, true);
+      } else {
+        refreshPortalCloud();
+      }
+    }
   </script>
 </body>
 </html>
