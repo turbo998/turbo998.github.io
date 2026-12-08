@@ -56,7 +56,7 @@ function sourceNote(info, zh) {
   return zh ? `原始专用资源：${source} · 保留内部界面与数据` : `Dedicated source: ${source === '中文' ? 'Chinese' : 'English'} · original interface and data retained`;
 }
 const baselinePaths = new Set(inventory.content.map(p => p.path));
-const translations = readingRecords.filter(r => !baselinePaths.has(r.path)).map(r => ({
+const translations = readingRecords.filter(r => !baselinePaths.has(r.path) && fs.existsSync(path.join(root, r.path))).map(r => ({
   path:r.path, role:r.role, title:(read(r.path).match(/<title>([\s\S]*?)<\/title>/i)?.[1] || r.path).replaceAll('&amp;','&'), language:{declared:r.language.resolved},
   tracks:inventory.content.find(p => p.path === r.translation?.sourcePath)?.tracks || []
 }));
@@ -99,7 +99,9 @@ const diamondPages = [
   {path:'workshops/diamond-demos/contoso-kitchen/fabric-studio.en.html',role:'demo',title:'Contoso Kitchen · Microsoft Fabric 16-Artifact Platform Studio (OneLake · Eventhouse KQL · GraphModel · TMDL)',tracks:['data-infra'],language:{declared:'en'},supplemental:true},
   {path:'workshops/diamond-demos/contoso-kitchen/fabric-studio.html',role:'demo',title:'Contoso Kitchen · Microsoft Fabric 16 项构件平台底座浏览台 (OneLake · Eventhouse KQL · GraphModel · TMDL)',tracks:['data-infra'],language:{declared:'zh-CN'},supplemental:true},
   {path:'workshops/diamond-demos/contoso-kitchen/playbook.en.html',role:'article',title:'Contoso Kitchen · Solution Architect Dual-Scenario Playbook & Presenter Script (Microsoft Fabric & Fabric IQ)',tracks:['data-infra'],language:{declared:'en'},supplemental:true},
-  {path:'workshops/diamond-demos/contoso-kitchen/playbook.html',role:'article',title:'Contoso Kitchen · 解决方案架构师双场景演示手册与逐字稿 (Microsoft Fabric & Fabric IQ)',tracks:['data-infra'],language:{declared:'zh-CN'},supplemental:true}
+  {path:'workshops/diamond-demos/contoso-kitchen/playbook.html',role:'article',title:'Contoso Kitchen · 解决方案架构师双场景演示手册与逐字稿 (Microsoft Fabric & Fabric IQ)',tracks:['data-infra'],language:{declared:'zh-CN'},supplemental:true},
+  {path:'workshops/diamond-demos/retail-store-agent-fusion/index.en.html',role:'demo',title:'Omnichannel Retail End-to-End AI Fusion Workbench | Store Agent × Voice × Web IQ × Fabric × Databricks × AP2',tracks:['commerce','data-infra','voice'],language:{declared:'en'},supplemental:true},
+  {path:'workshops/diamond-demos/retail-store-agent-fusion/index.html',role:'demo',title:'全渠道零售端到端 AI 融合工作台 | Store Agent × Voice × Web IQ × Fabric × Databricks × AP2',tracks:['commerce','data-infra','voice'],language:{declared:'zh-CN'},supplemental:true}
 ];
 const infraPages = [
   {path:'workshops/azure-agent-infra/benchmark-cards.en.html',role:'report',title:'Azure Agent Sandbox & Six-Runtime Hosting 7-Card Benchmark Report (EN)',tracks:['infra'],language:{declared:'en'},supplemental:true}

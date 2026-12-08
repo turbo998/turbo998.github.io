@@ -23,6 +23,7 @@ function classifyPath(value, fallback = 'general') {
   if (/workshops\/azure-agent-infra\/index(?:\.en)?\.html$/.test(source)) return 'infra';
   if (/workshops\/diamond-demos\/voice-ordering-kiosk(?:\/|$)/.test(source)) return 'voice';
   if (/workshops\/diamond-demos\/webiq-store-advisor(?:\/|$)/.test(source)) return 'commerce';
+  if (/workshops\/diamond-demos\/retail-store-agent-fusion(?:\/|$)/.test(source)) return 'commerce';
   if (/azure-infra-lab|(?:^|\/)(?:zh-)?diamond\.html$|workshops\/(?:diamond-demos|azure-agent-infra|data-lab|azure-vm-modernization|fabcon-sqlcon-2026)(?:\/|$)|docs\/azure-agent-infra\/assets\/(?:04|05)-/.test(source)) return 'data-infra';
   if (/ai-infra-lab/.test(source)) return 'infra';
   if (/agentic-commerce|webiq-azure/.test(source)) return 'commerce';

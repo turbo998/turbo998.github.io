@@ -20,6 +20,8 @@ const NATIVE_INLINE = new Set([
   'workshops/diamond-demos/voice-ordering-kiosk/index.en.html',
   'workshops/diamond-demos/webiq-store-advisor/index.html',
   'workshops/diamond-demos/webiq-store-advisor/index.en.html',
+  'workshops/diamond-demos/retail-store-agent-fusion/index.html',
+  'workshops/diamond-demos/retail-store-agent-fusion/index.en.html',
   'workshops/diamond-demos/copilot-productive-agent/index.html',
   'workshops/diamond-demos/copilot-productive-agent/index.en.html',
   'voice/voxcpm2-vs-azure-speech.html',

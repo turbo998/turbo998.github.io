@@ -53,6 +53,7 @@ function localeRegistry() {
   add('workshops/diamond-demos/smart-retail-pos/live-demo.en.html','workshops/diamond-demos/smart-retail-pos/live-demo.html');
   add('workshops/diamond-demos/voice-ordering-kiosk/index.en.html','workshops/diamond-demos/voice-ordering-kiosk/index.html');
   add('workshops/diamond-demos/webiq-store-advisor/index.en.html','workshops/diamond-demos/webiq-store-advisor/index.html');
+  add('workshops/diamond-demos/retail-store-agent-fusion/index.en.html','workshops/diamond-demos/retail-store-agent-fusion/index.html');
   add('workshops/diamond-demos/copilot-productive-agent/index.en.html','workshops/diamond-demos/copilot-productive-agent/index.html');
   add('workshops/diamond-demos/contoso-kitchen/index.en.html','workshops/diamond-demos/contoso-kitchen/index.html');
   add('workshops/diamond-demos/contoso-kitchen/supply-chain-triad.en.html','workshops/diamond-demos/contoso-kitchen/supply-chain-triad.html');
@@ -110,6 +111,8 @@ function finalizeSite() {
     'workshops/diamond-demos/voice-ordering-kiosk/index.en.html',
     'workshops/diamond-demos/webiq-store-advisor/index.html',
     'workshops/diamond-demos/webiq-store-advisor/index.en.html',
+    'workshops/diamond-demos/retail-store-agent-fusion/index.html',
+    'workshops/diamond-demos/retail-store-agent-fusion/index.en.html',
     'workshops/diamond-demos/copilot-productive-agent/index.html',
     'workshops/diamond-demos/copilot-productive-agent/index.en.html',
     'workshops/diamond-demos/consumer-insights-ontology/index.html',
