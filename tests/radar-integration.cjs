@@ -13311,6 +13311,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1114File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1114File+': contains exact 12-09 R6 R1114 nemoclaw+openshell+nanolize+larkcli closed-form parameters');
     }
+    const r1115PathASaaS=5500.00,r1115PathAHours=43.0,r1115Rate=100.00,r1115PathALabor=r1115PathAHours*r1115Rate,r1115PathA=r1115PathASaaS+r1115PathALabor;
+    const r1115PathBSaaS=1700.00,r1115PathBHours=7.8,r1115PathBLabor=r1115PathBHours*r1115Rate,r1115PathB=r1115PathBSaaS+r1115PathBLabor;
+    const r1115PathCInfra=60.00,r1115PathCHours=2.40,r1115PathCLabor=r1115PathCHours*r1115Rate,r1115PathC=r1115PathCInfra+r1115PathCLabor;
+    assert.equal(r1115PathALabor.toFixed(2),'4300.00','12-09 R7 R1115 Path A labor');
+    assert.equal(r1115PathA.toFixed(2),'9800.00','12-09 R7 R1115 Path A total');
+    assert.equal(r1115PathBLabor.toFixed(2),'780.00','12-09 R7 R1115 Path B labor');
+    assert.equal(r1115PathB.toFixed(2),'2480.00','12-09 R7 R1115 Path B total');
+    assert.equal(r1115PathCLabor.toFixed(2),'240.00','12-09 R7 R1115 Path C labor');
+    assert.equal(r1115PathC.toFixed(2),'300.00','12-09 R7 R1115 Path C total');
+    assert.equal((r1115PathA-r1115PathC).toFixed(2),'9500.00','12-09 R7 R1115 net savings vs Path A');
+    assert.equal(((r1115PathA-r1115PathC)/r1115PathA*100).toFixed(2),'96.94','12-09 R7 R1115 pct savings vs Path A');
+    for(const r1115File of ['workshops/github-trending-radar/docs/rowboat-openmotion-toonflow-agylab-selection-faq.md','workshops/github-trending-radar/docs/rowboat-openmotion-toonflow-agylab-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r7-r1115-rowboat-openmotion-toonflow-agylab.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1115File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1115File+': contains exact 12-09 R7 R1115 rowboat+openmotion+toonflow+agylab closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
