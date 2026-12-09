@@ -13326,6 +13326,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1115File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1115File+': contains exact 12-09 R7 R1115 rowboat+openmotion+toonflow+agylab closed-form parameters');
     }
+    const r1116PathASaaS=5350.00,r1116PathAHours=42.5,r1116Rate=100.00,r1116PathALabor=r1116PathAHours*r1116Rate,r1116PathA=r1116PathASaaS+r1116PathALabor;
+    const r1116PathBSaaS=1640.00,r1116PathBHours=7.6,r1116PathBLabor=r1116PathBHours*r1116Rate,r1116PathB=r1116PathBSaaS+r1116PathBLabor;
+    const r1116PathCInfra=58.00,r1116PathCHours=2.32,r1116PathCLabor=r1116PathCHours*r1116Rate,r1116PathC=r1116PathCInfra+r1116PathCLabor;
+    assert.equal(r1116PathALabor.toFixed(2),'4250.00','12-09 R8 R1116 Path A labor');
+    assert.equal(r1116PathA.toFixed(2),'9600.00','12-09 R8 R1116 Path A total');
+    assert.equal(r1116PathBLabor.toFixed(2),'760.00','12-09 R8 R1116 Path B labor');
+    assert.equal(r1116PathB.toFixed(2),'2400.00','12-09 R8 R1116 Path B total');
+    assert.equal(r1116PathCLabor.toFixed(2),'232.00','12-09 R8 R1116 Path C labor');
+    assert.equal(r1116PathC.toFixed(2),'290.00','12-09 R8 R1116 Path C total');
+    assert.equal((r1116PathA-r1116PathC).toFixed(2),'9310.00','12-09 R8 R1116 net savings vs Path A');
+    assert.equal(((r1116PathA-r1116PathC)/r1116PathA*100).toFixed(2),'96.98','12-09 R8 R1116 pct savings vs Path A');
+    for(const r1116File of ['workshops/github-trending-radar/docs/localai-tooljet-postiz-notebooklmpy-selection-faq.md','workshops/github-trending-radar/docs/localai-tooljet-postiz-notebooklmpy-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r8-r1116-localai-tooljet-postiz-notebooklmpy.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1116File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1116File+': contains exact 12-09 R8 R1116 localai+tooljet+postiz+notebooklmpy closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
