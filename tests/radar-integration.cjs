@@ -13356,6 +13356,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1117File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1117File+': contains exact 12-09 R9 R1117 awsontology+cloudflaremcp+aegis+tamery closed-form parameters');
     }
+    const r1118PathASaaS=5300.00,r1118PathAHours=42.0,r1118Rate=100.00,r1118PathALabor=r1118PathAHours*r1118Rate,r1118PathA=r1118PathASaaS+r1118PathALabor;
+    const r1118PathBSaaS=1620.00,r1118PathBHours=7.6,r1118PathBLabor=r1118PathBHours*r1118Rate,r1118PathB=r1118PathBSaaS+r1118PathBLabor;
+    const r1118PathCInfra=58.00,r1118PathCHours=2.32,r1118PathCLabor=r1118PathCHours*r1118Rate,r1118PathC=r1118PathCInfra+r1118PathCLabor;
+    assert.equal(r1118PathALabor.toFixed(2),'4200.00','12-09 R10 R1118 Path A labor');
+    assert.equal(r1118PathA.toFixed(2),'9500.00','12-09 R10 R1118 Path A total');
+    assert.equal(r1118PathBLabor.toFixed(2),'760.00','12-09 R10 R1118 Path B labor');
+    assert.equal(r1118PathB.toFixed(2),'2380.00','12-09 R10 R1118 Path B total');
+    assert.equal(r1118PathCLabor.toFixed(2),'232.00','12-09 R10 R1118 Path C labor');
+    assert.equal(r1118PathC.toFixed(2),'290.00','12-09 R10 R1118 Path C total');
+    assert.equal((r1118PathA-r1118PathC).toFixed(2),'9210.00','12-09 R10 R1118 net savings vs Path A');
+    assert.equal(((r1118PathA-r1118PathC)/r1118PathA*100).toFixed(2),'96.95','12-09 R10 R1118 pct savings vs Path A');
+    for(const r1118File of ['workshops/github-trending-radar/docs/ragent-knowhere-atmosphere-qtap-selection-faq.md','workshops/github-trending-radar/docs/ragent-knowhere-atmosphere-qtap-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r10-r1118-ragent-knowhere-atmosphere-qtap.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1118File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1118File+': contains exact 12-09 R10 R1118 ragent+knowhere+atmosphere+qtap closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
