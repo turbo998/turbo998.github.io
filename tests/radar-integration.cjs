@@ -13461,6 +13461,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1124File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1124File+': contains exact 12-09 R16 R1124 zcf+zenml+grape+paperpreflight closed-form parameters');
     }
+    const r1125Rate=100,r1125PathASaas=5500,r1125PathAHours=43.0,r1125PathALabor=r1125PathAHours*r1125Rate,r1125PathA=r1125PathASaas+r1125PathALabor;
+    const r1125PathBCloud=1720,r1125PathBHours=7.8,r1125PathBLabor=r1125PathBHours*r1125Rate,r1125PathB=r1125PathBCloud+r1125PathBLabor;
+    const r1125PathCInfra=60,r1125PathCHours=2.40,r1125PathCLabor=r1125PathCHours*r1125Rate,r1125PathC=r1125PathCInfra+r1125PathCLabor;
+    assert.equal(r1125PathALabor.toFixed(2),'4300.00','12-09 R17 R1125 Path A labor');
+    assert.equal(r1125PathA.toFixed(2),'9800.00','12-09 R17 R1125 Path A total');
+    assert.equal(r1125PathBLabor.toFixed(2),'780.00','12-09 R17 R1125 Path B labor');
+    assert.equal(r1125PathB.toFixed(2),'2500.00','12-09 R17 R1125 Path B total');
+    assert.equal(r1125PathCLabor.toFixed(2),'240.00','12-09 R17 R1125 Path C labor');
+    assert.equal(r1125PathC.toFixed(2),'300.00','12-09 R17 R1125 Path C total');
+    assert.equal((r1125PathA-r1125PathC).toFixed(2),'9500.00','12-09 R17 R1125 net savings vs Path A');
+    assert.equal(((r1125PathA-r1125PathC)/r1125PathA*100).toFixed(2),'96.94','12-09 R17 R1125 pct savings vs Path A');
+    for(const r1125File of ['workshops/github-trending-radar/docs/gsdpi-stashbase-xmcp-search2ai-selection-faq.md','workshops/github-trending-radar/docs/gsdpi-stashbase-xmcp-search2ai-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r17-r1125-gsdpi-stashbase-xmcp-search2ai.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1125File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1125File+': contains exact 12-09 R17 R1125 gsdpi+stashbase+xmcp+search2ai closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
