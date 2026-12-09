@@ -13371,6 +13371,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1118File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1118File+': contains exact 12-09 R10 R1118 ragent+knowhere+atmosphere+qtap closed-form parameters');
     }
+    const r1119PathASaaS=5450.00,r1119PathAHours=42.5,r1119Rate=100.00,r1119PathALabor=r1119PathAHours*r1119Rate,r1119PathA=r1119PathASaaS+r1119PathALabor;
+    const r1119PathBSaaS=1680.00,r1119PathBHours=7.7,r1119PathBLabor=r1119PathBHours*r1119Rate,r1119PathB=r1119PathBSaaS+r1119PathBLabor;
+    const r1119PathCInfra=60.00,r1119PathCHours=2.40,r1119PathCLabor=r1119PathCHours*r1119Rate,r1119PathC=r1119PathCInfra+r1119PathCLabor;
+    assert.equal(r1119PathALabor.toFixed(2),'4250.00','12-09 R11 R1119 Path A labor');
+    assert.equal(r1119PathA.toFixed(2),'9700.00','12-09 R11 R1119 Path A total');
+    assert.equal(r1119PathBLabor.toFixed(2),'770.00','12-09 R11 R1119 Path B labor');
+    assert.equal(r1119PathB.toFixed(2),'2450.00','12-09 R11 R1119 Path B total');
+    assert.equal(r1119PathCLabor.toFixed(2),'240.00','12-09 R11 R1119 Path C labor');
+    assert.equal(r1119PathC.toFixed(2),'300.00','12-09 R11 R1119 Path C total');
+    assert.equal((r1119PathA-r1119PathC).toFixed(2),'9400.00','12-09 R11 R1119 net savings vs Path A');
+    assert.equal(((r1119PathA-r1119PathC)/r1119PathA*100).toFixed(2),'96.91','12-09 R11 R1119 pct savings vs Path A');
+    for(const r1119File of ['workshops/github-trending-radar/docs/darkmoon-nemogym-tis-obot-selection-faq.md','workshops/github-trending-radar/docs/darkmoon-nemogym-tis-obot-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r11-r1119-darkmoon-nemogym-tis-obot.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1119File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1119File+': contains exact 12-09 R11 R1119 darkmoon+nemogym+tis+obot closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
