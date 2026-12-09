@@ -13266,6 +13266,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1111File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1111File+': contains exact 12-09 R3 R1111 ruflo+locallyuncensored+mrnote+keystone closed-form parameters');
     }
+    const r1112PathASaaS=5400.00,r1112PathAHours=43.0,r1112Rate=100.00,r1112PathALabor=r1112PathAHours*r1112Rate,r1112PathA=r1112PathASaaS+r1112PathALabor;
+    const r1112PathBSaaS=1680.00,r1112PathBHours=7.7,r1112PathBLabor=r1112PathBHours*r1112Rate,r1112PathB=r1112PathBSaaS+r1112PathBLabor;
+    const r1112PathCInfra=60.00,r1112PathCHours=2.40,r1112PathCLabor=r1112PathCHours*r1112Rate,r1112PathC=r1112PathCInfra+r1112PathCLabor;
+    assert.equal(r1112PathALabor.toFixed(2),'4300.00','12-09 R4 R1112 Path A labor');
+    assert.equal(r1112PathA.toFixed(2),'9700.00','12-09 R4 R1112 Path A total');
+    assert.equal(r1112PathBLabor.toFixed(2),'770.00','12-09 R4 R1112 Path B labor');
+    assert.equal(r1112PathB.toFixed(2),'2450.00','12-09 R4 R1112 Path B total');
+    assert.equal(r1112PathCLabor.toFixed(2),'240.00','12-09 R4 R1112 Path C labor');
+    assert.equal(r1112PathC.toFixed(2),'300.00','12-09 R4 R1112 Path C total');
+    assert.equal((r1112PathA-r1112PathC).toFixed(2),'9400.00','12-09 R4 R1112 net savings vs Path A');
+    assert.equal(((r1112PathA-r1112PathC)/r1112PathA*100).toFixed(2),'96.91','12-09 R4 R1112 pct savings vs Path A');
+    for(const r1112File of ['workshops/github-trending-radar/docs/ibelickskills-pixelcore-rustblendermcp-howagentic-selection-faq.md','workshops/github-trending-radar/docs/ibelickskills-pixelcore-rustblendermcp-howagentic-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r4-r1112-ibelickskills-pixelcore-rustblendermcp-howagentic.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1112File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1112File+': contains exact 12-09 R4 R1112 ibelickskills+pixelcore+rustblendermcp+howagentic closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
