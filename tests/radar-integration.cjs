@@ -13446,6 +13446,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1123File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1123File+': contains exact 12-09 R15 R1123 ekkostudio+hatchet+ccgworkflow+comet closed-form parameters');
     }
+    const r1124Rate=100,r1124PathASaas=5450,r1124PathAHours=42.5,r1124PathALabor=r1124PathAHours*r1124Rate,r1124PathA=r1124PathASaas+r1124PathALabor;
+    const r1124PathBCloud=1680,r1124PathBHours=7.7,r1124PathBLabor=r1124PathBHours*r1124Rate,r1124PathB=r1124PathBCloud+r1124PathBLabor;
+    const r1124PathCInfra=60,r1124PathCHours=2.40,r1124PathCLabor=r1124PathCHours*r1124Rate,r1124PathC=r1124PathCInfra+r1124PathCLabor;
+    assert.equal(r1124PathALabor.toFixed(2),'4250.00','12-09 R16 R1124 Path A labor');
+    assert.equal(r1124PathA.toFixed(2),'9700.00','12-09 R16 R1124 Path A total');
+    assert.equal(r1124PathBLabor.toFixed(2),'770.00','12-09 R16 R1124 Path B labor');
+    assert.equal(r1124PathB.toFixed(2),'2450.00','12-09 R16 R1124 Path B total');
+    assert.equal(r1124PathCLabor.toFixed(2),'240.00','12-09 R16 R1124 Path C labor');
+    assert.equal(r1124PathC.toFixed(2),'300.00','12-09 R16 R1124 Path C total');
+    assert.equal((r1124PathA-r1124PathC).toFixed(2),'9400.00','12-09 R16 R1124 net savings vs Path A');
+    assert.equal(((r1124PathA-r1124PathC)/r1124PathA*100).toFixed(2),'96.91','12-09 R16 R1124 pct savings vs Path A');
+    for(const r1124File of ['workshops/github-trending-radar/docs/zcf-zenml-grape-paperpreflight-selection-faq.md','workshops/github-trending-radar/docs/zcf-zenml-grape-paperpreflight-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r16-r1124-zcf-zenml-grape-paperpreflight.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1124File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1124File+': contains exact 12-09 R16 R1124 zcf+zenml+grape+paperpreflight closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
