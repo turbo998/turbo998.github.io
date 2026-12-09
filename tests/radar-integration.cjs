@@ -13217,6 +13217,25 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1108File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1108File+': contains exact 12-07 R44 R1108 lcmx+pullboard+fablecut+trinity closed-form parameters');
     }
+    const rawHtml1209=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','trending-daily-2026-12-09-raw.html'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawHtml1209),'0a0fc0f4b9cc84b5d8f061a333ac6ab0811c034f4f8ac673dffa2b86e8f189d6','2026-12-09 raw HTML LF sha256');
+    const rawSearchJson1209=fs.readFileSync(path.join(__dirname,'..','workshops','github-trending-radar','evidence','search-new-repos-2026-12-09-raw.json'),'utf8').replace(/\r\n/g,'\n');
+    assert.equal(hash(rawSearchJson1209),'50a94d8a36ffb42f310260707693cc5a2bc2658aea9744b568b784784d7a5050','2026-12-09 raw Search API JSON LF sha256');
+    const r1109PathASaaS=5450.00,r1109PathAHours=42.5,r1109Rate=100.00,r1109PathALabor=r1109PathAHours*r1109Rate,r1109PathA=r1109PathASaaS+r1109PathALabor;
+    const r1109PathBSaaS=1680.00,r1109PathBHours=7.7,r1109PathBLabor=r1109PathBHours*r1109Rate,r1109PathB=r1109PathBSaaS+r1109PathBLabor;
+    const r1109PathCInfra=60.00,r1109PathCHours=2.40,r1109PathCLabor=r1109PathCHours*r1109Rate,r1109PathC=r1109PathCInfra+r1109PathCLabor;
+    assert.equal(r1109PathALabor.toFixed(2),'4250.00','12-09 R1 R1109 Path A labor');
+    assert.equal(r1109PathA.toFixed(2),'9700.00','12-09 R1 R1109 Path A total');
+    assert.equal(r1109PathBLabor.toFixed(2),'770.00','12-09 R1 R1109 Path B labor');
+    assert.equal(r1109PathB.toFixed(2),'2450.00','12-09 R1 R1109 Path B total');
+    assert.equal(r1109PathCLabor.toFixed(2),'240.00','12-09 R1 R1109 Path C labor');
+    assert.equal(r1109PathC.toFixed(2),'300.00','12-09 R1 R1109 Path C total');
+    assert.equal((r1109PathA-r1109PathC).toFixed(2),'9400.00','12-09 R1 R1109 net savings vs Path A');
+    assert.equal(((r1109PathA-r1109PathC)/r1109PathA*100).toFixed(2),'96.91','12-09 R1 R1109 pct savings vs Path A');
+    for(const r1109File of ['workshops/github-trending-radar/docs/hindsight-contextmode-langbot-sellbird-selection-faq.md','workshops/github-trending-radar/docs/hindsight-contextmode-langbot-sellbird-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r1-r1109-hindsight-contextmode-langbot-sellbird.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1109File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1109File+': contains exact 12-09 R1 R1109 hindsight+contextmode+langbot+sellbird closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
