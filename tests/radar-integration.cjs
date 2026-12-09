@@ -13431,6 +13431,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1122File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1122File+': contains exact 12-09 R14 R1122 huashuexcel+verovo+smfs+argo closed-form parameters');
     }
+    const r1123PathASaaS=5300.00,r1123PathAHours=42.0,r1123Rate=100.00,r1123PathALabor=r1123PathAHours*r1123Rate,r1123PathA=r1123PathASaaS+r1123PathALabor;
+    const r1123PathBSaaS=1620.00,r1123PathBHours=7.6,r1123PathBLabor=r1123PathBHours*r1123Rate,r1123PathB=r1123PathBSaaS+r1123PathBLabor;
+    const r1123PathCInfra=58.00,r1123PathCHours=2.32,r1123PathCLabor=r1123PathCHours*r1123Rate,r1123PathC=r1123PathCInfra+r1123PathCLabor;
+    assert.equal(r1123PathALabor.toFixed(2),'4200.00','12-09 R15 R1123 Path A labor');
+    assert.equal(r1123PathA.toFixed(2),'9500.00','12-09 R15 R1123 Path A total');
+    assert.equal(r1123PathBLabor.toFixed(2),'760.00','12-09 R15 R1123 Path B labor');
+    assert.equal(r1123PathB.toFixed(2),'2380.00','12-09 R15 R1123 Path B total');
+    assert.equal(r1123PathCLabor.toFixed(2),'232.00','12-09 R15 R1123 Path C labor');
+    assert.equal(r1123PathC.toFixed(2),'290.00','12-09 R15 R1123 Path C total');
+    assert.equal((r1123PathA-r1123PathC).toFixed(2),'9210.00','12-09 R15 R1123 net savings vs Path A');
+    assert.equal(((r1123PathA-r1123PathC)/r1123PathA*100).toFixed(2),'96.95','12-09 R15 R1123 pct savings vs Path A');
+    for(const r1123File of ['workshops/github-trending-radar/docs/ekkostudio-hatchet-ccgworkflow-comet-selection-faq.md','workshops/github-trending-radar/docs/ekkostudio-hatchet-ccgworkflow-comet-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r15-r1123-ekkostudio-hatchet-ccgworkflow-comet.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1123File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1123File+': contains exact 12-09 R15 R1123 ekkostudio+hatchet+ccgworkflow+comet closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
