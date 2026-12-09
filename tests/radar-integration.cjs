@@ -13281,6 +13281,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1112File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1112File+': contains exact 12-09 R4 R1112 ibelickskills+pixelcore+rustblendermcp+howagentic closed-form parameters');
     }
+    const r1113PathASaaS=5300.00,r1113PathAHours=42.0,r1113Rate=100.00,r1113PathALabor=r1113PathAHours*r1113Rate,r1113PathA=r1113PathASaaS+r1113PathALabor;
+    const r1113PathBSaaS=1620.00,r1113PathBHours=7.6,r1113PathBLabor=r1113PathBHours*r1113Rate,r1113PathB=r1113PathBSaaS+r1113PathBLabor;
+    const r1113PathCInfra=58.00,r1113PathCHours=2.32,r1113PathCLabor=r1113PathCHours*r1113Rate,r1113PathC=r1113PathCInfra+r1113PathCLabor;
+    assert.equal(r1113PathALabor.toFixed(2),'4200.00','12-09 R5 R1113 Path A labor');
+    assert.equal(r1113PathA.toFixed(2),'9500.00','12-09 R5 R1113 Path A total');
+    assert.equal(r1113PathBLabor.toFixed(2),'760.00','12-09 R5 R1113 Path B labor');
+    assert.equal(r1113PathB.toFixed(2),'2380.00','12-09 R5 R1113 Path B total');
+    assert.equal(r1113PathCLabor.toFixed(2),'232.00','12-09 R5 R1113 Path C labor');
+    assert.equal(r1113PathC.toFixed(2),'290.00','12-09 R5 R1113 Path C total');
+    assert.equal((r1113PathA-r1113PathC).toFixed(2),'9210.00','12-09 R5 R1113 net savings vs Path A');
+    assert.equal(((r1113PathA-r1113PathC)/r1113PathA*100).toFixed(2),'96.95','12-09 R5 R1113 pct savings vs Path A');
+    for(const r1113File of ['workshops/github-trending-radar/docs/artexpot-openaeo-ebti-vidus3-selection-faq.md','workshops/github-trending-radar/docs/artexpot-openaeo-ebti-vidus3-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r5-r1113-artexpot-openaeo-ebti-vidus3.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1113File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1113File+': contains exact 12-09 R5 R1113 artexpot+openaeo+ebti+vidus3 closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
