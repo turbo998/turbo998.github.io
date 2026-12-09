@@ -13401,6 +13401,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1120File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1120File+': contains exact 12-09 R12 R1120 kiln+infinity+reme+jupytermcp closed-form parameters');
     }
+    const r1121PathASaaS=5350.00,r1121PathAHours=42.5,r1121Rate=100.00,r1121PathALabor=r1121PathAHours*r1121Rate,r1121PathA=r1121PathASaaS+r1121PathALabor;
+    const r1121PathBSaaS=1640.00,r1121PathBHours=7.6,r1121PathBLabor=r1121PathBHours*r1121Rate,r1121PathB=r1121PathBSaaS+r1121PathBLabor;
+    const r1121PathCInfra=58.00,r1121PathCHours=2.32,r1121PathCLabor=r1121PathCHours*r1121Rate,r1121PathC=r1121PathCInfra+r1121PathCLabor;
+    assert.equal(r1121PathALabor.toFixed(2),'4250.00','12-09 R13 R1121 Path A labor');
+    assert.equal(r1121PathA.toFixed(2),'9600.00','12-09 R13 R1121 Path A total');
+    assert.equal(r1121PathBLabor.toFixed(2),'760.00','12-09 R13 R1121 Path B labor');
+    assert.equal(r1121PathB.toFixed(2),'2400.00','12-09 R13 R1121 Path B total');
+    assert.equal(r1121PathCLabor.toFixed(2),'232.00','12-09 R13 R1121 Path C labor');
+    assert.equal(r1121PathC.toFixed(2),'290.00','12-09 R13 R1121 Path C total');
+    assert.equal((r1121PathA-r1121PathC).toFixed(2),'9310.00','12-09 R13 R1121 net savings vs Path A');
+    assert.equal(((r1121PathA-r1121PathC)/r1121PathA*100).toFixed(2),'96.98','12-09 R13 R1121 pct savings vs Path A');
+    for(const r1121File of ['workshops/github-trending-radar/docs/aidlc-dograh-entirecli-vercelworkflow-selection-faq.md','workshops/github-trending-radar/docs/aidlc-dograh-entirecli-vercelworkflow-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r13-r1121-aidlc-dograh-entirecli-vercelworkflow.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1121File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1121File+': contains exact 12-09 R13 R1121 aidlc+dograh+entirecli+vercelworkflow closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
