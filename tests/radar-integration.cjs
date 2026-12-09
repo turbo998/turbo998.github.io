@@ -13416,6 +13416,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1121File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1121File+': contains exact 12-09 R13 R1121 aidlc+dograh+entirecli+vercelworkflow closed-form parameters');
     }
+    const r1122PathASaaS=5400.00,r1122PathAHours=43.0,r1122Rate=100.00,r1122PathALabor=r1122PathAHours*r1122Rate,r1122PathA=r1122PathASaaS+r1122PathALabor;
+    const r1122PathBSaaS=1680.00,r1122PathBHours=7.7,r1122PathBLabor=r1122PathBHours*r1122Rate,r1122PathB=r1122PathBSaaS+r1122PathBLabor;
+    const r1122PathCInfra=60.00,r1122PathCHours=2.40,r1122PathCLabor=r1122PathCHours*r1122Rate,r1122PathC=r1122PathCInfra+r1122PathCLabor;
+    assert.equal(r1122PathALabor.toFixed(2),'4300.00','12-09 R14 R1122 Path A labor');
+    assert.equal(r1122PathA.toFixed(2),'9700.00','12-09 R14 R1122 Path A total');
+    assert.equal(r1122PathBLabor.toFixed(2),'770.00','12-09 R14 R1122 Path B labor');
+    assert.equal(r1122PathB.toFixed(2),'2450.00','12-09 R14 R1122 Path B total');
+    assert.equal(r1122PathCLabor.toFixed(2),'240.00','12-09 R14 R1122 Path C labor');
+    assert.equal(r1122PathC.toFixed(2),'300.00','12-09 R14 R1122 Path C total');
+    assert.equal((r1122PathA-r1122PathC).toFixed(2),'9400.00','12-09 R14 R1122 net savings vs Path A');
+    assert.equal(((r1122PathA-r1122PathC)/r1122PathA*100).toFixed(2),'96.91','12-09 R14 R1122 pct savings vs Path A');
+    for(const r1122File of ['workshops/github-trending-radar/docs/huashuexcel-verovo-smfs-argo-selection-faq.md','workshops/github-trending-radar/docs/huashuexcel-verovo-smfs-argo-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r14-r1122-huashuexcel-verovo-smfs-argo.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1122File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1122File+': contains exact 12-09 R14 R1122 huashuexcel+verovo+smfs+argo closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
