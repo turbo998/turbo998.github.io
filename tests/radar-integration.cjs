@@ -13236,6 +13236,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1109File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1109File+': contains exact 12-09 R1 R1109 hindsight+contextmode+langbot+sellbird closed-form parameters');
     }
+    const r1110PathASaaS=5500.00,r1110PathAHours=43.0,r1110Rate=100.00,r1110PathALabor=r1110PathAHours*r1110Rate,r1110PathA=r1110PathASaaS+r1110PathALabor;
+    const r1110PathBSaaS=1700.00,r1110PathBHours=7.8,r1110PathBLabor=r1110PathBHours*r1110Rate,r1110PathB=r1110PathBSaaS+r1110PathBLabor;
+    const r1110PathCInfra=60.00,r1110PathCHours=2.40,r1110PathCLabor=r1110PathCHours*r1110Rate,r1110PathC=r1110PathCInfra+r1110PathCLabor;
+    assert.equal(r1110PathALabor.toFixed(2),'4300.00','12-09 R2 R1110 Path A labor');
+    assert.equal(r1110PathA.toFixed(2),'9800.00','12-09 R2 R1110 Path A total');
+    assert.equal(r1110PathBLabor.toFixed(2),'780.00','12-09 R2 R1110 Path B labor');
+    assert.equal(r1110PathB.toFixed(2),'2480.00','12-09 R2 R1110 Path B total');
+    assert.equal(r1110PathCLabor.toFixed(2),'240.00','12-09 R2 R1110 Path C labor');
+    assert.equal(r1110PathC.toFixed(2),'300.00','12-09 R2 R1110 Path C total');
+    assert.equal((r1110PathA-r1110PathC).toFixed(2),'9500.00','12-09 R2 R1110 net savings vs Path A');
+    assert.equal(((r1110PathA-r1110PathC)/r1110PathA*100).toFixed(2),'96.94','12-09 R2 R1110 pct savings vs Path A');
+    for(const r1110File of ['workshops/github-trending-radar/docs/mcpfs-fastsh-clara-cpui-selection-faq.md','workshops/github-trending-radar/docs/mcpfs-fastsh-clara-cpui-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r2-r1110-mcpfs-fastsh-clara-cpui.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1110File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1110File+': contains exact 12-09 R2 R1110 mcpfs+fastsh+clara+cpui closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
