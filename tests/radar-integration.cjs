@@ -13296,6 +13296,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1113File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1113File+': contains exact 12-09 R5 R1113 artexpot+openaeo+ebti+vidus3 closed-form parameters');
     }
+    const r1114PathASaaS=5450.00,r1114PathAHours=42.5,r1114Rate=100.00,r1114PathALabor=r1114PathAHours*r1114Rate,r1114PathA=r1114PathASaaS+r1114PathALabor;
+    const r1114PathBSaaS=1680.00,r1114PathBHours=7.7,r1114PathBLabor=r1114PathBHours*r1114Rate,r1114PathB=r1114PathBSaaS+r1114PathBLabor;
+    const r1114PathCInfra=60.00,r1114PathCHours=2.40,r1114PathCLabor=r1114PathCHours*r1114Rate,r1114PathC=r1114PathCInfra+r1114PathCLabor;
+    assert.equal(r1114PathALabor.toFixed(2),'4250.00','12-09 R6 R1114 Path A labor');
+    assert.equal(r1114PathA.toFixed(2),'9700.00','12-09 R6 R1114 Path A total');
+    assert.equal(r1114PathBLabor.toFixed(2),'770.00','12-09 R6 R1114 Path B labor');
+    assert.equal(r1114PathB.toFixed(2),'2450.00','12-09 R6 R1114 Path B total');
+    assert.equal(r1114PathCLabor.toFixed(2),'240.00','12-09 R6 R1114 Path C labor');
+    assert.equal(r1114PathC.toFixed(2),'300.00','12-09 R6 R1114 Path C total');
+    assert.equal((r1114PathA-r1114PathC).toFixed(2),'9400.00','12-09 R6 R1114 net savings vs Path A');
+    assert.equal(((r1114PathA-r1114PathC)/r1114PathA*100).toFixed(2),'96.91','12-09 R6 R1114 pct savings vs Path A');
+    for(const r1114File of ['workshops/github-trending-radar/docs/nemoclaw-openshell-nanolize-larkcli-selection-faq.md','workshops/github-trending-radar/docs/nemoclaw-openshell-nanolize-larkcli-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r6-r1114-nemoclaw-openshell-nanolize-larkcli.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1114File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1114File+': contains exact 12-09 R6 R1114 nemoclaw+openshell+nanolize+larkcli closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
