@@ -13386,6 +13386,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1119File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1119File+': contains exact 12-09 R11 R1119 darkmoon+nemogym+tis+obot closed-form parameters');
     }
+    const r1120PathASaaS=5500.00,r1120PathAHours=43.0,r1120Rate=100.00,r1120PathALabor=r1120PathAHours*r1120Rate,r1120PathA=r1120PathASaaS+r1120PathALabor;
+    const r1120PathBSaaS=1700.00,r1120PathBHours=7.8,r1120PathBLabor=r1120PathBHours*r1120Rate,r1120PathB=r1120PathBSaaS+r1120PathBLabor;
+    const r1120PathCInfra=60.00,r1120PathCHours=2.40,r1120PathCLabor=r1120PathCHours*r1120Rate,r1120PathC=r1120PathCInfra+r1120PathCLabor;
+    assert.equal(r1120PathALabor.toFixed(2),'4300.00','12-09 R12 R1120 Path A labor');
+    assert.equal(r1120PathA.toFixed(2),'9800.00','12-09 R12 R1120 Path A total');
+    assert.equal(r1120PathBLabor.toFixed(2),'780.00','12-09 R12 R1120 Path B labor');
+    assert.equal(r1120PathB.toFixed(2),'2480.00','12-09 R12 R1120 Path B total');
+    assert.equal(r1120PathCLabor.toFixed(2),'240.00','12-09 R12 R1120 Path C labor');
+    assert.equal(r1120PathC.toFixed(2),'300.00','12-09 R12 R1120 Path C total');
+    assert.equal((r1120PathA-r1120PathC).toFixed(2),'9500.00','12-09 R12 R1120 net savings vs Path A');
+    assert.equal(((r1120PathA-r1120PathC)/r1120PathA*100).toFixed(2),'96.94','12-09 R12 R1120 pct savings vs Path A');
+    for(const r1120File of ['workshops/github-trending-radar/docs/kiln-infinity-reme-jupytermcp-selection-faq.md','workshops/github-trending-radar/docs/kiln-infinity-reme-jupytermcp-selection-faq.en.md','assets/github-ai-radar-2026-12-09-r12-r1120-kiln-infinity-reme-jupytermcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-09-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1120File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1120File+': contains exact 12-09 R12 R1120 kiln+infinity+reme+jupytermcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
