@@ -13596,6 +13596,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1133File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1133File+': contains exact 12-13 R8 R1133 kronos+quantmath+chatgpttrading+blackbird closed-form parameters');
     }
+    const r1134Rate=100,r1134PathASaas=5400,r1134PathAHours=43.0,r1134PathALabor=r1134PathAHours*r1134Rate,r1134PathA=r1134PathASaas+r1134PathALabor;
+    const r1134PathBCloud=1680,r1134PathBHours=7.7,r1134PathBLabor=r1134PathBHours*r1134Rate,r1134PathB=r1134PathBCloud+r1134PathBLabor;
+    const r1134PathCInfra=60,r1134PathCHours=2.40,r1134PathCLabor=r1134PathCHours*r1134Rate,r1134PathC=r1134PathCInfra+r1134PathCLabor;
+    assert.equal(r1134PathALabor.toFixed(2),'4300.00','12-13 R9 R1134 Path A labor');
+    assert.equal(r1134PathA.toFixed(2),'9700.00','12-13 R9 R1134 Path A total');
+    assert.equal(r1134PathBLabor.toFixed(2),'770.00','12-13 R9 R1134 Path B labor');
+    assert.equal(r1134PathB.toFixed(2),'2450.00','12-13 R9 R1134 Path B total');
+    assert.equal(r1134PathCLabor.toFixed(2),'240.00','12-13 R9 R1134 Path C labor');
+    assert.equal(r1134PathC.toFixed(2),'300.00','12-13 R9 R1134 Path C total');
+    assert.equal((r1134PathA-r1134PathC).toFixed(2),'9400.00','12-13 R9 R1134 net savings vs Path A');
+    assert.equal(((r1134PathA-r1134PathC)/r1134PathA*100).toFixed(2),'96.91','12-13 R9 R1134 pct savings vs Path A');
+    for(const r1134File of ['workshops/github-trending-radar/docs/zword-ohmyrust-fastdpdfnet-meshmuse-selection-faq.md','workshops/github-trending-radar/docs/zword-ohmyrust-fastdpdfnet-meshmuse-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r9-r1134-zword-ohmyrust-fastdpdfnet-meshmuse.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1134File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1134File+': contains exact 12-13 R9 R1134 zword+ohmyrust+fastdpdfnet+meshmuse closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
