@@ -13971,6 +13971,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1158File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1158File+': contains exact 12-13 R33 R1158 pcbkagent+hangeulgosu+harmonia+dspvibecoders closed-form parameters');
     }
+    const r1159Rate=100,r1159PathASaas=5300,r1159PathAHours=42.0,r1159PathALabor=r1159PathAHours*r1159Rate,r1159PathA=r1159PathASaas+r1159PathALabor;
+    const r1159PathBCloud=1620,r1159PathBHours=7.6,r1159PathBLabor=r1159PathBHours*r1159Rate,r1159PathB=r1159PathBCloud+r1159PathBLabor;
+    const r1159PathCInfra=58,r1159PathCHours=2.32,r1159PathCLabor=r1159PathCHours*r1159Rate,r1159PathC=r1159PathCInfra+r1159PathCLabor;
+    assert.equal(r1159PathALabor.toFixed(2),'4200.00','12-13 R34 R1159 Path A labor');
+    assert.equal(r1159PathA.toFixed(2),'9500.00','12-13 R34 R1159 Path A total');
+    assert.equal(r1159PathBLabor.toFixed(2),'760.00','12-13 R34 R1159 Path B labor');
+    assert.equal(r1159PathB.toFixed(2),'2380.00','12-13 R34 R1159 Path B total');
+    assert.equal(r1159PathCLabor.toFixed(2),'232.00','12-13 R34 R1159 Path C labor');
+    assert.equal(r1159PathC.toFixed(2),'290.00','12-13 R34 R1159 Path C total');
+    assert.equal((r1159PathA-r1159PathC).toFixed(2),'9210.00','12-13 R34 R1159 net savings vs Path A');
+    assert.equal(((r1159PathA-r1159PathC)/r1159PathA*100).toFixed(2),'96.95','12-13 R34 R1159 pct savings vs Path A');
+    for(const r1159File of ['workshops/github-trending-radar/docs/burninspector-paperterrain-shanflow-archviz-selection-faq.md','workshops/github-trending-radar/docs/burninspector-paperterrain-shanflow-archviz-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r34-r1159-burninspector-paperterrain-shanflow-archviz.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1159File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1159File+': contains exact 12-13 R34 R1159 burninspector+paperterrain+shanflow+archviz closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
