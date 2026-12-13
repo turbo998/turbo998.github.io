@@ -14106,6 +14106,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1167File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1167File+': contains exact 12-13 R42 R1167 backlinkskills+gbpmcp+gscmcp+convtracking closed-form parameters');
     }
+    const r1168Rate=100,r1168PathASaas=5350,r1168PathAHours=42.5,r1168PathALabor=r1168PathAHours*r1168Rate,r1168PathA=r1168PathASaas+r1168PathALabor;
+    const r1168PathBCloud=1640,r1168PathBHours=7.6,r1168PathBLabor=r1168PathBHours*r1168Rate,r1168PathB=r1168PathBCloud+r1168PathBLabor;
+    const r1168PathCInfra=58,r1168PathCHours=2.32,r1168PathCLabor=r1168PathCHours*r1168Rate,r1168PathC=r1168PathCInfra+r1168PathCLabor;
+    assert.equal(r1168PathALabor.toFixed(2),'4250.00','12-13 R43 R1168 Path A labor');
+    assert.equal(r1168PathA.toFixed(2),'9600.00','12-13 R43 R1168 Path A total');
+    assert.equal(r1168PathBLabor.toFixed(2),'760.00','12-13 R43 R1168 Path B labor');
+    assert.equal(r1168PathB.toFixed(2),'2400.00','12-13 R43 R1168 Path B total');
+    assert.equal(r1168PathCLabor.toFixed(2),'232.00','12-13 R43 R1168 Path C labor');
+    assert.equal(r1168PathC.toFixed(2),'290.00','12-13 R43 R1168 Path C total');
+    assert.equal((r1168PathA-r1168PathC).toFixed(2),'9310.00','12-13 R43 R1168 net savings vs Path A');
+    assert.equal(((r1168PathA-r1168PathC)/r1168PathA*100).toFixed(2),'96.98','12-13 R43 R1168 pct savings vs Path A');
+    for(const r1168File of ['workshops/github-trending-radar/docs/harbor-teammachine-sopmd-sagemedharness-selection-faq.md','workshops/github-trending-radar/docs/harbor-teammachine-sopmd-sagemedharness-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r43-r1168-harbor-teammachine-sopmd-sagemedharness.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1168File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1168File+': contains exact 12-13 R43 R1168 harbor+teammachine+sopmd+sagemedharness closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
