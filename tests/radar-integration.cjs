@@ -13956,6 +13956,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1157File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1157File+': contains exact 12-13 R32 R1157 splatwalkthrough+vibefilming+charpipe+systomic closed-form parameters');
     }
+    const r1158Rate=100,r1158PathASaas=5400,r1158PathAHours=43.0,r1158PathALabor=r1158PathAHours*r1158Rate,r1158PathA=r1158PathASaas+r1158PathALabor;
+    const r1158PathBCloud=1680,r1158PathBHours=7.7,r1158PathBLabor=r1158PathBHours*r1158Rate,r1158PathB=r1158PathBCloud+r1158PathBLabor;
+    const r1158PathCInfra=60,r1158PathCHours=2.40,r1158PathCLabor=r1158PathCHours*r1158Rate,r1158PathC=r1158PathCInfra+r1158PathCLabor;
+    assert.equal(r1158PathALabor.toFixed(2),'4300.00','12-13 R33 R1158 Path A labor');
+    assert.equal(r1158PathA.toFixed(2),'9700.00','12-13 R33 R1158 Path A total');
+    assert.equal(r1158PathBLabor.toFixed(2),'770.00','12-13 R33 R1158 Path B labor');
+    assert.equal(r1158PathB.toFixed(2),'2450.00','12-13 R33 R1158 Path B total');
+    assert.equal(r1158PathCLabor.toFixed(2),'240.00','12-13 R33 R1158 Path C labor');
+    assert.equal(r1158PathC.toFixed(2),'300.00','12-13 R33 R1158 Path C total');
+    assert.equal((r1158PathA-r1158PathC).toFixed(2),'9400.00','12-13 R33 R1158 net savings vs Path A');
+    assert.equal(((r1158PathA-r1158PathC)/r1158PathA*100).toFixed(2),'96.91','12-13 R33 R1158 pct savings vs Path A');
+    for(const r1158File of ['workshops/github-trending-radar/docs/pcbkagent-hangeulgosu-harmonia-dspvibecoders-selection-faq.md','workshops/github-trending-radar/docs/pcbkagent-hangeulgosu-harmonia-dspvibecoders-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r33-r1158-pcbkagent-hangeulgosu-harmonia-dspvibecoders.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1158File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1158File+': contains exact 12-13 R33 R1158 pcbkagent+hangeulgosu+harmonia+dspvibecoders closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
