@@ -13716,6 +13716,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1141File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1141File+': contains exact 12-13 R16 R1141 goanything+wechatnotify+paccept+harmochrono closed-form parameters');
     }
+    const r1142Rate=100,r1142PathASaas=5450,r1142PathAHours=42.5,r1142PathALabor=r1142PathAHours*r1142Rate,r1142PathA=r1142PathASaas+r1142PathALabor;
+    const r1142PathBCloud=1680,r1142PathBHours=7.7,r1142PathBLabor=r1142PathBHours*r1142Rate,r1142PathB=r1142PathBCloud+r1142PathBLabor;
+    const r1142PathCInfra=60,r1142PathCHours=2.40,r1142PathCLabor=r1142PathCHours*r1142Rate,r1142PathC=r1142PathCInfra+r1142PathCLabor;
+    assert.equal(r1142PathALabor.toFixed(2),'4250.00','12-13 R17 R1142 Path A labor');
+    assert.equal(r1142PathA.toFixed(2),'9700.00','12-13 R17 R1142 Path A total');
+    assert.equal(r1142PathBLabor.toFixed(2),'770.00','12-13 R17 R1142 Path B labor');
+    assert.equal(r1142PathB.toFixed(2),'2450.00','12-13 R17 R1142 Path B total');
+    assert.equal(r1142PathCLabor.toFixed(2),'240.00','12-13 R17 R1142 Path C labor');
+    assert.equal(r1142PathC.toFixed(2),'300.00','12-13 R17 R1142 Path C total');
+    assert.equal((r1142PathA-r1142PathC).toFixed(2),'9400.00','12-13 R17 R1142 net savings vs Path A');
+    assert.equal(((r1142PathA-r1142PathC)/r1142PathA*100).toFixed(2),'96.91','12-13 R17 R1142 pct savings vs Path A');
+    for(const r1142File of ['workshops/github-trending-radar/docs/playbanana3-mobiusdm-baku-wrapanything-selection-faq.md','workshops/github-trending-radar/docs/playbanana3-mobiusdm-baku-wrapanything-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r17-r1142-playbanana3-mobiusdm-baku-wrapanything.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1142File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1142File+': contains exact 12-13 R17 R1142 playbanana3+mobiusdm+baku+wrapanything closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
