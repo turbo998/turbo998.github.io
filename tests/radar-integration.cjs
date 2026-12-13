@@ -13761,6 +13761,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1144File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1144File+': contains exact 12-13 R19 R1144 screenbench+sketchsvg+tachyon+tibridge closed-form parameters');
     }
+    const r1145Rate=100,r1145PathASaas=5500,r1145PathAHours=43.0,r1145PathALabor=r1145PathAHours*r1145Rate,r1145PathA=r1145PathASaas+r1145PathALabor;
+    const r1145PathBCloud=1720,r1145PathBHours=7.8,r1145PathBLabor=r1145PathBHours*r1145Rate,r1145PathB=r1145PathBCloud+r1145PathBLabor;
+    const r1145PathCInfra=60,r1145PathCHours=2.40,r1145PathCLabor=r1145PathCHours*r1145Rate,r1145PathC=r1145PathCInfra+r1145PathCLabor;
+    assert.equal(r1145PathALabor.toFixed(2),'4300.00','12-13 R20 R1145 Path A labor');
+    assert.equal(r1145PathA.toFixed(2),'9800.00','12-13 R20 R1145 Path A total');
+    assert.equal(r1145PathBLabor.toFixed(2),'780.00','12-13 R20 R1145 Path B labor');
+    assert.equal(r1145PathB.toFixed(2),'2500.00','12-13 R20 R1145 Path B total');
+    assert.equal(r1145PathCLabor.toFixed(2),'240.00','12-13 R20 R1145 Path C labor');
+    assert.equal(r1145PathC.toFixed(2),'300.00','12-13 R20 R1145 Path C total');
+    assert.equal((r1145PathA-r1145PathC).toFixed(2),'9500.00','12-13 R20 R1145 net savings vs Path A');
+    assert.equal(((r1145PathA-r1145PathC)/r1145PathA*100).toFixed(2),'96.94','12-13 R20 R1145 pct savings vs Path A');
+    for(const r1145File of ['workshops/github-trending-radar/docs/promptagenteng-hiharness-apigatewayrank-connectchats-selection-faq.md','workshops/github-trending-radar/docs/promptagenteng-hiharness-apigatewayrank-connectchats-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r20-r1145-promptagenteng-hiharness-apigatewayrank-connectchats.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1145File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1145File+': contains exact 12-13 R20 R1145 promptagenteng+hiharness+apigatewayrank+connectchats closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
