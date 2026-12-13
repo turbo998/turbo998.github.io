@@ -14016,6 +14016,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1161File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1161File+': contains exact 12-13 R36 R1161 systmspose+vhsprod+quantformulas+juridicoopen closed-form parameters');
     }
+    const r1162Rate=100,r1162PathASaas=5400,r1162PathAHours=43.0,r1162PathALabor=r1162PathAHours*r1162Rate,r1162PathA=r1162PathASaas+r1162PathALabor;
+    const r1162PathBCloud=1680,r1162PathBHours=7.7,r1162PathBLabor=r1162PathBHours*r1162Rate,r1162PathB=r1162PathBCloud+r1162PathBLabor;
+    const r1162PathCInfra=60,r1162PathCHours=2.40,r1162PathCLabor=r1162PathCHours*r1162Rate,r1162PathC=r1162PathCInfra+r1162PathCLabor;
+    assert.equal(r1162PathALabor.toFixed(2),'4300.00','12-13 R37 R1162 Path A labor');
+    assert.equal(r1162PathA.toFixed(2),'9700.00','12-13 R37 R1162 Path A total');
+    assert.equal(r1162PathBLabor.toFixed(2),'770.00','12-13 R37 R1162 Path B labor');
+    assert.equal(r1162PathB.toFixed(2),'2450.00','12-13 R37 R1162 Path B total');
+    assert.equal(r1162PathCLabor.toFixed(2),'240.00','12-13 R37 R1162 Path C labor');
+    assert.equal(r1162PathC.toFixed(2),'300.00','12-13 R37 R1162 Path C total');
+    assert.equal((r1162PathA-r1162PathC).toFixed(2),'9400.00','12-13 R37 R1162 net savings vs Path A');
+    assert.equal(((r1162PathA-r1162PathC)/r1162PathA*100).toFixed(2),'96.91','12-13 R37 R1162 pct savings vs Path A');
+    for(const r1162File of ['workshops/github-trending-radar/docs/luban-minimail-bonedry-agentcapsule-selection-faq.md','workshops/github-trending-radar/docs/luban-minimail-bonedry-agentcapsule-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r37-r1162-luban-minimail-bonedry-agentcapsule.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1162File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1162File+': contains exact 12-13 R37 R1162 luban+minimail+bonedry+agentcapsule closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
