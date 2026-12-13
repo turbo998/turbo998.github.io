@@ -13656,6 +13656,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1137File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1137File+': contains exact 12-13 R12 R1137 patchmind+quadsmith+commonvault+cpp3dstyles closed-form parameters');
     }
+    const r1138Rate=100,r1138PathASaas=5300,r1138PathAHours=42.0,r1138PathALabor=r1138PathAHours*r1138Rate,r1138PathA=r1138PathASaas+r1138PathALabor;
+    const r1138PathBCloud=1620,r1138PathBHours=7.6,r1138PathBLabor=r1138PathBHours*r1138Rate,r1138PathB=r1138PathBCloud+r1138PathBLabor;
+    const r1138PathCInfra=58,r1138PathCHours=2.32,r1138PathCLabor=r1138PathCHours*r1138Rate,r1138PathC=r1138PathCInfra+r1138PathCLabor;
+    assert.equal(r1138PathALabor.toFixed(2),'4200.00','12-13 R13 R1138 Path A labor');
+    assert.equal(r1138PathA.toFixed(2),'9500.00','12-13 R13 R1138 Path A total');
+    assert.equal(r1138PathBLabor.toFixed(2),'760.00','12-13 R13 R1138 Path B labor');
+    assert.equal(r1138PathB.toFixed(2),'2380.00','12-13 R13 R1138 Path B total');
+    assert.equal(r1138PathCLabor.toFixed(2),'232.00','12-13 R13 R1138 Path C labor');
+    assert.equal(r1138PathC.toFixed(2),'290.00','12-13 R13 R1138 Path C total');
+    assert.equal((r1138PathA-r1138PathC).toFixed(2),'9210.00','12-13 R13 R1138 net savings vs Path A');
+    assert.equal(((r1138PathA-r1138PathC)/r1138PathA*100).toFixed(2),'96.95','12-13 R13 R1138 pct savings vs Path A');
+    for(const r1138File of ['workshops/github-trending-radar/docs/vibevideo-guijimv-materiaui-aixue-selection-faq.md','workshops/github-trending-radar/docs/vibevideo-guijimv-materiaui-aixue-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r13-r1138-vibevideo-guijimv-materiaui-aixue.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1138File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1138File+': contains exact 12-13 R13 R1138 vibevideo+guijimv+materiaui+aixue closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
