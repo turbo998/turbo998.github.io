@@ -14121,6 +14121,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1168File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1168File+': contains exact 12-13 R43 R1168 harbor+teammachine+sopmd+sagemedharness closed-form parameters');
     }
+    const r1169Rate=100,r1169PathASaas=5400,r1169PathAHours=43.0,r1169PathALabor=r1169PathAHours*r1169Rate,r1169PathA=r1169PathASaas+r1169PathALabor;
+    const r1169PathBCloud=1680,r1169PathBHours=7.7,r1169PathBLabor=r1169PathBHours*r1169Rate,r1169PathB=r1169PathBCloud+r1169PathBLabor;
+    const r1169PathCInfra=60,r1169PathCHours=2.40,r1169PathCLabor=r1169PathCHours*r1169Rate,r1169PathC=r1169PathCInfra+r1169PathCLabor;
+    assert.equal(r1169PathALabor.toFixed(2),'4300.00','12-13 R44 R1169 Path A labor');
+    assert.equal(r1169PathA.toFixed(2),'9700.00','12-13 R44 R1169 Path A total');
+    assert.equal(r1169PathBLabor.toFixed(2),'770.00','12-13 R44 R1169 Path B labor');
+    assert.equal(r1169PathB.toFixed(2),'2450.00','12-13 R44 R1169 Path B total');
+    assert.equal(r1169PathCLabor.toFixed(2),'240.00','12-13 R44 R1169 Path C labor');
+    assert.equal(r1169PathC.toFixed(2),'300.00','12-13 R44 R1169 Path C total');
+    assert.equal((r1169PathA-r1169PathC).toFixed(2),'9400.00','12-13 R44 R1169 net savings vs Path A');
+    assert.equal(((r1169PathA-r1169PathC)/r1169PathA*100).toFixed(2),'96.91','12-13 R44 R1169 pct savings vs Path A');
+    for(const r1169File of ['workshops/github-trending-radar/docs/selfdrivingseo-nanolive2d-unlimitedsvg-echomind-selection-faq.md','workshops/github-trending-radar/docs/selfdrivingseo-nanolive2d-unlimitedsvg-echomind-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r44-r1169-selfdrivingseo-nanolive2d-unlimitedsvg-echomind.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1169File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1169File+': contains exact 12-13 R44 R1169 selfdrivingseo+nanolive2d+unlimitedsvg+echomind closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
