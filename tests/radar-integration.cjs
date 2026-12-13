@@ -13746,6 +13746,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1143File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1143File+': contains exact 12-13 R18 R1143 live2dforge+muselearn+gptvideoskills+explainervideo closed-form parameters');
     }
+    const r1144Rate=100,r1144PathASaas=5400,r1144PathAHours=43.0,r1144PathALabor=r1144PathAHours*r1144Rate,r1144PathA=r1144PathASaas+r1144PathALabor;
+    const r1144PathBCloud=1680,r1144PathBHours=7.7,r1144PathBLabor=r1144PathBHours*r1144Rate,r1144PathB=r1144PathBCloud+r1144PathBLabor;
+    const r1144PathCInfra=60,r1144PathCHours=2.40,r1144PathCLabor=r1144PathCHours*r1144Rate,r1144PathC=r1144PathCInfra+r1144PathCLabor;
+    assert.equal(r1144PathALabor.toFixed(2),'4300.00','12-13 R19 R1144 Path A labor');
+    assert.equal(r1144PathA.toFixed(2),'9700.00','12-13 R19 R1144 Path A total');
+    assert.equal(r1144PathBLabor.toFixed(2),'770.00','12-13 R19 R1144 Path B labor');
+    assert.equal(r1144PathB.toFixed(2),'2450.00','12-13 R19 R1144 Path B total');
+    assert.equal(r1144PathCLabor.toFixed(2),'240.00','12-13 R19 R1144 Path C labor');
+    assert.equal(r1144PathC.toFixed(2),'300.00','12-13 R19 R1144 Path C total');
+    assert.equal((r1144PathA-r1144PathC).toFixed(2),'9400.00','12-13 R19 R1144 net savings vs Path A');
+    assert.equal(((r1144PathA-r1144PathC)/r1144PathA*100).toFixed(2),'96.91','12-13 R19 R1144 pct savings vs Path A');
+    for(const r1144File of ['workshops/github-trending-radar/docs/screenbench-sketchsvg-tachyon-tibridge-selection-faq.md','workshops/github-trending-radar/docs/screenbench-sketchsvg-tachyon-tibridge-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r19-r1144-screenbench-sketchsvg-tachyon-tibridge.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1144File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1144File+': contains exact 12-13 R19 R1144 screenbench+sketchsvg+tachyon+tibridge closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
