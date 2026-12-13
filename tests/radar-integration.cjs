@@ -13671,6 +13671,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1138File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1138File+': contains exact 12-13 R13 R1138 vibevideo+guijimv+materiaui+aixue closed-form parameters');
     }
+    const r1139Rate=100,r1139PathASaas=5400,r1139PathAHours=43.0,r1139PathALabor=r1139PathAHours*r1139Rate,r1139PathA=r1139PathASaas+r1139PathALabor;
+    const r1139PathBCloud=1680,r1139PathBHours=7.7,r1139PathBLabor=r1139PathBHours*r1139Rate,r1139PathB=r1139PathBCloud+r1139PathBLabor;
+    const r1139PathCInfra=60,r1139PathCHours=2.40,r1139PathCLabor=r1139PathCHours*r1139Rate,r1139PathC=r1139PathCInfra+r1139PathCLabor;
+    assert.equal(r1139PathALabor.toFixed(2),'4300.00','12-13 R14 R1139 Path A labor');
+    assert.equal(r1139PathA.toFixed(2),'9700.00','12-13 R14 R1139 Path A total');
+    assert.equal(r1139PathBLabor.toFixed(2),'770.00','12-13 R14 R1139 Path B labor');
+    assert.equal(r1139PathB.toFixed(2),'2450.00','12-13 R14 R1139 Path B total');
+    assert.equal(r1139PathCLabor.toFixed(2),'240.00','12-13 R14 R1139 Path C labor');
+    assert.equal(r1139PathC.toFixed(2),'300.00','12-13 R14 R1139 Path C total');
+    assert.equal((r1139PathA-r1139PathC).toFixed(2),'9400.00','12-13 R14 R1139 net savings vs Path A');
+    assert.equal(((r1139PathA-r1139PathC)/r1139PathA*100).toFixed(2),'96.91','12-13 R14 R1139 pct savings vs Path A');
+    for(const r1139File of ['workshops/github-trending-radar/docs/lumine2-fastrua-loopmap-lyra-selection-faq.md','workshops/github-trending-radar/docs/lumine2-fastrua-loopmap-lyra-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r14-r1139-lumine2-fastrua-loopmap-lyra.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1139File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1139File+': contains exact 12-13 R14 R1139 lumine2+fastrua+loopmap+lyra closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
