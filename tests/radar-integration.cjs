@@ -13581,6 +13581,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1132File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1132File+': contains exact 12-13 R7 R1132 icondesign+nanobanana3+banana3parallax+imgautoparallax closed-form parameters');
     }
+    const r1133Rate=100,r1133PathASaas=5300,r1133PathAHours=42.0,r1133PathALabor=r1133PathAHours*r1133Rate,r1133PathA=r1133PathASaas+r1133PathALabor;
+    const r1133PathBCloud=1620,r1133PathBHours=7.6,r1133PathBLabor=r1133PathBHours*r1133Rate,r1133PathB=r1133PathBCloud+r1133PathBLabor;
+    const r1133PathCInfra=58,r1133PathCHours=2.32,r1133PathCLabor=r1133PathCHours*r1133Rate,r1133PathC=r1133PathCInfra+r1133PathCLabor;
+    assert.equal(r1133PathALabor.toFixed(2),'4200.00','12-13 R8 R1133 Path A labor');
+    assert.equal(r1133PathA.toFixed(2),'9500.00','12-13 R8 R1133 Path A total');
+    assert.equal(r1133PathBLabor.toFixed(2),'760.00','12-13 R8 R1133 Path B labor');
+    assert.equal(r1133PathB.toFixed(2),'2380.00','12-13 R8 R1133 Path B total');
+    assert.equal(r1133PathCLabor.toFixed(2),'232.00','12-13 R8 R1133 Path C labor');
+    assert.equal(r1133PathC.toFixed(2),'290.00','12-13 R8 R1133 Path C total');
+    assert.equal((r1133PathA-r1133PathC).toFixed(2),'9210.00','12-13 R8 R1133 net savings vs Path A');
+    assert.equal(((r1133PathA-r1133PathC)/r1133PathA*100).toFixed(2),'96.95','12-13 R8 R1133 pct savings vs Path A');
+    for(const r1133File of ['workshops/github-trending-radar/docs/kronos-quantmath-chatgpttrading-blackbird-selection-faq.md','workshops/github-trending-radar/docs/kronos-quantmath-chatgpttrading-blackbird-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r8-r1133-kronos-quantmath-chatgpttrading-blackbird.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1133File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1133File+': contains exact 12-13 R8 R1133 kronos+quantmath+chatgpttrading+blackbird closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
