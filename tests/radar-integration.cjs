@@ -13836,6 +13836,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1149File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1149File+': contains exact 12-13 R24 R1149 localmcp+tribodyagents+omppilot+musexkit closed-form parameters');
     }
+    const r1150Rate=100,r1150PathASaas=5500,r1150PathAHours=43.0,r1150PathALabor=r1150PathAHours*r1150Rate,r1150PathA=r1150PathASaas+r1150PathALabor;
+    const r1150PathBCloud=1720,r1150PathBHours=7.8,r1150PathBLabor=r1150PathBHours*r1150Rate,r1150PathB=r1150PathBCloud+r1150PathBLabor;
+    const r1150PathCInfra=60,r1150PathCHours=2.40,r1150PathCLabor=r1150PathCHours*r1150Rate,r1150PathC=r1150PathCInfra+r1150PathCLabor;
+    assert.equal(r1150PathALabor.toFixed(2),'4300.00','12-13 R25 R1150 Path A labor');
+    assert.equal(r1150PathA.toFixed(2),'9800.00','12-13 R25 R1150 Path A total');
+    assert.equal(r1150PathBLabor.toFixed(2),'780.00','12-13 R25 R1150 Path B labor');
+    assert.equal(r1150PathB.toFixed(2),'2500.00','12-13 R25 R1150 Path B total');
+    assert.equal(r1150PathCLabor.toFixed(2),'240.00','12-13 R25 R1150 Path C labor');
+    assert.equal(r1150PathC.toFixed(2),'300.00','12-13 R25 R1150 Path C total');
+    assert.equal((r1150PathA-r1150PathC).toFixed(2),'9500.00','12-13 R25 R1150 net savings vs Path A');
+    assert.equal(((r1150PathA-r1150PathC)/r1150PathA*100).toFixed(2),'96.94','12-13 R25 R1150 pct savings vs Path A');
+    for(const r1150File of ['workshops/github-trending-radar/docs/universalbrain-paperaidetector-infopt-rsi4science-selection-faq.md','workshops/github-trending-radar/docs/universalbrain-paperaidetector-infopt-rsi4science-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r25-r1150-universalbrain-paperaidetector-infopt-rsi4science.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1150File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1150File+': contains exact 12-13 R25 R1150 universalbrain+paperaidetector+infopt+rsi4science closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
