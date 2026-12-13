@@ -13611,6 +13611,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1134File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1134File+': contains exact 12-13 R9 R1134 zword+ohmyrust+fastdpdfnet+meshmuse closed-form parameters');
     }
+    const r1135Rate=100,r1135PathASaas=5500,r1135PathAHours=43.0,r1135PathALabor=r1135PathAHours*r1135Rate,r1135PathA=r1135PathASaas+r1135PathALabor;
+    const r1135PathBCloud=1720,r1135PathBHours=7.8,r1135PathBLabor=r1135PathBHours*r1135Rate,r1135PathB=r1135PathBCloud+r1135PathBLabor;
+    const r1135PathCInfra=60,r1135PathCHours=2.40,r1135PathCLabor=r1135PathCHours*r1135Rate,r1135PathC=r1135PathCInfra+r1135PathCLabor;
+    assert.equal(r1135PathALabor.toFixed(2),'4300.00','12-13 R10 R1135 Path A labor');
+    assert.equal(r1135PathA.toFixed(2),'9800.00','12-13 R10 R1135 Path A total');
+    assert.equal(r1135PathBLabor.toFixed(2),'780.00','12-13 R10 R1135 Path B labor');
+    assert.equal(r1135PathB.toFixed(2),'2500.00','12-13 R10 R1135 Path B total');
+    assert.equal(r1135PathCLabor.toFixed(2),'240.00','12-13 R10 R1135 Path C labor');
+    assert.equal(r1135PathC.toFixed(2),'300.00','12-13 R10 R1135 Path C total');
+    assert.equal((r1135PathA-r1135PathC).toFixed(2),'9500.00','12-13 R10 R1135 net savings vs Path A');
+    assert.equal(((r1135PathA-r1135PathC)/r1135PathA*100).toFixed(2),'96.94','12-13 R10 R1135 pct savings vs Path A');
+    for(const r1135File of ['workshops/github-trending-radar/docs/sculta-alluncensoredai-gameanything-scholarboard-selection-faq.md','workshops/github-trending-radar/docs/sculta-alluncensoredai-gameanything-scholarboard-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r10-r1135-sculta-alluncensoredai-gameanything-scholarboard.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1135File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1135File+': contains exact 12-13 R10 R1135 sculta+alluncensoredai+gameanything+scholarboard closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
