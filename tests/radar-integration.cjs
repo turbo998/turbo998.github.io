@@ -13911,6 +13911,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1154File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1154File+': contains exact 12-13 R29 R1154 lakeserve+mekiki+droidpod+antigravitychrome closed-form parameters');
     }
+    const r1155Rate=100,r1155PathASaas=5500,r1155PathAHours=43.0,r1155PathALabor=r1155PathAHours*r1155Rate,r1155PathA=r1155PathASaas+r1155PathALabor;
+    const r1155PathBCloud=1720,r1155PathBHours=7.8,r1155PathBLabor=r1155PathBHours*r1155Rate,r1155PathB=r1155PathBCloud+r1155PathBLabor;
+    const r1155PathCInfra=60,r1155PathCHours=2.40,r1155PathCLabor=r1155PathCHours*r1155Rate,r1155PathC=r1155PathCInfra+r1155PathCLabor;
+    assert.equal(r1155PathALabor.toFixed(2),'4300.00','12-13 R30 R1155 Path A labor');
+    assert.equal(r1155PathA.toFixed(2),'9800.00','12-13 R30 R1155 Path A total');
+    assert.equal(r1155PathBLabor.toFixed(2),'780.00','12-13 R30 R1155 Path B labor');
+    assert.equal(r1155PathB.toFixed(2),'2500.00','12-13 R30 R1155 Path B total');
+    assert.equal(r1155PathCLabor.toFixed(2),'240.00','12-13 R30 R1155 Path C labor');
+    assert.equal(r1155PathC.toFixed(2),'300.00','12-13 R30 R1155 Path C total');
+    assert.equal((r1155PathA-r1155PathC).toFixed(2),'9500.00','12-13 R30 R1155 net savings vs Path A');
+    assert.equal(((r1155PathA-r1155PathC)/r1155PathA*100).toFixed(2),'96.94','12-13 R30 R1155 pct savings vs Path A');
+    for(const r1155File of ['workshops/github-trending-radar/docs/mlopsds-fdecookbook-segsmith-freemux-selection-faq.md','workshops/github-trending-radar/docs/mlopsds-fdecookbook-segsmith-freemux-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r30-r1155-mlopsds-fdecookbook-segsmith-freemux.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1155File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1155File+': contains exact 12-13 R30 R1155 mlopsds+fdecookbook+segsmith+freemux closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
