@@ -14001,6 +14001,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1160File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1160File+': contains exact 12-13 R35 R1160 metaadsskills+ga4mcp+linkedinadsmcp+tiktokadsmcp closed-form parameters');
     }
+    const r1161Rate=100,r1161PathASaas=5350,r1161PathAHours=42.5,r1161PathALabor=r1161PathAHours*r1161Rate,r1161PathA=r1161PathASaas+r1161PathALabor;
+    const r1161PathBCloud=1640,r1161PathBHours=7.6,r1161PathBLabor=r1161PathBHours*r1161Rate,r1161PathB=r1161PathBCloud+r1161PathBLabor;
+    const r1161PathCInfra=58,r1161PathCHours=2.32,r1161PathCLabor=r1161PathCHours*r1161Rate,r1161PathC=r1161PathCInfra+r1161PathCLabor;
+    assert.equal(r1161PathALabor.toFixed(2),'4250.00','12-13 R36 R1161 Path A labor');
+    assert.equal(r1161PathA.toFixed(2),'9600.00','12-13 R36 R1161 Path A total');
+    assert.equal(r1161PathBLabor.toFixed(2),'760.00','12-13 R36 R1161 Path B labor');
+    assert.equal(r1161PathB.toFixed(2),'2400.00','12-13 R36 R1161 Path B total');
+    assert.equal(r1161PathCLabor.toFixed(2),'232.00','12-13 R36 R1161 Path C labor');
+    assert.equal(r1161PathC.toFixed(2),'290.00','12-13 R36 R1161 Path C total');
+    assert.equal((r1161PathA-r1161PathC).toFixed(2),'9310.00','12-13 R36 R1161 net savings vs Path A');
+    assert.equal(((r1161PathA-r1161PathC)/r1161PathA*100).toFixed(2),'96.98','12-13 R36 R1161 pct savings vs Path A');
+    for(const r1161File of ['workshops/github-trending-radar/docs/systmspose-vhsprod-quantformulas-juridicoopen-selection-faq.md','workshops/github-trending-radar/docs/systmspose-vhsprod-quantformulas-juridicoopen-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r36-r1161-systmspose-vhsprod-quantformulas-juridicoopen.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1161File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1161File+': contains exact 12-13 R36 R1161 systmspose+vhsprod+quantformulas+juridicoopen closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
