@@ -13566,6 +13566,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1131File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1131File+': contains exact 12-13 R6 R1131 dictatorwin+walle+zapflow+truss closed-form parameters');
     }
+    const r1132Rate=100,r1132PathASaas=5450,r1132PathAHours=42.5,r1132PathALabor=r1132PathAHours*r1132Rate,r1132PathA=r1132PathASaas+r1132PathALabor;
+    const r1132PathBCloud=1680,r1132PathBHours=7.7,r1132PathBLabor=r1132PathBHours*r1132Rate,r1132PathB=r1132PathBCloud+r1132PathBLabor;
+    const r1132PathCInfra=60,r1132PathCHours=2.40,r1132PathCLabor=r1132PathCHours*r1132Rate,r1132PathC=r1132PathCInfra+r1132PathCLabor;
+    assert.equal(r1132PathALabor.toFixed(2),'4250.00','12-13 R7 R1132 Path A labor');
+    assert.equal(r1132PathA.toFixed(2),'9700.00','12-13 R7 R1132 Path A total');
+    assert.equal(r1132PathBLabor.toFixed(2),'770.00','12-13 R7 R1132 Path B labor');
+    assert.equal(r1132PathB.toFixed(2),'2450.00','12-13 R7 R1132 Path B total');
+    assert.equal(r1132PathCLabor.toFixed(2),'240.00','12-13 R7 R1132 Path C labor');
+    assert.equal(r1132PathC.toFixed(2),'300.00','12-13 R7 R1132 Path C total');
+    assert.equal((r1132PathA-r1132PathC).toFixed(2),'9400.00','12-13 R7 R1132 net savings vs Path A');
+    assert.equal(((r1132PathA-r1132PathC)/r1132PathA*100).toFixed(2),'96.91','12-13 R7 R1132 pct savings vs Path A');
+    for(const r1132File of ['workshops/github-trending-radar/docs/icondesign-nanobanana3-banana3parallax-imgautoparallax-selection-faq.md','workshops/github-trending-radar/docs/icondesign-nanobanana3-banana3parallax-imgautoparallax-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r7-r1132-icondesign-nanobanana3-banana3parallax-imgautoparallax.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1132File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1132File+': contains exact 12-13 R7 R1132 icondesign+nanobanana3+banana3parallax+imgautoparallax closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
