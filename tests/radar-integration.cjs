@@ -13806,6 +13806,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1147File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1147File+': contains exact 12-13 R22 R1147 seoskills+googleadsskills+shopifymcp+darksocial closed-form parameters');
     }
+    const r1148Rate=100,r1148PathASaas=5300,r1148PathAHours=42.0,r1148PathALabor=r1148PathAHours*r1148Rate,r1148PathA=r1148PathASaas+r1148PathALabor;
+    const r1148PathBCloud=1620,r1148PathBHours=7.6,r1148PathBLabor=r1148PathBHours*r1148Rate,r1148PathB=r1148PathBCloud+r1148PathBLabor;
+    const r1148PathCInfra=58,r1148PathCHours=2.32,r1148PathCLabor=r1148PathCHours*r1148Rate,r1148PathC=r1148PathCInfra+r1148PathCLabor;
+    assert.equal(r1148PathALabor.toFixed(2),'4200.00','12-13 R23 R1148 Path A labor');
+    assert.equal(r1148PathA.toFixed(2),'9500.00','12-13 R23 R1148 Path A total');
+    assert.equal(r1148PathBLabor.toFixed(2),'760.00','12-13 R23 R1148 Path B labor');
+    assert.equal(r1148PathB.toFixed(2),'2380.00','12-13 R23 R1148 Path B total');
+    assert.equal(r1148PathCLabor.toFixed(2),'232.00','12-13 R23 R1148 Path C labor');
+    assert.equal(r1148PathC.toFixed(2),'290.00','12-13 R23 R1148 Path C total');
+    assert.equal((r1148PathA-r1148PathC).toFixed(2),'9210.00','12-13 R23 R1148 net savings vs Path A');
+    assert.equal(((r1148PathA-r1148PathC)/r1148PathA*100).toFixed(2),'96.95','12-13 R23 R1148 pct savings vs Path A');
+    for(const r1148File of ['workshops/github-trending-radar/docs/ugcstudio-reelcue-threejscinematic-justaddz-selection-faq.md','workshops/github-trending-radar/docs/ugcstudio-reelcue-threejscinematic-justaddz-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r23-r1148-ugcstudio-reelcue-threejscinematic-justaddz.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1148File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1148File+': contains exact 12-13 R23 R1148 ugcstudio+reelcue+threejscinematic+justaddz closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
