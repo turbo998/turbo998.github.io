@@ -14136,6 +14136,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1169File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1169File+': contains exact 12-13 R44 R1169 selfdrivingseo+nanolive2d+unlimitedsvg+echomind closed-form parameters');
     }
+    const r1170Rate=100,r1170PathASaas=5500,r1170PathAHours=43.0,r1170PathALabor=r1170PathAHours*r1170Rate,r1170PathA=r1170PathASaas+r1170PathALabor;
+    const r1170PathBCloud=1720,r1170PathBHours=7.8,r1170PathBLabor=r1170PathBHours*r1170Rate,r1170PathB=r1170PathBCloud+r1170PathBLabor;
+    const r1170PathCInfra=60,r1170PathCHours=2.40,r1170PathCLabor=r1170PathCHours*r1170Rate,r1170PathC=r1170PathCInfra+r1170PathCLabor;
+    assert.equal(r1170PathALabor.toFixed(2),'4300.00','12-13 R45 R1170 Path A labor');
+    assert.equal(r1170PathA.toFixed(2),'9800.00','12-13 R45 R1170 Path A total');
+    assert.equal(r1170PathBLabor.toFixed(2),'780.00','12-13 R45 R1170 Path B labor');
+    assert.equal(r1170PathB.toFixed(2),'2500.00','12-13 R45 R1170 Path B total');
+    assert.equal(r1170PathCLabor.toFixed(2),'240.00','12-13 R45 R1170 Path C labor');
+    assert.equal(r1170PathC.toFixed(2),'300.00','12-13 R45 R1170 Path C total');
+    assert.equal((r1170PathA-r1170PathC).toFixed(2),'9500.00','12-13 R45 R1170 net savings vs Path A');
+    assert.equal(((r1170PathA-r1170PathC)/r1170PathA*100).toFixed(2),'96.94','12-13 R45 R1170 pct savings vs Path A');
+    for(const r1170File of ['workshops/github-trending-radar/docs/arcos-aiavatarskill-openslideshow-socialskills-selection-faq.md','workshops/github-trending-radar/docs/arcos-aiavatarskill-openslideshow-socialskills-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r45-r1170-arcos-aiavatarskill-openslideshow-socialskills.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1170File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1170File+': contains exact 12-13 R45 R1170 arcos+aiavatarskill+openslideshow+socialskills closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
