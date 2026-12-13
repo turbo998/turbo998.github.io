@@ -13986,6 +13986,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1159File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1159File+': contains exact 12-13 R34 R1159 burninspector+paperterrain+shanflow+archviz closed-form parameters');
     }
+    const r1160Rate=100,r1160PathASaas=5500,r1160PathAHours=43.0,r1160PathALabor=r1160PathAHours*r1160Rate,r1160PathA=r1160PathASaas+r1160PathALabor;
+    const r1160PathBCloud=1720,r1160PathBHours=7.8,r1160PathBLabor=r1160PathBHours*r1160Rate,r1160PathB=r1160PathBCloud+r1160PathBLabor;
+    const r1160PathCInfra=60,r1160PathCHours=2.40,r1160PathCLabor=r1160PathCHours*r1160Rate,r1160PathC=r1160PathCInfra+r1160PathCLabor;
+    assert.equal(r1160PathALabor.toFixed(2),'4300.00','12-13 R35 R1160 Path A labor');
+    assert.equal(r1160PathA.toFixed(2),'9800.00','12-13 R35 R1160 Path A total');
+    assert.equal(r1160PathBLabor.toFixed(2),'780.00','12-13 R35 R1160 Path B labor');
+    assert.equal(r1160PathB.toFixed(2),'2500.00','12-13 R35 R1160 Path B total');
+    assert.equal(r1160PathCLabor.toFixed(2),'240.00','12-13 R35 R1160 Path C labor');
+    assert.equal(r1160PathC.toFixed(2),'300.00','12-13 R35 R1160 Path C total');
+    assert.equal((r1160PathA-r1160PathC).toFixed(2),'9500.00','12-13 R35 R1160 net savings vs Path A');
+    assert.equal(((r1160PathA-r1160PathC)/r1160PathA*100).toFixed(2),'96.94','12-13 R35 R1160 pct savings vs Path A');
+    for(const r1160File of ['workshops/github-trending-radar/docs/metaadsskills-ga4mcp-linkedinadsmcp-tiktokadsmcp-selection-faq.md','workshops/github-trending-radar/docs/metaadsskills-ga4mcp-linkedinadsmcp-tiktokadsmcp-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r35-r1160-metaadsskills-ga4mcp-linkedinadsmcp-tiktokadsmcp.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1160File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1160File+': contains exact 12-13 R35 R1160 metaadsskills+ga4mcp+linkedinadsmcp+tiktokadsmcp closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
