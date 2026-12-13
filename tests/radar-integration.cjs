@@ -13866,6 +13866,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1151File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1151File+': contains exact 12-13 R26 R1151 botavatar+winkfold+theburrow+glmimageskills closed-form parameters');
     }
+    const r1152Rate=100,r1152PathASaas=5300,r1152PathAHours=42.0,r1152PathALabor=r1152PathAHours*r1152Rate,r1152PathA=r1152PathASaas+r1152PathALabor;
+    const r1152PathBCloud=1620,r1152PathBHours=7.6,r1152PathBLabor=r1152PathBHours*r1152Rate,r1152PathB=r1152PathBCloud+r1152PathBLabor;
+    const r1152PathCInfra=58,r1152PathCHours=2.32,r1152PathCLabor=r1152PathCHours*r1152Rate,r1152PathC=r1152PathCInfra+r1152PathCLabor;
+    assert.equal(r1152PathALabor.toFixed(2),'4200.00','12-13 R27 R1152 Path A labor');
+    assert.equal(r1152PathA.toFixed(2),'9500.00','12-13 R27 R1152 Path A total');
+    assert.equal(r1152PathBLabor.toFixed(2),'760.00','12-13 R27 R1152 Path B labor');
+    assert.equal(r1152PathB.toFixed(2),'2380.00','12-13 R27 R1152 Path B total');
+    assert.equal(r1152PathCLabor.toFixed(2),'232.00','12-13 R27 R1152 Path C labor');
+    assert.equal(r1152PathC.toFixed(2),'290.00','12-13 R27 R1152 Path C total');
+    assert.equal((r1152PathA-r1152PathC).toFixed(2),'9210.00','12-13 R27 R1152 net savings vs Path A');
+    assert.equal(((r1152PathA-r1152PathC)/r1152PathA*100).toFixed(2),'96.95','12-13 R27 R1152 pct savings vs Path A');
+    for(const r1152File of ['workshops/github-trending-radar/docs/agx-geminibridge-desktopcommandermcp-willphanskills-selection-faq.md','workshops/github-trending-radar/docs/agx-geminibridge-desktopcommandermcp-willphanskills-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r27-r1152-agx-geminibridge-desktopcommandermcp-willphanskills.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1152File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1152File+': contains exact 12-13 R27 R1152 agx+geminibridge+desktopcommandermcp+willphanskills closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
