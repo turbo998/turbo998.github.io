@@ -13791,6 +13791,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1146File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1146File+': contains exact 12-13 R21 R1146 cleanjepa+videorsi+sensenovarealita+openhiggsfield closed-form parameters');
     }
+    const r1147Rate=100,r1147PathASaas=5450,r1147PathAHours=42.5,r1147PathALabor=r1147PathAHours*r1147Rate,r1147PathA=r1147PathASaas+r1147PathALabor;
+    const r1147PathBCloud=1680,r1147PathBHours=7.7,r1147PathBLabor=r1147PathBHours*r1147Rate,r1147PathB=r1147PathBCloud+r1147PathBLabor;
+    const r1147PathCInfra=60,r1147PathCHours=2.40,r1147PathCLabor=r1147PathCHours*r1147Rate,r1147PathC=r1147PathCInfra+r1147PathCLabor;
+    assert.equal(r1147PathALabor.toFixed(2),'4250.00','12-13 R22 R1147 Path A labor');
+    assert.equal(r1147PathA.toFixed(2),'9700.00','12-13 R22 R1147 Path A total');
+    assert.equal(r1147PathBLabor.toFixed(2),'770.00','12-13 R22 R1147 Path B labor');
+    assert.equal(r1147PathB.toFixed(2),'2450.00','12-13 R22 R1147 Path B total');
+    assert.equal(r1147PathCLabor.toFixed(2),'240.00','12-13 R22 R1147 Path C labor');
+    assert.equal(r1147PathC.toFixed(2),'300.00','12-13 R22 R1147 Path C total');
+    assert.equal((r1147PathA-r1147PathC).toFixed(2),'9400.00','12-13 R22 R1147 net savings vs Path A');
+    assert.equal(((r1147PathA-r1147PathC)/r1147PathA*100).toFixed(2),'96.91','12-13 R22 R1147 pct savings vs Path A');
+    for(const r1147File of ['workshops/github-trending-radar/docs/seoskills-googleadsskills-shopifymcp-darksocial-selection-faq.md','workshops/github-trending-radar/docs/seoskills-googleadsskills-shopifymcp-darksocial-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r22-r1147-seoskills-googleadsskills-shopifymcp-darksocial.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1147File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1147File+': contains exact 12-13 R22 R1147 seoskills+googleadsskills+shopifymcp+darksocial closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
