@@ -13701,6 +13701,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1140File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1140File+': contains exact 12-13 R15 R1140 traingptzh+theta+chinafilm+sysdesign closed-form parameters');
     }
+    const r1141Rate=100,r1141PathASaas=5350,r1141PathAHours=42.5,r1141PathALabor=r1141PathAHours*r1141Rate,r1141PathA=r1141PathASaas+r1141PathALabor;
+    const r1141PathBCloud=1640,r1141PathBHours=7.6,r1141PathBLabor=r1141PathBHours*r1141Rate,r1141PathB=r1141PathBCloud+r1141PathBLabor;
+    const r1141PathCInfra=58,r1141PathCHours=2.32,r1141PathCLabor=r1141PathCHours*r1141Rate,r1141PathC=r1141PathCInfra+r1141PathCLabor;
+    assert.equal(r1141PathALabor.toFixed(2),'4250.00','12-13 R16 R1141 Path A labor');
+    assert.equal(r1141PathA.toFixed(2),'9600.00','12-13 R16 R1141 Path A total');
+    assert.equal(r1141PathBLabor.toFixed(2),'760.00','12-13 R16 R1141 Path B labor');
+    assert.equal(r1141PathB.toFixed(2),'2400.00','12-13 R16 R1141 Path B total');
+    assert.equal(r1141PathCLabor.toFixed(2),'232.00','12-13 R16 R1141 Path C labor');
+    assert.equal(r1141PathC.toFixed(2),'290.00','12-13 R16 R1141 Path C total');
+    assert.equal((r1141PathA-r1141PathC).toFixed(2),'9310.00','12-13 R16 R1141 net savings vs Path A');
+    assert.equal(((r1141PathA-r1141PathC)/r1141PathA*100).toFixed(2),'96.98','12-13 R16 R1141 pct savings vs Path A');
+    for(const r1141File of ['workshops/github-trending-radar/docs/goanything-wechatnotify-paccept-harmochrono-selection-faq.md','workshops/github-trending-radar/docs/goanything-wechatnotify-paccept-harmochrono-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r16-r1141-goanything-wechatnotify-paccept-harmochrono.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1141File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1141File+': contains exact 12-13 R16 R1141 goanything+wechatnotify+paccept+harmochrono closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
