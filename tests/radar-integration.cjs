@@ -14046,6 +14046,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1163File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1163File+': contains exact 12-13 R38 R1163 officepals+taskdesk+allin1swarm+typepatchllm closed-form parameters');
     }
+    const r1164Rate=100,r1164PathASaas=5350,r1164PathAHours=42.5,r1164PathALabor=r1164PathAHours*r1164Rate,r1164PathA=r1164PathASaas+r1164PathALabor;
+    const r1164PathBCloud=1640,r1164PathBHours=7.6,r1164PathBLabor=r1164PathBHours*r1164Rate,r1164PathB=r1164PathBCloud+r1164PathBLabor;
+    const r1164PathCInfra=58,r1164PathCHours=2.32,r1164PathCLabor=r1164PathCHours*r1164Rate,r1164PathC=r1164PathCInfra+r1164PathCLabor;
+    assert.equal(r1164PathALabor.toFixed(2),'4250.00','12-13 R39 R1164 Path A labor');
+    assert.equal(r1164PathA.toFixed(2),'9600.00','12-13 R39 R1164 Path A total');
+    assert.equal(r1164PathBLabor.toFixed(2),'760.00','12-13 R39 R1164 Path B labor');
+    assert.equal(r1164PathB.toFixed(2),'2400.00','12-13 R39 R1164 Path B total');
+    assert.equal(r1164PathCLabor.toFixed(2),'232.00','12-13 R39 R1164 Path C labor');
+    assert.equal(r1164PathC.toFixed(2),'290.00','12-13 R39 R1164 Path C total');
+    assert.equal((r1164PathA-r1164PathC).toFixed(2),'9310.00','12-13 R39 R1164 net savings vs Path A');
+    assert.equal(((r1164PathA-r1164PathC)/r1164PathA*100).toFixed(2),'96.98','12-13 R39 R1164 pct savings vs Path A');
+    for(const r1164File of ['workshops/github-trending-radar/docs/uiharness-spurdb-trutiepro-cove-selection-faq.md','workshops/github-trending-radar/docs/uiharness-spurdb-trutiepro-cove-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r39-r1164-uiharness-spurdb-trutiepro-cove.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1164File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1164File+': contains exact 12-13 R39 R1164 uiharness+spurdb+trutiepro+cove closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
