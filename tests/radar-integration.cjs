@@ -14076,6 +14076,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1165File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1165File+': contains exact 12-13 R40 R1165 workerpurge+quireai+stackatlas+noda closed-form parameters');
     }
+    const r1166Rate=100,r1166PathASaas=5400,r1166PathAHours=43.0,r1166PathALabor=r1166PathAHours*r1166Rate,r1166PathA=r1166PathASaas+r1166PathALabor;
+    const r1166PathBCloud=1680,r1166PathBHours=7.7,r1166PathBLabor=r1166PathBHours*r1166Rate,r1166PathB=r1166PathBCloud+r1166PathBLabor;
+    const r1166PathCInfra=60,r1166PathCHours=2.40,r1166PathCLabor=r1166PathCHours*r1166Rate,r1166PathC=r1166PathCInfra+r1166PathCLabor;
+    assert.equal(r1166PathALabor.toFixed(2),'4300.00','12-13 R41 R1166 Path A labor');
+    assert.equal(r1166PathA.toFixed(2),'9700.00','12-13 R41 R1166 Path A total');
+    assert.equal(r1166PathBLabor.toFixed(2),'770.00','12-13 R41 R1166 Path B labor');
+    assert.equal(r1166PathB.toFixed(2),'2450.00','12-13 R41 R1166 Path B total');
+    assert.equal(r1166PathCLabor.toFixed(2),'240.00','12-13 R41 R1166 Path C labor');
+    assert.equal(r1166PathC.toFixed(2),'300.00','12-13 R41 R1166 Path C total');
+    assert.equal((r1166PathA-r1166PathC).toFixed(2),'9400.00','12-13 R41 R1166 net savings vs Path A');
+    assert.equal(((r1166PathA-r1166PathC)/r1166PathA*100).toFixed(2),'96.91','12-13 R41 R1166 pct savings vs Path A');
+    for(const r1166File of ['workshops/github-trending-radar/docs/videotomd-promptbrain-voxnexusasr-lusorskills-selection-faq.md','workshops/github-trending-radar/docs/videotomd-promptbrain-voxnexusasr-lusorskills-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r41-r1166-videotomd-promptbrain-voxnexusasr-lusorskills.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1166File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1166File+': contains exact 12-13 R41 R1166 videotomd+promptbrain+voxnexusasr+lusorskills closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
