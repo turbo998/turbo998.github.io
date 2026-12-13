@@ -13491,6 +13491,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1126File),'utf8');
       assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1126File+': contains exact 12-13 R1 R1126 ponytail+securityaudit+hermes+libredesk closed-form parameters');
     }
+    const r1127Rate=100,r1127PathASaas=5350,r1127PathAHours=42.5,r1127PathALabor=r1127PathAHours*r1127Rate,r1127PathA=r1127PathASaas+r1127PathALabor;
+    const r1127PathBCloud=1640,r1127PathBHours=7.6,r1127PathBLabor=r1127PathBHours*r1127Rate,r1127PathB=r1127PathBCloud+r1127PathBLabor;
+    const r1127PathCInfra=58,r1127PathCHours=2.32,r1127PathCLabor=r1127PathCHours*r1127Rate,r1127PathC=r1127PathCInfra+r1127PathCLabor;
+    assert.equal(r1127PathALabor.toFixed(2),'4250.00','12-13 R2 R1127 Path A labor');
+    assert.equal(r1127PathA.toFixed(2),'9600.00','12-13 R2 R1127 Path A total');
+    assert.equal(r1127PathBLabor.toFixed(2),'760.00','12-13 R2 R1127 Path B labor');
+    assert.equal(r1127PathB.toFixed(2),'2400.00','12-13 R2 R1127 Path B total');
+    assert.equal(r1127PathCLabor.toFixed(2),'232.00','12-13 R2 R1127 Path C labor');
+    assert.equal(r1127PathC.toFixed(2),'290.00','12-13 R2 R1127 Path C total');
+    assert.equal((r1127PathA-r1127PathC).toFixed(2),'9310.00','12-13 R2 R1127 net savings vs Path A');
+    assert.equal(((r1127PathA-r1127PathC)/r1127PathA*100).toFixed(2),'96.98','12-13 R2 R1127 pct savings vs Path A');
+    for(const r1127File of ['workshops/github-trending-radar/docs/worldmonitor-shannon-llmfit-praisonai-selection-faq.md','workshops/github-trending-radar/docs/worldmonitor-shannon-llmfit-praisonai-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r2-r1127-worldmonitor-shannon-llmfit-praisonai.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1127File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1127File+': contains exact 12-13 R2 R1127 worldmonitor+shannon+llmfit+praisonai closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
