@@ -14061,6 +14061,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1164File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1164File+': contains exact 12-13 R39 R1164 uiharness+spurdb+trutiepro+cove closed-form parameters');
     }
+    const r1165Rate=100,r1165PathASaas=5500,r1165PathAHours=43.0,r1165PathALabor=r1165PathAHours*r1165Rate,r1165PathA=r1165PathASaas+r1165PathALabor;
+    const r1165PathBCloud=1720,r1165PathBHours=7.8,r1165PathBLabor=r1165PathBHours*r1165Rate,r1165PathB=r1165PathBCloud+r1165PathBLabor;
+    const r1165PathCInfra=60,r1165PathCHours=2.40,r1165PathCLabor=r1165PathCHours*r1165Rate,r1165PathC=r1165PathCInfra+r1165PathCLabor;
+    assert.equal(r1165PathALabor.toFixed(2),'4300.00','12-13 R40 R1165 Path A labor');
+    assert.equal(r1165PathA.toFixed(2),'9800.00','12-13 R40 R1165 Path A total');
+    assert.equal(r1165PathBLabor.toFixed(2),'780.00','12-13 R40 R1165 Path B labor');
+    assert.equal(r1165PathB.toFixed(2),'2500.00','12-13 R40 R1165 Path B total');
+    assert.equal(r1165PathCLabor.toFixed(2),'240.00','12-13 R40 R1165 Path C labor');
+    assert.equal(r1165PathC.toFixed(2),'300.00','12-13 R40 R1165 Path C total');
+    assert.equal((r1165PathA-r1165PathC).toFixed(2),'9500.00','12-13 R40 R1165 net savings vs Path A');
+    assert.equal(((r1165PathA-r1165PathC)/r1165PathA*100).toFixed(2),'96.94','12-13 R40 R1165 pct savings vs Path A');
+    for(const r1165File of ['workshops/github-trending-radar/docs/workerpurge-quireai-stackatlas-noda-selection-faq.md','workshops/github-trending-radar/docs/workerpurge-quireai-stackatlas-noda-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r40-r1165-workerpurge-quireai-stackatlas-noda.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1165File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1165File+': contains exact 12-13 R40 R1165 workerpurge+quireai+stackatlas+noda closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
