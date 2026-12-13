@@ -13506,6 +13506,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1127File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1127File+': contains exact 12-13 R2 R1127 worldmonitor+shannon+llmfit+praisonai closed-form parameters');
     }
+    const r1128Rate=100,r1128PathASaas=5400,r1128PathAHours=43.0,r1128PathALabor=r1128PathAHours*r1128Rate,r1128PathA=r1128PathASaas+r1128PathALabor;
+    const r1128PathBCloud=1680,r1128PathBHours=7.7,r1128PathBLabor=r1128PathBHours*r1128Rate,r1128PathB=r1128PathBCloud+r1128PathBLabor;
+    const r1128PathCInfra=60,r1128PathCHours=2.40,r1128PathCLabor=r1128PathCHours*r1128Rate,r1128PathC=r1128PathCInfra+r1128PathCLabor;
+    assert.equal(r1128PathALabor.toFixed(2),'4300.00','12-13 R3 R1128 Path A labor');
+    assert.equal(r1128PathA.toFixed(2),'9700.00','12-13 R3 R1128 Path A total');
+    assert.equal(r1128PathBLabor.toFixed(2),'770.00','12-13 R3 R1128 Path B labor');
+    assert.equal(r1128PathB.toFixed(2),'2450.00','12-13 R3 R1128 Path B total');
+    assert.equal(r1128PathCLabor.toFixed(2),'240.00','12-13 R3 R1128 Path C labor');
+    assert.equal(r1128PathC.toFixed(2),'300.00','12-13 R3 R1128 Path C total');
+    assert.equal((r1128PathA-r1128PathC).toFixed(2),'9400.00','12-13 R3 R1128 net savings vs Path A');
+    assert.equal(((r1128PathA-r1128PathC)/r1128PathA*100).toFixed(2),'96.91','12-13 R3 R1128 pct savings vs Path A');
+    for(const r1128File of ['workshops/github-trending-radar/docs/openfactoryspec-tear-sleepytoken-verceltui-selection-faq.md','workshops/github-trending-radar/docs/openfactoryspec-tear-sleepytoken-verceltui-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r3-r1128-openfactoryspec-tear-sleepytoken-verceltui.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1128File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1128File+': contains exact 12-13 R3 R1128 openfactoryspec+tear+sleepytoken+verceltui closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
