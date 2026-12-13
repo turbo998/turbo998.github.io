@@ -13626,6 +13626,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1135File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1135File+': contains exact 12-13 R10 R1135 sculta+alluncensoredai+gameanything+scholarboard closed-form parameters');
     }
+    const r1136Rate=100,r1136PathASaas=5350,r1136PathAHours=42.5,r1136PathALabor=r1136PathAHours*r1136Rate,r1136PathA=r1136PathASaas+r1136PathALabor;
+    const r1136PathBCloud=1640,r1136PathBHours=7.6,r1136PathBLabor=r1136PathBHours*r1136Rate,r1136PathB=r1136PathBCloud+r1136PathBLabor;
+    const r1136PathCInfra=58,r1136PathCHours=2.32,r1136PathCLabor=r1136PathCHours*r1136Rate,r1136PathC=r1136PathCInfra+r1136PathCLabor;
+    assert.equal(r1136PathALabor.toFixed(2),'4250.00','12-13 R11 R1136 Path A labor');
+    assert.equal(r1136PathA.toFixed(2),'9600.00','12-13 R11 R1136 Path A total');
+    assert.equal(r1136PathBLabor.toFixed(2),'760.00','12-13 R11 R1136 Path B labor');
+    assert.equal(r1136PathB.toFixed(2),'2400.00','12-13 R11 R1136 Path B total');
+    assert.equal(r1136PathCLabor.toFixed(2),'232.00','12-13 R11 R1136 Path C labor');
+    assert.equal(r1136PathC.toFixed(2),'290.00','12-13 R11 R1136 Path C total');
+    assert.equal((r1136PathA-r1136PathC).toFixed(2),'9310.00','12-13 R11 R1136 net savings vs Path A');
+    assert.equal(((r1136PathA-r1136PathC)/r1136PathA*100).toFixed(2),'96.98','12-13 R11 R1136 pct savings vs Path A');
+    for(const r1136File of ['workshops/github-trending-radar/docs/golinux-tailremote-openboard-pixelperch-selection-faq.md','workshops/github-trending-radar/docs/golinux-tailremote-openboard-pixelperch-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r11-r1136-golinux-tailremote-openboard-pixelperch.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1136File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1136File+': contains exact 12-13 R11 R1136 golinux+tailremote+openboard+pixelperch closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
