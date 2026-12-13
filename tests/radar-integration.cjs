@@ -14166,6 +14166,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1171File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1171File+': contains exact 12-13 R46 R1171 canvasweave+hivescope+lastmile+fantasticml closed-form parameters');
     }
+    const r1172Rate=100,r1172PathASaas=5350,r1172PathAHours=42.5,r1172PathALabor=r1172PathAHours*r1172Rate,r1172PathA=r1172PathASaas+r1172PathALabor;
+    const r1172PathBCloud=1640,r1172PathBHours=7.6,r1172PathBLabor=r1172PathBHours*r1172Rate,r1172PathB=r1172PathBCloud+r1172PathBLabor;
+    const r1172PathCInfra=58,r1172PathCHours=2.32,r1172PathCLabor=r1172PathCHours*r1172Rate,r1172PathC=r1172PathCInfra+r1172PathCLabor;
+    assert.equal(r1172PathALabor.toFixed(2),'4250.00','12-13 R47 R1172 Path A labor');
+    assert.equal(r1172PathA.toFixed(2),'9600.00','12-13 R47 R1172 Path A total');
+    assert.equal(r1172PathBLabor.toFixed(2),'760.00','12-13 R47 R1172 Path B labor');
+    assert.equal(r1172PathB.toFixed(2),'2400.00','12-13 R47 R1172 Path B total');
+    assert.equal(r1172PathCLabor.toFixed(2),'232.00','12-13 R47 R1172 Path C labor');
+    assert.equal(r1172PathC.toFixed(2),'290.00','12-13 R47 R1172 Path C total');
+    assert.equal((r1172PathA-r1172PathC).toFixed(2),'9310.00','12-13 R47 R1172 net savings vs Path A');
+    assert.equal(((r1172PathA-r1172PathC)/r1172PathA*100).toFixed(2),'96.98','12-13 R47 R1172 pct savings vs Path A');
+    for(const r1172File of ['workshops/github-trending-radar/docs/yuki-takt-foil-robofig-selection-faq.md','workshops/github-trending-radar/docs/yuki-takt-foil-robofig-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r47-r1172-yuki-takt-foil-robofig.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1172File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1172File+': contains exact 12-13 R47 R1172 yuki+takt+foil+robofig closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
