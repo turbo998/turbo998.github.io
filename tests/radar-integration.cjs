@@ -13686,6 +13686,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1139File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1139File+': contains exact 12-13 R14 R1139 lumine2+fastrua+loopmap+lyra closed-form parameters');
     }
+    const r1140Rate=100,r1140PathASaas=5500,r1140PathAHours=43.0,r1140PathALabor=r1140PathAHours*r1140Rate,r1140PathA=r1140PathASaas+r1140PathALabor;
+    const r1140PathBCloud=1720,r1140PathBHours=7.8,r1140PathBLabor=r1140PathBHours*r1140Rate,r1140PathB=r1140PathBCloud+r1140PathBLabor;
+    const r1140PathCInfra=60,r1140PathCHours=2.40,r1140PathCLabor=r1140PathCHours*r1140Rate,r1140PathC=r1140PathCInfra+r1140PathCLabor;
+    assert.equal(r1140PathALabor.toFixed(2),'4300.00','12-13 R15 R1140 Path A labor');
+    assert.equal(r1140PathA.toFixed(2),'9800.00','12-13 R15 R1140 Path A total');
+    assert.equal(r1140PathBLabor.toFixed(2),'780.00','12-13 R15 R1140 Path B labor');
+    assert.equal(r1140PathB.toFixed(2),'2500.00','12-13 R15 R1140 Path B total');
+    assert.equal(r1140PathCLabor.toFixed(2),'240.00','12-13 R15 R1140 Path C labor');
+    assert.equal(r1140PathC.toFixed(2),'300.00','12-13 R15 R1140 Path C total');
+    assert.equal((r1140PathA-r1140PathC).toFixed(2),'9500.00','12-13 R15 R1140 net savings vs Path A');
+    assert.equal(((r1140PathA-r1140PathC)/r1140PathA*100).toFixed(2),'96.94','12-13 R15 R1140 pct savings vs Path A');
+    for(const r1140File of ['workshops/github-trending-radar/docs/traingptzh-theta-chinafilm-sysdesign-selection-faq.md','workshops/github-trending-radar/docs/traingptzh-theta-chinafilm-sysdesign-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r15-r1140-traingptzh-theta-chinafilm-sysdesign.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1140File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1140File+': contains exact 12-13 R15 R1140 traingptzh+theta+chinafilm+sysdesign closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
