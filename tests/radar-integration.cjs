@@ -13521,6 +13521,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1128File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1128File+': contains exact 12-13 R3 R1128 openfactoryspec+tear+sleepytoken+verceltui closed-form parameters');
     }
+    const r1129Rate=100,r1129PathASaas=5300,r1129PathAHours=42.0,r1129PathALabor=r1129PathAHours*r1129Rate,r1129PathA=r1129PathASaas+r1129PathALabor;
+    const r1129PathBCloud=1620,r1129PathBHours=7.6,r1129PathBLabor=r1129PathBHours*r1129Rate,r1129PathB=r1129PathBCloud+r1129PathBLabor;
+    const r1129PathCInfra=58,r1129PathCHours=2.32,r1129PathCLabor=r1129PathCHours*r1129Rate,r1129PathC=r1129PathCInfra+r1129PathCLabor;
+    assert.equal(r1129PathALabor.toFixed(2),'4200.00','12-13 R4 R1129 Path A labor');
+    assert.equal(r1129PathA.toFixed(2),'9500.00','12-13 R4 R1129 Path A total');
+    assert.equal(r1129PathBLabor.toFixed(2),'760.00','12-13 R4 R1129 Path B labor');
+    assert.equal(r1129PathB.toFixed(2),'2380.00','12-13 R4 R1129 Path B total');
+    assert.equal(r1129PathCLabor.toFixed(2),'232.00','12-13 R4 R1129 Path C labor');
+    assert.equal(r1129PathC.toFixed(2),'290.00','12-13 R4 R1129 Path C total');
+    assert.equal((r1129PathA-r1129PathC).toFixed(2),'9210.00','12-13 R4 R1129 net savings vs Path A');
+    assert.equal(((r1129PathA-r1129PathC)/r1129PathA*100).toFixed(2),'96.95','12-13 R4 R1129 pct savings vs Path A');
+    for(const r1129File of ['workshops/github-trending-radar/docs/qwensvg-acemusic-langcorelive2d-walzer-selection-faq.md','workshops/github-trending-radar/docs/qwensvg-acemusic-langcorelive2d-walzer-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r4-r1129-qwensvg-acemusic-langcorelive2d-walzer.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1129File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1129File+': contains exact 12-13 R4 R1129 qwensvg+acemusic+langcorelive2d+walzer closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
