@@ -13926,6 +13926,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1155File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1155File+': contains exact 12-13 R30 R1155 mlopsds+fdecookbook+segsmith+freemux closed-form parameters');
     }
+    const r1156Rate=100,r1156PathASaas=5300,r1156PathAHours=42.0,r1156PathALabor=r1156PathAHours*r1156Rate,r1156PathA=r1156PathASaas+r1156PathALabor;
+    const r1156PathBCloud=1620,r1156PathBHours=7.6,r1156PathBLabor=r1156PathBHours*r1156Rate,r1156PathB=r1156PathBCloud+r1156PathBLabor;
+    const r1156PathCInfra=58,r1156PathCHours=2.32,r1156PathCLabor=r1156PathCHours*r1156Rate,r1156PathC=r1156PathCInfra+r1156PathCLabor;
+    assert.equal(r1156PathALabor.toFixed(2),'4200.00','12-13 R31 R1156 Path A labor');
+    assert.equal(r1156PathA.toFixed(2),'9500.00','12-13 R31 R1156 Path A total');
+    assert.equal(r1156PathBLabor.toFixed(2),'760.00','12-13 R31 R1156 Path B labor');
+    assert.equal(r1156PathB.toFixed(2),'2380.00','12-13 R31 R1156 Path B total');
+    assert.equal(r1156PathCLabor.toFixed(2),'232.00','12-13 R31 R1156 Path C labor');
+    assert.equal(r1156PathC.toFixed(2),'290.00','12-13 R31 R1156 Path C total');
+    assert.equal((r1156PathA-r1156PathC).toFixed(2),'9210.00','12-13 R31 R1156 net savings vs Path A');
+    assert.equal(((r1156PathA-r1156PathC)/r1156PathA*100).toFixed(2),'96.95','12-13 R31 R1156 pct savings vs Path A');
+    for(const r1156File of ['workshops/github-trending-radar/docs/douyinkit-viralvideo-automedia-jinchenma-selection-faq.md','workshops/github-trending-radar/docs/douyinkit-viralvideo-automedia-jinchenma-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r31-r1156-douyinkit-viralvideo-automedia-jinchenma.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1156File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1156File+': contains exact 12-13 R31 R1156 douyinkit+viralvideo+automedia+jinchenma closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
