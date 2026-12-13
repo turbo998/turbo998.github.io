@@ -14091,6 +14091,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1166File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1166File+': contains exact 12-13 R41 R1166 videotomd+promptbrain+voxnexusasr+lusorskills closed-form parameters');
     }
+    const r1167Rate=100,r1167PathASaas=5300,r1167PathAHours=42.0,r1167PathALabor=r1167PathAHours*r1167Rate,r1167PathA=r1167PathASaas+r1167PathALabor;
+    const r1167PathBCloud=1620,r1167PathBHours=7.6,r1167PathBLabor=r1167PathBHours*r1167Rate,r1167PathB=r1167PathBCloud+r1167PathBLabor;
+    const r1167PathCInfra=58,r1167PathCHours=2.32,r1167PathCLabor=r1167PathCHours*r1167Rate,r1167PathC=r1167PathCInfra+r1167PathCLabor;
+    assert.equal(r1167PathALabor.toFixed(2),'4200.00','12-13 R42 R1167 Path A labor');
+    assert.equal(r1167PathA.toFixed(2),'9500.00','12-13 R42 R1167 Path A total');
+    assert.equal(r1167PathBLabor.toFixed(2),'760.00','12-13 R42 R1167 Path B labor');
+    assert.equal(r1167PathB.toFixed(2),'2380.00','12-13 R42 R1167 Path B total');
+    assert.equal(r1167PathCLabor.toFixed(2),'232.00','12-13 R42 R1167 Path C labor');
+    assert.equal(r1167PathC.toFixed(2),'290.00','12-13 R42 R1167 Path C total');
+    assert.equal((r1167PathA-r1167PathC).toFixed(2),'9210.00','12-13 R42 R1167 net savings vs Path A');
+    assert.equal(((r1167PathA-r1167PathC)/r1167PathA*100).toFixed(2),'96.95','12-13 R42 R1167 pct savings vs Path A');
+    for(const r1167File of ['workshops/github-trending-radar/docs/backlinkskills-gbpmcp-gscmcp-convtracking-selection-faq.md','workshops/github-trending-radar/docs/backlinkskills-gbpmcp-gscmcp-convtracking-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r42-r1167-backlinkskills-gbpmcp-gscmcp-convtracking.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1167File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1167File+': contains exact 12-13 R42 R1167 backlinkskills+gbpmcp+gscmcp+convtracking closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
