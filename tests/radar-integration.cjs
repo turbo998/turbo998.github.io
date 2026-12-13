@@ -13896,6 +13896,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1153File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1153File+': contains exact 12-13 R28 R1153 unrender+experienceengine+claudewrapped+zeqi closed-form parameters');
     }
+    const r1154Rate=100,r1154PathASaas=5450,r1154PathAHours=42.5,r1154PathALabor=r1154PathAHours*r1154Rate,r1154PathA=r1154PathASaas+r1154PathALabor;
+    const r1154PathBCloud=1680,r1154PathBHours=7.7,r1154PathBLabor=r1154PathBHours*r1154Rate,r1154PathB=r1154PathBCloud+r1154PathBLabor;
+    const r1154PathCInfra=60,r1154PathCHours=2.40,r1154PathCLabor=r1154PathCHours*r1154Rate,r1154PathC=r1154PathCInfra+r1154PathCLabor;
+    assert.equal(r1154PathALabor.toFixed(2),'4250.00','12-13 R29 R1154 Path A labor');
+    assert.equal(r1154PathA.toFixed(2),'9700.00','12-13 R29 R1154 Path A total');
+    assert.equal(r1154PathBLabor.toFixed(2),'770.00','12-13 R29 R1154 Path B labor');
+    assert.equal(r1154PathB.toFixed(2),'2450.00','12-13 R29 R1154 Path B total');
+    assert.equal(r1154PathCLabor.toFixed(2),'240.00','12-13 R29 R1154 Path C labor');
+    assert.equal(r1154PathC.toFixed(2),'300.00','12-13 R29 R1154 Path C total');
+    assert.equal((r1154PathA-r1154PathC).toFixed(2),'9400.00','12-13 R29 R1154 net savings vs Path A');
+    assert.equal(((r1154PathA-r1154PathC)/r1154PathA*100).toFixed(2),'96.91','12-13 R29 R1154 pct savings vs Path A');
+    for(const r1154File of ['workshops/github-trending-radar/docs/lakeserve-mekiki-droidpod-antigravitychrome-selection-faq.md','workshops/github-trending-radar/docs/lakeserve-mekiki-droidpod-antigravitychrome-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r29-r1154-lakeserve-mekiki-droidpod-antigravitychrome.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1154File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1154File+': contains exact 12-13 R29 R1154 lakeserve+mekiki+droidpod+antigravitychrome closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
