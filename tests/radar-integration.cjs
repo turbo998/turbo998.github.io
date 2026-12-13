@@ -14031,6 +14031,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1162File),'utf8');
       assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1162File+': contains exact 12-13 R37 R1162 luban+minimail+bonedry+agentcapsule closed-form parameters');
     }
+    const r1163Rate=100,r1163PathASaas=5300,r1163PathAHours=42.0,r1163PathALabor=r1163PathAHours*r1163Rate,r1163PathA=r1163PathASaas+r1163PathALabor;
+    const r1163PathBCloud=1620,r1163PathBHours=7.6,r1163PathBLabor=r1163PathBHours*r1163Rate,r1163PathB=r1163PathBCloud+r1163PathBLabor;
+    const r1163PathCInfra=58,r1163PathCHours=2.32,r1163PathCLabor=r1163PathCHours*r1163Rate,r1163PathC=r1163PathCInfra+r1163PathCLabor;
+    assert.equal(r1163PathALabor.toFixed(2),'4200.00','12-13 R38 R1163 Path A labor');
+    assert.equal(r1163PathA.toFixed(2),'9500.00','12-13 R38 R1163 Path A total');
+    assert.equal(r1163PathBLabor.toFixed(2),'760.00','12-13 R38 R1163 Path B labor');
+    assert.equal(r1163PathB.toFixed(2),'2380.00','12-13 R38 R1163 Path B total');
+    assert.equal(r1163PathCLabor.toFixed(2),'232.00','12-13 R38 R1163 Path C labor');
+    assert.equal(r1163PathC.toFixed(2),'290.00','12-13 R38 R1163 Path C total');
+    assert.equal((r1163PathA-r1163PathC).toFixed(2),'9210.00','12-13 R38 R1163 net savings vs Path A');
+    assert.equal(((r1163PathA-r1163PathC)/r1163PathA*100).toFixed(2),'96.95','12-13 R38 R1163 pct savings vs Path A');
+    for(const r1163File of ['workshops/github-trending-radar/docs/officepals-taskdesk-allin1swarm-typepatchllm-selection-faq.md','workshops/github-trending-radar/docs/officepals-taskdesk-allin1swarm-typepatchllm-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r38-r1163-officepals-taskdesk-allin1swarm-typepatchllm.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1163File),'utf8');
+      assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1163File+': contains exact 12-13 R38 R1163 officepals+taskdesk+allin1swarm+typepatchllm closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
