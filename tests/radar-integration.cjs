@@ -13881,6 +13881,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1152File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1152File+': contains exact 12-13 R27 R1152 agx+geminibridge+desktopcommandermcp+willphanskills closed-form parameters');
     }
+    const r1153Rate=100,r1153PathASaas=5350,r1153PathAHours=42.5,r1153PathALabor=r1153PathAHours*r1153Rate,r1153PathA=r1153PathASaas+r1153PathALabor;
+    const r1153PathBCloud=1640,r1153PathBHours=7.6,r1153PathBLabor=r1153PathBHours*r1153Rate,r1153PathB=r1153PathBCloud+r1153PathBLabor;
+    const r1153PathCInfra=58,r1153PathCHours=2.32,r1153PathCLabor=r1153PathCHours*r1153Rate,r1153PathC=r1153PathCInfra+r1153PathCLabor;
+    assert.equal(r1153PathALabor.toFixed(2),'4250.00','12-13 R28 R1153 Path A labor');
+    assert.equal(r1153PathA.toFixed(2),'9600.00','12-13 R28 R1153 Path A total');
+    assert.equal(r1153PathBLabor.toFixed(2),'760.00','12-13 R28 R1153 Path B labor');
+    assert.equal(r1153PathB.toFixed(2),'2400.00','12-13 R28 R1153 Path B total');
+    assert.equal(r1153PathCLabor.toFixed(2),'232.00','12-13 R28 R1153 Path C labor');
+    assert.equal(r1153PathC.toFixed(2),'290.00','12-13 R28 R1153 Path C total');
+    assert.equal((r1153PathA-r1153PathC).toFixed(2),'9310.00','12-13 R28 R1153 net savings vs Path A');
+    assert.equal(((r1153PathA-r1153PathC)/r1153PathA*100).toFixed(2),'96.98','12-13 R28 R1153 pct savings vs Path A');
+    for(const r1153File of ['workshops/github-trending-radar/docs/unrender-experienceengine-claudewrapped-zeqi-selection-faq.md','workshops/github-trending-radar/docs/unrender-experienceengine-claudewrapped-zeqi-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r28-r1153-unrender-experienceengine-claudewrapped-zeqi.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1153File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1153File+': contains exact 12-13 R28 R1153 unrender+experienceengine+claudewrapped+zeqi closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
