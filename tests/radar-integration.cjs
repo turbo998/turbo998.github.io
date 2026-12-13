@@ -13536,6 +13536,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1129File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1129File+': contains exact 12-13 R4 R1129 qwensvg+acemusic+langcorelive2d+walzer closed-form parameters');
     }
+    const r1130Rate=100,r1130PathASaas=5500,r1130PathAHours=43.0,r1130PathALabor=r1130PathAHours*r1130Rate,r1130PathA=r1130PathASaas+r1130PathALabor;
+    const r1130PathBCloud=1720,r1130PathBHours=7.8,r1130PathBLabor=r1130PathBHours*r1130Rate,r1130PathB=r1130PathBCloud+r1130PathBLabor;
+    const r1130PathCInfra=60,r1130PathCHours=2.40,r1130PathCLabor=r1130PathCHours*r1130Rate,r1130PathC=r1130PathCInfra+r1130PathCLabor;
+    assert.equal(r1130PathALabor.toFixed(2),'4300.00','12-13 R5 R1130 Path A labor');
+    assert.equal(r1130PathA.toFixed(2),'9800.00','12-13 R5 R1130 Path A total');
+    assert.equal(r1130PathBLabor.toFixed(2),'780.00','12-13 R5 R1130 Path B labor');
+    assert.equal(r1130PathB.toFixed(2),'2500.00','12-13 R5 R1130 Path B total');
+    assert.equal(r1130PathCLabor.toFixed(2),'240.00','12-13 R5 R1130 Path C labor');
+    assert.equal(r1130PathC.toFixed(2),'300.00','12-13 R5 R1130 Path C total');
+    assert.equal((r1130PathA-r1130PathC).toFixed(2),'9500.00','12-13 R5 R1130 net savings vs Path A');
+    assert.equal(((r1130PathA-r1130PathC)/r1130PathA*100).toFixed(2),'96.94','12-13 R5 R1130 pct savings vs Path A');
+    for(const r1130File of ['workshops/github-trending-radar/docs/gembridge-geminidock-gora-atlas-selection-faq.md','workshops/github-trending-radar/docs/gembridge-geminidock-gora-atlas-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r5-r1130-gembridge-geminidock-gora-atlas.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1130File),'utf8');
+      assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1130File+': contains exact 12-13 R5 R1130 gembridge+geminidock+gora+atlas closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
