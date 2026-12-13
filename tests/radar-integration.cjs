@@ -13821,6 +13821,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1148File),'utf8');
       assert.ok(txt.includes('5,300.00')&&txt.includes('4,200.00')&&txt.includes('9,500.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,210.00')&&txt.includes('96.95%')&&txt.includes('not_measured'),r1148File+': contains exact 12-13 R23 R1148 ugcstudio+reelcue+threejscinematic+justaddz closed-form parameters');
     }
+    const r1149Rate=100,r1149PathASaas=5350,r1149PathAHours=42.5,r1149PathALabor=r1149PathAHours*r1149Rate,r1149PathA=r1149PathASaas+r1149PathALabor;
+    const r1149PathBCloud=1640,r1149PathBHours=7.6,r1149PathBLabor=r1149PathBHours*r1149Rate,r1149PathB=r1149PathBCloud+r1149PathBLabor;
+    const r1149PathCInfra=58,r1149PathCHours=2.32,r1149PathCLabor=r1149PathCHours*r1149Rate,r1149PathC=r1149PathCInfra+r1149PathCLabor;
+    assert.equal(r1149PathALabor.toFixed(2),'4250.00','12-13 R24 R1149 Path A labor');
+    assert.equal(r1149PathA.toFixed(2),'9600.00','12-13 R24 R1149 Path A total');
+    assert.equal(r1149PathBLabor.toFixed(2),'760.00','12-13 R24 R1149 Path B labor');
+    assert.equal(r1149PathB.toFixed(2),'2400.00','12-13 R24 R1149 Path B total');
+    assert.equal(r1149PathCLabor.toFixed(2),'232.00','12-13 R24 R1149 Path C labor');
+    assert.equal(r1149PathC.toFixed(2),'290.00','12-13 R24 R1149 Path C total');
+    assert.equal((r1149PathA-r1149PathC).toFixed(2),'9310.00','12-13 R24 R1149 net savings vs Path A');
+    assert.equal(((r1149PathA-r1149PathC)/r1149PathA*100).toFixed(2),'96.98','12-13 R24 R1149 pct savings vs Path A');
+    for(const r1149File of ['workshops/github-trending-radar/docs/localmcp-tribodyagents-omppilot-musexkit-selection-faq.md','workshops/github-trending-radar/docs/localmcp-tribodyagents-omppilot-musexkit-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r24-r1149-localmcp-tribodyagents-omppilot-musexkit.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1149File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1149File+': contains exact 12-13 R24 R1149 localmcp+tribodyagents+omppilot+musexkit closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
