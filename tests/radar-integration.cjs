@@ -13851,6 +13851,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1150File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1150File+': contains exact 12-13 R25 R1150 universalbrain+paperaidetector+infopt+rsi4science closed-form parameters');
     }
+    const r1151Rate=100,r1151PathASaas=5400,r1151PathAHours=43.0,r1151PathALabor=r1151PathAHours*r1151Rate,r1151PathA=r1151PathASaas+r1151PathALabor;
+    const r1151PathBCloud=1680,r1151PathBHours=7.7,r1151PathBLabor=r1151PathBHours*r1151Rate,r1151PathB=r1151PathBCloud+r1151PathBLabor;
+    const r1151PathCInfra=60,r1151PathCHours=2.40,r1151PathCLabor=r1151PathCHours*r1151Rate,r1151PathC=r1151PathCInfra+r1151PathCLabor;
+    assert.equal(r1151PathALabor.toFixed(2),'4300.00','12-13 R26 R1151 Path A labor');
+    assert.equal(r1151PathA.toFixed(2),'9700.00','12-13 R26 R1151 Path A total');
+    assert.equal(r1151PathBLabor.toFixed(2),'770.00','12-13 R26 R1151 Path B labor');
+    assert.equal(r1151PathB.toFixed(2),'2450.00','12-13 R26 R1151 Path B total');
+    assert.equal(r1151PathCLabor.toFixed(2),'240.00','12-13 R26 R1151 Path C labor');
+    assert.equal(r1151PathC.toFixed(2),'300.00','12-13 R26 R1151 Path C total');
+    assert.equal((r1151PathA-r1151PathC).toFixed(2),'9400.00','12-13 R26 R1151 net savings vs Path A');
+    assert.equal(((r1151PathA-r1151PathC)/r1151PathA*100).toFixed(2),'96.91','12-13 R26 R1151 pct savings vs Path A');
+    for(const r1151File of ['workshops/github-trending-radar/docs/botavatar-winkfold-theburrow-glmimageskills-selection-faq.md','workshops/github-trending-radar/docs/botavatar-winkfold-theburrow-glmimageskills-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r26-r1151-botavatar-winkfold-theburrow-glmimageskills.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1151File),'utf8');
+      assert.ok(txt.includes('5,400.00')&&txt.includes('4,300.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1151File+': contains exact 12-13 R26 R1151 botavatar+winkfold+theburrow+glmimageskills closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
