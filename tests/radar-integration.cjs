@@ -13776,6 +13776,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1145File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1145File+': contains exact 12-13 R20 R1145 promptagenteng+hiharness+apigatewayrank+connectchats closed-form parameters');
     }
+    const r1146Rate=100,r1146PathASaas=5350,r1146PathAHours=42.5,r1146PathALabor=r1146PathAHours*r1146Rate,r1146PathA=r1146PathASaas+r1146PathALabor;
+    const r1146PathBCloud=1640,r1146PathBHours=7.6,r1146PathBLabor=r1146PathBHours*r1146Rate,r1146PathB=r1146PathBCloud+r1146PathBLabor;
+    const r1146PathCInfra=58,r1146PathCHours=2.32,r1146PathCLabor=r1146PathCHours*r1146Rate,r1146PathC=r1146PathCInfra+r1146PathCLabor;
+    assert.equal(r1146PathALabor.toFixed(2),'4250.00','12-13 R21 R1146 Path A labor');
+    assert.equal(r1146PathA.toFixed(2),'9600.00','12-13 R21 R1146 Path A total');
+    assert.equal(r1146PathBLabor.toFixed(2),'760.00','12-13 R21 R1146 Path B labor');
+    assert.equal(r1146PathB.toFixed(2),'2400.00','12-13 R21 R1146 Path B total');
+    assert.equal(r1146PathCLabor.toFixed(2),'232.00','12-13 R21 R1146 Path C labor');
+    assert.equal(r1146PathC.toFixed(2),'290.00','12-13 R21 R1146 Path C total');
+    assert.equal((r1146PathA-r1146PathC).toFixed(2),'9310.00','12-13 R21 R1146 net savings vs Path A');
+    assert.equal(((r1146PathA-r1146PathC)/r1146PathA*100).toFixed(2),'96.98','12-13 R21 R1146 pct savings vs Path A');
+    for(const r1146File of ['workshops/github-trending-radar/docs/cleanjepa-videorsi-sensenovarealita-openhiggsfield-selection-faq.md','workshops/github-trending-radar/docs/cleanjepa-videorsi-sensenovarealita-openhiggsfield-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r21-r1146-cleanjepa-videorsi-sensenovarealita-openhiggsfield.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1146File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1146File+': contains exact 12-13 R21 R1146 cleanjepa+videorsi+sensenovarealita+openhiggsfield closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
