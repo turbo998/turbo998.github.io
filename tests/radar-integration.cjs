@@ -13641,6 +13641,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1136File),'utf8');
       assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1136File+': contains exact 12-13 R11 R1136 golinux+tailremote+openboard+pixelperch closed-form parameters');
     }
+    const r1137Rate=100,r1137PathASaas=5450,r1137PathAHours=42.5,r1137PathALabor=r1137PathAHours*r1137Rate,r1137PathA=r1137PathASaas+r1137PathALabor;
+    const r1137PathBCloud=1680,r1137PathBHours=7.7,r1137PathBLabor=r1137PathBHours*r1137Rate,r1137PathB=r1137PathBCloud+r1137PathBLabor;
+    const r1137PathCInfra=60,r1137PathCHours=2.40,r1137PathCLabor=r1137PathCHours*r1137Rate,r1137PathC=r1137PathCInfra+r1137PathCLabor;
+    assert.equal(r1137PathALabor.toFixed(2),'4250.00','12-13 R12 R1137 Path A labor');
+    assert.equal(r1137PathA.toFixed(2),'9700.00','12-13 R12 R1137 Path A total');
+    assert.equal(r1137PathBLabor.toFixed(2),'770.00','12-13 R12 R1137 Path B labor');
+    assert.equal(r1137PathB.toFixed(2),'2450.00','12-13 R12 R1137 Path B total');
+    assert.equal(r1137PathCLabor.toFixed(2),'240.00','12-13 R12 R1137 Path C labor');
+    assert.equal(r1137PathC.toFixed(2),'300.00','12-13 R12 R1137 Path C total');
+    assert.equal((r1137PathA-r1137PathC).toFixed(2),'9400.00','12-13 R12 R1137 net savings vs Path A');
+    assert.equal(((r1137PathA-r1137PathC)/r1137PathA*100).toFixed(2),'96.91','12-13 R12 R1137 pct savings vs Path A');
+    for(const r1137File of ['workshops/github-trending-radar/docs/patchmind-quadsmith-commonvault-cpp3dstyles-selection-faq.md','workshops/github-trending-radar/docs/patchmind-quadsmith-commonvault-cpp3dstyles-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r12-r1137-patchmind-quadsmith-commonvault-cpp3dstyles.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1137File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1137File+': contains exact 12-13 R12 R1137 patchmind+quadsmith+commonvault+cpp3dstyles closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
