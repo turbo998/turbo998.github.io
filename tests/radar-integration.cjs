@@ -13476,6 +13476,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1125File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1125File+': contains exact 12-09 R17 R1125 gsdpi+stashbase+xmcp+search2ai closed-form parameters');
     }
+    const r1126Rate=100,r1126PathASaas=5450,r1126PathAHours=42.5,r1126PathALabor=r1126PathAHours*r1126Rate,r1126PathA=r1126PathASaas+r1126PathALabor;
+    const r1126PathBCloud=1680,r1126PathBHours=7.7,r1126PathBLabor=r1126PathBHours*r1126Rate,r1126PathB=r1126PathBCloud+r1126PathBLabor;
+    const r1126PathCInfra=60,r1126PathCHours=2.40,r1126PathCLabor=r1126PathCHours*r1126Rate,r1126PathC=r1126PathCInfra+r1126PathCLabor;
+    assert.equal(r1126PathALabor.toFixed(2),'4250.00','12-13 R1 R1126 Path A labor');
+    assert.equal(r1126PathA.toFixed(2),'9700.00','12-13 R1 R1126 Path A total');
+    assert.equal(r1126PathBLabor.toFixed(2),'770.00','12-13 R1 R1126 Path B labor');
+    assert.equal(r1126PathB.toFixed(2),'2450.00','12-13 R1 R1126 Path B total');
+    assert.equal(r1126PathCLabor.toFixed(2),'240.00','12-13 R1 R1126 Path C labor');
+    assert.equal(r1126PathC.toFixed(2),'300.00','12-13 R1 R1126 Path C total');
+    assert.equal((r1126PathA-r1126PathC).toFixed(2),'9400.00','12-13 R1 R1126 net savings vs Path A');
+    assert.equal(((r1126PathA-r1126PathC)/r1126PathA*100).toFixed(2),'96.91','12-13 R1 R1126 pct savings vs Path A');
+    for(const r1126File of ['workshops/github-trending-radar/docs/ponytail-securityaudit-hermes-libredesk-selection-faq.md','workshops/github-trending-radar/docs/ponytail-securityaudit-hermes-libredesk-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r1-r1126-ponytail-securityaudit-hermes-libredesk.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1126File),'utf8');
+      assert.ok(txt.includes('5,450.00')&&txt.includes('4,250.00')&&txt.includes('9,700.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,400.00')&&txt.includes('96.91%')&&txt.includes('not_measured'),r1126File+': contains exact 12-13 R1 R1126 ponytail+securityaudit+hermes+libredesk closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
