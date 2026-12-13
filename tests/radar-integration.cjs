@@ -13551,6 +13551,21 @@ async function main() {
       const txt=fs.readFileSync(path.join(__dirname,'..',r1130File),'utf8');
       assert.ok(txt.includes('5,500.00')&&txt.includes('4,300.00')&&txt.includes('9,800.00')&&txt.includes('60.00')&&txt.includes('240.00')&&txt.includes('300.00')&&txt.includes('9,500.00')&&txt.includes('96.94%')&&txt.includes('not_measured'),r1130File+': contains exact 12-13 R5 R1130 gembridge+geminidock+gora+atlas closed-form parameters');
     }
+    const r1131Rate=100,r1131PathASaas=5350,r1131PathAHours=42.5,r1131PathALabor=r1131PathAHours*r1131Rate,r1131PathA=r1131PathASaas+r1131PathALabor;
+    const r1131PathBCloud=1640,r1131PathBHours=7.6,r1131PathBLabor=r1131PathBHours*r1131Rate,r1131PathB=r1131PathBCloud+r1131PathBLabor;
+    const r1131PathCInfra=58,r1131PathCHours=2.32,r1131PathCLabor=r1131PathCHours*r1131Rate,r1131PathC=r1131PathCInfra+r1131PathCLabor;
+    assert.equal(r1131PathALabor.toFixed(2),'4250.00','12-13 R6 R1131 Path A labor');
+    assert.equal(r1131PathA.toFixed(2),'9600.00','12-13 R6 R1131 Path A total');
+    assert.equal(r1131PathBLabor.toFixed(2),'760.00','12-13 R6 R1131 Path B labor');
+    assert.equal(r1131PathB.toFixed(2),'2400.00','12-13 R6 R1131 Path B total');
+    assert.equal(r1131PathCLabor.toFixed(2),'232.00','12-13 R6 R1131 Path C labor');
+    assert.equal(r1131PathC.toFixed(2),'290.00','12-13 R6 R1131 Path C total');
+    assert.equal((r1131PathA-r1131PathC).toFixed(2),'9310.00','12-13 R6 R1131 net savings vs Path A');
+    assert.equal(((r1131PathA-r1131PathC)/r1131PathA*100).toFixed(2),'96.98','12-13 R6 R1131 pct savings vs Path A');
+    for(const r1131File of ['workshops/github-trending-radar/docs/dictatorwin-walle-zapflow-truss-selection-faq.md','workshops/github-trending-radar/docs/dictatorwin-walle-zapflow-truss-selection-faq.en.md','assets/github-ai-radar-2026-12-13-r6-r1131-dictatorwin-walle-zapflow-truss.svg','workshops/github-trending-radar/evidence/trending-daily-2026-12-13-audit.json']){
+      const txt=fs.readFileSync(path.join(__dirname,'..',r1131File),'utf8');
+      assert.ok(txt.includes('5,350.00')&&txt.includes('4,250.00')&&txt.includes('9,600.00')&&txt.includes('58.00')&&txt.includes('232.00')&&txt.includes('290.00')&&txt.includes('9,310.00')&&txt.includes('96.98%')&&txt.includes('not_measured'),r1131File+': contains exact 12-13 R6 R1131 dictatorwin+walle+zapflow+truss closed-form parameters');
+    }
     for(const file of files) {
       const dedicated=file.startsWith('workshops/');
       const en=dedicated?file.includes('.en.'):!file.startsWith('zh-');
