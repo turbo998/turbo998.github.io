@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
   <title>OmniPOS x Microsoft Web IQ · Store Surroundings & Operations Advisor (5-Signal Catchment Radar & POS Elasticity)</title>
   <meta name="description" content="100% serverless interactive architecture PoC combining Microsoft Web IQ v3 Scopes and Azure Foundry Responses Grounding across 5 surrounding signal dimensions (sports, events, weather, disasters, political) with store POS baselines, SKU elasticity, and prompt-injection guardrails." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230078D4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2350E6FF' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFFFFF'/%3E%3C/svg%3E" />
@@ -1318,6 +1318,13 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         <span id="healthText">Serverless Verified Cache Ready · US East 2 + EU Sweden (14 Sealed Captures)</span>
       </div>
 
+      <div class="health-pill" id="accessUnlockWrap" style="gap:6px;padding:4px 10px;background:#F8FAFC;">
+        <button id="btnAccessToggle" type="button" style="border:none;background:transparent;color:#334155;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px;">🔑 Live Code</button>
+        <input id="inpAccessCode" type="password" placeholder="Enter test code" autocomplete="off" style="display:none;width:132px;border:1px solid #CBD5E1;border-radius:6px;padding:3px 7px;font-size:12px;outline:none;" />
+        <button id="btnAccessSubmit" type="button" style="display:none;border:none;background:#0078D4;color:#FFF;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;">Unlock</button>
+        <button id="btnAccessClear" type="button" title="Exit Live Mode" style="display:none;border:none;background:#E2E8F0;color:#475569;border-radius:999px;padding:1px 6px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+
       <button class="btn-ghost-top" id="btnWarmup" type="button">⚡ Simulate US+EU TLS Warmup</button>
 
       <div class="seg-switch" role="group" aria-label="Execution Mode">
@@ -1337,6 +1344,7 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
   </header>
 
   <main class="container">
+    <div id="liveNoticeBar" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;border:1px solid #BFDBFE;background:#EFF6FF;color:#1E3A8A;font-size:12.5px;font-weight:600;line-height:1.5;"></div>
     <section class="arch-strip-card" aria-label="Architecture Flow">
       <svg data-knowledge-atlas="commerce" viewBox="0 0 1200 94" style="width:100%;height:auto;display:block;" role="img" aria-label="Microsoft Web IQ v3 x Azure Foundry 5-Signal Catchment Intelligence & POS Decision Architecture">
         <rect x="2" y="2" width="1196" height="90" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
@@ -1672,6 +1680,9 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         political: { icon: "🏛️", label: UI.catLabels.political, color: "#D97706" }
       };
 
+      const BROKER_BASE = "https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io";
+      const ACCESS_STORAGE_KEY = "webiq_demo_access_code";
+
       const state = {
         replay: false,
         injectTrap: false,
@@ -1685,7 +1696,9 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         lastResponse: null,
         dmpSynced: false,
         timerHandle: null,
-        reqSeq: 0
+        reqSeq: 0,
+        accessCode: "",
+        brokerHealth: null
       };
 
       function esc(str) {
@@ -2011,12 +2024,213 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         }
       }
 
-      function runAnalysis(opts) {
+      function showLiveNotice(msg, tone) {
+        const bar = document.getElementById("liveNoticeBar");
+        if (!bar) return;
+        if (!msg) {
+          bar.style.display = "none";
+          bar.textContent = "";
+          return;
+        }
+        const palettes = {
+          info:  { bg: "#EFF6FF", bd: "#BFDBFE", fg: "#1E3A8A" },
+          ok:    { bg: "#ECFDF5", bd: "#A7F3D0", fg: "#065F46" },
+          warn:  { bg: "#FFFBEB", bd: "#FDE68A", fg: "#92400E" },
+          error: { bg: "#FEF2F2", bd: "#FECACA", fg: "#991B1B" }
+        };
+        const p = palettes[tone || "info"] || palettes.info;
+        bar.style.background = p.bg;
+        bar.style.borderColor = p.bd;
+        bar.style.color = p.fg;
+        bar.textContent = msg;
+        bar.style.display = "block";
+      }
+
+      function renderHealthPill() {
+        const txt = document.getElementById("healthText");
+        const dot = document.getElementById("healthDot");
+        const h = state.brokerHealth;
+        if (!txt || !h) return;
+        const w = h.window || {};
+        const b = h.budget || {};
+        const remUsd = typeof b.remaining_usd === "number" ? b.remaining_usd.toFixed(2) : "--";
+        const capUsd = typeof b.hard_cap_usd === "number" ? b.hard_cap_usd.toFixed(0) : "45";
+        const remCalls = b.remaining_calls != null ? b.remaining_calls : "--";
+        const maxCalls = b.max_live_calls != null ? b.max_live_calls : "600";
+        if (b.exhausted) {
+          if (dot) dot.style.background = "#DC2626";
+          txt.textContent = "Live budget cap ($" + capUsd + ") reached · Static snapshots active";
+          return;
+        }
+        if (w.is_open) {
+          if (dot) dot.style.background = "#10B981";
+          txt.textContent = (state.accessCode ? "🟢 Live Web IQ Window OPEN" : "🔓 Live Window OPEN (Passcode required)") +
+            " · $" + remUsd + "/$" + capUsd + " (" + remCalls + "/" + maxCalls + " calls)";
+        } else {
+          if (dot) dot.style.background = "#F59E0B";
+          const winLbl = w.display_en || "2026-12-17 00:00 to 2026-12-18 23:59 (BJT)";
+          txt.textContent = "⏳ Live Window: " + winLbl + " · Budget $" + remUsd + "/$" + capUsd + " · Static Cache Ready";
+        }
+      }
+
+      async function refreshBrokerHealth() {
+        try {
+          const resp = await fetch(BROKER_BASE + "/api/health", { method: "GET" });
+          if (!resp.ok) return;
+          state.brokerHealth = await resp.json();
+          renderHealthPill();
+        } catch (_) {
+          // Keep default serverless cache pill on network error
+        }
+      }
+
+      function updateAccessUi() {
+        const wrap = document.getElementById("accessUnlockWrap");
+        const btnT = document.getElementById("btnAccessToggle");
+        const inp = document.getElementById("inpAccessCode");
+        const btnS = document.getElementById("btnAccessSubmit");
+        const btnC = document.getElementById("btnAccessClear");
+        if (!wrap || !btnT) return;
+        if (state.accessCode) {
+          wrap.style.background = "#ECFDF5";
+          wrap.style.borderColor = "#6EE7B7";
+          btnT.textContent = "🔓 Live Unlocked";
+          btnT.style.color = "#065F46";
+          if (inp) inp.style.display = "none";
+          if (btnS) btnS.style.display = "none";
+          if (btnC) btnC.style.display = "inline-block";
+        } else {
+          wrap.style.background = "#F8FAFC";
+          wrap.style.borderColor = "";
+          btnT.textContent = "🔑 Live Code";
+          btnT.style.color = "#334155";
+          if (btnC) btnC.style.display = "none";
+        }
+        renderHealthPill();
+      }
+
+      function initAccessControl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlCode = (params.get("code") || "").trim();
+          if (urlCode) {
+            sessionStorage.setItem(ACCESS_STORAGE_KEY, urlCode);
+            state.accessCode = urlCode;
+            params.delete("code");
+            const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+            window.history.replaceState({}, "", cleanUrl);
+          } else {
+            state.accessCode = (sessionStorage.getItem(ACCESS_STORAGE_KEY) || "").trim();
+          }
+        } catch (_) {}
+
+        const btnT = document.getElementById("btnAccessToggle");
+        const inp = document.getElementById("inpAccessCode");
+        const btnS = document.getElementById("btnAccessSubmit");
+        const btnC = document.getElementById("btnAccessClear");
+
+        if (btnT) {
+          btnT.addEventListener("click", function () {
+            if (state.accessCode) return;
+            const open = inp && inp.style.display === "none";
+            if (inp) inp.style.display = open ? "inline-block" : "none";
+            if (btnS) btnS.style.display = open ? "inline-block" : "none";
+            if (open && inp) inp.focus();
+          });
+        }
+        function applyCode() {
+          const val = (inp ? inp.value : "").trim();
+          if (!val) return;
+          state.accessCode = val;
+          try { sessionStorage.setItem(ACCESS_STORAGE_KEY, val); } catch (_) {}
+          if (inp) inp.value = "";
+          updateAccessUi();
+          showLiveNotice("🔓 Live Web IQ test mode unlocked. Selecting any store or running a custom scan will query Azure Foundry + live Web IQ.", "ok");
+        }
+        if (btnS) btnS.addEventListener("click", applyCode);
+        if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") applyCode(); });
+        if (btnC) {
+          btnC.addEventListener("click", function () {
+            state.accessCode = "";
+            try { sessionStorage.removeItem(ACCESS_STORAGE_KEY); } catch (_) {}
+            updateAccessUi();
+            showLiveNotice("Switched back to static sealed snapshots ($0 live usage).", "info");
+          });
+        }
+        updateAccessUi();
+      }
+
+      async function runAnalysis(opts) {
         const mySeq = ++state.reqSeq;
         state.dmpSynced = false;
         state.highlightedSigId = null;
+        const reqOpts = opts || {};
 
-        const data = resolveStaticAnalysis(opts || {});
+        if (state.accessCode && !state.replay) {
+          setLoading(true);
+          try {
+            const payload = {
+              scenario_id: reqOpts.custom_store ? undefined : (reqOpts.scenario_id || state.activeScenarioId),
+              custom_store: reqOpts.custom_store || undefined,
+              focus_categories: reqOpts.focus_categories || ["sports", "events", "weather", "disasters", "political"],
+              inject_trap: Boolean(state.injectTrap)
+            };
+            const resp = await fetch(BROKER_BASE + "/api/analyze-surroundings", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Access-Code": state.accessCode
+              },
+              body: JSON.stringify(payload)
+            });
+            const body = await resp.json().catch(function () { return {}; });
+            if (state.reqSeq !== mySeq) return;
+
+            if (body && body.budget) {
+              if (!state.brokerHealth) state.brokerHealth = {};
+              state.brokerHealth.budget = body.budget;
+              if (body.window) state.brokerHealth.window = body.window;
+              renderHealthPill();
+            }
+
+            if (resp.ok) {
+              body._resolution_kind = body.cached ? "broker_cached" : "broker_live";
+              state.lastResponse = body;
+              renderAnalysisResult(body);
+              setLoading(false);
+              if (body.cached) {
+                showLiveNotice("⚡ 30-min live cache hit ($0.00) · Remaining budget $" + Number((body.budget || {}).remaining_usd || 0).toFixed(2), "ok");
+              } else {
+                showLiveNotice("🟢 Live Microsoft Web IQ + Azure Foundry synthesis complete (Est. $" + Number(body.call_cost_usd || 0).toFixed(4) + " · Remaining $" + Number((body.budget || {}).remaining_usd || 0).toFixed(2) + ")", "ok");
+              }
+              return;
+            }
+
+            const errCode = body.error || ("http_" + resp.status);
+            if (resp.status === 403 && errCode === "window_closed") {
+              const winStr = (body.window && body.window.display_en) || "2026-12-17 00:00 to 2026-12-18 23:59 (BJT)";
+              showLiveNotice("⏳ Outside scheduled customer live window (" + winStr + "). Gracefully fell back to sealed snapshot.", "warn");
+            } else if (resp.status === 401) {
+              showLiveNotice("🔒 Invalid or unauthorized test code. Fell back to sealed snapshot.", "error");
+            } else if (resp.status === 429 && errCode === "budget_exhausted") {
+              showLiveNotice("🛑 Hard $45/$50 test budget cap reached. Live calls halted; showing sealed snapshot.", "error");
+            } else if (resp.status === 429 && errCode === "rate_limited") {
+              showLiveNotice("⏱️ Per-IP rate limit reached (10/hr, 30/day). Gracefully fell back to sealed snapshot.", "warn");
+            } else {
+              showLiveNotice("⚠️ Live broker returned HTTP " + resp.status + " (" + errCode + "). Fell back to sealed snapshot.", "warn");
+            }
+          } catch (_) {
+            if (state.reqSeq !== mySeq) return;
+            showLiveNotice("⚠️ Unable to reach live Web IQ broker. Gracefully fell back to sealed snapshot.", "warn");
+          }
+          const fb = resolveStaticAnalysis(reqOpts);
+          state.lastResponse = fb;
+          renderAnalysisResult(fb);
+          setLoading(false);
+          return;
+        }
+
+        const data = resolveStaticAnalysis(reqOpts);
         const delayMs = state.replay ? 35 : 220;
         setLoading(true);
         setTimeout(function () {
@@ -2045,7 +2259,12 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
           '<span>🖥️ ' + esc(pos.terminal_fleet || "") + '</span>';
 
         let modeBadge = "";
-        if (data._resolution_kind === "serverless_simulation") {
+        if (data._resolution_kind === "broker_live") {
+          const costStr = typeof data.call_cost_usd === "number" ? (" · $" + data.call_cost_usd.toFixed(3)) : "";
+          modeBadge = '<span class="t-pill live">🟢 LIVE WEB IQ SEARCH (' + esc(tel.latency_ms) + ' ms' + esc(costStr) + ')</span>';
+        } else if (data._resolution_kind === "broker_cached") {
+          modeBadge = '<span class="t-pill replay">⚡ 30-MIN LIVE CACHE HIT ($0 · ' + esc(tel.latency_ms) + ' ms)</span>';
+        } else if (data._resolution_kind === "serverless_simulation") {
           modeBadge = '<span class="t-pill sim">' + esc(UI.badgeSimFallback) + '</span>';
         } else if (data._resolution_kind === "verified_custom_cache") {
           modeBadge = '<span class="t-pill live">' + esc(UI.badgeVerifiedCache) + ' (' + esc(tel.latency_ms) + ' ms)</span>';
@@ -2850,6 +3069,8 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
 
       async function boot() {
         try {
+          initAccessControl();
+          refreshBrokerHealth();
           const [scResp, cacheResp] = await Promise.all([
             fetch("./store_scenarios.json"),
             fetch("./fallback_intel_cache.json")

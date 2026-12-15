@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
   <title>OmniPOS × Microsoft Web IQ · 门店周边环境感知与经营决策顾问 (5维信号雷达 × POS 弹性)</title>
   <meta name="description" content="100% 无服务器静态交互演示：基于 Microsoft Web IQ v3 Scopes 与 Azure Foundry Responses Grounding，融合体育赛事、大型活动、天气气象、自然灾害与政治罢工 5 维周边信号与门店 POS 基线，输出分时段客流弹性、SKU 备货指令与防投毒安全审计。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230078D4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2350E6FF' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFFFFF'/%3E%3C/svg%3E" />
@@ -1318,6 +1318,13 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         <span id="healthText">无服务器核验缓存就绪 · US East 2 + EU Sweden (14 组密封快照)</span>
       </div>
 
+      <div class="health-pill" id="accessUnlockWrap" style="gap:6px;padding:4px 10px;background:#F8FAFC;">
+        <button id="btnAccessToggle" type="button" style="border:none;background:transparent;color:#334155;font-size:12px;font-weight:700;cursor:pointer;padding:2px 4px;">🔑 实时测试码</button>
+        <input id="inpAccessCode" type="password" placeholder="输入测试码" autocomplete="off" style="display:none;width:132px;border:1px solid #CBD5E1;border-radius:6px;padding:3px 7px;font-size:12px;outline:none;" />
+        <button id="btnAccessSubmit" type="button" style="display:none;border:none;background:#0078D4;color:#FFF;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;">解锁</button>
+        <button id="btnAccessClear" type="button" title="退出实时模式" style="display:none;border:none;background:#E2E8F0;color:#475569;border-radius:999px;padding:1px 6px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+
       <button class="btn-ghost-top" id="btnWarmup" type="button">⚡ 模拟双区连接预热</button>
 
       <div class="seg-switch" role="group" aria-label="Execution Mode">
@@ -1337,6 +1344,7 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
   </header>
 
   <main class="container">
+    <div id="liveNoticeBar" style="display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;border:1px solid #BFDBFE;background:#EFF6FF;color:#1E3A8A;font-size:12.5px;font-weight:600;line-height:1.5;"></div>
     <section class="arch-strip-card" aria-label="Architecture Flow">
       <svg data-knowledge-atlas="commerce" viewBox="0 0 1200 94" style="width:100%;height:auto;display:block;" role="img" aria-label="Microsoft Web IQ v3 × Azure Foundry 门店周边 5 维情报与 POS 经营决策闭环架构">
         <rect x="2" y="2" width="1196" height="90" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
@@ -1673,6 +1681,9 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         political: { icon: "🏛️", label: UI.catLabels.political, color: "#D97706" }
       };
 
+      const BROKER_BASE = "https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io";
+      const ACCESS_STORAGE_KEY = "webiq_demo_access_code";
+
       const state = {
         replay: false,
         injectTrap: false,
@@ -1686,7 +1697,9 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         lastResponse: null,
         dmpSynced: false,
         timerHandle: null,
-        reqSeq: 0
+        reqSeq: 0,
+        accessCode: "",
+        brokerHealth: null
       };
 
       function esc(str) {
@@ -2012,12 +2025,213 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
         }
       }
 
-      function runAnalysis(opts) {
+      function showLiveNotice(msg, tone) {
+        const bar = document.getElementById("liveNoticeBar");
+        if (!bar) return;
+        if (!msg) {
+          bar.style.display = "none";
+          bar.textContent = "";
+          return;
+        }
+        const palettes = {
+          info:  { bg: "#EFF6FF", bd: "#BFDBFE", fg: "#1E3A8A" },
+          ok:    { bg: "#ECFDF5", bd: "#A7F3D0", fg: "#065F46" },
+          warn:  { bg: "#FFFBEB", bd: "#FDE68A", fg: "#92400E" },
+          error: { bg: "#FEF2F2", bd: "#FECACA", fg: "#991B1B" }
+        };
+        const p = palettes[tone || "info"] || palettes.info;
+        bar.style.background = p.bg;
+        bar.style.borderColor = p.bd;
+        bar.style.color = p.fg;
+        bar.textContent = msg;
+        bar.style.display = "block";
+      }
+
+      function renderHealthPill() {
+        const txt = document.getElementById("healthText");
+        const dot = document.getElementById("healthDot");
+        const h = state.brokerHealth;
+        if (!txt || !h) return;
+        const w = h.window || {};
+        const b = h.budget || {};
+        const remUsd = typeof b.remaining_usd === "number" ? b.remaining_usd.toFixed(2) : "--";
+        const capUsd = typeof b.hard_cap_usd === "number" ? b.hard_cap_usd.toFixed(0) : "45";
+        const remCalls = b.remaining_calls != null ? b.remaining_calls : "--";
+        const maxCalls = b.max_live_calls != null ? b.max_live_calls : "600";
+        if (b.exhausted) {
+          if (dot) dot.style.background = "#DC2626";
+          txt.textContent = "实时预算已达 $" + capUsd + " 保护上限 · 自动回退密封快照";
+          return;
+        }
+        if (w.is_open) {
+          if (dot) dot.style.background = "#10B981";
+          txt.textContent = (state.accessCode ? "🟢 Web IQ 实时窗已开放" : "🔓 Web IQ 实时窗开放中(需测试码)") +
+            " · 余额 $" + remUsd + "/$" + capUsd + " (" + remCalls + "/" + maxCalls + "次)";
+        } else {
+          if (dot) dot.style.background = "#F59E0B";
+          const winLbl = w.display_zh || "2026-12-17 00:00 至 2026-12-18 23:59 (BJT)";
+          txt.textContent = "⏳ 实时窗 " + winLbl + " · 预算 $" + remUsd + "/$" + capUsd + " · 当前密封快照可用";
+        }
+      }
+
+      async function refreshBrokerHealth() {
+        try {
+          const resp = await fetch(BROKER_BASE + "/api/health", { method: "GET" });
+          if (!resp.ok) return;
+          state.brokerHealth = await resp.json();
+          renderHealthPill();
+        } catch (_) {
+          // Keep default serverless cache pill on network error
+        }
+      }
+
+      function updateAccessUi() {
+        const wrap = document.getElementById("accessUnlockWrap");
+        const btnT = document.getElementById("btnAccessToggle");
+        const inp = document.getElementById("inpAccessCode");
+        const btnS = document.getElementById("btnAccessSubmit");
+        const btnC = document.getElementById("btnAccessClear");
+        if (!wrap || !btnT) return;
+        if (state.accessCode) {
+          wrap.style.background = "#ECFDF5";
+          wrap.style.borderColor = "#6EE7B7";
+          btnT.textContent = "🔓 实时模式已解锁";
+          btnT.style.color = "#065F46";
+          if (inp) inp.style.display = "none";
+          if (btnS) btnS.style.display = "none";
+          if (btnC) btnC.style.display = "inline-block";
+        } else {
+          wrap.style.background = "#F8FAFC";
+          wrap.style.borderColor = "";
+          btnT.textContent = "🔑 实时测试码";
+          btnT.style.color = "#334155";
+          if (btnC) btnC.style.display = "none";
+        }
+        renderHealthPill();
+      }
+
+      function initAccessControl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlCode = (params.get("code") || "").trim();
+          if (urlCode) {
+            sessionStorage.setItem(ACCESS_STORAGE_KEY, urlCode);
+            state.accessCode = urlCode;
+            params.delete("code");
+            const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+            window.history.replaceState({}, "", cleanUrl);
+          } else {
+            state.accessCode = (sessionStorage.getItem(ACCESS_STORAGE_KEY) || "").trim();
+          }
+        } catch (_) {}
+
+        const btnT = document.getElementById("btnAccessToggle");
+        const inp = document.getElementById("inpAccessCode");
+        const btnS = document.getElementById("btnAccessSubmit");
+        const btnC = document.getElementById("btnAccessClear");
+
+        if (btnT) {
+          btnT.addEventListener("click", function () {
+            if (state.accessCode) return;
+            const open = inp && inp.style.display === "none";
+            if (inp) inp.style.display = open ? "inline-block" : "none";
+            if (btnS) btnS.style.display = open ? "inline-block" : "none";
+            if (open && inp) inp.focus();
+          });
+        }
+        function applyCode() {
+          const val = (inp ? inp.value : "").trim();
+          if (!val) return;
+          state.accessCode = val;
+          try { sessionStorage.setItem(ACCESS_STORAGE_KEY, val); } catch (_) {}
+          if (inp) inp.value = "";
+          updateAccessUi();
+          showLiveNotice("🔓 已解锁实时 Web IQ 测试模式。点击任意门店卡片或运行自定义扫描将实时调用 Azure Foundry + Web IQ。", "ok");
+        }
+        if (btnS) btnS.addEventListener("click", applyCode);
+        if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") applyCode(); });
+        if (btnC) {
+          btnC.addEventListener("click", function () {
+            state.accessCode = "";
+            try { sessionStorage.removeItem(ACCESS_STORAGE_KEY); } catch (_) {}
+            updateAccessUi();
+            showLiveNotice("已切换回静态密封快照模式（不消耗实时额度）。", "info");
+          });
+        }
+        updateAccessUi();
+      }
+
+      async function runAnalysis(opts) {
         const mySeq = ++state.reqSeq;
         state.dmpSynced = false;
         state.highlightedSigId = null;
+        const reqOpts = opts || {};
 
-        const data = resolveStaticAnalysis(opts || {});
+        if (state.accessCode && !state.replay) {
+          setLoading(true);
+          try {
+            const payload = {
+              scenario_id: reqOpts.custom_store ? undefined : (reqOpts.scenario_id || state.activeScenarioId),
+              custom_store: reqOpts.custom_store || undefined,
+              focus_categories: reqOpts.focus_categories || ["sports", "events", "weather", "disasters", "political"],
+              inject_trap: Boolean(state.injectTrap)
+            };
+            const resp = await fetch(BROKER_BASE + "/api/analyze-surroundings", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Access-Code": state.accessCode
+              },
+              body: JSON.stringify(payload)
+            });
+            const body = await resp.json().catch(function () { return {}; });
+            if (state.reqSeq !== mySeq) return;
+
+            if (body && body.budget) {
+              if (!state.brokerHealth) state.brokerHealth = {};
+              state.brokerHealth.budget = body.budget;
+              if (body.window) state.brokerHealth.window = body.window;
+              renderHealthPill();
+            }
+
+            if (resp.ok) {
+              body._resolution_kind = body.cached ? "broker_cached" : "broker_live";
+              state.lastResponse = body;
+              renderAnalysisResult(body);
+              setLoading(false);
+              if (body.cached) {
+                showLiveNotice("⚡ 命中 30 分钟实时缓存（$0 费用）· 剩余预算 $" + Number((body.budget || {}).remaining_usd || 0).toFixed(2), "ok");
+              } else {
+                showLiveNotice("🟢 已完成 Microsoft Web IQ 实时检索与 Azure Foundry 归因（本次估算 $" + Number(body.call_cost_usd || 0).toFixed(4) + " · 剩余 $" + Number((body.budget || {}).remaining_usd || 0).toFixed(2) + "）", "ok");
+              }
+              return;
+            }
+
+            const errCode = body.error || ("http_" + resp.status);
+            if (resp.status === 403 && errCode === "window_closed") {
+              const winStr = (body.window && body.window.display_zh) || "2026-12-17 00:00 至 2026-12-18 23:59 (BJT)";
+              showLiveNotice("⏳ 当前不在客户实时测试窗口（开放时间：" + winStr + "），已自动回退至密封核验快照。", "warn");
+            } else if (resp.status === 401) {
+              showLiveNotice("🔒 测试码无效或未授权，已自动回退至密封核验快照。请核对测试码后重试。", "error");
+            } else if (resp.status === 429 && errCode === "budget_exhausted") {
+              showLiveNotice("🛑 本次客户测试 $45/$50 预算硬上限已触发停机保护，已自动回退至密封静态快照。", "error");
+            } else if (resp.status === 429 && errCode === "rate_limited") {
+              showLiveNotice("⏱️ 单 IP 频率保护触发（每小时限 10 次 / 每日 30 次），已自动回退至密封静态快照。", "warn");
+            } else {
+              showLiveNotice("⚠️ 实时代理返回状态 " + resp.status + "（" + errCode + "），已自动回退至密封静态快照。", "warn");
+            }
+          } catch (_) {
+            if (state.reqSeq !== mySeq) return;
+            showLiveNotice("⚠️ 无法连接实时 Web IQ 代理，已自动回退至密封核验快照。", "warn");
+          }
+          const fb = resolveStaticAnalysis(reqOpts);
+          state.lastResponse = fb;
+          renderAnalysisResult(fb);
+          setLoading(false);
+          return;
+        }
+
+        const data = resolveStaticAnalysis(reqOpts);
         const delayMs = state.replay ? 35 : 220;
         setLoading(true);
         setTimeout(function () {
@@ -2046,7 +2260,12 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
           '<span>🖥️ ' + esc(pos.terminal_fleet || "") + '</span>';
 
         let modeBadge = "";
-        if (data._resolution_kind === "serverless_simulation") {
+        if (data._resolution_kind === "broker_live") {
+          const costStr = typeof data.call_cost_usd === "number" ? (" · $" + data.call_cost_usd.toFixed(3)) : "";
+          modeBadge = '<span class="t-pill live">🟢 LIVE WEB IQ 实时搜索 (' + esc(tel.latency_ms) + ' ms' + esc(costStr) + ')</span>';
+        } else if (data._resolution_kind === "broker_cached") {
+          modeBadge = '<span class="t-pill replay">⚡ 30分钟实时缓存命中 ($0 · ' + esc(tel.latency_ms) + ' ms)</span>';
+        } else if (data._resolution_kind === "serverless_simulation") {
           modeBadge = '<span class="t-pill sim">' + esc(UI.badgeSimFallback) + '</span>';
         } else if (data._resolution_kind === "verified_custom_cache") {
           modeBadge = '<span class="t-pill live">' + esc(UI.badgeVerifiedCache) + ' (' + esc(tel.latency_ms) + ' ms)</span>';
@@ -2851,6 +3070,8 @@ body:has([data-professional-header]),body:has(.site-header){height:auto!importan
 
       async function boot() {
         try {
+          initAccessControl();
+          refreshBrokerHealth();
           const [scResp, cacheResp] = await Promise.all([
             fetch("./store_scenarios.json"),
             fetch("./fallback_intel_cache.json")
