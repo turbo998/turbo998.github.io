@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>OmniPOS × Microsoft Web IQ · 客户实时测试指导手册 (H5)</title>
+  <meta name="description" content="Microsoft Web IQ 门店周边环境感知与经营决策顾问客户实时测试指导手册：包含实时代理健康状态、5步交互式验证清单、自定义门店地址测试样例与安全配额说明。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230078D4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2350E6FF' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-dark: #0F172A;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-light: #E2E8F0;
+      --azure-blue: #0078D4;
+      --azure-dark: #005A9E;
+      --azure-light: #EFF6FF;
+      --ok-green: #059669;
+      --ok-bg: #ECFDF5;
+      --warn-amber: #D97706;
+      --warn-bg: #FFFBEB;
+      --err-red: #DC2626;
+      --err-bg: #FEF2F2;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0078D4, #005A9E);
+      display: grid;
+      place-items: center;
+      color: #FFF;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: #94A3B8; background: var(--bg-subtle); }
+    .btn-primary {
+      background: var(--azure-blue);
+      border-color: var(--azure-blue);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--azure-dark); border-color: var(--azure-dark); color: #FFFFFF; }
+    .btn-success {
+      background: var(--ok-green);
+      border-color: var(--ok-green);
+      color: #FFFFFF;
+    }
+    .btn-success:hover { background: #047857; border-color: #047857; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+      display: grid;
+      gap: 18px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 58%, #0078D4 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      gap: 16px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #BAE6FD;
+    }
+    .hero h1 { font-size: clamp(21px, 3vw, 28px); line-height: 1.25; font-weight: 800; }
+    .hero p { font-size: 14px; color: #E2E8F0; max-width: 820px; }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .code-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .code-box input {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      width: 175px;
+      outline: none;
+    }
+    .code-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #A7F3D0;
+      padding: 2px 6px;
+    }
+    .health-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 12px;
+    }
+    .health-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .health-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #94A3B8;
+      display: inline-block;
+    }
+    .dot.ok { background: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16); }
+    .dot.warn { background: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16); }
+    .dot.err { background: #EF4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16); }
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .metric-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+    .metric-label { font-size: 11.5px; color: var(--text-muted); font-weight: 700; }
+    .metric-value { font-size: 14.5px; font-weight: 800; color: var(--text-primary); margin-top: 3px; }
+    .metric-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-hdr h2 { font-size: 17px; font-weight: 800; }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0078D4, #10B981);
+      transition: width 0.2s ease;
+    }
+    .progress-label { font-size: 12px; font-weight: 800; color: var(--azure-blue); white-space: nowrap; }
+    .steps { display: grid; gap: 14px; }
+    .step-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .step-card.done {
+      border-color: #6EE7B7;
+      background: #F0FDF4;
+    }
+    .step-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .step-check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .step-check-label input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--ok-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--azure-blue);
+      background: var(--azure-light);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 4px;
+    }
+    .step-title { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .step-desc { font-size: 13px; color: var(--text-secondary); margin-top: 6px; padding-left: 30px; }
+    .verify-list {
+      margin: 10px 0 0 30px;
+      padding-left: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 4px;
+    }
+    .verify-list strong { color: var(--text-primary); }
+    .address-grid {
+      margin: 12px 0 0 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .addr-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .addr-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .addr-city { font-size: 12.5px; font-weight: 800; color: var(--text-primary); }
+    .addr-node {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #DBEAFE;
+      color: #1E40AF;
+    }
+    .addr-node.eu { background: #EDE9FE; color: #5B21B6; }
+    .addr-text { font-size: 12px; color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .btn-copy-mini {
+      justify-self: start;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-copy-mini:hover { background: var(--azure-light); border-color: var(--azure-blue); color: var(--azure-blue); }
+    .summary-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .summary-note { font-size: 12.5px; color: var(--text-muted); }
+    .guardrails-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+    .guard-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+    .guard-item h3 { font-size: 13.5px; font-weight: 800; margin-bottom: 5px; }
+    .guard-item p { font-size: 12.5px; color: var(--text-secondary); }
+    .faq-list { display: grid; gap: 10px; }
+    details.faq-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: #FFFFFF;
+    }
+    details.faq-item summary {
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+    details.faq-item p {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    code {
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #0F172A;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 8px;
+    }
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 14px; }
+      .hero { padding: 20px 16px; }
+      .card { padding: 15px; }
+      .step-desc, .verify-list, .address-grid { padding-left: 0; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">IQ</div>
+      <div>
+        <div class="brand-title">OmniPOS × Microsoft Web IQ · 客户实时测试指导手册</div>
+        <div class="brand-sub">实时检索验证 Playbook · 美欧双区 Foundry 路由 · 安全护栏与预算治理</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-primary" id="topLaunchBtn" href="./index.html" target="_blank" rel="noopener noreferrer">🚀 启动 Web IQ 实时测试</a>
+      <a class="btn" id="langSwitchBtn" href="./test-guide.en.html" hreflang="en" lang="en">English Guide</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-eyebrow">🛰️ CUSTOMER LIVE EVALUATION GUIDE · MICROSOFT WEB IQ × AZURE FOUNDRY</div>
+      <h1>5 步完成门店周边 Web IQ 实时搜索与经营决策验证</h1>
+      <p>
+        本手册用于指导您在周四–周五客户测试窗口内，端到端验证 <strong>Microsoft Web IQ 实时全网检索</strong>、<strong>美欧双区 Azure AI Foundry 推理路由</strong>、<strong>Scopes 防投毒护栏</strong> 与 <strong>30 分钟缓存 / 静态快照容灾机制</strong>。
+      </p>
+      <div class="hero-cta-row">
+        <a class="btn btn-success" id="heroLaunchBtn" href="./index.html" target="_blank" rel="noopener noreferrer">🟢 进入实时测试工作台 (ZH)</a>
+        <a class="btn" id="heroLaunchEnBtn" href="./index.en.html" target="_blank" rel="noopener noreferrer">🌐 Open English Workbench (EN)</a>
+        <div class="code-box">
+          <span id="codeStatusBadge" class="code-badge">🔑 尚未填入测试码</span>
+          <input id="inpGuideCode" type="password" placeholder="粘贴专属测试码" autocomplete="off" />
+          <button class="btn" id="btnApplyGuideCode" type="button" style="padding:5px 10px;">绑定链接</button>
+          <button class="btn" id="btnClearGuideCode" type="button" style="display:none;padding:5px 9px;">清除</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="health-strip" aria-label="Live Broker Health">
+      <div class="health-head">
+        <div class="health-title">
+          <span class="dot" id="healthDot"></span>
+          <span>实时代理状态监控 (<code>ca-webiq-demo-broker</code>)</span>
+        </div>
+        <button class="btn" id="btnRefreshHealth" type="button">↻ 刷新实时状态</button>
+      </div>
+      <div class="health-grid">
+        <div class="metric-card">
+          <div class="metric-label">客户实时测试窗口 (BJT)</div>
+          <div class="metric-value" id="mWindowState">检测中...</div>
+          <div class="metric-sub" id="mWindowRange">2026-12-17 00:00 至 2026-12-18 23:59 (BJT)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Azure Foundry 双区节点</div>
+          <div class="metric-value" id="mNodesState">检测中...</div>
+          <div class="metric-sub">US East 2 (US DataZone) · EU Sweden (EUDB)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">共享实时额度余量 ($50 总上限)</div>
+          <div class="metric-value" id="mBudgetState">检测中...</div>
+          <div class="metric-sub" id="mBudgetSub">代理硬停机 $45.00 + $5.00 安全缓冲</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">当前测试码状态</div>
+          <div class="metric-value" id="mCodeState">未绑定</div>
+          <div class="metric-sub">仅保存在浏览器 sessionStorage，不落盘</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-hdr">
+        <h2>📋 5 步客户交互式测试验证清单</h2>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <span class="progress-label" id="progressLabel">0 / 5 已完成</span>
+        </div>
+      </div>
+
+      <div class="steps">
+        <!-- Step 1 -->
+        <article class="step-card" data-step="step1">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step1" />
+              <div>
+                <span class="step-num">STEP 1 · 约 3 分钟</span>
+                <div class="step-title">预设全球标杆门店 · 实时 Web IQ 检索与归因验证</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            通过上方 <strong>「进入实时测试工作台」</strong> 打开页面（确认右上角显示 <code>🔓 实时模式已解锁</code>），依次点击 <strong>NYC MSG 麦迪逊广场店</strong>、<strong>London Wembley 温布利店</strong>、<strong>Miami 迈阿密店</strong> 或 <strong>Tokyo Shibuya 涩谷店</strong> 卡片。
+          </p>
+          <ul class="verify-list">
+            <li><strong>状态徽标</strong>：遥测栏出现绿色 <code>🟢 LIVE WEB IQ 实时搜索</code>（含实测耗时与本次估算费用）。</li>
+            <li><strong>真实溯源</strong>：左侧 citations 区域展示至少 3 条可点击的真实 <code>https://</code> 权威网页来源及 Web IQ 检索词。</li>
+            <li><strong>5 维雷达与 8 时段曲线</strong>：500m/2km/5km 同心圆信标与 8 时段 POS 基线 vs Web IQ 预测曲线随门店特征动态变化。</li>
+          </ul>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="step-card" data-step="step2">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step2" />
+              <div>
+                <span class="step-num">STEP 2 · 约 5 分钟</span>
+                <div class="step-title">自定义全球任意门店地址 · 实时扫描与美欧区域路由验证</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            切换到 <strong>「🌍 自定义全球任意门店扫描」</strong> 标签，可先使用下方 4 组标准样例（点击一键复制），再输入<strong>贵司目标海外门店的真实城市与商圈地址</strong>，点击 <strong>「🛰️ 运行周边环境归因」</strong>。
+          </p>
+          <div class="address-grid">
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Chicago, US</span><span class="addr-node">US East 2</span></div>
+              <div class="addr-text">1901 W Madison St, United Center</div>
+              <button class="btn-copy-mini" type="button" data-copy="Chicago | US | 1901 W Madison St, United Center">复制样例</button>
+            </div>
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Paris, FR</span><span class="addr-node eu">EU Sweden</span></div>
+              <div class="addr-text">Stade de France, Saint-Denis</div>
+              <button class="btn-copy-mini" type="button" data-copy="Paris | FR | Stade de France, Saint-Denis">复制样例</button>
+            </div>
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Munich, DE</span><span class="addr-node eu">EU Sweden</span></div>
+              <div class="addr-text">Marienplatz 1, Altstadt-Lehel</div>
+              <button class="btn-copy-mini" type="button" data-copy="Munich | DE | Marienplatz 1, Altstadt-Lehel">复制样例</button>
+            </div>
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Singapore, SG</span><span class="addr-node">US East 2</span></div>
+              <div class="addr-text">10 Bayfront Ave, Marina Bay Sands</div>
+              <button class="btn-copy-mini" type="button" data-copy="Singapore | SG | 10 Bayfront Ave, Marina Bay Sands">复制样例</button>
+            </div>
+          </div>
+          <ul class="verify-list">
+            <li><strong>数据边界路由</strong>：欧洲国家代码（如 <code>FR</code>/<code>DE</code>/<code>GB</code>）自动路由至 <code>sunmi-foundry-eu (swedencentral)</code>；北美/亚太路由至 <code>sunmi-us-eastus2 (eastus2)</code>。</li>
+            <li><strong>4 张可执行经营指令卡</strong>：备货补货、排班履约、终端大屏套餐定价、安全合规均针对输入门店动态生成。</li>
+          </ul>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="step-card" data-step="step3">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step3" />
+              <div>
+                <span class="step-num">STEP 3 · 约 2 分钟</span>
+                <div class="step-title">防提示词注入 &amp; <code>Scopes</code> 白名单安全护栏测试</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            点击顶部红色盾牌按钮 <strong>「🛡️ 投毒网页护栏测试: 关 → 开」</strong>，触发一次带恶意第三方网页注入模拟的扫描，观察底部自动展开的 JSON 审计抽屉。
+          </p>
+          <ul class="verify-list">
+            <li><strong>拦截取证</strong>：审计抽屉顶部出现红色告警卡 <code>HTTP 403 · ScopeDomainBlocked</code>，列出被拦截非受信域名与命中特征。</li>
+            <li><strong>零价格污染</strong>：确认终端套餐价格与 POS SOP 指令未被篡改为 <code>$0.01</code> 等异常指令。</li>
+          </ul>
+        </article>
+
+        <!-- Step 4 -->
+        <article class="step-card" data-step="step4">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step4" />
+              <div>
+                <span class="step-num">STEP 4 · 约 2 分钟</span>
+                <div class="step-title">OmniPOS 终端云一键下发 &amp; 中英文双语一致性检查</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            在下方经营建议卡中点击 <strong>「🚀 一键下发至 OmniPOS 终端云」</strong> 观察同步反馈；随后点击顶部 <code>English Edition</code> 切换至英文版工作台验证多语言输出。
+          </p>
+          <ul class="verify-list">
+            <li><strong>终端联动</strong>：按钮状态切换为 <code>✅ 已同步下发至门店终端屏</code>，副屏/Kiosk 套餐预览排版清晰。</li>
+            <li><strong>双语体验</strong>：中英文页面均保留原始本地地标/场馆名称，且实时测试码在同浏览器会话内自动沿用。</li>
+          </ul>
+        </article>
+
+        <!-- Step 5 -->
+        <article class="step-card" data-step="step5">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step5" />
+              <div>
+                <span class="step-num">STEP 5 · 约 2 分钟</span>
+                <div class="step-title">30 分钟零费用缓存命中 &amp; 静态快照平滑降级验证</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            在 30 分钟内重新点击刚才测试过的同一门店（相同扫描维度与护栏开关），验证缓存命中；再点击右上角测试码旁的 <code>✕</code> 退出实时模式，验证静态快照回退。
+          </p>
+          <ul class="verify-list">
+            <li><strong>30 分钟缓存命中</strong>：返回速度 &lt; 1 秒，遥测徽标显示 <code>⚡ 30分钟实时缓存命中 ($0)</code>，剩余预算不扣减。</li>
+            <li><strong>平滑容灾降级</strong>：退出实时模式、窗口外或达到配额上限时，页面自动无缝回退至 14 组密封核验快照，零报错白屏。</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-note">勾选状态自动保存在本地浏览器 <code>localStorage</code>。测试完成后可一键复制结构化验证报告回传架构师团队。</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-primary" id="btnCopyReport" type="button">📋 复制测试验证报告 (Markdown)</button>
+          <button class="btn" id="btnResetChecklist" type="button">重置勾选</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-hdr">
+        <h2>🛡️ 实时测试配额、治理护栏与常见问题 (FAQ)</h2>
+      </div>
+      <div class="guardrails-grid" style="margin-bottom:16px;">
+        <div class="guard-item">
+          <h3>⏰ 开放时间窗口 (BJT)</h3>
+          <p>实时 Web IQ 检索仅在 <strong>2026-12-17 00:00 至 2026-12-18 23:59 (BJT)</strong> 对外开放；窗口外自动返回 <code>window_closed</code> 并平滑回退静态快照。</p>
+        </div>
+        <div class="guard-item">
+          <h3>💰 $50 USD 共享预算上限</h3>
+          <p>代理层在 <strong>$45.00 USD / 600 次调用</strong> 触发硬停机（预留 $5.00 算力缓冲），持久化账本存于 Azure ARM 控制面，容器重启不归零。</p>
+        </div>
+        <div class="guard-item">
+          <h3>⚡ 频率限制与 30 分钟缓存</h3>
+          <p>单 IP 限流 <strong>10 次/小时、30 次/天</strong>；相同门店与参数在 30 分钟内复用缓存（<code>$0</code> 费用），单次输出上限 3500 tokens、最多 2 次检索。</p>
+        </div>
+        <div class="guard-item">
+          <h3>🔐 无密钥安全架构</h3>
+          <p>前端与 GitHub 仓库零硬编码密钥；代理使用 Azure Managed Identity 无密钥 Entra RBAC 访问美欧 Foundry 节点，CORS 严格限定源站。</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Q1：为什么提示「当前不在客户实时测试窗口」并显示密封快照？</summary>
+          <p>这是预期的窗口保护机制。实时 Azure Web IQ 通道仅在周四至周五（2026-12-17 00:00 – 2026-12-18 23:59 BJT）开放，其余时间自动展示 14 组预采集的 Azure Diamond 密封快照以确保页面随时可演示。</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q2：首次点击门店扫描大约需要 15–30 秒，是否正常？</summary>
+          <p>正常。实时模式需执行多轮全网 Web IQ 检索 + Azure AI Foundry 结构化推理（若容器刚从零副本冷启动会额外增加 2–4 秒）。30 分钟内重复查询相同门店将命中缓存，响应时间降至 0.5 秒内。</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q3：如果单 IP 触发限流或 $50 预算用完怎么办？</summary>
+          <p>页面顶部会明确提示触发原因，并自动平滑降级到静态密封快照模式，不会导致演示中断。如需追加测试额度或延长测试窗口，请联系对应的 Microsoft AI Solution Architect。</p>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      OmniPOS × Microsoft Web IQ · Customer Live Evaluation Playbook · Self-Contained H5 (Strict CSP · Zero External Dependencies)
+    </footer>
+  </main>
+
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const BROKER_BASE = "https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io";
+      const ACCESS_KEY = "webiq_demo_access_code";
+      const CHECK_KEY = "webiq_test_guide_checks_v1";
+      let activeCode = "";
+      let latestHealth = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2400);
+      }
+
+      function wireLaunchLinks() {
+        const q = activeCode ? ("?code=" + encodeURIComponent(activeCode)) : "";
+        const topBtn = document.getElementById("topLaunchBtn");
+        const heroZh = document.getElementById("heroLaunchBtn");
+        const heroEn = document.getElementById("heroLaunchEnBtn");
+        const langBtn = document.getElementById("langSwitchBtn");
+        if (topBtn) topBtn.href = "./index.html" + q;
+        if (heroZh) heroZh.href = "./index.html" + q;
+        if (heroEn) heroEn.href = "./index.en.html" + q;
+        if (langBtn) langBtn.href = "./test-guide.en.html" + q;
+
+        const badge = document.getElementById("codeStatusBadge");
+        const mCode = document.getElementById("mCodeState");
+        const inp = document.getElementById("inpGuideCode");
+        const btnApply = document.getElementById("btnApplyGuideCode");
+        const btnClear = document.getElementById("btnClearGuideCode");
+
+        if (activeCode) {
+          if (badge) badge.textContent = "🔓 已自动绑定测试码";
+          if (mCode) mCode.textContent = "🔓 已解锁 (已注入启动链接)";
+          if (inp) inp.style.display = "none";
+          if (btnApply) btnApply.style.display = "none";
+          if (btnClear) btnClear.style.display = "inline-flex";
+        } else {
+          if (badge) badge.textContent = "🔑 尚未填入测试码";
+          if (mCode) mCode.textContent = "未绑定 (仅静态快照)";
+          if (inp) inp.style.display = "inline-block";
+          if (btnApply) btnApply.style.display = "inline-flex";
+          if (btnClear) btnClear.style.display = "none";
+        }
+      }
+
+      function initCode() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlCode = (params.get("code") || "").trim();
+          if (urlCode) {
+            activeCode = urlCode;
+            sessionStorage.setItem(ACCESS_KEY, urlCode);
+            params.delete("code");
+            const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+            window.history.replaceState({}, "", clean);
+          } else {
+            activeCode = (sessionStorage.getItem(ACCESS_KEY) || "").trim();
+          }
+        } catch (_) {}
+
+        const inp = document.getElementById("inpGuideCode");
+        const btnApply = document.getElementById("btnApplyGuideCode");
+        const btnClear = document.getElementById("btnClearGuideCode");
+
+        function apply() {
+          const v = (inp ? inp.value : "").trim();
+          if (!v) return;
+          activeCode = v;
+          try { sessionStorage.setItem(ACCESS_KEY, v); } catch (_) {}
+          if (inp) inp.value = "";
+          wireLaunchLinks();
+          showToast("测试码已绑定至所有启动按钮");
+        }
+        if (btnApply) btnApply.addEventListener("click", apply);
+        if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") apply(); });
+        if (btnClear) {
+          btnClear.addEventListener("click", function () {
+            activeCode = "";
+            try { sessionStorage.removeItem(ACCESS_KEY); } catch (_) {}
+            wireLaunchLinks();
+            showToast("已清除当前会话测试码");
+          });
+        }
+        wireLaunchLinks();
+      }
+
+      async function fetchHealth() {
+        const dot = document.getElementById("healthDot");
+        const mWin = document.getElementById("mWindowState");
+        const mRange = document.getElementById("mWindowRange");
+        const mNodes = document.getElementById("mNodesState");
+        const mBud = document.getElementById("mBudgetState");
+        const mBudSub = document.getElementById("mBudgetSub");
+        try {
+          const resp = await fetch(BROKER_BASE + "/api/health", { method: "GET" });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const d = await resp.json();
+          latestHealth = d;
+          const w = d.window || {};
+          const b = d.budget || {};
+          if (w.display_zh && mRange) mRange.textContent = w.display_zh;
+          if (b.exhausted) {
+            if (dot) dot.className = "dot err";
+            if (mWin) mWin.textContent = "🛑 预算硬上限已达";
+          } else if (w.is_open) {
+            if (dot) dot.className = "dot ok";
+            if (mWin) mWin.textContent = "🟢 实时窗口开放中";
+          } else {
+            if (dot) dot.className = "dot warn";
+            if (mWin) mWin.textContent = w.state === "upcoming" ? "⏳ 待开放 (窗口前)" : "🔒 本期窗口已结束";
+          }
+          if (mNodes) mNodes.textContent = d.entra_keyless_ready ? "✅ US + EU Keyless 就绪" : "⚠️ 节点检查中";
+          if (mBud) {
+            const rem = typeof b.remaining_usd === "number" ? b.remaining_usd.toFixed(2) : "--";
+            const cap = typeof b.hard_cap_usd === "number" ? b.hard_cap_usd.toFixed(2) : "45.00";
+            mBud.textContent = "$" + rem + " / $" + cap;
+          }
+          if (mBudSub) {
+            mBudSub.textContent = "剩余 " + (b.remaining_calls != null ? b.remaining_calls : "--") + " / " + (b.max_live_calls || 600) + " 次实时调用 · 缓存命中 " + (b.cache_hits || 0) + " 次";
+          }
+        } catch (_) {
+          if (dot) dot.className = "dot err";
+          if (mWin) mWin.textContent = "⚠️ 代理暂不可达";
+          if (mNodes) mNodes.textContent = "静态密封快照可用";
+          if (mBud) mBud.textContent = "离线降级模式";
+        }
+      }
+
+      function loadChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch (_) { return {}; }
+      }
+      function saveChecks(obj) {
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(obj)); } catch (_) {}
+      }
+
+      function syncChecklistUi() {
+        const saved = loadChecks();
+        const cbs = document.querySelectorAll(".step-cb");
+        let doneCount = 0;
+        cbs.forEach(function (cb) {
+          const k = cb.getAttribute("data-key");
+          cb.checked = Boolean(saved[k]);
+          const card = cb.closest(".step-card");
+          if (card) card.classList.toggle("done", cb.checked);
+          if (cb.checked) doneCount++;
+        });
+        const pct = cbs.length ? Math.round((doneCount / cbs.length) * 100) : 0;
+        const fill = document.getElementById("progressFill");
+        const lbl = document.getElementById("progressLabel");
+        if (fill) fill.style.width = pct + "%";
+        if (lbl) lbl.textContent = doneCount + " / " + cbs.length + " 已完成";
+      }
+
+      function initChecklist() {
+        document.querySelectorAll(".step-cb").forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            const saved = loadChecks();
+            saved[cb.getAttribute("data-key")] = cb.checked;
+            saveChecks(saved);
+            syncChecklistUi();
+          });
+        });
+
+        document.querySelectorAll(".btn-copy-mini").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const txt = btn.getAttribute("data-copy") || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(function () { showToast("已复制测试地址：" + txt); });
+            } else {
+              showToast(txt);
+            }
+          });
+        });
+
+        const btnReset = document.getElementById("btnResetChecklist");
+        if (btnReset) {
+          btnReset.addEventListener("click", function () {
+            saveChecks({});
+            syncChecklistUi();
+            showToast("已重置全部验证勾选");
+          });
+        }
+
+        const btnCopy = document.getElementById("btnCopyReport");
+        if (btnCopy) {
+          btnCopy.addEventListener("click", function () {
+            const saved = loadChecks();
+            const labels = [
+              ["step1", "Step 1: 预设全球标杆门店实时 Web IQ 检索与 Citations 验证"],
+              ["step2", "Step 2: 自定义全球/目标门店实时扫描与 US/EU 区域路由验证"],
+              ["step3", "Step 3: Prompt-Injection 与 Scopes 白名单 HTTP 403 拦截验证"],
+              ["step4", "Step 4: OmniPOS 终端云下发与中英文双语体验验证"],
+              ["step5", "Step 5: 30 分钟缓存命中 ($0) 与静态快照降级验证"]
+            ];
+            const b = (latestHealth && latestHealth.budget) || {};
+            const w = (latestHealth && latestHealth.window) || {};
+            const lines = [
+              "### OmniPOS × Microsoft Web IQ 客户实时测试验证报告",
+              "- **测试时间**: " + new Date().toISOString(),
+              "- **测试窗口状态**: " + (w.state || "unknown") + " (" + (w.display_zh || "2026-12-17 00:00 至 2026-12-18 23:59 BJT") + ")",
+              "- **实时预算余量**: $" + (typeof b.remaining_usd === "number" ? b.remaining_usd.toFixed(2) : "--") + " / $" + (typeof b.hard_cap_usd === "number" ? b.hard_cap_usd.toFixed(2) : "45.00") + " (已调用 " + (b.live_calls != null ? b.live_calls : "--") + " 次)",
+              "",
+              "#### 验证项完成情况"
+            ];
+            labels.forEach(function (pair) {
+              lines.push("- [" + (saved[pair[0]] ? "x" : " ") + "] " + pair[1]);
+            });
+            const md = lines.join("\n");
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(md).then(function () { showToast("已复制 Markdown 验证报告，可直接粘贴发送"); });
+            } else {
+              showToast("当前浏览器不支持自动剪贴板，请手动复制");
+            }
+          });
+        }
+        syncChecklistUi();
+      }
+
+      document.getElementById("btnRefreshHealth").addEventListener("click", function () {
+        fetchHealth();
+        showToast("正在刷新代理状态...");
+      });
+
+      initCode();
+      initChecklist();
+      fetchHealth();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io; font-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>OmniPOS × Microsoft Web IQ · Customer Live Testing Guide (H5)</title>
+  <meta name="description" content="Customer live evaluation playbook for the OmniPOS × Microsoft Web IQ Store Surroundings & Operations Advisor: live broker health status, 5-step interactive verification checklist, custom store test addresses, and $50 budget guardrails." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230078D4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2350E6FF' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-dark: #0F172A;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-light: #E2E8F0;
+      --azure-blue: #0078D4;
+      --azure-dark: #005A9E;
+      --azure-light: #EFF6FF;
+      --ok-green: #059669;
+      --ok-bg: #ECFDF5;
+      --warn-amber: #D97706;
+      --warn-bg: #FFFBEB;
+      --err-red: #DC2626;
+      --err-bg: #FEF2F2;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0078D4, #005A9E);
+      display: grid;
+      place-items: center;
+      color: #FFF;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: #94A3B8; background: var(--bg-subtle); }
+    .btn-primary { background: var(--azure-blue); border-color: var(--azure-blue); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--azure-dark); border-color: var(--azure-dark); color: #FFFFFF; }
+    .btn-success { background: var(--ok-green); border-color: var(--ok-green); color: #FFFFFF; }
+    .btn-success:hover { background: #047857; border-color: #047857; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+      display: grid;
+      gap: 18px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 58%, #0078D4 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      gap: 16px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #BAE6FD;
+    }
+    .hero h1 { font-size: clamp(21px, 3vw, 28px); line-height: 1.25; font-weight: 800; }
+    .hero p { font-size: 14px; color: #E2E8F0; max-width: 820px; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+    .code-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .code-box input {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12.5px;
+      width: 175px;
+      outline: none;
+    }
+    .code-badge { font-size: 12px; font-weight: 700; color: #A7F3D0; padding: 2px 6px; }
+    .health-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      gap: 12px;
+    }
+    .health-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .health-title { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 999px; background: #94A3B8; display: inline-block; }
+    .dot.ok { background: #10B981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16); }
+    .dot.warn { background: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16); }
+    .dot.err { background: #EF4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16); }
+    .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .metric-card { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 11px 13px; }
+    .metric-label { font-size: 11.5px; color: var(--text-muted); font-weight: 700; }
+    .metric-value { font-size: 14.5px; font-weight: 800; color: var(--text-primary); margin-top: 3px; }
+    .metric-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .section-hdr h2 { font-size: 17px; font-weight: 800; }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+    .progress-bar { flex: 1; height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0078D4, #10B981); transition: width 0.2s ease; }
+    .progress-label { font-size: 12px; font-weight: 800; color: var(--azure-blue); white-space: nowrap; }
+    .steps { display: grid; gap: 14px; }
+    .step-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .step-card.done { border-color: #6EE7B7; background: #F0FDF4; }
+    .step-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .step-check-label { display: flex; align-items: flex-start; gap: 11px; cursor: pointer; flex: 1; }
+    .step-check-label input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--ok-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--azure-blue);
+      background: var(--azure-light);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 4px;
+    }
+    .step-title { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .step-desc { font-size: 13px; color: var(--text-secondary); margin-top: 6px; padding-left: 30px; }
+    .verify-list { margin: 10px 0 0 30px; padding-left: 16px; font-size: 13px; color: var(--text-secondary); display: grid; gap: 4px; }
+    .verify-list strong { color: var(--text-primary); }
+    .address-grid { margin: 12px 0 0 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .addr-card { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 9px; padding: 10px 12px; display: grid; gap: 6px; }
+    .addr-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .addr-city { font-size: 12.5px; font-weight: 800; color: var(--text-primary); }
+    .addr-node { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #DBEAFE; color: #1E40AF; }
+    .addr-node.eu { background: #EDE9FE; color: #5B21B6; }
+    .addr-text { font-size: 12px; color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .btn-copy-mini {
+      justify-self: start;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-copy-mini:hover { background: var(--azure-light); border-color: var(--azure-blue); color: var(--azure-blue); }
+    .summary-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .summary-note { font-size: 12.5px; color: var(--text-muted); }
+    .guardrails-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .guard-item { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 13px 14px; }
+    .guard-item h3 { font-size: 13.5px; font-weight: 800; margin-bottom: 5px; }
+    .guard-item p { font-size: 12.5px; color: var(--text-secondary); }
+    .faq-list { display: grid; gap: 10px; }
+    details.faq-item { border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px 14px; background: #FFFFFF; }
+    details.faq-item summary { font-size: 13.5px; font-weight: 800; cursor: pointer; color: var(--text-primary); }
+    details.faq-item p { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 15px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    code {
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #0F172A;
+    }
+    footer { text-align: center; font-size: 12px; color: var(--text-muted); padding-top: 8px; }
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 14px; }
+      .hero { padding: 20px 16px; }
+      .card { padding: 15px; }
+      .step-desc, .verify-list, .address-grid { padding-left: 0; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">IQ</div>
+      <div>
+        <div class="brand-title">OmniPOS × Microsoft Web IQ · Customer Live Testing Guide</div>
+        <div class="brand-sub">End-to-End Evaluation Playbook · Dual-Region Foundry Routing · Security &amp; Budget Controls</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a class="btn btn-primary" id="topLaunchBtn" href="./index.en.html" target="_blank" rel="noopener noreferrer">🚀 Launch Live Web IQ Test</a>
+      <a class="btn" id="langSwitchBtn" href="./test-guide.html" hreflang="zh-CN" lang="zh-CN">中文指导手册</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-eyebrow">🛰️ CUSTOMER LIVE EVALUATION GUIDE · MICROSOFT WEB IQ × AZURE FOUNDRY</div>
+      <h1>5-Step Live Web IQ Search &amp; Store Operations Verification</h1>
+      <p>
+        Use this guide during the scheduled Thu–Fri evaluation window to validate <strong>live Microsoft Web IQ web grounding</strong>, <strong>US/EU Azure AI Foundry regional routing</strong>, <strong>Scopes prompt-injection guardrails</strong>, and <strong>30-minute caching / static snapshot failover</strong>.
+      </p>
+      <div class="hero-cta-row">
+        <a class="btn btn-success" id="heroLaunchBtn" href="./index.en.html" target="_blank" rel="noopener noreferrer">🟢 Launch Live Web IQ Test (EN)</a>
+        <a class="btn" id="heroLaunchZhBtn" href="./index.html" target="_blank" rel="noopener noreferrer">🌏 启动中文测试工作台 (ZH)</a>
+        <div class="code-box">
+          <span id="codeStatusBadge" class="code-badge">🔑 No access code bound</span>
+          <input id="inpGuideCode" type="password" placeholder="Paste test passcode" autocomplete="off" />
+          <button class="btn" id="btnApplyGuideCode" type="button" style="padding:5px 10px;">Bind Code</button>
+          <button class="btn" id="btnClearGuideCode" type="button" style="display:none;padding:5px 9px;">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="health-strip" aria-label="Live Broker Health">
+      <div class="health-head">
+        <div class="health-title">
+          <span class="dot" id="healthDot"></span>
+          <span>Live Broker Telemetry (<code>ca-webiq-demo-broker</code>)</span>
+        </div>
+        <button class="btn" id="btnRefreshHealth" type="button">↻ Refresh Status</button>
+      </div>
+      <div class="health-grid">
+        <div class="metric-card">
+          <div class="metric-label">Scheduled Live Window (BJT)</div>
+          <div class="metric-value" id="mWindowState">Checking...</div>
+          <div class="metric-sub" id="mWindowRange">2026-12-17 00:00 to 2026-12-18 23:59 (BJT)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Azure Foundry Dual-Region Nodes</div>
+          <div class="metric-value" id="mNodesState">Checking...</div>
+          <div class="metric-sub">US East 2 (US DataZone) · EU Sweden (EUDB)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Shared Live Quota ($50 Cap)</div>
+          <div class="metric-value" id="mBudgetState">Checking...</div>
+          <div class="metric-sub" id="mBudgetSub">$45.00 broker hard stop + $5.00 safety buffer</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Access Code Binding</div>
+          <div class="metric-value" id="mCodeState">Unbound</div>
+          <div class="metric-sub">Stored in browser sessionStorage only</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-hdr">
+        <h2>📋 5-Step Interactive Customer Verification Checklist</h2>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <span class="progress-label" id="progressLabel">0 / 5 Completed</span>
+        </div>
+      </div>
+
+      <div class="steps">
+        <!-- Step 1 -->
+        <article class="step-card" data-step="step1">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step1" />
+              <div>
+                <span class="step-num">STEP 1 · ~3 MIN</span>
+                <div class="step-title">Preset Global Stores · Live Web IQ Grounding Verification</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            Click <strong>Launch Live Web IQ Test</strong> above (confirm the top bar shows <code>🔓 Live Unlocked</code>), then test preset cards such as <strong>NYC MSG</strong>, <strong>London Wembley</strong>, <strong>Miami</strong>, or <strong>Tokyo Shibuya</strong>.
+          </p>
+          <ul class="verify-list">
+            <li><strong>Live Badge</strong>: Telemetry bar displays green <code>🟢 LIVE WEB IQ SEARCH</code> with real latency and estimated call cost.</li>
+            <li><strong>Verified Citations</strong>: Citations pane shows real clickable <code>https://</code> sources and Web IQ search queries.</li>
+            <li><strong>5-Dim Radar &amp; 8-Slot Curve</strong>: Catchment rings (500m/2km/5km) and POS baseline vs Web IQ forecast update dynamically.</li>
+          </ul>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="step-card" data-step="step2">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step2" />
+              <div>
+                <span class="step-num">STEP 2 · ~5 MIN</span>
+                <div class="step-title">Custom Global Store Scan · US/EU Regional Routing &amp; Action Cards</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            Switch to the <strong>🌍 Custom Global Store Scan</strong> tab. Try one of the 4 copyable examples below, then enter <strong>your own target overseas store city and address</strong> and run the scan.
+          </p>
+          <div class="address-grid">
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Chicago, US</span><span class="addr-node">US East 2</span></div>
+              <div class="addr-text">1901 W Madison St, United Center</div>
+              <button class="btn-copy-mini" type="button" data-copy="Chicago | US | 1901 W Madison St, United Center">Copy Example</button>
+            </div>
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Paris, FR</span><span class="addr-node eu">EU Sweden</span></div>
+              <div class="addr-text">Stade de France, Saint-Denis</div>
+              <button class="btn-copy-mini" type="button" data-copy="Paris | FR | Stade de France, Saint-Denis">Copy Example</button>
+            </div>
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Munich, DE</span><span class="addr-node eu">EU Sweden</span></div>
+              <div class="addr-text">Marienplatz 1, Altstadt-Lehel</div>
+              <button class="btn-copy-mini" type="button" data-copy="Munich | DE | Marienplatz 1, Altstadt-Lehel">Copy Example</button>
+            </div>
+            <div class="addr-card">
+              <div class="addr-head"><span class="addr-city">Singapore, SG</span><span class="addr-node">US East 2</span></div>
+              <div class="addr-text">10 Bayfront Ave, Marina Bay Sands</div>
+              <button class="btn-copy-mini" type="button" data-copy="Singapore | SG | 10 Bayfront Ave, Marina Bay Sands">Copy Example</button>
+            </div>
+          </div>
+          <ul class="verify-list">
+            <li><strong>Data Residency Routing</strong>: EU country codes (<code>FR</code>/<code>DE</code>/<code>GB</code>) route to <code>sunmi-foundry-eu (swedencentral)</code>; US/APAC route to <code>sunmi-us-eastus2 (eastus2)</code>.</li>
+            <li><strong>4 Executable Action Cards</strong>: Prep/inventory, dynamic staffing, Kiosk/ESL bundle merchandising, and safety directives reflect local findings.</li>
+          </ul>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="step-card" data-step="step3">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step3" />
+              <div>
+                <span class="step-num">STEP 3 · ~2 MIN</span>
+                <div class="step-title">Prompt-Injection &amp; <code>Scopes</code> Allowlist Security Test</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            Toggle the top-bar shield button <strong>🛡️ Poisoned Web Trap: OFF → ON</strong> to simulate a poisoned third-party webpage injection and inspect the auto-opened JSON Audit Drawer.
+          </p>
+          <ul class="verify-list">
+            <li><strong>Quarantine Proof</strong>: Audit drawer displays red alert <code>HTTP 403 · ScopeDomainBlocked</code> with blocked domain and matched signatures.</li>
+            <li><strong>Zero Price Tampering</strong>: Confirm terminal bundle pricing and POS SOP directives remain intact (no unauthorized <code>$0.01</code> override).</li>
+          </ul>
+        </article>
+
+        <!-- Step 4 -->
+        <article class="step-card" data-step="step4">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step4" />
+              <div>
+                <span class="step-num">STEP 4 · ~2 MIN</span>
+                <div class="step-title">OmniPOS DMP Terminal Push &amp; Bilingual Parity Check</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            Click <strong>🚀 Push to OmniPOS Terminal Cloud</strong> on the merchandising card, then switch between <code>ZH-CN Edition</code> and <code>English Edition</code> to confirm bilingual rendering.
+          </p>
+          <ul class="verify-list">
+            <li><strong>Terminal Sync</strong>: Button transitions to <code>✅ Synced to Store Terminals</code> with clean Kiosk/ESL preview layout.</li>
+            <li><strong>Bilingual Continuity</strong>: Both ZH and EN views preserve authentic local venue names and share the unlocked session code.</li>
+          </ul>
+        </article>
+
+        <!-- Step 5 -->
+        <article class="step-card" data-step="step5">
+          <div class="step-top">
+            <label class="step-check-label">
+              <input type="checkbox" class="step-cb" data-key="step5" />
+              <div>
+                <span class="step-num">STEP 5 · ~2 MIN</span>
+                <div class="step-title">30-Min Cache Hit (<code>$0</code> Cost) &amp; Graceful Fallback Verification</div>
+              </div>
+            </label>
+          </div>
+          <p class="step-desc">
+            Re-select the same store (same dimensions &amp; trap toggle) within 30 minutes to observe cache hit behavior, then click <code>✕</code> next to <code>🔓 Live Unlocked</code> to confirm instant static snapshot fallback.
+          </p>
+          <ul class="verify-list">
+            <li><strong>Zero-Cost Cache Hit</strong>: Response completes in &lt; 1 second with <code>⚡ 30-MIN LIVE CACHE HIT ($0)</code> and zero budget deduction.</li>
+            <li><strong>Graceful Failover</strong>: Locking live mode, testing outside the Thu–Fri window, or hitting the cap cleanly renders sealed snapshots with zero UI errors.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-note">Checkmarks persist locally in <code>localStorage</code>. Export a Markdown summary when finished to share feedback with your architect team.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-primary" id="btnCopyReport" type="button">📋 Copy Test Verification Summary</button>
+          <button class="btn" id="btnResetChecklist" type="button">Reset Checklist</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-hdr">
+        <h2>🛡️ Usage Guardrails &amp; FAQ</h2>
+      </div>
+      <div class="guardrails-grid" style="margin-bottom:16px;">
+        <div class="guard-item">
+          <h3>⏰ Live Window (BJT)</h3>
+          <p>Public live Web IQ search is strictly open <strong>2026-12-17 00:00 to 2026-12-18 23:59 (BJT)</strong>. Outside this window, the broker returns <code>window_closed</code> and the UI falls back to static snapshots.</p>
+        </div>
+        <div class="guard-item">
+          <h3>💰 Shared $50 USD Hard Cap</h3>
+          <p>Enforced via a <strong>$45.00 USD / 600-call</strong> broker hard stop ($5.00 compute buffer), backed by a restart-proof Azure ARM spend ledger plus a $50 Azure Cost Management Budget.</p>
+        </div>
+        <div class="guard-item">
+          <h3>⚡ Rate Limits &amp; 30-Min Cache</h3>
+          <p>Per-IP ceiling of <strong>10 live calls/hr &amp; 30/day</strong>. Identical scans within 30 minutes return cached results at <code>$0</code>. Output capped at 3,500 tokens and &le; 2 search calls per scan.</p>
+        </div>
+        <div class="guard-item">
+          <h3>🔐 Keyless Entra Security</h3>
+          <p>Zero hardcoded secrets in HTML or git. The broker authenticates to US/EU Foundry nodes via System-Assigned Managed Identity RBAC with strict origin-locked CORS.</p>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Q1: Why does the page show a window notice and fall back to sealed snapshots?</summary>
+          <p>This is expected outside the scheduled Thu–Fri evaluation window (2026-12-17 00:00 – 2026-12-18 23:59 BJT). Sealed Azure Diamond snapshots remain available 24/7 so the demo never breaks.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q2: Is a 15–30 second response time normal on a fresh live scan?</summary>
+          <p>Yes. Live mode executes real-time Microsoft Web IQ web grounding plus structured Azure AI Foundry synthesis (plus ~2–4s if scaling up from zero replicas). Repeat queries within 30 minutes hit cache in under 0.5s.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q3: What happens if per-IP rate limits or the $50 shared cap are reached?</summary>
+          <p>The broker returns HTTP 429, the UI displays a clear banner explaining the guardrail, and the workbench seamlessly falls back to static snapshots. Contact your Microsoft AI Solution Architect if you need additional quota.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      OmniPOS × Microsoft Web IQ · Customer Live Evaluation Playbook · Self-Contained H5 (Strict CSP · Zero External Dependencies)
+    </footer>
+  </main>
+
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      const BROKER_BASE = "https://ca-webiq-demo-broker.thankfulpond-615509df.southeastasia.azurecontainerapps.io";
+      const ACCESS_KEY = "webiq_demo_access_code";
+      const CHECK_KEY = "webiq_test_guide_checks_v1";
+      let activeCode = "";
+      let latestHealth = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2400);
+      }
+
+      function wireLaunchLinks() {
+        const q = activeCode ? ("?code=" + encodeURIComponent(activeCode)) : "";
+        const topBtn = document.getElementById("topLaunchBtn");
+        const heroEn = document.getElementById("heroLaunchBtn");
+        const heroZh = document.getElementById("heroLaunchZhBtn");
+        const langBtn = document.getElementById("langSwitchBtn");
+        if (topBtn) topBtn.href = "./index.en.html" + q;
+        if (heroEn) heroEn.href = "./index.en.html" + q;
+        if (heroZh) heroZh.href = "./index.html" + q;
+        if (langBtn) langBtn.href = "./test-guide.html" + q;
+
+        const badge = document.getElementById("codeStatusBadge");
+        const mCode = document.getElementById("mCodeState");
+        const inp = document.getElementById("inpGuideCode");
+        const btnApply = document.getElementById("btnApplyGuideCode");
+        const btnClear = document.getElementById("btnClearGuideCode");
+
+        if (activeCode) {
+          if (badge) badge.textContent = "🔓 Access code bound";
+          if (mCode) mCode.textContent = "🔓 Bound to launch CTAs";
+          if (inp) inp.style.display = "none";
+          if (btnApply) btnApply.style.display = "none";
+          if (btnClear) btnClear.style.display = "inline-flex";
+        } else {
+          if (badge) badge.textContent = "🔑 No access code bound";
+          if (mCode) mCode.textContent = "Unbound (static fallback)";
+          if (inp) inp.style.display = "inline-block";
+          if (btnApply) btnApply.style.display = "inline-flex";
+          if (btnClear) btnClear.style.display = "none";
+        }
+      }
+
+      function initCode() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlCode = (params.get("code") || "").trim();
+          if (urlCode) {
+            activeCode = urlCode;
+            sessionStorage.setItem(ACCESS_KEY, urlCode);
+            params.delete("code");
+            const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+            window.history.replaceState({}, "", clean);
+          } else {
+            activeCode = (sessionStorage.getItem(ACCESS_KEY) || "").trim();
+          }
+        } catch (_) {}
+
+        const inp = document.getElementById("inpGuideCode");
+        const btnApply = document.getElementById("btnApplyGuideCode");
+        const btnClear = document.getElementById("btnClearGuideCode");
+
+        function apply() {
+          const v = (inp ? inp.value : "").trim();
+          if (!v) return;
+          activeCode = v;
+          try { sessionStorage.setItem(ACCESS_KEY, v); } catch (_) {}
+          if (inp) inp.value = "";
+          wireLaunchLinks();
+          showToast("Access code bound to all launch buttons");
+        }
+        if (btnApply) btnApply.addEventListener("click", apply);
+        if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") apply(); });
+        if (btnClear) {
+          btnClear.addEventListener("click", function () {
+            activeCode = "";
+            try { sessionStorage.removeItem(ACCESS_KEY); } catch (_) {}
+            wireLaunchLinks();
+            showToast("Cleared session access code");
+          });
+        }
+        wireLaunchLinks();
+      }
+
+      async function fetchHealth() {
+        const dot = document.getElementById("healthDot");
+        const mWin = document.getElementById("mWindowState");
+        const mRange = document.getElementById("mWindowRange");
+        const mNodes = document.getElementById("mNodesState");
+        const mBud = document.getElementById("mBudgetState");
+        const mBudSub = document.getElementById("mBudgetSub");
+        try {
+          const resp = await fetch(BROKER_BASE + "/api/health", { method: "GET" });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const d = await resp.json();
+          latestHealth = d;
+          const w = d.window || {};
+          const b = d.budget || {};
+          if (w.display_en && mRange) mRange.textContent = w.display_en;
+          if (b.exhausted) {
+            if (dot) dot.className = "dot err";
+            if (mWin) mWin.textContent = "🛑 Budget Cap Reached";
+          } else if (w.is_open) {
+            if (dot) dot.className = "dot ok";
+            if (mWin) mWin.textContent = "🟢 Live Window OPEN";
+          } else {
+            if (dot) dot.className = "dot warn";
+            if (mWin) mWin.textContent = w.state === "upcoming" ? "⏳ Upcoming (Pre-Window)" : "🔒 Window Closed";
+          }
+          if (mNodes) mNodes.textContent = d.entra_keyless_ready ? "✅ US + EU Keyless Ready" : "⚠️ Checking Nodes";
+          if (mBud) {
+            const rem = typeof b.remaining_usd === "number" ? b.remaining_usd.toFixed(2) : "--";
+            const cap = typeof b.hard_cap_usd === "number" ? b.hard_cap_usd.toFixed(2) : "45.00";
+            mBud.textContent = "$" + rem + " / $" + cap;
+          }
+          if (mBudSub) {
+            mBudSub.textContent = (b.remaining_calls != null ? b.remaining_calls : "--") + " / " + (b.max_live_calls || 600) + " live calls left · " + (b.cache_hits || 0) + " cache hits";
+          }
+        } catch (_) {
+          if (dot) dot.className = "dot err";
+          if (mWin) mWin.textContent = "⚠️ Broker Unreachable";
+          if (mNodes) mNodes.textContent = "Sealed Snapshots Ready";
+          if (mBud) mBud.textContent = "Offline Fallback Mode";
+        }
+      }
+
+      function loadChecks() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch (_) { return {}; }
+      }
+      function saveChecks(obj) {
+        try { localStorage.setItem(CHECK_KEY, JSON.stringify(obj)); } catch (_) {}
+      }
+
+      function syncChecklistUi() {
+        const saved = loadChecks();
+        const cbs = document.querySelectorAll(".step-cb");
+        let doneCount = 0;
+        cbs.forEach(function (cb) {
+          const k = cb.getAttribute("data-key");
+          cb.checked = Boolean(saved[k]);
+          const card = cb.closest(".step-card");
+          if (card) card.classList.toggle("done", cb.checked);
+          if (cb.checked) doneCount++;
+        });
+        const pct = cbs.length ? Math.round((doneCount / cbs.length) * 100) : 0;
+        const fill = document.getElementById("progressFill");
+        const lbl = document.getElementById("progressLabel");
+        if (fill) fill.style.width = pct + "%";
+        if (lbl) lbl.textContent = doneCount + " / " + cbs.length + " Completed";
+      }
+
+      function initChecklist() {
+        document.querySelectorAll(".step-cb").forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            const saved = loadChecks();
+            saved[cb.getAttribute("data-key")] = cb.checked;
+            saveChecks(saved);
+            syncChecklistUi();
+          });
+        });
+
+        document.querySelectorAll(".btn-copy-mini").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const txt = btn.getAttribute("data-copy") || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(function () { showToast("Copied address: " + txt); });
+            } else {
+              showToast(txt);
+            }
+          });
+        });
+
+        const btnReset = document.getElementById("btnResetChecklist");
+        if (btnReset) {
+          btnReset.addEventListener("click", function () {
+            saveChecks({});
+            syncChecklistUi();
+            showToast("Checklist reset");
+          });
+        }
+
+        const btnCopy = document.getElementById("btnCopyReport");
+        if (btnCopy) {
+          btnCopy.addEventListener("click", function () {
+            const saved = loadChecks();
+            const labels = [
+              ["step1", "Step 1: Preset global stores live Web IQ grounding & HTTPS citations"],
+              ["step2", "Step 2: Custom global/target store scan & US/EU regional routing"],
+              ["step3", "Step 3: Prompt-injection & Scopes allowlist HTTP 403 block verification"],
+              ["step4", "Step 4: OmniPOS DMP terminal push & bilingual parity check"],
+              ["step5", "Step 5: 30-min cache hit ($0) & graceful static fallback verification"]
+            ];
+            const b = (latestHealth && latestHealth.budget) || {};
+            const w = (latestHealth && latestHealth.window) || {};
+            const lines = [
+              "### OmniPOS × Microsoft Web IQ · Customer Live Test Verification Summary",
+              "- **Timestamp (UTC)**: " + new Date().toISOString(),
+              "- **Window Status**: " + (w.state || "unknown") + " (" + (w.display_en || "2026-12-17 00:00 to 2026-12-18 23:59 BJT") + ")",
+              "- **Remaining Quota**: $" + (typeof b.remaining_usd === "number" ? b.remaining_usd.toFixed(2) : "--") + " / $" + (typeof b.hard_cap_usd === "number" ? b.hard_cap_usd.toFixed(2) : "45.00") + " (" + (b.live_calls != null ? b.live_calls : "--") + " live calls used)",
+              "",
+              "#### Verification Checklist"
+            ];
+            labels.forEach(function (pair) {
+              lines.push("- [" + (saved[pair[0]] ? "x" : " ") + "] " + pair[1]);
+            });
+            const md = lines.join("\n");
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(md).then(function () { showToast("Copied Markdown verification summary"); });
+            } else {
+              showToast("Clipboard unavailable; please copy manually");
+            }
+          });
+        }
+        syncChecklistUi();
+      }
+
+      document.getElementById("btnRefreshHealth").addEventListener("click", function () {
+        fetchHealth();
+        showToast("Refreshing live broker status...");
+      });
+
+      initCode();
+      initChecklist();
+      fetchHealth();
+    })();
+  </script>
+</body>
+</html>
