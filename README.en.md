@@ -1,5 +1,9 @@
 # Qi Chen (@turbo998) — AI Systems Builder, Frontier AI Studio & Technical Assets (English Edition)
 
+<!-- repository-portfolio-navigation -->
+> [仓库地图 / Public repository map](repository-portfolio.html) · 公开仓库分类与维护边界 / Public repository ownership and maintenance boundaries.
+<!-- /repository-portfolio-navigation -->
+
 > 🌐 **Language / 语言版本切换**: **[🇬🇧 English Homepage (README.en.md)](README.en.md)** | **[🇨🇳 中文主页 (README.zh-CN.md)](README.zh-CN.md)** | **[📘 Azure Agent Infra Playbook (English)](workshops/azure-agent-infra/README.en.md)** | **[📘 Azure Agent Infra Playbook (中文)](workshops/azure-agent-infra/README.md)**
 
 Bilingual technical command center ([https://turbo998.github.io/](https://turbo998.github.io/)), **7-Track Frontier AI Studio** ([https://turbo998.github.io/frontier-ai-studio.html](https://turbo998.github.io/frontier-ai-studio.html)), **Sealed 7-Card 4:5 Benchmark Decks**, and interactive cloud architecture simulators maintained by **Qi Chen (@turbo998)**:
