@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mirabase manufacturing ECN: version-bound context and stale-memory controls</title>
+<script>(()=>{const param=new URLSearchParams(window.location.search).get("scoutTheme");const theme=param||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",theme);})();</script>
+<style>
+:root{color-scheme:light;--cp-bg:#f7f4ef;--cp-bg-elevated:#fcfbf8;--cp-surface:#ffffff;--cp-surface-soft:#f5f5f5;--cp-border:#dedede;--cp-border-strong:#919191;--cp-text:#242424;--cp-text-muted:#5c5c5c;--cp-text-soft:#6f6f6f;--cp-accent:#b11f4b;--cp-accent-hover:#9a1a41;--cp-accent-soft:rgba(177,31,75,0.08);--cp-accent-fg:#ffffff;--cp-success:#16a34a;--cp-danger:#dc2626;--cp-warning:#f59e0b;--cp-link:#0078d4;--cp-shadow:0 18px 48px rgba(0,0,0,0.12);--cp-overlay:rgba(255,255,255,0.8);--cp-panel:rgba(255,255,255,0.86);--cp-panel-strong:rgba(255,255,255,0.96);--cp-sheen:rgba(255,255,255,0.55);--cp-highlight:rgba(177,31,75,0.12)}
+html[data-theme="dark"]{color-scheme:dark;--cp-bg:#3d3b3a;--cp-bg-elevated:#343231;--cp-surface:#292929;--cp-surface-soft:#2e2e2e;--cp-border:#474747;--cp-border-strong:#5f5f5f;--cp-text:#dedede;--cp-text-muted:#919191;--cp-text-soft:#b0b0b0;--cp-accent:#fd8ea1;--cp-accent-hover:#fb7b91;--cp-accent-soft:rgba(253,142,161,0.14);--cp-accent-fg:#1a1a1a;--cp-success:#4ade80;--cp-danger:#f87171;--cp-warning:#fbbf24;--cp-link:#4da6ff;--cp-shadow:0 18px 48px rgba(0,0,0,0.32);--cp-overlay:rgba(41,41,41,0.88);--cp-panel:rgba(41,41,41,0.72);--cp-panel-strong:rgba(41,41,41,0.96);--cp-sheen:rgba(255,255,255,0.04);--cp-highlight:rgba(253,142,161,0.12)}
+*{box-sizing:border-box}body{margin:0;font:17px/1.75 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--cp-bg);color:var(--cp-text)}main{max-width:1360px;margin:auto;padding:32px 24px}nav,.toc,.actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}a{color:var(--cp-link);overflow-wrap:anywhere}h1{font-size:clamp(30px,4.5vw,52px);line-height:1.18}h2{font-size:clamp(24px,3vw,34px);line-height:1.3;color:var(--cp-accent)}h3{font-size:23px}section,.hero{border:1px solid var(--cp-border);border-radius:16px;background:var(--cp-surface);padding:28px;margin:24px 0}.notice{border-left:5px solid var(--cp-accent);background:var(--cp-accent-soft);padding:16px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric,.output{padding:18px;border-radius:10px;background:var(--cp-surface-soft)}.metric strong{display:block;font-size:32px;color:var(--cp-accent)}p,li{overflow-wrap:anywhere}label{display:block;margin:12px 0}input,select,button{font:inherit;padding:9px;border:1px solid var(--cp-border-strong);border-radius:10px;background:var(--cp-surface);color:var(--cp-text);max-width:100%}input,select{width:100%;margin-top:6px}input[type=checkbox]{width:auto;margin-right:8px}button{cursor:pointer}button:hover{background:var(--cp-accent-soft)}fieldset{min-width:0;border:1px solid var(--cp-border);border-radius:10px;padding:16px;margin:20px 0}legend{font-weight:700}pre{overflow:auto;max-width:100%;background:var(--cp-surface-soft);padding:16px;border-radius:10px;font:14px/1.6 Consolas,"Courier New",Courier,monospace}code{font-family:Consolas,"Courier New",Courier,monospace;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:12px;border-bottom:1px solid var(--cp-border);text-align:left;vertical-align:top;min-width:145px}th{color:var(--cp-text-muted)}.table-scroll,.diagram{max-width:100%;overflow:auto}.diagram{border:1px solid var(--cp-border);border-radius:10px;margin:20px 0;background:var(--cp-bg)}.diagram img{display:block;width:100%;height:auto;min-width:1000px}summary{cursor:pointer;font-weight:700}details{margin:16px 0;padding:16px;border:1px solid var(--cp-border);border-radius:10px}details[open]{background:var(--cp-surface-soft)}.muted{color:var(--cp-text-muted)}:focus-visible{outline:3px solid var(--cp-accent);outline-offset:3px}[hidden]{display:none!important}@media(max-width:720px){main{padding:20px 14px}section,.hero{padding:18px}.grid{grid-template-columns:1fr}h1{font-size:32px}}@media print{button,.interactive{display:none}main{max-width:none}section{break-inside:avoid}}
+</style></head><body><main>
+<nav><a href="2026-12-20-r4-mirabase-ecn-context.html">中文</a><a href="../docs/2026-12-20-r4-mirabase-ecn-context.en.md">FAQ Markdown</a><a href="../evidence/2026-12-20-r4-mirabase-ecn-context.json">Sealed evidence</a><a href="../../../assets/github-ai-radar-2026-12-20-r4-mirabase-ecn-context.en.svg">SVG 2560 × 1800</a><button id="theme" type="button">Light / dark</button></nav>
+<header class="hero"><p class="muted">ROUND 4 · RELEASED REVISIONS / SOURCE LIFECYCLE / PINNED EVIDENCE</p><h1>Mirabase manufacturing ECN: version-bound context and stale-memory controls</h1><p class="notice">Not a product/model benchmark. Upstream statements, synthetic costs and local reference observations are separate. Unmeasured values are null. No cloud deployment or paid inference.</p><div class="grid"><div class="metric"><strong>latest ≠ current</strong>Separate committed and retrieved versions</div><div class="metric"><strong>USD 2,900</strong>Synthetic quote headroom, not net savings</div><div class="metric"><strong>1 ready / 9 rejected</strong>10 local reference fixtures; no product test</div></div><p>Mirabase <code>041f7c3994f2c1e564c7314235333246c9c8917c</code></p><div class="toc"><a href="#section-1">1. Executive decision</a><a href="#section-2">2. Customer Q&amp;A</a><a href="#section-3">3. Three diagrams</a><a href="#section-4">4. Comparison matrix</a><a href="#section-5">5. Reproducible business/TCO</a><a href="#section-6">6. Enterprise review checklist</a></div></header>
+<section id="section-1"><h2 id="1-executive-decision-use-mirabase-as-controlled-context-not-the-plm-release-authority">1. Executive decision: use Mirabase as controlled context, not the PLM release authority</h2><fieldset class="interactive"><legend>Selection: choose the enterprise gap, not vendor scores</legend><div class="grid"><label>Primary gap<select id="gap"><option value="context">Agents cite old revisions</option><option value="m365">Existing M365 governance</option><option value="files">File collaboration first</option></select></label><label>Stateful operations owner?<select id="ops"><option value="yes">Yes</option><option value="no">No</option></select></label><label>Managed boundary approved?<select id="boundary"><option value="no">No / unknown</option><option value="yes">Yes</option></select></label></div><p id="recommendation" class="output" role="status" aria-live="polite"></p></fieldset>
+<p><strong>Recommendation: pilot a read-only “released ECN impact evidence pack” for one product project.</strong> Mirabase combines files, immutable versions, derived knowledge/memory and cited task context. The useful question is whether a change can still produce an obsolete citation. However, “write committed,” “retrieval updated,” “old memory retired,” and “engineering release approved” are four different events. A citation must not authorize an agent to alter a BOM, process parameter or production order.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">M-CON</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p><strong>Enterprise application shape: supplier specification revision in manufacturing.</strong> The product lifecycle management (PLM) system releases an ECN with specifications, test records and affected-part lists. An assistant identifies changed released requirements, links each finding to a document revision, exposes inconsistent copies or old memories, and lists questions for engineers. Its output is an evidence manifest and draft difference summary; release authority remains in PLM. Synthetic fastening parameters illustrate provenance, not engineering instructions.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Main enterprise gap</th>
+<th>Preferred path</th>
+<th>Invalid inference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agents mix revisions; file-to-memory provenance is needed</td>
+<td>Controlled self-hosted Mirabase pilot</td>
+<td>Correct citation means correct engineering judgment</td>
+</tr>
+<tr>
+<td>Existing Microsoft 365 document governance, missing context adaptation</td>
+<td>SharePoint Online + Microsoft Graph + application revision gate</td>
+<td>A replacement document repository is automatically better</td>
+</tr>
+<tr>
+<td>Self-hosted collaboration and version download/restore come first</td>
+<td>Nextcloud + separate context adapter</td>
+<td>File version history already governs derived memory</td>
+</tr>
+<tr>
+<td>No engine operations team; a new managed data boundary is acceptable</td>
+<td>Also assess Mirabase Cloud contracts and edition differences</td>
+<td>OSS source proves hosted SLA, geography or production isolation</td>
+</tr>
+</tbody></table></div>
+<p><strong>Deployment boundary: one business domain, one project Space, one-machine topology, read-only released sources and human approval.</strong> No multi-tenant SaaS, automatic design release or official archive migration. Enterprise reviewers own containers, backup, access and model egress. The root license is Apache-2.0; “same hosted engine” is an upstream statement, not a local deployment finding.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/LICENSE">M-LIC</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">M-HOST</a></p>
+</section>
+<section id="section-2"><h2 id="2-customer-qa-govern-versions-memory-permissions-and-engineering-approval-separately">2. Customer Q&amp;A: govern versions, memory, permissions and engineering approval separately</h2><label class="interactive">Search customer questions<input id="faq-search" type="search"></label><p id="faq-count" role="status" aria-live="polite"></p>
+<details class="faq-item"><summary>Q1: When choose open-source Mirabase rather than Nextcloud or a cloud service?</summary>
+<p>Test Mirabase when repeated agent reads, obsolete revisions and unexplained memory provenance are the primary pain, and the team can operate stateful services. For human file collaboration and version recovery, Nextcloud is closer to the original requirement. With existing Microsoft 365 governance, first add a context gate around SharePoint to avoid copying permissions and archives. None replaces PLM. Compare the ability to deliver a reliable <strong>released-revision evidence pack</strong>, not feature counts.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/user_manual/files/version_control.rst">N-VER</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">S-VER</a></p>
+</details><details class="faq-item"><summary>Q2: What is the end-to-end integration?</summary>
+<p>A trusted PLM release event enters an ingestion service after source/signature validation. The connector rereads current release status, stable document IDs, revision IDs and attachment hashes, then maps the project to a Space. A durable queue separates committed attachments from retrieval readiness. The identity backend selects the Space using the authenticated principal and project membership, not a browser-supplied projectId.</p>
+<p>Mirabase handles source versions, processing and context compilation. An application release registry maps authoritative PLM revisions to Entry/version IDs. After retrieval, a deterministic gate rereads the release registry and checks citation versions, excerpts and source access. Engineers receive conflicts and pending-processing reasons rather than silently downgraded old answers. Final release still needs a conditional PLM API operation or human workflow. A final read is not a distributed transaction; the cross-system race remains a design responsibility.</p>
+</details><details class="faq-item"><summary>Q3: Why might an assistant see an old requirement after an update?</summary>
+<p>The pinned version distinguishes <code>latest_version_id</code> (newest committed version, default file reads) from <code>current_version_id</code> (processed version used by search/context). They can differ during processing. Upstream also describes a fresh small-text lexical path; do not assume all formats and retrieval routes become consistent immediately. <strong>Validate every source revision, rather than relying on HTTP success or one indexed flag.</strong><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">M-CON</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p>Memory is not necessarily rewritten immediately either. A surviving quote can move to the new version without a model call. A removed quote becomes stale; its memory may remain in use until extraction replaces it. Upstream reports a default <strong>six-hour stale grace</strong> before a sweep retires unreplaced memory. The proposed evidence gate therefore rejects stale or wrong-version derived memory independently of that grace period. Six hours is an upstream default, not a measured local duration.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+</details><details class="faq-item"><summary>Q4: Do branches and proposals guarantee that agents only propose changes?</summary>
+<p>They help review file changes, not authorize engineering release. Branch files are not searchable before merge. Upstream describes all-or-none merges for up to <strong>1,000 paths</strong>; larger merges run as chunked jobs. Agent <code>write_mode: proposal</code> applies when editing <strong>another member’s</strong> file. REST needs <code>Prefer: handling=proposal</code>; otherwise the write is rejected with <code>403 proposal_required</code>. Do not assume all new or agent-owned files enter the same approval path.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">M-REV</a></p>
+<p>Conflicting proposals return <code>409 proposal_conflict</code> and require a new proposal against current content; already decided proposals return <code>409 proposal_closed</code>. This design uses a distinct ingestion route for approved released documents. A context proposal and PLM approval are different approvals. The 1,000-path merge boundary is neither a system capacity result nor a performance measurement.</p>
+</details><details class="faq-item"><summary>Q5: If two files disagree, does the newer timestamp win?</summary>
+<p>No. Each file follows its own edit chain. A PDF and Markdown copy are separate sources: editing one does not update the other’s memory. Conflicting memories from different files can both remain current; only identical bytes are marked duplicate. <strong>Select the authoritative PLM source and release revision first, then expose copy conflicts to an engineer.</strong> A model cannot decide engineering authority from timestamps.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p>The reference rejects a ready pack when two sources provide different values for the same synthetic attribute. It compares manually supplied attributes; it does not demonstrate automatic semantic conflict extraction from PDFs. A real implementation needs normalized fields, extraction review and explicit authority rules.</p>
+</details><details class="faq-item"><summary>Q6: With Spaces, MCP and citations, why add application authorization?</summary>
+<p>Space is an upstream permission/path boundary. Without <code>space_ids</code>, search/context can read <strong>all Spaces the key can read</strong>, not only default. A project request must explicitly constrain its Space. Give each agent its own principal/key, minimal capabilities and directory roots; never put a root key in a client.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">M-CON</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">M-REV</a></p>
+<p>Self-hosting lacks Cloud’s MCP OAuth sign-in; clients use API keys. The enterprise identity backend must supply SSO, project mapping and revocation rather than claiming a complete built-in enterprise SSO solution. Consider <code>memory_exclude</code> or index-only for third-party attachments, withhold <code>memory:confirm</code> from agents reading untrusted content, review memory candidates, and prevent writes to <code>/.mirabase/skills/</code>. Reference labels do not eliminate prompt injection or provide a code sandbox.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/security-model.md">M-SEC</a></p>
+</details><details class="faq-item"><summary>Q7: Can <code>as_of</code> or export satisfy official engineering archive requirements?</summary>
+<p>Not by themselves. Upstream <code>as_of</code> filters the last <strong>90 days</strong> using <strong>today’s permissions</strong>; it does not replay historical permissions, and historical packs omit some present-state memory views. This is not compliance-grade time travel or historical authorization evidence.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p>Cross-deployment Space export primarily moves the latest versions of up to <strong>10,000 path-based files</strong>. Earlier versions, metadata, some pathless content, memory review/correction/forgetting, principals, keys and audit events do not all move with that export. The destination re-extracts memories. Changing address and key is not a complete archive migration. Keep official release attachments and immutable release manifests in the existing archive, and separately rehearse coordinated database/object/index recovery.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/operations.md">M-RUN</a></p>
+</details><details class="faq-item"><summary>Q8: Where should the enterprise pilot run, and what is unverified?</summary>
+<p>Use an approved enterprise network and a one-machine Compose topology: engine/API and workers, PostgreSQL, Qdrant, SeaweedFS (S3-compatible), and an approved embedding endpoint. Upstream also offers starter, Helm and AWS templates. None was deployed here; templates do not establish tested high availability or isolation. Starter is a local evaluation path, not the default for official data.<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">M-HOST</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting.md">M-OPS</a></p>
+<p>External OCR, embeddings and language models form a separate processing boundary, permitted or denied by document class. This round <strong>downloads no model, deploys no cloud and uses no paid inference</strong>. First validate lifecycle state, negative authorization, recovery, key rotation and audit ownership. SLA, RPO/RTO, production isolation, geography and support contracts have not been established; their evidence values are null.</p>
+</details><details class="faq-item"><summary>Q9: If SharePoint stays, how should Graph delta feed the adapter?</summary>
+<p>Consume every <code>@odata.nextLink</code> page before saving the final <code>@odata.deltaLink</code>. A <code>deleted</code> facet removes local index and derived-pack state. Delta reports an item’s <strong>latest state, not every change event</strong>; for repeated items use the last occurrence. <code>410 Gone</code> requires following the service’s resynchronization guidance. Delta is therefore not a complete ECN audit log; obtain release events/manifests from PLM separately.<a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-delta.md">S-DELTA</a></p>
+<p>Graph Selected permissions require administrator consent, an explicit grant on the target resource, and a token containing the corresponding scope. Verify scope compatibility with the target endpoint rather than assuming one Selected scope works everywhere. Connector access is not an end-user access grant: authorize delivery for the engineer. SharePoint version retention depends on administrator settings and does not guarantee perpetual history of every edit.<a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/concepts/permissions-selected-overview.md">S-SCOPE</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">S-VER</a></p>
+</details><details class="faq-item"><summary>Q10: Can Nextcloud’s version API be reused?</summary>
+<p>Its official WebDAV version endpoint supports <code>PROPFIND</code> enumeration and version download/restore; servers manage file uploads and version creation. Default aging and space reclamation remove old versions. Named versions can avoid automatic expiration, but that is not immutable legal retention. Context indexing, release mapping, source ACL checks and derived-memory lifecycle still need separate implementation. Nextcloud server’s root license is AGPL-3.0 text; review app licenses, subscriptions and modified network-service obligations separately with legal counsel.<a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/developer_manual/client_apis/WebDAV/versions.rst">N-DAV</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/user_manual/files/version_control.rst">N-VER</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/admin_manual/configuration_files/file_versioning.rst">N-RET</a> <a href="https://github.com/nextcloud/server/blob/fa2d7268b60360aa93d089a25080abc4ec0495fe/COPYING">N-LIC</a></p>
+</details></section>
+<section id="section-3"><h2 id="3-three-diagrams-select-the-responsibility-boundary-then-integrate-the-release-lifecycle">3. Three diagrams: select the responsibility boundary, then integrate the release lifecycle</h2><figure class="diagram"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYwIiBoZWlnaHQ9IjE4MDAiIHZpZXdCb3g9IjAgMCAyNTYwIDE4MDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbGxlZGJ5PSJ0aXRsZSBkZXNjIj4KPHRpdGxlIGlkPSJ0aXRsZSI+RUNOIGNvbnRleHQ6IGJpbmQgZXZpZGVuY2UgdG8gcmVsZWFzZWQgcmV2aXNpb25zPC90aXRsZT4KPGRlc2MgaWQ9ImRlc2MiPk1hbnVmYWN0dXJpbmcgY2hhbmdlLW5vdGljZSBzZWxlY3Rpb24gYW5kIHByb3Bvc2VkIGludGVncmF0aW9uLiBQTE0gcmV0YWlucyByZWxlYXNlIGF1dGhvcml0eS4gVXBzdHJlYW0gZGVmYXVsdHMsIHN5bnRoZXRpYyBlY29ub21pY3MgYW5kIGxvY2FsIHJlZmVyZW5jZSByZXN1bHRzIGFyZSBzZXBhcmF0ZWQuPC9kZXNjPgo8bWV0YWRhdGE+SW5kZXBlbmRlbnQgcm91bmQgNC4gUHJvcG9zZWQgZW50ZXJwcmlzZSBhcmNoaXRlY3R1cmUuIFVwc3RyZWFtIGRlZmF1bHRzIGFuZCBzeW50aGV0aWMgZWNvbm9taWNzIGFyZSBub3QgcHJvZHVjdCBtZWFzdXJlbWVudHMuIE9mZmljaWFsIGljb24gYnl0ZXMgYXJlIGVtYmVkZGVkIHVubW9kaWZpZWQuPC9tZXRhZGF0YT4KPHN0eWxlPgo6cm9vdHstLWNwLWJnOiNmN2Y0ZWY7LS1jcC1zdXJmYWNlOiNmZmY7LS1jcC1ib3JkZXI6I2RlZGVkZTstLWNwLXRleHQ6IzI0MjQyNDstLWNwLXRleHQtbXV0ZWQ6IzVjNWM1YzstLWNwLWFjY2VudDojYjExZjRiOy0tY3AtYWNjZW50LXNvZnQ6I2Y4ZTllZTstLWNwLXN1cmZhY2Utc29mdDojZjVmNWY1Oy0tY3AtYWNjZW50LWZnOiNmZmZ9CnRleHR7Zm9udC1mYW1pbHk6IlNlZ29lIFVJIixBcHRvcyxDYWxpYnJpLHNhbnMtc2VyaWY7ZmlsbDp2YXIoLS1jcC10ZXh0KX0KLnBhcGVye2ZpbGw6dmFyKC0tY3AtYmcpfS5jYXJke2ZpbGw6dmFyKC0tY3Atc3VyZmFjZSk7c3Ryb2tlOnZhcigtLWNwLWJvcmRlcik7c3Ryb2tlLXdpZHRoOjJ9LnNvZnR7ZmlsbDp2YXIoLS1jcC1zdXJmYWNlLXNvZnQpO3N0cm9rZTp2YXIoLS1jcC1ib3JkZXIpO3N0cm9rZS13aWR0aDoyfS5nYXRle2ZpbGw6dmFyKC0tY3AtYWNjZW50LXNvZnQpO3N0cm9rZTp2YXIoLS1jcC1hY2NlbnQpO3N0cm9rZS13aWR0aDoyfQouYWNjZW50e2ZpbGw6dmFyKC0tY3AtYWNjZW50KX0ubXV0ZWR7ZmlsbDp2YXIoLS1jcC10ZXh0LW11dGVkKX0udGl0bGV7Zm9udC1zaXplOjU4cHg7Zm9udC13ZWlnaHQ6NzAwfS5oZWFke2ZvbnQtc2l6ZTozNXB4O2ZvbnQtd2VpZ2h0OjcwMH0uYm9keXtmb250LXNpemU6MjdweH0uc21hbGx7Zm9udC1zaXplOjI0cHh9LmFycm93e2ZpbGw6bm9uZTtzdHJva2U6dmFyKC0tY3AtYWNjZW50KTtzdHJva2Utd2lkdGg6MzttYXJrZXItZW5kOnVybCgjYXJyb3cpfS5saW5le2ZpbGw6bm9uZTtzdHJva2U6dmFyKC0tY3AtYm9yZGVyKTtzdHJva2Utd2lkdGg6M30ubnVte2ZvbnQtc2l6ZTo0OHB4O2ZvbnQtd2VpZ2h0OjcwMDtmaWxsOnZhcigtLWNwLWFjY2VudCl9Ci5pY29ucGxhdGV7ZmlsbDp2YXIoLS1jcC10ZXh0KX0ubnVte2ZvbnQtc2l6ZTo0OHB4O2ZvbnQtd2VpZ2h0OjcwMDtmaWxsOnZhcigtLWNwLWFjY2VudCl9Cjwvc3R5bGU+CjxkZWZzPjxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI4IiBtYXJrZXJIZWlnaHQ9IjgiIG9yaWVudD0iYXV0byI+PHBhdGggZD0iTTAgMEwxMCA1TDAgMTBaIiBjbGFzcz0iYWNjZW50Ii8+PC9tYXJrZXI+PC9kZWZzPgo8cmVjdCBjbGFzcz0icGFwZXIiIHdpZHRoPSIyNTYwIiBoZWlnaHQ9IjE4MDAiLz4KPHRleHQgeD0iMTAwIiB5PSI5NSIgY2xhc3M9InNtYWxsIGFjY2VudCI+Uk9VTkQgNCDCtyAyMDI2LTEyLTIwIMK3IFBJTk5FRCBQUklNQVJZIFNPVVJDRVMgLyBQUk9QT1NFRCBERVNJR048L3RleHQ+Cjx0ZXh0IHg9IjEwMCIgeT0iMTY4IiBjbGFzcz0idGl0bGUiPkVDTiBjb250ZXh0OiBiaW5kIGV2aWRlbmNlIHRvIHJlbGVhc2VkIHJldmlzaW9uczwvdGV4dD4KPHJlY3QgeD0iMTAwIiB5PSIyMTUiIHdpZHRoPSI3NDAiIGhlaWdodD0iMjQ4IiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+Cjx0ZXh0IHg9IjEzMCIgeT0iMjY1IiBjbGFzcz0iaGVhZCI+QWdlbnRzIGNpdGUgb2xkIHJldmlzaW9ucz88L3RleHQ+Cjx0ZXh0IHg9IjEzMCIgeT0iMzE1IiBjbGFzcz0iYm9keSI+PHRzcGFuIHg9IjEzMCI+TWlyYWJhc2UgdmVyc2lvbi1ib3VuZCBjb250ZXh0PC90c3Bhbj48dHNwYW4geD0iMTMwIiBkeT0iNDMiPlNlbGYtaG9zdDogc3RhdGVmdWwgb3BlcmF0aW9ucyBvd25lcjwvdHNwYW4+PHRzcGFuIHg9IjEzMCIgZHk9IjQzIj5DbG91ZCB2YXJpYW50OiByZXZpZXcgY29udHJhY3QgYW5kIGRhdGE8L3RzcGFuPjwvdGV4dD4KPHJlY3QgeD0iOTEwIiB5PSIyMTUiIHdpZHRoPSI3NDAiIGhlaWdodD0iMjQ4IiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+CjxpbWFnZSB4PSI5NDAiIHk9IjI0MSIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiBocmVmPSJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBME9DQTBPQ0krUEdSbFpuTStQR3hwYm1WaGNrZHlZV1JwWlc1MElHbGtQU0poSWlCNE1UMGlOUzQ0TWpJaUlIa3hQU0l4TVM0MU5qZ2lJSGd5UFNJeU1DNHhOemdpSUhreVBTSXpOaTQwTXpJaUlHZHlZV1JwWlc1MFZXNXBkSE05SW5WelpYSlRjR0ZqWlU5dVZYTmxJajQ4YzNSdmNDQnZabVp6WlhROUlqQWlJSE4wYjNBdFkyOXNiM0k5SWlNd05UaG1PVElpTHo0OGMzUnZjQ0J2Wm1aelpYUTlJaTQxSWlCemRHOXdMV052Ykc5eVBTSWpNRE00TkRnNUlpOCtQSE4wYjNBZ2IyWm1jMlYwUFNJeElpQnpkRzl3TFdOdmJHOXlQU0lqTURJMlpEY3hJaTgrUEM5c2FXNWxZWEpIY21Ga2FXVnVkRDQ4TDJSbFpuTStQR05wY21Oc1pTQmplRDBpTWpRaUlHTjVQU0l4TlNJZ2NqMGlNVElpSUdacGJHdzlJaU13TXpaak56QWlMejQ4WTJseVkyeGxJR040UFNJek5DSWdZM2s5SWpJMklpQnlQU0l4TVNJZ1ptbHNiRDBpSXpGaE9XSmhNU0l2UGp4amFYSmpiR1VnWTNnOUlqSTFMalVpSUdONVBTSXpOaTQxSWlCeVBTSTRMalVpSUdacGJHdzlJaU16TjJNMlpEQWlMejQ4Y0dGMGFDQm1hV3hzUFNKdWIyNWxJaUJrUFNKTk1DQXdhRFE0ZGpRNFNEQjZJaTgrUEhCaGRHZ2daRDBpVFRJMklERXpMamd6ZGpJeExqTTBZVEV1T0RReElERXVPRFF4SURBZ01DQXhMVEV1TVRRZ01TNDJPU0F4TGpjM01pQXhMamMzTWlBd0lEQWdNUzB1TmprdU1UUm9MVGN1TVRaakxTNHdNUzB1TVRjdExqQXhMUzR6TXkwdU1ERXRMalZoTkM0eE9DQTBMakU0SURBZ01DQXhJQzR3TWkwdU5TQTRMalEzTXlBNExqUTNNeUF3SURBZ01TQTFMakE1TFRjdU1qbDJMVEV1T0RaQk1URXVPVGcySURFeExqazROaUF3SURBZ01TQXhNaTR4TnlBeE0yRTRMalExTlNBNExqUTFOU0F3SURBZ01TQXVNakV0TVdneE1TNDNPVUV4TGpnek55QXhMamd6TnlBd0lEQWdNU0F5TmlBeE15NDRNM29pSUc5d1lXTnBkSGs5SWk0eElpOCtQSEJoZEdnZ1pEMGlUVEl6TGpFM0lERXphQzB4TVdFeE1TNDVPRGNnTVRFdU9UZzNJREFnTUNBd0lERXdMalFnTVRNdU9URTFZeTB6TGpFZ01TNDBOeTAxTGpNMU9TQTFMalkwTlMwMUxqVTFNU0E1TGpBNE5XRTBMakU0SURRdU1UZ2dNQ0F3SURBdExqQXlMalZqTUNBdU1UY2dNQ0F1TXpNdU1ERXVOV0UyTGpZM015QTJMalkzTXlBd0lEQWdNQ0F1TVRNZ01XZzJMakF6WVRFdU9EUXhJREV1T0RReElEQWdNQ0F3SURFdU5qa3RNUzR4TkNBeExqYzNNaUF4TGpjM01pQXdJREFnTUNBdU1UUXRMalk1VmpFMExqZ3pRVEV1T0RNM0lERXVPRE0zSURBZ01DQXdJREl6TGpFM0lERXplaUlnYjNCaFkybDBlVDBpTGpJaUx6NDhjR0YwYUNCa1BTSk5Nak11TVRjZ01UTm9MVEV4WVRFeExqazRPQ0F4TVM0NU9EZ2dNQ0F3SURBZ01UQXVNakE0SURFekxqZzVNV010TXlBeExqVTNOaTAxTGpFM0lEVXVOelF4TFRVdU16VTRJRGt1TVRBNWFEWXVNVFZCTVM0NE5EUWdNUzQ0TkRRZ01DQXdJREFnTWpVZ016UXVNVGRXTVRRdU9ETkJNUzQ0TXpjZ01TNDRNemNnTUNBd0lEQWdNak11TVRjZ01UTjZJaUJ2Y0dGamFYUjVQU0l1TWlJdlBqeHdZWFJvSUdROUlrMHlNaTR4TnlBeE0yZ3RNVEJoTVRFdU9UZzRJREV4TGprNE9DQXdJREFnTUNBNExqZzNJREV6TGpZek1rRXhOaTQxTWpJZ01UWXVOVEl5SURBZ01DQXdJREUzTGpBeUlETTJhRFV1TVRWQk1TNDRNemNnTVM0NE16Y2dNQ0F3SURBZ01qUWdNelF1TVRkV01UUXVPRE5CTVM0NE16RWdNUzQ0TXpFZ01DQXdJREFnTWpJdU1UY2dNVE42SWlCdmNHRmphWFI1UFNJdU1pSXZQanh5WldOMElIZzlJaklpSUhrOUlqRXpJaUIzYVdSMGFEMGlNaklpSUdobGFXZG9kRDBpTWpJaUlISjRQU0l4TGpnek15SWdabWxzYkQwaWRYSnNLQ05oS1NJdlBqeHdZWFJvSUdROUlrMHhNQzR4T0RjZ01qTXVOemMyWVRNdU16ZzBJRE11TXpnMElEQWdNQ0F4TFRFdU1EUTVMVEV1TVRBNUlETXVNREU0SURNdU1ERTRJREFnTUNBeExTNHpOalV0TVM0MU1UY2dNaTQ1TVRrZ01pNDVNVGtnTUNBd0lERWdMalkzT1MweExqazJOU0EwTGpBeE1TQTBMakF4TVNBd0lEQWdNU0F4TGpnd05pMHhMakUzT0NBM0xqWXlPU0EzTGpZeU9TQXdJREFnTVNBeUxqUTJOeTB1TXpneUlEa3VNemt5SURrdU16a3lJREFnTUNBeElETXVNalV1TkRVMWRqSXVNMkUxTGpBM015QTFMakEzTXlBd0lEQWdNQzB4TGpRM0xTNDJJRGN1TVRVNUlEY3VNVFU1SURBZ01DQXdMVEV1TnpFNUxTNHlNRFlnTXk0M01Ua2dNeTQzTVRrZ01DQXdJREF0TVM0M05qY3VNemMwSURFdU1UVTVJREV1TVRVNUlEQWdNQ0F3TFM0M0lERXVNRFl5SURFdU1EYzJJREV1TURjMklEQWdNQ0F3SUM0ekxqYzFNaUF5TGpZNUlESXVOamtnTUNBd0lEQWdMamd1TlRjeWNTNDFMakkwT1NBeExqVXVOall5WVRFdU5URTVJREV1TlRFNUlEQWdNQ0F4SUM0eU1UUXVNRGcySURFeUxqTTBNU0F4TWk0ek5ERWdNQ0F3SURFZ01TNDRPVEl1T1RNeklETXVNemczSURNdU16ZzNJREFnTUNBeElERXVNVEU0SURFdU1USTJJRE11TWpZMElETXVNalkwSURBZ01DQXhJQzQwSURFdU55QXpMakUyTWlBekxqRTJNaUF3SURBZ01TMHVOak0ySURJdU1EUTJJRE11TlRVM0lETXVOVFUzSURBZ01DQXhMVEV1TnlBeExqRTBOQ0EzTGpjeElEY3VOekVnTUNBd0lERXRNaTQwTWpRdU16VXlJREV5TGpneU5DQXhNaTQ0TWpRZ01DQXdJREV0TWk0eUxTNHhPQ0EzTGpVek5DQTNMalV6TkNBd0lEQWdNUzB4TGpjNE15MHVOVEkwZGkweUxqUXlOV0UxTGpjME5pQTFMamMwTmlBd0lEQWdNQ0F4TGpndU9EWWdOeTR3TkRJZ055NHdORElnTUNBd0lEQWdNUzQ1T0RZdU16RTRJRE11TkRJZ015NDBNaUF3SURBZ01DQXhMamd0TGpNNE1rRXhMakl3T0NBeExqSXdPQ0F3SURBZ01DQXhOU0F5Tmk0NU56RmhNUzR4TlNBeExqRTFJREFnTUNBd0xTNHpOQzB1T0RJMklETXVOREkxSURNdU5ESTFJREFnTUNBd0xTNDVNemN0TGpZMU0zRXRMall0TGpNdE1TNDNOamN0TGpjNU1XRXhNQzR3TkRRZ01UQXVNRFEwSURBZ01DQXhMVEV1TnpZNUxTNDVNalY2SWlCbWFXeHNQU0lqWm1abUlpOCtQQzl6ZG1jKyIvPgo8dGV4dCB4PSIxMDE4IiB5PSIyODAiIGNsYXNzPSJoZWFkIj5FeGlzdGluZyBNMzY1IGdvdmVybmFuY2U/PC90ZXh0Pgo8dGV4dCB4PSI5NDAiIHk9IjMzNCIgY2xhc3M9ImJvZHkiPjx0c3BhbiB4PSI5NDAiPlNoYXJlUG9pbnQgT25saW5lICsgR3JhcGg8L3RzcGFuPjx0c3BhbiB4PSI5NDAiIGR5PSI0MyI+S2VlcCBzb3VyY2U7IGFkZCBhbiBhcHBsaWNhdGlvbiBnYXRlPC90c3Bhbj48dHNwYW4geD0iOTQwIiBkeT0iNDMiPkRlbHRhIGlzIGxhdGVzdCBzdGF0ZSwgbm90IGV2ZXJ5IGV2ZW50PC90c3Bhbj48L3RleHQ+CjxyZWN0IHg9IjE3MjAiIHk9IjIxNSIgd2lkdGg9Ijc0MCIgaGVpZ2h0PSIyNDgiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz4KPHJlY3QgeD0iMTczOCIgeT0iMjM0IiB3aWR0aD0iODgiIGhlaWdodD0iNzIiIHJ4PSIxMCIgY2xhc3M9Imljb25wbGF0ZSIvPgo8aW1hZ2UgeD0iMTc1MCIgeT0iMjQxIiB3aWR0aD0iNjQiIGhlaWdodD0iNTgiIGhyZWY9ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1qVTJJaUJvWldsbmFIUTlJakV5T0NJZ2RtVnljMmx2YmowaU1TNHhJaUIyYVdWM1FtOTRQU0l3SURBZ01qVTJJREV5T0NJZ2VHMXNibk05SW1oMGRIQTZMeTkzZDNjdWR6TXViM0puTHpJd01EQXZjM1puSWo0OGNHRjBhQ0JrUFNKdE1USTRJRGRqTFRJMUxqZzNNU0F3TFRRM0xqZ3hOeUF4Tnk0ME9EVXROVFF1TnpFeklEUXhMakl3T1MwMUxqazNPVFV0TVRJdU5EWXhMVEU0TGpZME1pMHlNUzR5TURrdE16TXVNamczTFRJeExqSXdPUzB5TUM0ek1EUWdNQzB6TnlBeE5pNDJPVFl0TXpjZ016ZHpNVFl1TmprMklETTNJRE0zSURNM1l6RTBMalkwTlNBd0lESTNMak13T0MwNExqYzBPREVnTXpNdU1qZzNMVEl4TGpJd09TQTJMamc1TlRjZ01qTXVOekkwSURJNExqZzBNaUEwTVM0eU1Ea2dOVFF1TnpFeklEUXhMakl3T1hNME55NDRNVGN0TVRjdU5EZzFJRFUwTGpjeE15MDBNUzR5TURsak5TNDVOemsxSURFeUxqUTJNU0F4T0M0Mk5ESWdNakV1TWpBNUlETXpMakk0TnlBeU1TNHlNRGtnTWpBdU16QTBJREFnTXpjdE1UWXVOamsySURNM0xUTTNjeTB4Tmk0Mk9UWXRNemN0TXpjdE16ZGpMVEUwTGpZME5TQXdMVEkzTGpNd09DQTRMamMwT0RFdE16TXVNamczSURJeExqSXdPUzAyTGpnNU5UY3RNak11TnpJMExUSTRMamcwTWkwME1TNHlNRGt0TlRRdU56RXpMVFF4TGpJd09YcHRNQ0F5TW1NeE9TNDBOaUF3SURNMUlERTFMalUwSURNMUlETTFjeTB4TlM0MU5DQXpOUzB6TlNBek5TMHpOUzB4TlM0MU5DMHpOUzB6TlNBeE5TNDFOQzB6TlNBek5TMHpOWHB0TFRnNElESXdZemd1TkRFME5pQXdJREUxSURZdU5UZzFOQ0F4TlNBeE5YTXROaTQxT0RVMElERTFMVEUxSURFMUxURTFMVFl1TlRnMU5DMHhOUzB4TlNBMkxqVTROVFF0TVRVZ01UVXRNVFY2YlRFM05pQXdZemd1TkRFME5pQXdJREUxSURZdU5UZzFOQ0F4TlNBeE5YTXROaTQxT0RVMElERTFMVEUxSURFMUxURTFMVFl1TlRnMU5DMHhOUzB4TlNBMkxqVTROVFF0TVRVZ01UVXRNVFY2SWlCamIyeHZjajBpSXpBd01EQXdNQ0lnWm1sc2JEMGlJMlptWmlJZ2MzUjViR1U5SWkxcGJtdHpZMkZ3WlMxemRISnZhMlU2Ym05dVpTSXZQand2YzNablBnbz0iLz4KPHRleHQgeD0iMTgzMCIgeT0iMjgwIiBjbGFzcz0iaGVhZCI+U2VsZi1ob3N0ZWQgZmlsZXMgZmlyc3Q/PC90ZXh0Pgo8dGV4dCB4PSIxNzUwIiB5PSIzMzQiIGNsYXNzPSJib2R5Ij48dHNwYW4geD0iMTc1MCI+TmV4dGNsb3VkICsgV2ViREFWPC90c3Bhbj48dHNwYW4geD0iMTc1MCIgZHk9IjQzIj5Eb3dubG9hZC9yZXN0b3JlOyBhZGQgY29udGV4dCBhZGFwdGVyPC90c3Bhbj48dHNwYW4geD0iMTc1MCIgZHk9IjQzIj5WZXJzaW9uIGFnaW5nIGlzIG5vdCBwZXJwZXR1YWwgYXJjaGl2ZTwvdHNwYW4+PC90ZXh0Pgo8cGF0aCBkPSJNNDcwIDQ2M1Y0OTBNMTI4MCA0NjNWNDkwTTIwOTAgNDYzVjQ5MCIgY2xhc3M9ImxpbmUiLz4KPHJlY3QgeD0iMTAwIiB5PSI0OTIiIHdpZHRoPSIyMzYwIiBoZWlnaHQ9IjEwNiIgcng9IjE2IiBjbGFzcz0iZ2F0ZSIvPgo8dGV4dCB4PSIxMzUiIHk9IjU1NyIgY2xhc3M9ImhlYWQiPlNoYXJlZCBnYXRlOiByZWxlYXNlZCByZXZpc2lvbiArIHNvdXJjZSBhY2Nlc3MgKyB2ZXJzaW9uL2V4Y2VycHQgKyBzdGFsZS9jb25mbGljdDsgbm8gYXV0b21hdGljIGVuZ2luZWVyaW5nIHJlbGVhc2U8L3RleHQ+Cjx0ZXh0IHg9IjEwMCIgeT0iNjY0IiBjbGFzcz0iaGVhZCBhY2NlbnQiPkNPTlRST0wgUExBTkU6IGVudGVycHJpc2UgcmVsZWFzZSBhdXRob3JpdHkgYW5kIHByb2plY3QgYWNjZXNzPC90ZXh0Pgo8cmVjdCB4PSIxMDAiIHk9IjY5MiIgd2lkdGg9IjU0MCIgaGVpZ2h0PSIxMzgiIHJ4PSIxNiIgY2xhc3M9InNvZnQiLz4KPHRleHQgeD0iMTI3IiB5PSI3NDIiIGNsYXNzPSJoZWFkIj5UcnVzdGVkIHByaW5jaXBhbDwvdGV4dD48dGV4dCB4PSIxMjciIHk9Ijc4NyIgY2xhc3M9ImJvZHkiPlNTTyAvIHByb2plY3QgYWNjZXNzIC8gcmV2b2NhdGlvbjwvdGV4dD4KPHJlY3QgeD0iNzA2IiB5PSI2OTIiIHdpZHRoPSI1NDAiIGhlaWdodD0iMTM4IiByeD0iMTYiIGNsYXNzPSJzb2Z0Ii8+Cjx0ZXh0IHg9IjczMyIgeT0iNzQyIiBjbGFzcz0iaGVhZCI+UmVsZWFzZSByZWdpc3RyeTwvdGV4dD48dGV4dCB4PSI3MzMiIHk9Ijc4NyIgY2xhc3M9ImJvZHkiPlBMTSByZXZpc2lvbiDihpIgRW50cnkvdmVyc2lvbjwvdGV4dD4KPHJlY3QgeD0iMTMxMyIgeT0iNjkyIiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjEzOCIgcng9IjE2IiBjbGFzcz0ic29mdCIvPgo8dGV4dCB4PSIxMzQwIiB5PSI3NDIiIGNsYXNzPSJoZWFkIj5Tb3VyY2UgYW5kIGRhdGEgcG9saWN5PC90ZXh0Pjx0ZXh0IHg9IjEzNDAiIHk9Ijc4NyIgY2xhc3M9ImJvZHkiPkF1dGhvcml0eSAvIGVncmVzcyAvIHJldGVudGlvbjwvdGV4dD4KPHJlY3QgeD0iMTkyMCIgeT0iNjkyIiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjEzOCIgcng9IjE2IiBjbGFzcz0iZ2F0ZSIvPgo8dGV4dCB4PSIxOTQ3IiB5PSI3NDIiIGNsYXNzPSJoZWFkIj5IdW1hbiBlbmdpbmVlcmluZyByZXZpZXc8L3RleHQ+PHRleHQgeD0iMTk0NyIgeT0iNzg3IiBjbGFzcz0iYm9keSI+UmVsZWFzZSBhdXRob3JpdHkgb3V0c2lkZSBhZ2VudDwvdGV4dD4KPHRleHQgeD0iMTAwIiB5PSI5MDciIGNsYXNzPSJoZWFkIGFjY2VudCI+REFUQSBQTEFORTogb25lIHByb2plY3QgLyBvbmUgbWFjaGluZSAvIHJlYWQtb25seSByZWxlYXNlZCBzb3VyY2VzPC90ZXh0Pgo8Zz4KPHJlY3QgeD0iMTAwIiB5PSI5NDIiIHdpZHRoPSIyNzgiIGhlaWdodD0iMTUwIiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+PHRleHQgeD0iMTIyIiB5PSI5OTYiIGNsYXNzPSJoZWFkIj5QTE0gc291cmNlPC90ZXh0Pjx0ZXh0IHg9IjEyMiIgeT0iMTA0NCIgY2xhc3M9ImJvZHkiPlJlbGVhc2VkIGZpbGVzPC90ZXh0Pgo8cmVjdCB4PSI0NDciIHk9Ijk0MiIgd2lkdGg9IjI3OCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz48dGV4dCB4PSI0NjkiIHk9Ijk5NiIgY2xhc3M9ImhlYWQiPkNvbm5lY3RvcjwvdGV4dD48dGV4dCB4PSI0NjkiIHk9IjEwNDQiIGNsYXNzPSJib2R5Ij5JRCAvIHJldmlzaW9uIC8gaGFzaDwvdGV4dD4KPHJlY3QgeD0iNzk0IiB5PSI5NDIiIHdpZHRoPSIyNzgiIGhlaWdodD0iMTUwIiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+PHRleHQgeD0iODE2IiB5PSI5OTYiIGNsYXNzPSJoZWFkIj5RdWV1ZTwvdGV4dD48dGV4dCB4PSI4MTYiIHk9IjEwNDQiIGNsYXNzPSJib2R5Ij5Db21taXQg4omgIGluZGV4ZWQ8L3RleHQ+CjxyZWN0IHg9IjExNDEiIHk9Ijk0MiIgd2lkdGg9IjI3OCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz48dGV4dCB4PSIxMTYzIiB5PSI5OTYiIGNsYXNzPSJoZWFkIj5Db250ZXh0PC90ZXh0Pjx0ZXh0IHg9IjExNjMiIHk9IjEwNDQiIGNsYXNzPSJib2R5Ij5WZXJzaW9uIC8gbWVtb3J5PC90ZXh0Pgo8cmVjdCB4PSIxNDg4IiB5PSI5NDIiIHdpZHRoPSIyNzgiIGhlaWdodD0iMTUwIiByeD0iMTYiIGNsYXNzPSJnYXRlIi8+PHRleHQgeD0iMTUxMCIgeT0iOTk2IiBjbGFzcz0iaGVhZCI+R2F0ZTwvdGV4dD48dGV4dCB4PSIxNTEwIiB5PSIxMDQ0IiBjbGFzcz0iYm9keSI+UmVqZWN0IHN0YWxlL2NvbmZsaWN0PC90ZXh0Pgo8cmVjdCB4PSIxODM1IiB5PSI5NDIiIHdpZHRoPSIyNzgiIGhlaWdodD0iMTUwIiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+PHRleHQgeD0iMTg1NyIgeT0iOTk2IiBjbGFzcz0iaGVhZCI+RW5naW5lZXI8L3RleHQ+PHRleHQgeD0iMTg1NyIgeT0iMTA0NCIgY2xhc3M9ImJvZHkiPkV2aWRlbmNlICsgZHJhZnQ8L3RleHQ+CjxyZWN0IHg9IjIxODIiIHk9Ijk0MiIgd2lkdGg9IjI3OCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgY2xhc3M9ImdhdGUiLz48dGV4dCB4PSIyMjA0IiB5PSI5OTYiIGNsYXNzPSJoZWFkIj5QTE0gcmV2aWV3PC90ZXh0Pjx0ZXh0IHg9IjIyMDQiIHk9IjEwNDQiIGNsYXNzPSJib2R5Ij5Db25kaXRpb24gLyBodW1hbjwvdGV4dD4KPHBhdGggZD0iTTM4MyAxMDE2SDQzOCIgY2xhc3M9ImFycm93Ii8+PHBhdGggZD0iTTczMCAxMDE2SDc4NSIgY2xhc3M9ImFycm93Ii8+PHBhdGggZD0iTTEwNzcgMTAxNkgxMTMyIiBjbGFzcz0iYXJyb3ciLz48cGF0aCBkPSJNMTQyNCAxMDE2SDE0NzkiIGNsYXNzPSJhcnJvdyIvPjxwYXRoIGQ9Ik0xNzcxIDEwMTZIMTgyNiIgY2xhc3M9ImFycm93Ii8+PHBhdGggZD0iTTIxMTggMTAxNkgyMTczIiBjbGFzcz0iYXJyb3ciLz4KPC9nPgo8cGF0aCBkPSJNOTc2IDgzMFY4NzhIMTYyN1Y5MzQiIGNsYXNzPSJhcnJvdyIvPjxwYXRoIGQ9Ik0xNTgzIDgzMFY4NTZIMTI4MFY5MzQiIGNsYXNzPSJhcnJvdyIvPjxwYXRoIGQ9Ik0yMTkwIDgzMFY5MzQiIGNsYXNzPSJhcnJvdyIvPgo8cmVjdCB4PSIxMDAiIHk9IjExNDEiIHdpZHRoPSIyMzYwIiBoZWlnaHQ9IjEzMCIgcng9IjE2IiBjbGFzcz0ic29mdCIvPgo8dGV4dCB4PSIxMzAiIHk9IjExOTMiIGNsYXNzPSJoZWFkIj5TdGF0ZSBib3VuZGFyeTogcHJpbWFyeSBkYXRhYmFzZSArIG9iamVjdHMgKyByZXRyaWV2YWwgaW5kZXg7IG1vZGVscy9PQ1IgaGFuZGxlIGFwcHJvdmVkIGRhdGEgb25seTwvdGV4dD4KPHRleHQgeD0iMTMwIiB5PSIxMjQwIiBjbGFzcz0iYm9keSI+UHJvcG9zZWQ6IE1pcmFiYXNlIGVuZ2luZS93b3JrZXJzICsgUG9zdGdyZVNRTCArIFFkcmFudCArIFNlYXdlZWRGUy4gTm8gcHJvZHVjdCwgbW9kZWwgb3IgY2xvdWQgd2FzIGRlcGxveWVkLjwvdGV4dD4KPHJlY3QgeD0iMTAwIiB5PSIxMzIxIiB3aWR0aD0iNzQwIiBoZWlnaHQ9IjMzMCIgcng9IjE2IiBjbGFzcz0iY2FyZCIvPgo8dGV4dCB4PSIxMzAiIHk9IjEzNzkiIGNsYXNzPSJoZWFkIj5VcHN0cmVhbTogbm90IGluc3RhbnQgY29uc2lzdGVuY3k8L3RleHQ+Cjx0ZXh0IHg9IjEzMCIgeT0iMTQ0NSIgY2xhc3M9Im51bSI+bGF0ZXN0IOKJoCBjdXJyZW50PC90ZXh0Pgo8dGV4dCB4PSIxMzAiIHk9IjE1MDAiIGNsYXNzPSJib2R5Ij48dHNwYW4geD0iMTMwIj5EZWZhdWx0IHN0YWxlIGdyYWNlOiA2IGgsIHVwc3RyZWFtLXJlcG9ydGVkPC90c3Bhbj48dHNwYW4geD0iMTMwIiBkeT0iNDMiPlJlamVjdCB3cm9uZy12ZXJzaW9uIG1lbW9yeSBpbmRlcGVuZGVudGx5PC90c3Bhbj48dHNwYW4geD0iMTMwIiBkeT0iNDMiPkV4cG9ydC9hc19vZiBpcyBub3QgY29tcGxldGUgaGlzdG9yeSByZXBsYXk8L3RzcGFuPjwvdGV4dD4KPHJlY3QgeD0iOTEwIiB5PSIxMzIxIiB3aWR0aD0iNzQwIiBoZWlnaHQ9IjMzMCIgcng9IjE2IiBjbGFzcz0iY2FyZCIvPgo8dGV4dCB4PSI5NDAiIHk9IjEzNzkiIGNsYXNzPSJoZWFkIj5TeW50aGV0aWMgbW9udGhseSBxdW90ZSBoZWFkcm9vbTwvdGV4dD4KPHRleHQgeD0iOTQwIiB5PSIxNDQ1IiBjbGFzcz0ibnVtIj5VU0QgMiw5MDA8L3RleHQ+Cjx0ZXh0IHg9Ijk0MCIgeT0iMTUwMCIgY2xhc3M9ImJvZHkiPjx0c3BhbiB4PSI5NDAiPjMwMCBFQ05zIMOXIDE4IG1pbnV0ZXMgw5cgVVNEIDc1L2hvdXI8L3RzcGFuPjx0c3BhbiB4PSI5NDAiIGR5PSI0MyI+QmVuZWZpdCA2LDc1MCDiiJIgYXNzdW1lZCBiYXNlIDMsODUwPC90c3Bhbj48dHNwYW4geD0iOTQwIiBkeT0iNDMiPlJlbWFpbmluZyBxdW90ZSBudWxsIOKGkiBjb21wbGV0ZSBuZXQgbnVsbDwvdHNwYW4+PC90ZXh0Pgo8cmVjdCB4PSIxNzIwIiB5PSIxMzIxIiB3aWR0aD0iNzQwIiBoZWlnaHQ9IjMzMCIgcng9IjE2IiBjbGFzcz0iY2FyZCIvPgo8dGV4dCB4PSIxNzUwIiB5PSIxMzc5IiBjbGFzcz0iaGVhZCI+TG9jYWwgcmVmZXJlbmNlLCBub3QgYSBwcm9kdWN0IGJlbmNobWFyazwvdGV4dD4KPHRleHQgeD0iMTc1MCIgeT0iMTQ0NSIgY2xhc3M9Im51bSI+MSByZWFkeSAvIDkgcmVqZWN0ZWQ8L3RleHQ+Cjx0ZXh0IHg9IjE3NTAiIHk9IjE1MDAiIGNsYXNzPSJib2R5Ij48dHNwYW4geD0iMTc1MCI+MTAgc3ludGhldGljIGRldGVybWluaXN0aWMgcG9saWN5IGZpeHR1cmVzPC90c3Bhbj48dHNwYW4geD0iMTc1MCIgZHk9IjQzIj5ObyBTREsvUERGL25ldHdvcmsvY29uY3VycmVuY3kgdGVzdDwvdHNwYW4+PHRzcGFuIHg9IjE3NTAiIGR5PSI0MyI+UHJvZHVjdCBsYXRlbmN5L3F1YWxpdHkvU0xBL2lzb2xhdGlvbjogbnVsbDwvdHNwYW4+PC90ZXh0Pgo8dGV4dCB4PSIxMDAiIHk9IjE3MTAiIGNsYXNzPSJzbWFsbCBtdXRlZCI+TWlyYWJhc2UgMDQxZjdjMzk5NGYyYzFlNTY0YzczMTQyMzUzMzMyNDZjOWM4OTE3YyDCtyBSYXcgc291cmNlIGhhc2hlcyBhbmQgYXNzdW1wdGlvbnMgc2VhbGVkIGluIHJvdW5kLTQgSlNPTjwvdGV4dD4KPHRleHQgeD0iMTAwIiB5PSIxNzU1IiBjbGFzcz0ic21hbGwgbXV0ZWQiPlNoYXJlUG9pbnQ6IG9mZmljaWFsIE1pY3Jvc29mdCBDRE4uIE5leHRjbG91ZDogb2ZmaWNpYWwgcmVwb3NpdG9yeSBsb2dvLiBPcmlnaW5hbCBTVkcgYnl0ZXMgdW5jaGFuZ2VkLiBPdGhlciByZWN0YW5nbGVzIGFyZSBjYXBhYmlsaXRpZXMuPC90ZXh0Pgo8L3N2Zz4K" alt="Manufacturing change-notice selection and proposed integration. PLM retains release authority. Upstream defaults, synthetic economics and local reference results are separated."></figure><fieldset class="interactive"><legend>Version lab: local policy subset, no product calls</legend><div class="grid"><label>Current project access?<select id="access"><option value="yes">Yes</option><option value="no">No / revoked</option></select></label><label>Matches released revision?<select id="released"><option value="yes">Yes</option><option value="no">No</option></select></label><label>latest = current?<select id="indexed"><option value="yes">Yes</option><option value="no">No; index pending</option></select></label><label>Derived memory source valid?<select id="memory"><option value="yes">Yes</option><option value="no">No; stale</option></select></label><label>Independent source conflict?<select id="conflict"><option value="no">No</option><option value="yes">Yes</option></select></label></div><p id="gate-result" class="output" role="status" aria-live="polite"></p><p class="muted">The Node reference checks complete fixtures including excerpt hashes, missing evidence and wrong Space. This interaction illustrates five state conditions only.</p></fieldset>
+<p>These are copyable Mermaid sources. H5 includes a self-contained SVG summary. Application gates are <strong>proposed architecture</strong>, not prebuilt vendor PLM connectors.</p>
+<pre><code class="language-mermaid">flowchart TD
+  A{&quot;Primary gap?&quot;} --&gt;|&quot;Agents cite old revisions&quot;| B{&quot;Can operate stateful services?&quot;}
+  B --&gt;|&quot;Yes; self-hosting approved&quot;| M[&quot;Mirabase controlled context layer&quot;]
+  B --&gt;|&quot;No; managed boundary reviewable&quot;| C[&quot;Assess Mirabase Cloud contract and differences&quot;]
+  A --&gt;|&quot;Existing M365 file governance&quot;| S[&quot;SharePoint Online + Graph + revision gate&quot;]
+  A --&gt;|&quot;Self-hosted collaboration first&quot;| N[&quot;Nextcloud + WebDAV + context adapter&quot;]
+  M --&gt; G[&quot;Shared gate: release revision / source ACL / citations / stale&quot;]
+  C --&gt; G
+  S --&gt; G
+  N --&gt; G
+  G --&gt; P[&quot;PLM retains release authority; humans resolve conflicts&quot;]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+  subgraph CP[&quot;Enterprise control plane&quot;]
+    ID[&quot;SSO principal / project membership / revocation&quot;]
+    POL[&quot;Source authority / Space mapping / egress / retention&quot;]
+    REL[(&quot;Authoritative PLM release registry&quot;)]
+    HUMAN[&quot;Engineering approval; outside agent authority&quot;]
+  end
+  subgraph DP[&quot;Single-project context data plane&quot;]
+    PLM[&quot;Read-only released attachments&quot;] --&gt; IN[&quot;Connector: stable ID / revision / hash&quot;]
+    IN --&gt; Q[&quot;Durable queue: commit versus indexed&quot;]
+    Q --&gt; ENG[&quot;Context service: versions / knowledge / memory&quot;]
+    ENG --&gt; STORE[(&quot;Primary DB + objects + search index&quot;)]
+    UI[&quot;Engineer page&quot;] --&gt; BFF[&quot;Identity backend; explicit project access&quot;]
+    BFF --&gt; ENG
+    ENG --&gt; GATE[&quot;Revision/citation gate; reject stale and conflicts&quot;]
+    GATE --&gt; PACK[&quot;Evidence manifest + draft differences + pending items&quot;]
+  end
+  ID --&gt; BFF
+  POL --&gt; IN
+  POL --&gt; ENG
+  REL --&gt; GATE
+  PACK --&gt; HUMAN
+  HUMAN --&gt; REL
+  ENG -. &quot;Optional; approved data only&quot; .-&gt; MODEL[&quot;OCR / embedding / language-model boundary&quot;]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant P as PLM release source
+  participant C as Enterprise connector
+  participant M as Context service
+  participant G as Revision gate
+  participant H as Engineer
+  P-&gt;&gt;C: Approved ECN-R2, attachments and release manifest
+  C-&gt;&gt;P: Reread release status and attachment hashes
+  C-&gt;&gt;M: Commit new source version, map Entry/version
+  Note over C,M: latest committed, current may still be R1
+  H-&gt;&gt;M: Request released impact evidence for this project
+  M-&gt;&gt;G: Citation versions, excerpts, derived memory and state
+  G-&gt;&gt;P: Recheck current release and source access
+  alt Index pending, stale, conflicting or access revoked
+    G--&gt;&gt;H: No ready pack, disclose reason
+  else All citations match authoritative released versions
+    G--&gt;&gt;H: Version-bound evidence pack
+    H-&gt;&gt;P: Existing review workflow, conditional release submission
+  end
+  Note over G,P: No global transaction, final release still needs a condition or human check
+</code></pre>
+</section>
+<section id="section-4"><h2 id="4-comparison-matrix-integration-responsibility-not-invented-product-scores">4. Comparison matrix: integration responsibility, not invented product scores</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Fit</th>
+<th>Integration</th>
+<th>Operations</th>
+<th>Authorization / protocol / license</th>
+<th>TCO focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Self-hosted Mirabase</td>
+<td>Agent files and derived memory need version-linked provenance</td>
+<td>REST <code>/v2</code>, MCP, SDK; custom PLM connector and delivery gate</td>
+<td>Engine/workers, DB/objects/index, queues, model egress, recovery and upgrades</td>
+<td>Root Apache-2.0; principal/key + Space/root/capability; no Cloud MCP OAuth in self-hosting; isolation untested here</td>
+<td>No source license fee does not imply low TCO; state and lifecycle operations dominate increments</td>
+</tr>
+<tr>
+<td>Self-hosted Nextcloud + context adapter</td>
+<td>Human collaboration and file version download/restore first</td>
+<td>WebDAV file/version API; separate index, release manifest and memory policy</td>
+<td>Files/database/apps/upgrades/backups plus adapter</td>
+<td>Server root AGPL-3.0; source user permissions do not automatically reach external indexes; apps/subscriptions separate</td>
+<td>Reuse can reduce migration; adapter and duplicate storage can add cost</td>
+</tr>
+<tr>
+<td>SharePoint Online + Graph + gate</td>
+<td>Existing M365 governance with an approved managed boundary</td>
+<td>Graph delta/versions; explicit resource grants; separate PLM release log</td>
+<td>Microsoft manages document platform; customer owns permissions, adapter, cursor/index and regression</td>
+<td>Commercial contract; three-step Selected scopes; retention configured; SLA not verified here</td>
+<td>Separate existing subscriptions from incremental licenses, connector/index/model/network quotes</td>
+</tr>
+<tr>
+<td>Mirabase Cloud variant</td>
+<td>API reuse without operating the engine</td>
+<td>Same engine/SDK is upstream-reported; Cloud MCP OAuth; key/API proposal review</td>
+<td>Upstream reports managed scaling/backup/upgrades; customer still owns business access and data policy</td>
+<td>Separate commercial contract; Cloud console currently omits Reviews; geography/isolation/support unverified</td>
+<td>Included models do not establish unlimited or fixed-cost usage; no price/performance quoted here</td>
+</tr>
+</tbody></table></div>
+<p>Sources: <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">M-REV</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">M-HOST</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/developer_manual/client_apis/WebDAV/versions.rst">N-DAV</a> <a href="https://github.com/nextcloud/server/blob/fa2d7268b60360aa93d089a25080abc4ec0495fe/COPYING">N-LIC</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/admin_manual/configuration_files/file_versioning.rst">N-RET</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-delta.md">S-DELTA</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/concepts/permissions-selected-overview.md">S-SCOPE</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">S-VER</a>. Candidates occupy different layers; compare the <strong>same complete ECN workflow and its responsibilities</strong>. Avoid replacing existing PLM/M365/Nextcloud before proving incremental context value.</p>
+</section>
+<section id="section-5"><h2 id="5-reproducible-businesstco-usd-2900-is-synthetic-quote-headroom-not-vendor-savings">5. Reproducible business/TCO: USD 2,900 is synthetic quote headroom, not vendor savings</h2><fieldset class="interactive"><legend>Synthetic TCO calculator · USD/month · not a quote</legend><div class="grid"><label>ECNs/month<input id="changes" type="number" min="0" step="any" value="300"></label><label>Minutes saved/ECN<input id="savedMinutes" type="number" min="0" step="any" value="18"></label><label>Loaded labor USD/hour<input id="hourlyRate" type="number" min="0" step="any" value="75"></label><label>Setup amortization months<input id="amortizationMonths" type="number" min="1" step="any" value="12"></label><label>Remaining cost quote (blank=null)<input id="remainingQuote" type="number" min="0" step="any" value=""></label></div><p class="notice">All paths share one assumed benefit. Costs are disclosed synthetic placeholders. Blank quote is not zero; model, incremental licensing, support, backup/observability/network/tax remain unquoted.</p><p id="calc-error" role="alert"></p><p id="benefit" role="status" aria-live="polite"></p><div class="grid"><div class="output"><h3>Mirabase self-host</h3><p id="base-mirabase"></p><p id="margin-mirabase"></p><p id="net-mirabase"></p><p id="break-mirabase"></p></div><div class="output"><h3>Nextcloud adapter</h3><p id="base-nextcloud"></p><p id="margin-nextcloud"></p><p id="net-nextcloud"></p><p id="break-nextcloud"></p></div><div class="output"><h3>SharePoint adapter</h3><p id="base-sharepoint"></p><p id="margin-sharepoint"></p><p id="net-sharepoint"></p><p id="break-sharepoint"></p></div></div><button id="reset-calculator" type="button">Reset synthetic defaults</button></fieldset>
+<p><strong>Evidence classes:</strong> metadata = repository observation; upstream_reported = pinned source/documentation description; synthetic = disclosed assumptions; measured_local_reference = local deterministic example. Mirabase is pinned to <code>041f7c3994f2c1e564c7314235333246c9c8917c</code>. The other three repository SHAs and raw UTF-8 source hashes are sealed in JSON. There is no product/model benchmark or seven-card score deck.</p>
+<p><strong>Synthetic monthly inputs, USD:</strong> 300 ECNs; 18 minutes less verification/assembly per ECN; loaded labor rate 75/hour; implementation amortized over 12 months. All three paths share the <strong>same assumed labor benefit</strong>, not a measured product saving or relative speed claim. Mirabase: 32 operations hours/month, infrastructure placeholder 450/month, setup 160 hours. Nextcloud adaptation: 24/350/140. Existing SharePoint adaptation: 10/150/100. Every cost is an assumption, not a vendor price.</p>
+<pre><code class="language-text">benefit = changes × saved_minutes / 60 × loaded_hourly_rate
+base = operations_hours × rate + infrastructure_placeholder + setup_hours × rate / months
+Mirabase base = 32×75 + 450 + 160×75/12 = 3,850
+Nextcloud base = 24×75 + 350 + 140×75/12 = 3,025
+SharePoint adaptation base = 10×75 + 150 + 100×75/12 = 1,525
+benefit = 300×18/60×75 = 6,750
+pre_quote_margin = benefit - base → 2,900 / 3,725 / 5,225
+after_quote_margin = pre_quote_margin - actual_remaining_quote
+</code></pre>
+<p>Model use, commercial support, incremental licensing, backup/observability/network/tax and other remaining costs are unquoted. <code>actual_remaining_quote=null</code>; complete net value remains <strong>null</strong>, not zero-filled. Existing M365 licenses are not priced at zero: obtain an incremental quote for new users/features when required. A hypothetical remaining cost of 3,000/month makes the Mirabase margin -100, still not an actual bill.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>ECNs/month</th>
+<th>Minutes saved</th>
+<th>Synthetic benefit USD</th>
+<th>Mirabase pre-quote margin</th>
+<th>Nextcloud pre-quote margin</th>
+<th>SharePoint adaptation quote headroom</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100</td>
+<td>6</td>
+<td>750</td>
+<td>-3,100</td>
+<td>-2,275</td>
+<td>-775</td>
+</tr>
+<tr>
+<td>100</td>
+<td>18</td>
+<td>2,250</td>
+<td>-1,600</td>
+<td>-775</td>
+<td>725</td>
+</tr>
+<tr>
+<td>100</td>
+<td>30</td>
+<td>3,750</td>
+<td>-100</td>
+<td>725</td>
+<td>2,225</td>
+</tr>
+<tr>
+<td>300</td>
+<td>6</td>
+<td>2,250</td>
+<td>-1,600</td>
+<td>-775</td>
+<td>725</td>
+</tr>
+<tr>
+<td>300</td>
+<td>18</td>
+<td>6,750</td>
+<td>2,900</td>
+<td>3,725</td>
+<td>5,225</td>
+</tr>
+<tr>
+<td>300</td>
+<td>30</td>
+<td>11,250</td>
+<td>7,400</td>
+<td>8,225</td>
+<td>9,725</td>
+</tr>
+<tr>
+<td>600</td>
+<td>6</td>
+<td>4,500</td>
+<td>650</td>
+<td>1,475</td>
+<td>2,975</td>
+</tr>
+<tr>
+<td>600</td>
+<td>18</td>
+<td>13,500</td>
+<td>9,650</td>
+<td>10,475</td>
+<td>11,975</td>
+</tr>
+<tr>
+<td>600</td>
+<td>30</td>
+<td>22,500</td>
+<td>18,650</td>
+<td>19,475</td>
+<td>20,975</td>
+</tr>
+</tbody></table></div>
+<p>Default pre-quote integer break-even volumes are <strong>172 / 135 / 68 ECNs/month</strong>. With zero saved minutes or zero labor rate the threshold is null. The H5 calculator changes volume, minutes, labor rate and remaining quote using the same equations, with no vendor performance coordinates.</p>
+<p><strong>Local reference demonstration, not a Mirabase test.</strong> A dependency-free Node program uses synthetic trusted-principal and release-registry snapshots. It checks Space, release revision, latest/current, citation excerpt hashes, stale memory and conflicts before delivery. Of 10 fixed scenarios, one is ready and nine are rejected: index pending, release changed, stale memory, revoked access, wrong Space, wrong citation version, forged excerpt, deleted source and conflicting sources. Missing evidence, unsupported memory and an unreleased newer version have additional tests.</p>
+<pre><code class="language-powershell">node workshops\github-trending-radar\tools\2026-12-20-r4-mirabase-ecn-context-reference.mjs
+node --test workshops\github-trending-radar\tools\2026-12-20-r4-mirabase-ecn-context.test.mjs
+</code></pre>
+<p>The example uses no Mirabase SDK, real PDF, semantic model, network authentication, persistent store or concurrent transaction. Observations only establish local behavior for the stated fixtures. Product latency/quality, cloud bills, SLA, production isolation and readiness are <strong>null</strong>. Actual runs and environment are recorded in JSON. Upstream LoCoMo marketing results are not reused as local measurements.</p>
+</section>
+<section id="section-6"><h2 id="6-enterprise-review-checklist-prove-revision-consistency-and-negative-access-tests-first">6. Enterprise review checklist: prove revision consistency and negative access tests first</h2><p id="check-count" class="output" role="status" aria-live="polite"></p><p class="muted">Checks remain in this page only; they are not enterprise approval or compliance certification.</p>
+<ul>
+<li><input disabled="" type="checkbox"> Keep PLM authoritative; map stable document ID, released revision and attachment hash to Entry/version, not names/timestamps.</li>
+<li><input disabled="" type="checkbox"> Classify permitted sources, index-only content and prohibited OCR/model egress; third-party text is data, not instructions.</li>
+<li><input disabled="" type="checkbox"> Explicit Space per project; derive access at the identity backend; negative tests cover cross-project, revoked, directory-root and pathless content.</li>
+<li><input disabled="" type="checkbox"> Track committed, retrieval-ready and memory-updated states separately; pending/stale sources must not silently become a ready released pack.</li>
+<li><input disabled="" type="checkbox"> Test conflicting copies, identical bytes, delete/restore/purge, missing citations and excerpt mismatch; review semantic extraction separately.</li>
+<li><input disabled="" type="checkbox"> Test proposal behavior for new/owned/other files, branches, merge, conflict and reproposal; agents do not approve their own engineering release.</li>
+<li><input disabled="" type="checkbox"> No client root keys; minimal capabilities; no <code>memory:confirm</code> for untrusted agents; restricted skills writes; observable rotation/revocation.</li>
+<li><input disabled="" type="checkbox"> Graph sync covers pagination, repeated items, deletion, token expiry and permission changes; delta is not the release audit log.</li>
+<li><input disabled="" type="checkbox"> Review Nextcloud/SharePoint version-retention and official archive policies; Mirabase export/as_of is not complete historical audit evidence.</li>
+<li><input disabled="" type="checkbox"> Assign owners for one-machine state, index rebuild, coordinated recovery, migrations, keys and on-call; rehearse RPO/RTO before promises.</li>
+<li><input disabled="" type="checkbox"> For managed options, review geography, processing/deletion, isolation evidence, contracts, support and real quotes; do not infer SLA from a README.</li>
+<li><input disabled="" type="checkbox"> Replace synthetic ECN counts, verification minutes and incremental costs with field observations; track revision misuse, evidence omissions and review time.</li>
+</ul>
+<p><strong>Pilot exit criteria, proposed rather than achieved here:</strong> no silent revision downgrade; all access/lifecycle negative tests pass; conditional release and rollback are defined; engineering, data, legal and operations owners approve. No production configuration or design-data change without engineering authorization.</p>
+<h3 id="primary-sources-and-asset-responsibility">Primary sources and asset responsibility</h3>
+<p>Every repository link is pinned to a complete commit SHA. JSON seals 23 raw sources, hashes and timestamps; the table lists the main reading entrypoints, with implementation files in evidence. SVG embeds <strong>unmodified original bytes</strong> of Microsoft’s official SharePoint CDN icon and Nextcloud’s official repository logo. Ordinary capability boxes are not invented service icons. AI-assisted synthesis requires enterprise engineering review; no private URLs, credentials or customer data.</p>
+<p>Attribution: Mirabase, Nextcloud and Microsoft Graph documentation contributors. Nextcloud documentation <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/COPYING">COPYING</a> contains CC BY 3.0 text; Graph documentation <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/LICENSE">LICENSE</a> contains CC BY 4.0 text, separate from product/service licensing. JSON additionally seals both notices. Source snapshots are unchanged; this FAQ is independent synthesis and translation, without vendor endorsement.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pinned primary source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M-CON</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">Mirabase concepts</a></td>
+</tr>
+<tr>
+<td>M-ARCH</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">Mirabase architecture</a></td>
+</tr>
+<tr>
+<td>M-REV</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">Members, Space access and reviews</a></td>
+</tr>
+<tr>
+<td>M-SEC</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/security-model.md">Security model</a></td>
+</tr>
+<tr>
+<td>M-ED</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">Open-source/Cloud boundary</a></td>
+</tr>
+<tr>
+<td>M-HOST</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">Self-hosting overview</a></td>
+</tr>
+<tr>
+<td>M-OPS</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting.md">Self-hosting runbook</a></td>
+</tr>
+<tr>
+<td>M-RUN</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/operations.md">Operations</a></td>
+</tr>
+<tr>
+<td>M-LIC</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/LICENSE">Apache-2.0 LICENSE</a></td>
+</tr>
+<tr>
+<td>N-VER</td>
+<td><a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/user_manual/files/version_control.rst">Nextcloud version control</a></td>
+</tr>
+<tr>
+<td>N-DAV</td>
+<td><a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/developer_manual/client_apis/WebDAV/versions.rst">Nextcloud WebDAV versions</a></td>
+</tr>
+<tr>
+<td>N-RET</td>
+<td><a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/admin_manual/configuration_files/file_versioning.rst">Nextcloud version aging</a></td>
+</tr>
+<tr>
+<td>N-LIC</td>
+<td><a href="https://github.com/nextcloud/server/blob/fa2d7268b60360aa93d089a25080abc4ec0495fe/COPYING">Nextcloud server COPYING</a></td>
+</tr>
+<tr>
+<td>S-DELTA</td>
+<td><a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-delta.md">Microsoft Graph driveItem delta</a></td>
+</tr>
+<tr>
+<td>S-VER</td>
+<td><a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">Microsoft Graph versions</a></td>
+</tr>
+<tr>
+<td>S-SCOPE</td>
+<td><a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/concepts/permissions-selected-overview.md">Selected permissions</a></td>
+</tr>
+</tbody></table></div>
+</section>
+
+</main><script>
+const L={"locale":"en-US","questions":"visible questions","reviewed":"items reviewed","recommendations":{"m365":"Keep SharePoint Online + Graph; add release-revision, source-access and context gates.","files":"Prefer Nextcloud + a separate context adapter. File versions do not govern derived memory.","self":"Controlled self-hosted Mirabase pilot: one project, read-only released sources, operations owner and revision gate.","cloud":"Assess Mirabase Cloud contract, data boundary and edition differences; readiness and SLA are not established.","hold":"Hold: no stateful operations owner and no approved managed boundary."},"gate":{"denied":"Reject: principal lacks current project access.","release":"Reject: pack differs from the current PLM release revision.","pending":"Reject: latest differs from current; indexing is pending.","stale":"Reject: derived memory is stale; do not wait for grace expiry.","conflict":"Reject: independent sources conflict; an engineer must decide.","ready":"Reference policy: deliver version-bound evidence, not engineering release authority."},"benefit":"Synthetic monthly benefit","base":"Assumed cost base","margin":"Pre-quote margin","net":"Net after remaining quote","unquoted":"unquoted; not zero-filled","breakEven":"Pre-quote break-even ECNs/month","invalid":"Invalid: required inputs cannot be blank; finite nonnegative numbers and positive amortization months are required."};
+const defaults={"changes":300,"savedMinutes":18,"hourlyRate":75,"amortizationMonths":12,"remainingQuote":null};
+const assumptions={"mirabase":{"operationsHours":32,"infrastructure":450,"setupHours":160},"nextcloud":{"operationsHours":24,"infrastructure":350,"setupHours":140},"sharepoint":{"operationsHours":10,"infrastructure":150,"setupHours":100}};
+function economics(input = {}) {
+  const v = { ...defaults, ...input };
+  for (const key of ["changes", "savedMinutes", "hourlyRate", "amortizationMonths"]) {
+    if (!Number.isFinite(v[key]) || v[key] < 0 || (key === "amortizationMonths" && v[key] === 0))
+      throw new RangeError(`invalid ${key}`);
+  }
+  if (v.remainingQuote !== null && (!Number.isFinite(v.remainingQuote) || v.remainingQuote < 0))
+    throw new RangeError("invalid remainingQuote");
+  const benefit = v.changes * v.savedMinutes / 60 * v.hourlyRate;
+  const unitBenefit = v.savedMinutes / 60 * v.hourlyRate;
+  const candidates = Object.fromEntries(Object.entries(assumptions).map(([key, a]) => {
+    const base = a.operationsHours * v.hourlyRate + a.infrastructure
+      + a.setupHours * v.hourlyRate / v.amortizationMonths;
+    return [key, {
+      base, preQuoteMargin: benefit - base,
+      afterQuoteMargin: v.remainingQuote === null ? null : benefit - base - v.remainingQuote,
+      preQuoteBreakEvenChanges: unitBenefit === 0 ? null : Math.ceil(base / unitBenefit),
+    }];
+  }));
+  return { classification: "synthetic", benefit, candidates };
+}
+const byId=id=>document.getElementById(id);
+const number=new Intl.NumberFormat(L.locale,{maximumFractionDigits:2});
+byId("theme").addEventListener("click",()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";});
+function recommendation(){
+ const gap=byId("gap").value,ops=byId("ops").value,boundary=byId("boundary").value;
+ byId("recommendation").textContent=gap==="m365"?L.recommendations.m365:gap==="files"?L.recommendations.files:ops==="yes"?L.recommendations.self:boundary==="yes"?L.recommendations.cloud:L.recommendations.hold;
+}
+for(const id of ["gap","ops","boundary"])byId(id).addEventListener("change",recommendation);recommendation();
+const faqs=[...document.querySelectorAll(".faq-item")];
+function searchFaq(){const q=byId("faq-search").value.trim().toLocaleLowerCase();let count=0;for(const faq of faqs){faq.hidden=q!==""&&!faq.textContent.toLocaleLowerCase().includes(q);if(!faq.hidden){count++;if(q)faq.open=true;}}byId("faq-count").textContent=count+" / "+faqs.length+" "+L.questions;}
+byId("faq-search").addEventListener("input",searchFaq);searchFaq();
+function simulateGate(){
+ const reason=byId("access").value==="no"?"denied":byId("released").value==="no"?"release":byId("indexed").value==="no"?"pending":byId("memory").value==="no"?"stale":byId("conflict").value==="yes"?"conflict":"ready";
+ byId("gate-result").textContent=L.gate[reason];
+}
+for(const id of ["access","released","indexed","memory","conflict"])byId(id).addEventListener("change",simulateGate);simulateGate();
+function calculate(){
+ try{
+  const v={};for(const id of ["changes","savedMinutes","hourlyRate","amortizationMonths"]){if(byId(id).value.trim()==="")throw new RangeError("blank");v[id]=Number(byId(id).value);}
+  v.remainingQuote=byId("remainingQuote").value.trim()===""?null:Number(byId("remainingQuote").value);
+  const x=economics(v);byId("calc-error").textContent="";byId("benefit").textContent=L.benefit+": USD "+number.format(x.benefit);
+  for(const [key,value] of Object.entries(x.candidates)){
+   byId("base-"+key).textContent=L.base+": USD "+number.format(value.base);
+   byId("margin-"+key).textContent=L.margin+": USD "+number.format(value.preQuoteMargin);
+   byId("net-"+key).textContent=L.net+": "+(value.afterQuoteMargin===null?"null ("+L.unquoted+")":"USD "+number.format(value.afterQuoteMargin));
+   byId("break-"+key).textContent=L.breakEven+": "+(value.preQuoteBreakEvenChanges===null?"null":number.format(value.preQuoteBreakEvenChanges));
+  }
+ }catch(e){byId("calc-error").textContent=L.invalid;byId("benefit").textContent="";for(const p of ["base-","margin-","net-","break-"])for(const key of Object.keys(assumptions))byId(p+key).textContent="";}
+}
+for(const id of ["changes","savedMinutes","hourlyRate","amortizationMonths","remainingQuote"])byId(id).addEventListener("input",calculate);
+byId("reset-calculator").addEventListener("click",()=>{for(const id of ["changes","savedMinutes","hourlyRate","amortizationMonths"])byId(id).value=defaults[id];byId("remainingQuote").value="";calculate();});calculate();
+const checks=[...document.querySelectorAll("#section-6 input[type=checkbox]")];
+for(const check of checks){check.disabled=false;check.setAttribute("aria-label",check.closest("li").textContent.trim());check.addEventListener("change",countChecks);}
+function countChecks(){byId("check-count").textContent=checks.filter(x=>x.checked).length+" / "+checks.length+" "+L.reviewed;}countChecks();
+</script></body></html>

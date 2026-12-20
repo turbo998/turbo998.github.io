@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mirabase 制造业 ECN：版本化上下文与派生记忆失效</title>
+<script>(()=>{const param=new URLSearchParams(window.location.search).get("scoutTheme");const theme=param||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",theme);})();</script>
+<style>
+:root{color-scheme:light;--cp-bg:#f7f4ef;--cp-bg-elevated:#fcfbf8;--cp-surface:#ffffff;--cp-surface-soft:#f5f5f5;--cp-border:#dedede;--cp-border-strong:#919191;--cp-text:#242424;--cp-text-muted:#5c5c5c;--cp-text-soft:#6f6f6f;--cp-accent:#b11f4b;--cp-accent-hover:#9a1a41;--cp-accent-soft:rgba(177,31,75,0.08);--cp-accent-fg:#ffffff;--cp-success:#16a34a;--cp-danger:#dc2626;--cp-warning:#f59e0b;--cp-link:#0078d4;--cp-shadow:0 18px 48px rgba(0,0,0,0.12);--cp-overlay:rgba(255,255,255,0.8);--cp-panel:rgba(255,255,255,0.86);--cp-panel-strong:rgba(255,255,255,0.96);--cp-sheen:rgba(255,255,255,0.55);--cp-highlight:rgba(177,31,75,0.12)}
+html[data-theme="dark"]{color-scheme:dark;--cp-bg:#3d3b3a;--cp-bg-elevated:#343231;--cp-surface:#292929;--cp-surface-soft:#2e2e2e;--cp-border:#474747;--cp-border-strong:#5f5f5f;--cp-text:#dedede;--cp-text-muted:#919191;--cp-text-soft:#b0b0b0;--cp-accent:#fd8ea1;--cp-accent-hover:#fb7b91;--cp-accent-soft:rgba(253,142,161,0.14);--cp-accent-fg:#1a1a1a;--cp-success:#4ade80;--cp-danger:#f87171;--cp-warning:#fbbf24;--cp-link:#4da6ff;--cp-shadow:0 18px 48px rgba(0,0,0,0.32);--cp-overlay:rgba(41,41,41,0.88);--cp-panel:rgba(41,41,41,0.72);--cp-panel-strong:rgba(41,41,41,0.96);--cp-sheen:rgba(255,255,255,0.04);--cp-highlight:rgba(253,142,161,0.12)}
+*{box-sizing:border-box}body{margin:0;font:17px/1.75 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--cp-bg);color:var(--cp-text)}main{max-width:1360px;margin:auto;padding:32px 24px}nav,.toc,.actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}a{color:var(--cp-link);overflow-wrap:anywhere}h1{font-size:clamp(30px,4.5vw,52px);line-height:1.18}h2{font-size:clamp(24px,3vw,34px);line-height:1.3;color:var(--cp-accent)}h3{font-size:23px}section,.hero{border:1px solid var(--cp-border);border-radius:16px;background:var(--cp-surface);padding:28px;margin:24px 0}.notice{border-left:5px solid var(--cp-accent);background:var(--cp-accent-soft);padding:16px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric,.output{padding:18px;border-radius:10px;background:var(--cp-surface-soft)}.metric strong{display:block;font-size:32px;color:var(--cp-accent)}p,li{overflow-wrap:anywhere}label{display:block;margin:12px 0}input,select,button{font:inherit;padding:9px;border:1px solid var(--cp-border-strong);border-radius:10px;background:var(--cp-surface);color:var(--cp-text);max-width:100%}input,select{width:100%;margin-top:6px}input[type=checkbox]{width:auto;margin-right:8px}button{cursor:pointer}button:hover{background:var(--cp-accent-soft)}fieldset{min-width:0;border:1px solid var(--cp-border);border-radius:10px;padding:16px;margin:20px 0}legend{font-weight:700}pre{overflow:auto;max-width:100%;background:var(--cp-surface-soft);padding:16px;border-radius:10px;font:14px/1.6 Consolas,"Courier New",Courier,monospace}code{font-family:Consolas,"Courier New",Courier,monospace;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:12px;border-bottom:1px solid var(--cp-border);text-align:left;vertical-align:top;min-width:145px}th{color:var(--cp-text-muted)}.table-scroll,.diagram{max-width:100%;overflow:auto}.diagram{border:1px solid var(--cp-border);border-radius:10px;margin:20px 0;background:var(--cp-bg)}.diagram img{display:block;width:100%;height:auto;min-width:1000px}summary{cursor:pointer;font-weight:700}details{margin:16px 0;padding:16px;border:1px solid var(--cp-border);border-radius:10px}details[open]{background:var(--cp-surface-soft)}.muted{color:var(--cp-text-muted)}:focus-visible{outline:3px solid var(--cp-accent);outline-offset:3px}[hidden]{display:none!important}@media(max-width:720px){main{padding:20px 14px}section,.hero{padding:18px}.grid{grid-template-columns:1fr}h1{font-size:32px}}@media print{button,.interactive{display:none}main{max-width:none}section{break-inside:avoid}}
+</style></head><body><main>
+<nav><a href="2026-12-20-r4-mirabase-ecn-context.en.html">English</a><a href="../docs/2026-12-20-r4-mirabase-ecn-context.md">FAQ Markdown</a><a href="../evidence/2026-12-20-r4-mirabase-ecn-context.json">封存证据</a><a href="../../../assets/github-ai-radar-2026-12-20-r4-mirabase-ecn-context.svg">SVG 2560 × 1800</a><button id="theme" type="button">浅色 / 深色</button></nav>
+<header class="hero"><p class="muted">ROUND 4 · 已发布修订 / 来源生命周期 / 固定一手证据</p><h1>Mirabase 制造业 ECN：版本化上下文与派生记忆失效</h1><p class="notice">不是产品或模型 benchmark。上游描述、合成成本与本地参考分别标注；未测值为 null。无云部署或付费推理。</p><div class="grid"><div class="metric"><strong>latest ≠ current</strong>先区分提交与检索版本</div><div class="metric"><strong>USD 2,900</strong>合成报价余量，不是净节省</div><div class="metric"><strong>1 ready / 9 rejected</strong>10 个本地参考夹具；非产品评测</div></div><p>Mirabase <code>041f7c3994f2c1e564c7314235333246c9c8917c</code></p><div class="toc"><a href="#section-1">1. 执行决策</a><a href="#section-2">2. 客户 Q&amp;A</a><a href="#section-3">3. 三图</a><a href="#section-4">4. 横向矩阵</a><a href="#section-5">5. 可复现业务/TCO</a><a href="#section-6">6. 企业评审清单</a></div></header>
+<section id="section-1"><h2 id="1-执行决策：把-mirabase-放在受控上下文层，不替换-plm-的发布权">1. 执行决策：把 Mirabase 放在受控上下文层，不替换 PLM 的发布权</h2><fieldset class="interactive"><legend>选型：选择企业主要缺口，不打厂商分</legend><div class="grid"><label>主要缺口<select id="gap"><option value="context">代理引用旧修订</option><option value="m365">已有 M365 文件治理</option><option value="files">文件协作为主</option></select></label><label>能维护有状态服务？<select id="ops"><option value="yes">是</option><option value="no">否</option></select></label><label>托管边界已评审？<select id="boundary"><option value="no">否 / 未知</option><option value="yes">是</option></select></label></div><p id="recommendation" class="output" role="status" aria-live="polite"></p></fieldset>
+<p><strong>建议：以一个产品项目的“已发布 ECN 影响分析包”做只读试点。</strong> Mirabase 把文件、不可变版本、派生知识/记忆和带引用的任务上下文放在同一个系统，值得验证“变更后是否仍引用旧修订”。但“写入成功”“检索已更新”“旧记忆已退役”“工程发布已批准”是四件不同的事。不能因为有引用，就让代理直接修改 BOM、工艺参数或生产工单。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">M-CON</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p><strong>真实应用场景形态：制造企业工程师处理供应商规格修订。</strong> PLM（产品生命周期管理）系统发布 ECN，附件包括规格书、测试记录与受影响零件清单。助手为工程师整理：哪些已发布要求变了、依据是哪一份文件的哪一修订、哪些副本或旧记忆冲突、哪些问题仍需工程人员确认。最终输出是证据清单和差异摘要，发布决定仍在 PLM。用合成的紧固参数说明版本追踪，不构成工程操作建议。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>企业主要缺口</th>
+<th>优先路径</th>
+<th>不应推导</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>代理经常拿到旧修订，需要文件—记忆—引用联动</td>
+<td>Mirabase 自托管受控试点</td>
+<td>引用正确就等于工程判断正确</td>
+</tr>
+<tr>
+<td>已有 Microsoft 365 文件协作和审批，缺少上下文适配</td>
+<td>SharePoint Online + Microsoft Graph + 自有修订门禁</td>
+<td>新建一套文件库天然更好</td>
+</tr>
+<tr>
+<td>需要自托管文件协作、版本下载/恢复，代理上下文不是主要需求</td>
+<td>Nextcloud + 独立上下文适配器</td>
+<td>文件版本历史等于派生记忆治理</td>
+</tr>
+<tr>
+<td>缺少运行团队、允许新的托管数据边界</td>
+<td>同时评估 Mirabase Cloud；先审查合同和功能差异</td>
+<td>OSS 代码证明托管 SLA、地域或生产隔离</td>
+</tr>
+</tbody></table></div>
+<p><strong>可落地边界：一个业务域、一个项目 Space、单机部署拓扑、只读发布源、人工审批。</strong> 不做多租户 SaaS、不自动发布设计变更、不迁移正式档案；容器、备份、访问控制和模型出站都由企业评审。根许可文件为 Apache-2.0；“托管同一引擎”是上游描述，不是本轮部署结论。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/LICENSE">M-LIC</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">M-HOST</a></p>
+</section>
+<section id="section-2"><h2 id="2-客户-qa：版本、记忆、权限和工程审批分别治理">2. 客户 Q&amp;A：版本、记忆、权限和工程审批分别治理</h2><label class="interactive">搜索客户问题<input id="faq-search" type="search"></label><p id="faq-count" role="status" aria-live="polite"></p>
+<details class="faq-item"><summary>Q1：什么时候选 Mirabase 开源，而不是 Nextcloud 或云服务？</summary>
+<p>当主要成本来自多个代理重复读取、混用旧版本和无法解释记忆来源，并且团队能维护有状态服务时，优先测试 Mirabase。若主要需要人工文件协作和版本恢复，Nextcloud 更贴近原需求；已有 Microsoft 365 文件治理时，优先在 SharePoint 外加上下文门禁，避免复制权限和档案。它们都不是 PLM；比较的是能否形成可靠的<strong>已发布修订证据包</strong>，不是谁功能列表更长。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/user_manual/files/version_control.rst">N-VER</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">S-VER</a></p>
+</details><details class="faq-item"><summary>Q2：端到端要怎么接企业系统？</summary>
+<p>PLM 发布事件经签名/来源校验后进入接入服务；连接器从 PLM 重新读取当前发布状态、稳定文档 ID、修订号和附件哈希，再按项目映射到 Space。持久队列分开处理“附件已提交”和“索引可用”。身份后端依据已认证的主体与项目成员关系选择 Space，不能采用浏览器提交的 projectId 作为授权。</p>
+<p>Mirabase 负责版本化来源、处理和上下文组装；企业修订登记簿负责 PLM 修订与 Mirabase Entry/version 的映射。上下文返回后，确定性门禁再次读取当前发布登记簿，检查每个引用的版本、摘录和来源访问权。工程师看到冲突和未完成处理项，而不是得到静默降级的旧答案。最终发布由 PLM API 的版本条件或人工流程确认；跨系统之间仍有竞态，不能把最后一次读取宣传为全局事务。</p>
+</details><details class="faq-item"><summary>Q3：为什么文件刚更新，助手仍可能看到旧要求？</summary>
+<p>固定版本区分 <code>latest_version_id</code>（最新提交，默认文件读取）和 <code>current_version_id</code>（供搜索/上下文使用的已处理版本）。新版本处理中，两者可能不同。上游另有小文本即时词检索路径；不能假定所有格式、所有检索路线立即一致。<strong>工程发布包必须按来源版本验证，不能只看 HTTP 成功或任意一个 indexed 状态。</strong><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">M-CON</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p>记忆也不是立即全部重写：原引用在新文本中仍存在时，来源可迁移且不调用模型；引用消失时先标为 stale，记忆可能继续使用到新提取替换它。上游报告默认 <strong>6 小时 stale grace</strong>，定期 sweep 才退役未替换项。因此本轮建议包门禁独立拒绝 stale 或来源版本不匹配的派生记忆，而不是等 grace 到期。该默认值来自源码文档，不是本轮计时。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+</details><details class="faq-item"><summary>Q4：分支和 proposal 能保证代理只提案、不改生产吗？</summary>
+<p>它们可辅助文件变更评审，不能替代企业发布授权。分支文件合并前不进入搜索；上游说明最多 <strong>1,000 路径</strong>合并是全有或全无，更大合并按任务分块。<code>write_mode: proposal</code> 针对代理修改<strong>其他成员</strong>文件；REST 需 <code>Prefer: handling=proposal</code>，缺少时返回 <code>403 proposal_required</code>。不要误认为所有新建/自有文件都会自动进入同一审批路径。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">M-REV</a></p>
+<p>提案冲突返回 <code>409 proposal_conflict</code>，需要基于当前版本重新提案；已决定则为 <code>409 proposal_closed</code>。本轮把评审后的内容放到独立的“已发布”接入路径，PLM 批准与上下文提案不是同一个批准。也不把 1,000 路径的单次合并限制当作系统容量或性能结果。</p>
+</details><details class="faq-item"><summary>Q5：两个文件说不同要求，是否“更新日期较新”自动胜出？</summary>
+<p>不是。上游说明，每个文件只沿自己的修改链更新记忆；PDF 与 Markdown 副本是独立来源，修改其一不会同步另一份。不同文件的矛盾可能都保留为 current；只有相同字节才标为 duplicate。<strong>先按 PLM 的权威来源和发布修订选取，再把副本冲突显式交给人。</strong> 模型不能凭时间戳裁定工程标准。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p>参考程序演示两个来源对同一属性值冲突时拒绝“ready”。它只比较人工给定的合成属性，不证明能自动从 PDF 提取语义冲突；真实系统需字段标准化、抽取评审与来源权威规则。</p>
+</details><details class="faq-item"><summary>Q6：Space、MCP 和引用已经有了，还需要自有授权吗？</summary>
+<p>需要。Space 是上游权限/路径边界；未指定 <code>space_ids</code> 时，搜索/上下文可以读取<strong>该 key 能读的所有 Space</strong>，不是只读 default。为一个项目服务时必须显式限制 Space。每个代理独立 principal/key，最小 capability，限定 read/write root；根 key 不给客户端。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">M-CON</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">M-REV</a></p>
+<p>自托管引擎没有 Cloud 的 MCP OAuth 登录，客户端使用 API key；企业身份后端负责接入 SSO、项目成员与撤销，不假装源码自带完整企业 SSO。第三方附件应考虑 <code>memory_exclude</code> 或 index-only；不向读不可信内容的代理授予 <code>memory:confirm</code>，把候选记忆送评审；禁止其写 <code>/.mirabase/skills/</code>。标签与引用不能消除提示注入风险，也不能作为代码沙箱。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/security-model.md">M-SEC</a></p>
+</details><details class="faq-item"><summary>Q7：<code>as_of</code> 或导出能直接满足工程档案与审计保留吗？</summary>
+<p>不能。上游 <code>as_of</code> 是最近 <strong>90 天</strong>的索引过滤，使用<strong>今天的权限</strong>，不重放历史权限；部分记忆视图仍不包含在历史包中。这不是合规级时间旅行或历史授权证明。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">M-ARCH</a></p>
+<p>跨部署 Space 导出主要搬运最多 <strong>10,000 个路径文件的最新版本</strong>；旧版本、metadata、部分无路径内容、记忆评审/纠正/遗忘、principals、keys、audit 不随该导出完整迁移。记忆在目标重新提取。不要把“地址和 key 改一下”理解为完整档案迁移。正式发布附件和不可变发布清单保留在现有档案系统，另外演练数据库/对象/索引的协调备份。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/operations.md">M-RUN</a></p>
+</details><details class="faq-item"><summary>Q8：企业试点实际部署在哪里，哪些能力未验证？</summary>
+<p>推荐在经审查的企业网络里运行一个单机 Compose 拓扑：引擎/API 与 worker、PostgreSQL、Qdrant、SeaweedFS（S3 兼容）及经批准的 embedding endpoint。上游也提供 starter、Helm 与 AWS 模板；本轮没有运行它们，不能借模板声称高可用或隔离已通过。starter 是本地评估路径，不直接用于正式数据。<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">M-HOST</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting.md">M-OPS</a></p>
+<p>外部 OCR、embedding、语言模型属于另外的数据处理边界，按文档类型允许或拒绝出站。本轮<strong>不下载模型、不部署云、不调用付费推理</strong>。先验证来源写入/索引状态、权限负测、备份恢复、密钥轮换和审计；若没有这些 owner，暂停扩展。正式 SLA、RPO/RTO、租户隔离验证、地域与支持合同都未取得，证据值为 null。</p>
+</details><details class="faq-item"><summary>Q9：保留 SharePoint 时，Graph delta 如何接，不会漏修订吗？</summary>
+<p>先处理所有 <code>@odata.nextLink</code> 页，再持久保存最后的 <code>@odata.deltaLink</code>；删除项用 <code>deleted</code> facet 清理本地索引/派生包。delta 返回项目的<strong>最新状态，不是每一次变化事件</strong>；同一 item 多次出现要采用最后出现项。token 失效的 <code>410 Gone</code> 要按服务返回的重新同步指引重建状态。因此不能把它当作“完整 ECN 审计日志”；发布事件/清单另取自 PLM。<a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-delta.md">S-DELTA</a></p>
+<p>Graph Selected 权限需要管理员 consent、对目标资源显式赋权、token 携带对应 scope，三者缺一不可；还要验证目标 endpoint 与 scope 兼容，不能假定一个 Selected scope 自动适用于所有调用。同步账户能读文件，不表示最终工程师能读；服务端交付前仍需对象授权。SharePoint 版本保留受管理员配置约束，也不能保证永久保存每次编辑。<a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/concepts/permissions-selected-overview.md">S-SCOPE</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">S-VER</a></p>
+</details><details class="faq-item"><summary>Q10：Nextcloud 的版本 API 可以复用吗？</summary>
+<p>可以通过 WebDAV <code>PROPFIND</code> 枚举文件版本，下载/恢复能力由官方版本端点提供；正常文件上传和版本记录仍由服务器管理。默认版本老化与空间回收会删除旧版；命名版本可排除自动到期，但这不是不可删除的法定留存。上下文索引、修订映射、源 ACL 检查和派生记忆失效仍需独立实现。Nextcloud server 根许可为 AGPL-3.0 文本；应用、商业订阅和修改后网络服务义务需法务分别审查。<a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/developer_manual/client_apis/WebDAV/versions.rst">N-DAV</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/user_manual/files/version_control.rst">N-VER</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/admin_manual/configuration_files/file_versioning.rst">N-RET</a> <a href="https://github.com/nextcloud/server/blob/fa2d7268b60360aa93d089a25080abc4ec0495fe/COPYING">N-LIC</a></p>
+</details></section>
+<section id="section-3"><h2 id="3-三图：先选责任边界，再画集成与变更时序">3. 三图：先选责任边界，再画集成与变更时序</h2><figure class="diagram"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYwIiBoZWlnaHQ9IjE4MDAiIHZpZXdCb3g9IjAgMCAyNTYwIDE4MDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbGxlZGJ5PSJ0aXRsZSBkZXNjIj4KPHRpdGxlIGlkPSJ0aXRsZSI+RUNOIOS4iuS4i+aWh++8mue7keWumuWPkeW4g+S/ruiuou+8jOaLkue7neaXp+iusOW/hjwvdGl0bGU+CjxkZXNjIGlkPSJkZXNjIj7liLbpgKDkuJrlt6XnqIvlj5jmm7TnmoTpgInlnovkuI7pm4bmiJDlu7rorq7vvJtQTE0g5L+d55WZ5Y+R5biD5p2D44CC5LiK5ri46buY6K6k44CB5ZCI5oiQIFRDTyDkuI7mnKzlnLDlj4LogIPnu5PmnpzliIbliKvmoIfms6jjgII8L2Rlc2M+CjxtZXRhZGF0YT5JbmRlcGVuZGVudCByb3VuZCA0LiBQcm9wb3NlZCBlbnRlcnByaXNlIGFyY2hpdGVjdHVyZS4gVXBzdHJlYW0gZGVmYXVsdHMgYW5kIHN5bnRoZXRpYyBlY29ub21pY3MgYXJlIG5vdCBwcm9kdWN0IG1lYXN1cmVtZW50cy4gT2ZmaWNpYWwgaWNvbiBieXRlcyBhcmUgZW1iZWRkZWQgdW5tb2RpZmllZC48L21ldGFkYXRhPgo8c3R5bGU+Cjpyb290ey0tY3AtYmc6I2Y3ZjRlZjstLWNwLXN1cmZhY2U6I2ZmZjstLWNwLWJvcmRlcjojZGVkZWRlOy0tY3AtdGV4dDojMjQyNDI0Oy0tY3AtdGV4dC1tdXRlZDojNWM1YzVjOy0tY3AtYWNjZW50OiNiMTFmNGI7LS1jcC1hY2NlbnQtc29mdDojZjhlOWVlOy0tY3Atc3VyZmFjZS1zb2Z0OiNmNWY1ZjU7LS1jcC1hY2NlbnQtZmc6I2ZmZn0KdGV4dHtmb250LWZhbWlseToiU2Vnb2UgVUkiLEFwdG9zLENhbGlicmksc2Fucy1zZXJpZjtmaWxsOnZhcigtLWNwLXRleHQpfQoucGFwZXJ7ZmlsbDp2YXIoLS1jcC1iZyl9LmNhcmR7ZmlsbDp2YXIoLS1jcC1zdXJmYWNlKTtzdHJva2U6dmFyKC0tY3AtYm9yZGVyKTtzdHJva2Utd2lkdGg6Mn0uc29mdHtmaWxsOnZhcigtLWNwLXN1cmZhY2Utc29mdCk7c3Ryb2tlOnZhcigtLWNwLWJvcmRlcik7c3Ryb2tlLXdpZHRoOjJ9LmdhdGV7ZmlsbDp2YXIoLS1jcC1hY2NlbnQtc29mdCk7c3Ryb2tlOnZhcigtLWNwLWFjY2VudCk7c3Ryb2tlLXdpZHRoOjJ9Ci5hY2NlbnR7ZmlsbDp2YXIoLS1jcC1hY2NlbnQpfS5tdXRlZHtmaWxsOnZhcigtLWNwLXRleHQtbXV0ZWQpfS50aXRsZXtmb250LXNpemU6NThweDtmb250LXdlaWdodDo3MDB9LmhlYWR7Zm9udC1zaXplOjM1cHg7Zm9udC13ZWlnaHQ6NzAwfS5ib2R5e2ZvbnQtc2l6ZToyN3B4fS5zbWFsbHtmb250LXNpemU6MjRweH0uYXJyb3d7ZmlsbDpub25lO3N0cm9rZTp2YXIoLS1jcC1hY2NlbnQpO3N0cm9rZS13aWR0aDozO21hcmtlci1lbmQ6dXJsKCNhcnJvdyl9LmxpbmV7ZmlsbDpub25lO3N0cm9rZTp2YXIoLS1jcC1ib3JkZXIpO3N0cm9rZS13aWR0aDozfS5udW17Zm9udC1zaXplOjQ4cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6dmFyKC0tY3AtYWNjZW50KX0KLmljb25wbGF0ZXtmaWxsOnZhcigtLWNwLXRleHQpfS5udW17Zm9udC1zaXplOjQ4cHg7Zm9udC13ZWlnaHQ6NzAwO2ZpbGw6dmFyKC0tY3AtYWNjZW50KX0KPC9zdHlsZT4KPGRlZnM+PG1hcmtlciBpZD0iYXJyb3ciIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOSIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjgiIG1hcmtlckhlaWdodD0iOCIgb3JpZW50PSJhdXRvIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMFoiIGNsYXNzPSJhY2NlbnQiLz48L21hcmtlcj48L2RlZnM+CjxyZWN0IGNsYXNzPSJwYXBlciIgd2lkdGg9IjI1NjAiIGhlaWdodD0iMTgwMCIvPgo8dGV4dCB4PSIxMDAiIHk9Ijk1IiBjbGFzcz0ic21hbGwgYWNjZW50Ij5ST1VORCA0IMK3IDIwMjYtMTItMjAgwrcg5Zu65a6a5LiA5omL5p2l5rqQIC8g5LyB5Lia6K6+6K6h5bu66K6uPC90ZXh0Pgo8dGV4dCB4PSIxMDAiIHk9IjE2OCIgY2xhc3M9InRpdGxlIj5FQ04g5LiK5LiL5paH77ya57uR5a6a5Y+R5biD5L+u6K6i77yM5ouS57ud5pen6K6w5b+GPC90ZXh0Pgo8cmVjdCB4PSIxMDAiIHk9IjIxNSIgd2lkdGg9Ijc0MCIgaGVpZ2h0PSIyNDgiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz4KPHRleHQgeD0iMTMwIiB5PSIyNjUiIGNsYXNzPSJoZWFkIj7ku6PnkIbmi7/liLDml6fkv67orqLvvJ88L3RleHQ+Cjx0ZXh0IHg9IjEzMCIgeT0iMzE1IiBjbGFzcz0iYm9keSI+PHRzcGFuIHg9IjEzMCI+TWlyYWJhc2Ug54mI5pys5YyW5LiK5LiL5paH5bGCPC90c3Bhbj48dHNwYW4geD0iMTMwIiBkeT0iNDMiPuiHquaJmOeuoe+8mumcgOimgeacieeKtuaAgei/kOihjCBvd25lcjwvdHNwYW4+PHRzcGFuIHg9IjEzMCIgZHk9IjQzIj7miZjnrqHlj5jkvZPvvJrlhYjlrqHmn6XlkIjlkIzkuI7mlbDmja7ovrnnlYw8L3RzcGFuPjwvdGV4dD4KPHJlY3QgeD0iOTEwIiB5PSIyMTUiIHdpZHRoPSI3NDAiIGhlaWdodD0iMjQ4IiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+CjxpbWFnZSB4PSI5NDAiIHk9IjI0MSIgd2lkdGg9IjU4IiBoZWlnaHQ9IjU4IiBocmVmPSJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBME9DQTBPQ0krUEdSbFpuTStQR3hwYm1WaGNrZHlZV1JwWlc1MElHbGtQU0poSWlCNE1UMGlOUzQ0TWpJaUlIa3hQU0l4TVM0MU5qZ2lJSGd5UFNJeU1DNHhOemdpSUhreVBTSXpOaTQwTXpJaUlHZHlZV1JwWlc1MFZXNXBkSE05SW5WelpYSlRjR0ZqWlU5dVZYTmxJajQ4YzNSdmNDQnZabVp6WlhROUlqQWlJSE4wYjNBdFkyOXNiM0k5SWlNd05UaG1PVElpTHo0OGMzUnZjQ0J2Wm1aelpYUTlJaTQxSWlCemRHOXdMV052Ykc5eVBTSWpNRE00TkRnNUlpOCtQSE4wYjNBZ2IyWm1jMlYwUFNJeElpQnpkRzl3TFdOdmJHOXlQU0lqTURJMlpEY3hJaTgrUEM5c2FXNWxZWEpIY21Ga2FXVnVkRDQ4TDJSbFpuTStQR05wY21Oc1pTQmplRDBpTWpRaUlHTjVQU0l4TlNJZ2NqMGlNVElpSUdacGJHdzlJaU13TXpaak56QWlMejQ4WTJseVkyeGxJR040UFNJek5DSWdZM2s5SWpJMklpQnlQU0l4TVNJZ1ptbHNiRDBpSXpGaE9XSmhNU0l2UGp4amFYSmpiR1VnWTNnOUlqSTFMalVpSUdONVBTSXpOaTQxSWlCeVBTSTRMalVpSUdacGJHdzlJaU16TjJNMlpEQWlMejQ4Y0dGMGFDQm1hV3hzUFNKdWIyNWxJaUJrUFNKTk1DQXdhRFE0ZGpRNFNEQjZJaTgrUEhCaGRHZ2daRDBpVFRJMklERXpMamd6ZGpJeExqTTBZVEV1T0RReElERXVPRFF4SURBZ01DQXhMVEV1TVRRZ01TNDJPU0F4TGpjM01pQXhMamMzTWlBd0lEQWdNUzB1TmprdU1UUm9MVGN1TVRaakxTNHdNUzB1TVRjdExqQXhMUzR6TXkwdU1ERXRMalZoTkM0eE9DQTBMakU0SURBZ01DQXhJQzR3TWkwdU5TQTRMalEzTXlBNExqUTNNeUF3SURBZ01TQTFMakE1TFRjdU1qbDJMVEV1T0RaQk1URXVPVGcySURFeExqazROaUF3SURBZ01TQXhNaTR4TnlBeE0yRTRMalExTlNBNExqUTFOU0F3SURBZ01TQXVNakV0TVdneE1TNDNPVUV4TGpnek55QXhMamd6TnlBd0lEQWdNU0F5TmlBeE15NDRNM29pSUc5d1lXTnBkSGs5SWk0eElpOCtQSEJoZEdnZ1pEMGlUVEl6TGpFM0lERXphQzB4TVdFeE1TNDVPRGNnTVRFdU9UZzNJREFnTUNBd0lERXdMalFnTVRNdU9URTFZeTB6TGpFZ01TNDBOeTAxTGpNMU9TQTFMalkwTlMwMUxqVTFNU0E1TGpBNE5XRTBMakU0SURRdU1UZ2dNQ0F3SURBdExqQXlMalZqTUNBdU1UY2dNQ0F1TXpNdU1ERXVOV0UyTGpZM015QTJMalkzTXlBd0lEQWdNQ0F1TVRNZ01XZzJMakF6WVRFdU9EUXhJREV1T0RReElEQWdNQ0F3SURFdU5qa3RNUzR4TkNBeExqYzNNaUF4TGpjM01pQXdJREFnTUNBdU1UUXRMalk1VmpFMExqZ3pRVEV1T0RNM0lERXVPRE0zSURBZ01DQXdJREl6TGpFM0lERXplaUlnYjNCaFkybDBlVDBpTGpJaUx6NDhjR0YwYUNCa1BTSk5Nak11TVRjZ01UTm9MVEV4WVRFeExqazRPQ0F4TVM0NU9EZ2dNQ0F3SURBZ01UQXVNakE0SURFekxqZzVNV010TXlBeExqVTNOaTAxTGpFM0lEVXVOelF4TFRVdU16VTRJRGt1TVRBNWFEWXVNVFZCTVM0NE5EUWdNUzQ0TkRRZ01DQXdJREFnTWpVZ016UXVNVGRXTVRRdU9ETkJNUzQ0TXpjZ01TNDRNemNnTUNBd0lEQWdNak11TVRjZ01UTjZJaUJ2Y0dGamFYUjVQU0l1TWlJdlBqeHdZWFJvSUdROUlrMHlNaTR4TnlBeE0yZ3RNVEJoTVRFdU9UZzRJREV4TGprNE9DQXdJREFnTUNBNExqZzNJREV6TGpZek1rRXhOaTQxTWpJZ01UWXVOVEl5SURBZ01DQXdJREUzTGpBeUlETTJhRFV1TVRWQk1TNDRNemNnTVM0NE16Y2dNQ0F3SURBZ01qUWdNelF1TVRkV01UUXVPRE5CTVM0NE16RWdNUzQ0TXpFZ01DQXdJREFnTWpJdU1UY2dNVE42SWlCdmNHRmphWFI1UFNJdU1pSXZQanh5WldOMElIZzlJaklpSUhrOUlqRXpJaUIzYVdSMGFEMGlNaklpSUdobGFXZG9kRDBpTWpJaUlISjRQU0l4TGpnek15SWdabWxzYkQwaWRYSnNLQ05oS1NJdlBqeHdZWFJvSUdROUlrMHhNQzR4T0RjZ01qTXVOemMyWVRNdU16ZzBJRE11TXpnMElEQWdNQ0F4TFRFdU1EUTVMVEV1TVRBNUlETXVNREU0SURNdU1ERTRJREFnTUNBeExTNHpOalV0TVM0MU1UY2dNaTQ1TVRrZ01pNDVNVGtnTUNBd0lERWdMalkzT1MweExqazJOU0EwTGpBeE1TQTBMakF4TVNBd0lEQWdNU0F4TGpnd05pMHhMakUzT0NBM0xqWXlPU0EzTGpZeU9TQXdJREFnTVNBeUxqUTJOeTB1TXpneUlEa3VNemt5SURrdU16a3lJREFnTUNBeElETXVNalV1TkRVMWRqSXVNMkUxTGpBM015QTFMakEzTXlBd0lEQWdNQzB4TGpRM0xTNDJJRGN1TVRVNUlEY3VNVFU1SURBZ01DQXdMVEV1TnpFNUxTNHlNRFlnTXk0M01Ua2dNeTQzTVRrZ01DQXdJREF0TVM0M05qY3VNemMwSURFdU1UVTVJREV1TVRVNUlEQWdNQ0F3TFM0M0lERXVNRFl5SURFdU1EYzJJREV1TURjMklEQWdNQ0F3SUM0ekxqYzFNaUF5TGpZNUlESXVOamtnTUNBd0lEQWdMamd1TlRjeWNTNDFMakkwT1NBeExqVXVOall5WVRFdU5URTVJREV1TlRFNUlEQWdNQ0F4SUM0eU1UUXVNRGcySURFeUxqTTBNU0F4TWk0ek5ERWdNQ0F3SURFZ01TNDRPVEl1T1RNeklETXVNemczSURNdU16ZzNJREFnTUNBeElERXVNVEU0SURFdU1USTJJRE11TWpZMElETXVNalkwSURBZ01DQXhJQzQwSURFdU55QXpMakUyTWlBekxqRTJNaUF3SURBZ01TMHVOak0ySURJdU1EUTJJRE11TlRVM0lETXVOVFUzSURBZ01DQXhMVEV1TnlBeExqRTBOQ0EzTGpjeElEY3VOekVnTUNBd0lERXRNaTQwTWpRdU16VXlJREV5TGpneU5DQXhNaTQ0TWpRZ01DQXdJREV0TWk0eUxTNHhPQ0EzTGpVek5DQTNMalV6TkNBd0lEQWdNUzB4TGpjNE15MHVOVEkwZGkweUxqUXlOV0UxTGpjME5pQTFMamMwTmlBd0lEQWdNQ0F4TGpndU9EWWdOeTR3TkRJZ055NHdORElnTUNBd0lEQWdNUzQ1T0RZdU16RTRJRE11TkRJZ015NDBNaUF3SURBZ01DQXhMamd0TGpNNE1rRXhMakl3T0NBeExqSXdPQ0F3SURBZ01DQXhOU0F5Tmk0NU56RmhNUzR4TlNBeExqRTFJREFnTUNBd0xTNHpOQzB1T0RJMklETXVOREkxSURNdU5ESTFJREFnTUNBd0xTNDVNemN0TGpZMU0zRXRMall0TGpNdE1TNDNOamN0TGpjNU1XRXhNQzR3TkRRZ01UQXVNRFEwSURBZ01DQXhMVEV1TnpZNUxTNDVNalY2SWlCbWFXeHNQU0lqWm1abUlpOCtQQzl6ZG1jKyIvPgo8dGV4dCB4PSIxMDE4IiB5PSIyODAiIGNsYXNzPSJoZWFkIj7lt7LmnIkgTTM2NSDmlofku7bmsrvnkIbvvJ88L3RleHQ+Cjx0ZXh0IHg9Ijk0MCIgeT0iMzM0IiBjbGFzcz0iYm9keSI+PHRzcGFuIHg9Ijk0MCI+U2hhcmVQb2ludCBPbmxpbmUgKyBHcmFwaDwvdHNwYW4+PHRzcGFuIHg9Ijk0MCIgZHk9IjQzIj7kv53nlZnmnaXmupDns7vnu5/vvJvov57mjqXlmajooaXkv67orqLpl6jnpoE8L3RzcGFuPjx0c3BhbiB4PSI5NDAiIGR5PSI0MyI+ZGVsdGEg5piv5pyA5paw54q25oCB77yM5LiN5piv5a6M5pW05Y+Y5pu05pel5b+XPC90c3Bhbj48L3RleHQ+CjxyZWN0IHg9IjE3MjAiIHk9IjIxNSIgd2lkdGg9Ijc0MCIgaGVpZ2h0PSIyNDgiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz4KPHJlY3QgeD0iMTczOCIgeT0iMjM0IiB3aWR0aD0iODgiIGhlaWdodD0iNzIiIHJ4PSIxMCIgY2xhc3M9Imljb25wbGF0ZSIvPgo8aW1hZ2UgeD0iMTc1MCIgeT0iMjQxIiB3aWR0aD0iNjQiIGhlaWdodD0iNTgiIGhyZWY9ImRhdGE6aW1hZ2Uvc3ZnK3htbDtiYXNlNjQsUEhOMlp5QjNhV1IwYUQwaU1qVTJJaUJvWldsbmFIUTlJakV5T0NJZ2RtVnljMmx2YmowaU1TNHhJaUIyYVdWM1FtOTRQU0l3SURBZ01qVTJJREV5T0NJZ2VHMXNibk05SW1oMGRIQTZMeTkzZDNjdWR6TXViM0puTHpJd01EQXZjM1puSWo0OGNHRjBhQ0JrUFNKdE1USTRJRGRqTFRJMUxqZzNNU0F3TFRRM0xqZ3hOeUF4Tnk0ME9EVXROVFF1TnpFeklEUXhMakl3T1MwMUxqazNPVFV0TVRJdU5EWXhMVEU0TGpZME1pMHlNUzR5TURrdE16TXVNamczTFRJeExqSXdPUzB5TUM0ek1EUWdNQzB6TnlBeE5pNDJPVFl0TXpjZ016ZHpNVFl1TmprMklETTNJRE0zSURNM1l6RTBMalkwTlNBd0lESTNMak13T0MwNExqYzBPREVnTXpNdU1qZzNMVEl4TGpJd09TQTJMamc1TlRjZ01qTXVOekkwSURJNExqZzBNaUEwTVM0eU1Ea2dOVFF1TnpFeklEUXhMakl3T1hNME55NDRNVGN0TVRjdU5EZzFJRFUwTGpjeE15MDBNUzR5TURsak5TNDVOemsxSURFeUxqUTJNU0F4T0M0Mk5ESWdNakV1TWpBNUlETXpMakk0TnlBeU1TNHlNRGtnTWpBdU16QTBJREFnTXpjdE1UWXVOamsySURNM0xUTTNjeTB4Tmk0Mk9UWXRNemN0TXpjdE16ZGpMVEUwTGpZME5TQXdMVEkzTGpNd09DQTRMamMwT0RFdE16TXVNamczSURJeExqSXdPUzAyTGpnNU5UY3RNak11TnpJMExUSTRMamcwTWkwME1TNHlNRGt0TlRRdU56RXpMVFF4TGpJd09YcHRNQ0F5TW1NeE9TNDBOaUF3SURNMUlERTFMalUwSURNMUlETTFjeTB4TlM0MU5DQXpOUzB6TlNBek5TMHpOUzB4TlM0MU5DMHpOUzB6TlNBeE5TNDFOQzB6TlNBek5TMHpOWHB0TFRnNElESXdZemd1TkRFME5pQXdJREUxSURZdU5UZzFOQ0F4TlNBeE5YTXROaTQxT0RVMElERTFMVEUxSURFMUxURTFMVFl1TlRnMU5DMHhOUzB4TlNBMkxqVTROVFF0TVRVZ01UVXRNVFY2YlRFM05pQXdZemd1TkRFME5pQXdJREUxSURZdU5UZzFOQ0F4TlNBeE5YTXROaTQxT0RVMElERTFMVEUxSURFMUxURTFMVFl1TlRnMU5DMHhOUzB4TlNBMkxqVTROVFF0TVRVZ01UVXRNVFY2SWlCamIyeHZjajBpSXpBd01EQXdNQ0lnWm1sc2JEMGlJMlptWmlJZ2MzUjViR1U5SWkxcGJtdHpZMkZ3WlMxemRISnZhMlU2Ym05dVpTSXZQand2YzNablBnbz0iLz4KPHRleHQgeD0iMTgzMCIgeT0iMjgwIiBjbGFzcz0iaGVhZCI+6Ieq5omY566h5paH5Lu25Y2P5L2c5Li65Li777yfPC90ZXh0Pgo8dGV4dCB4PSIxNzUwIiB5PSIzMzQiIGNsYXNzPSJib2R5Ij48dHNwYW4geD0iMTc1MCI+TmV4dGNsb3VkICsgV2ViREFWPC90c3Bhbj48dHNwYW4geD0iMTc1MCIgZHk9IjQzIj7niYjmnKzkuIvovb0v5oGi5aSN77yb6aKd5aSW5bu66K6+5LiK5LiL5paH5bGCPC90c3Bhbj48dHNwYW4geD0iMTc1MCIgZHk9IjQzIj7ogIHljJYv56m66Ze05Zue5pS25LiN562J5LqO5rC45LmF5b2S5qGjPC90c3Bhbj48L3RleHQ+CjxwYXRoIGQ9Ik00NzAgNDYzVjQ5ME0xMjgwIDQ2M1Y0OTBNMjA5MCA0NjNWNDkwIiBjbGFzcz0ibGluZSIvPgo8cmVjdCB4PSIxMDAiIHk9IjQ5MiIgd2lkdGg9IjIzNjAiIGhlaWdodD0iMTA2IiByeD0iMTYiIGNsYXNzPSJnYXRlIi8+Cjx0ZXh0IHg9IjEzNSIgeT0iNTU3IiBjbGFzcz0iaGVhZCI+5YWx5ZCM6Zeo56aB77ya5p2D5aiB5Y+R5biD5L+u6K6iICsg5p2l5rqQ6K6/6Zeu5p2DICsg54mI5pysL+aRmOW9lSArIHN0YWxlL+WGsueqge+8m+S4jeiHquWKqOWPkeW4g+W3peeoi+WPmOabtDwvdGV4dD4KPHRleHQgeD0iMTAwIiB5PSI2NjQiIGNsYXNzPSJoZWFkIGFjY2VudCI+5o6n5Yi26Z2i77ya5LyB5Lia5o6M5o+h5Y+R5biD5p2D5LiO6aG555uu5o6I5p2DPC90ZXh0Pgo8cmVjdCB4PSIxMDAiIHk9IjY5MiIgd2lkdGg9IjU0MCIgaGVpZ2h0PSIxMzgiIHJ4PSIxNiIgY2xhc3M9InNvZnQiLz4KPHRleHQgeD0iMTI3IiB5PSI3NDIiIGNsYXNzPSJoZWFkIj7lj6/kv6HkuLvkvZM8L3RleHQ+PHRleHQgeD0iMTI3IiB5PSI3ODciIGNsYXNzPSJib2R5Ij5TU08gLyDpobnnm67miJDlkZggLyDmkqTmnYM8L3RleHQ+CjxyZWN0IHg9IjcwNiIgeT0iNjkyIiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjEzOCIgcng9IjE2IiBjbGFzcz0ic29mdCIvPgo8dGV4dCB4PSI3MzMiIHk9Ijc0MiIgY2xhc3M9ImhlYWQiPuWPkeW4g+eZu+iusOewvzwvdGV4dD48dGV4dCB4PSI3MzMiIHk9Ijc4NyIgY2xhc3M9ImJvZHkiPlBMTSDkv67orqIg4oaSIEVudHJ5L3ZlcnNpb248L3RleHQ+CjxyZWN0IHg9IjEzMTMiIHk9IjY5MiIgd2lkdGg9IjU0MCIgaGVpZ2h0PSIxMzgiIHJ4PSIxNiIgY2xhc3M9InNvZnQiLz4KPHRleHQgeD0iMTM0MCIgeT0iNzQyIiBjbGFzcz0iaGVhZCI+5p2l5rqQ5LiO5pWw5o2u562W55WlPC90ZXh0Pjx0ZXh0IHg9IjEzNDAiIHk9Ijc4NyIgY2xhc3M9ImJvZHkiPuadg+Wogeadpea6kCAvIOWHuuermSAvIOS/neeVmTwvdGV4dD4KPHJlY3QgeD0iMTkyMCIgeT0iNjkyIiB3aWR0aD0iNTQwIiBoZWlnaHQ9IjEzOCIgcng9IjE2IiBjbGFzcz0iZ2F0ZSIvPgo8dGV4dCB4PSIxOTQ3IiB5PSI3NDIiIGNsYXNzPSJoZWFkIj7kurrlt6Xlt6XnqIvlrqHmibk8L3RleHQ+PHRleHQgeD0iMTk0NyIgeT0iNzg3IiBjbGFzcz0iYm9keSI+5Y+R5biD5p2D5LiN6L+b5YWl5Luj55CG5bel5YW3PC90ZXh0Pgo8dGV4dCB4PSIxMDAiIHk9IjkwNyIgY2xhc3M9ImhlYWQgYWNjZW50Ij7mlbDmja7pnaLvvJrljZXpobnnm64gLyDljZXmnLrmi5PmiZEgLyDlj6ror7vmraPlvI/mnaXmupA8L3RleHQ+CjxnPgo8cmVjdCB4PSIxMDAiIHk9Ijk0MiIgd2lkdGg9IjI3OCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz48dGV4dCB4PSIxMjIiIHk9Ijk5NiIgY2xhc3M9ImhlYWQiPlBMTSDlj5HluIPmupA8L3RleHQ+PHRleHQgeD0iMTIyIiB5PSIxMDQ0IiBjbGFzcz0iYm9keSI+5Y+q6K+76ZmE5Lu2PC90ZXh0Pgo8cmVjdCB4PSI0NDciIHk9Ijk0MiIgd2lkdGg9IjI3OCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz48dGV4dCB4PSI0NjkiIHk9Ijk5NiIgY2xhc3M9ImhlYWQiPuaOpeWFpei/nuaOpeWZqDwvdGV4dD48dGV4dCB4PSI0NjkiIHk9IjEwNDQiIGNsYXNzPSJib2R5Ij5JRCAvIOS/ruiuoiAvIOWTiOW4jDwvdGV4dD4KPHJlY3QgeD0iNzk0IiB5PSI5NDIiIHdpZHRoPSIyNzgiIGhlaWdodD0iMTUwIiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+PHRleHQgeD0iODE2IiB5PSI5OTYiIGNsYXNzPSJoZWFkIj7mjIHkuYXpmJ/liJc8L3RleHQ+PHRleHQgeD0iODE2IiB5PSIxMDQ0IiBjbGFzcz0iYm9keSI+5o+Q5LqkIOKJoCDlt7LntKLlvJU8L3RleHQ+CjxyZWN0IHg9IjExNDEiIHk9Ijk0MiIgd2lkdGg9IjI3OCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz48dGV4dCB4PSIxMTYzIiB5PSI5OTYiIGNsYXNzPSJoZWFkIj7kuIrkuIvmlofmnI3liqE8L3RleHQ+PHRleHQgeD0iMTE2MyIgeT0iMTA0NCIgY2xhc3M9ImJvZHkiPueJiOacrCAvIOefpeivhiAvIOiusOW/hjwvdGV4dD4KPHJlY3QgeD0iMTQ4OCIgeT0iOTQyIiB3aWR0aD0iMjc4IiBoZWlnaHQ9IjE1MCIgcng9IjE2IiBjbGFzcz0iZ2F0ZSIvPjx0ZXh0IHg9IjE1MTAiIHk9Ijk5NiIgY2xhc3M9ImhlYWQiPuS6pOS7mOmXqOemgTwvdGV4dD48dGV4dCB4PSIxNTEwIiB5PSIxMDQ0IiBjbGFzcz0iYm9keSI+5ouS57udIHN0YWxlIC8g5Yay56qBPC90ZXh0Pgo8cmVjdCB4PSIxODM1IiB5PSI5NDIiIHdpZHRoPSIyNzgiIGhlaWdodD0iMTUwIiByeD0iMTYiIGNsYXNzPSJjYXJkIi8+PHRleHQgeD0iMTg1NyIgeT0iOTk2IiBjbGFzcz0iaGVhZCI+5bel56iL5biIPC90ZXh0Pjx0ZXh0IHg9IjE4NTciIHk9IjEwNDQiIGNsYXNzPSJib2R5Ij7or4Hmja7ljIUgLyDlt67lvILojYnnqL88L3RleHQ+CjxyZWN0IHg9IjIxODIiIHk9Ijk0MiIgd2lkdGg9IjI3OCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgY2xhc3M9ImdhdGUiLz48dGV4dCB4PSIyMjA0IiB5PSI5OTYiIGNsYXNzPSJoZWFkIj7ml6LmnIkgUExNPC90ZXh0Pjx0ZXh0IHg9IjIyMDQiIHk9IjEwNDQiIGNsYXNzPSJib2R5Ij7mnaHku7blhpkgLyDkurrlt6Xnoa7orqQ8L3RleHQ+CjxwYXRoIGQ9Ik0zODMgMTAxNkg0MzgiIGNsYXNzPSJhcnJvdyIvPjxwYXRoIGQ9Ik03MzAgMTAxNkg3ODUiIGNsYXNzPSJhcnJvdyIvPjxwYXRoIGQ9Ik0xMDc3IDEwMTZIMTEzMiIgY2xhc3M9ImFycm93Ii8+PHBhdGggZD0iTTE0MjQgMTAxNkgxNDc5IiBjbGFzcz0iYXJyb3ciLz48cGF0aCBkPSJNMTc3MSAxMDE2SDE4MjYiIGNsYXNzPSJhcnJvdyIvPjxwYXRoIGQ9Ik0yMTE4IDEwMTZIMjE3MyIgY2xhc3M9ImFycm93Ii8+CjwvZz4KPHBhdGggZD0iTTk3NiA4MzBWODc4SDE2MjdWOTM0IiBjbGFzcz0iYXJyb3ciLz48cGF0aCBkPSJNMTU4MyA4MzBWODU2SDEyODBWOTM0IiBjbGFzcz0iYXJyb3ciLz48cGF0aCBkPSJNMjE5MCA4MzBWOTM0IiBjbGFzcz0iYXJyb3ciLz4KPHJlY3QgeD0iMTAwIiB5PSIxMTQxIiB3aWR0aD0iMjM2MCIgaGVpZ2h0PSIxMzAiIHJ4PSIxNiIgY2xhc3M9InNvZnQiLz4KPHRleHQgeD0iMTMwIiB5PSIxMTkzIiBjbGFzcz0iaGVhZCI+54q25oCB5LiO5aSE55CG6L6555WM77ya5Li75pWw5o2u5bqTICsg5a+56LGhICsg5qOA57Si57Si5byV77yb5qih5Z6LL09DUiDlj6rlpITnkIbnu4/mibnlh4bmlbDmja48L3RleHQ+Cjx0ZXh0IHg9IjEzMCIgeT0iMTI0MCIgY2xhc3M9ImJvZHkiPuiuvuiuoeaLk+aJke+8mk1pcmFiYXNlIGVuZ2luZSAvIHdvcmtlciArIFBvc3RncmVTUUwgKyBRZHJhbnQgKyBTZWF3ZWVkRlPvvJvmnKzova7msqHmnInov5DooYzkuqflk4HjgIHmqKHlnovmiJbkupHjgII8L3RleHQ+CjxyZWN0IHg9IjEwMCIgeT0iMTMyMSIgd2lkdGg9Ijc0MCIgaGVpZ2h0PSIzMzAiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz4KPHRleHQgeD0iMTMwIiB5PSIxMzc5IiBjbGFzcz0iaGVhZCI+5LiK5ri45py65Yi277yM5LiN5piv5Y2z5pe25LiA6Ie05oCn5om/6K+6PC90ZXh0Pgo8dGV4dCB4PSIxMzAiIHk9IjE0NDUiIGNsYXNzPSJudW0iPmxhdGVzdCDiiaAgY3VycmVudDwvdGV4dD4KPHRleHQgeD0iMTMwIiB5PSIxNTAwIiBjbGFzcz0iYm9keSI+PHRzcGFuIHg9IjEzMCI+6buY6K6kIHN0YWxlIGdyYWNl77yaNiDlsI/ml7bvvIjkuIrmuLjmiqXlkYrvvIk8L3RzcGFuPjx0c3BhbiB4PSIxMzAiIGR5PSI0MyI+54us56uL5ouS57ud5pen54mI5pysL+aXp+iusOW/hu+8m+S4jeetieW+hemAgOW9uTwvdHNwYW4+PHRzcGFuIHg9IjEzMCIgZHk9IjQzIj5leHBvcnQvYXNfb2Yg5LiN5L2c5a6M5pW05Y6G5Y+y5a6h6K6h6K+B5piOPC90c3Bhbj48L3RleHQ+CjxyZWN0IHg9IjkxMCIgeT0iMTMyMSIgd2lkdGg9Ijc0MCIgaGVpZ2h0PSIzMzAiIHJ4PSIxNiIgY2xhc3M9ImNhcmQiLz4KPHRleHQgeD0iOTQwIiB5PSIxMzc5IiBjbGFzcz0iaGVhZCI+5ZCI5oiQ5pyI5bqm5oql5Lu35L2Z6YeP77yM5LiN5piv6IqC55yB5om/6K+6PC90ZXh0Pgo8dGV4dCB4PSI5NDAiIHk9IjE0NDUiIGNsYXNzPSJudW0iPlVTRCAyLDkwMDwvdGV4dD4KPHRleHQgeD0iOTQwIiB5PSIxNTAwIiBjbGFzcz0iYm9keSI+PHRzcGFuIHg9Ijk0MCI+MzAwIEVDTiDDlyAxOCDliIbpkp8gw5cgVVNEIDc1L+Wwj+aXtjwvdHNwYW4+PHRzcGFuIHg9Ijk0MCIgZHk9IjQzIj7mlLbnm4ogNiw3NTAg4oiSIOWBh+iuviBiYXNlIDMsODUwPC90c3Bhbj48dHNwYW4geD0iOTQwIiBkeT0iNDMiPuWJqeS9meaKpeS7tyBudWxsIOKGkiDlrozmlbTlh4DlgLwgbnVsbDwvdHNwYW4+PC90ZXh0Pgo8cmVjdCB4PSIxNzIwIiB5PSIxMzIxIiB3aWR0aD0iNzQwIiBoZWlnaHQ9IjMzMCIgcng9IjE2IiBjbGFzcz0iY2FyZCIvPgo8dGV4dCB4PSIxNzUwIiB5PSIxMzc5IiBjbGFzcz0iaGVhZCI+5pys5Zyw56Gu5a6a5oCn5Y+C6ICD77yM5LiN5piv5Lqn5ZOB6K+E5rWLPC90ZXh0Pgo8dGV4dCB4PSIxNzUwIiB5PSIxNDQ1IiBjbGFzcz0ibnVtIj4xIHJlYWR5IC8gOSByZWplY3RlZDwvdGV4dD4KPHRleHQgeD0iMTc1MCIgeT0iMTUwMCIgY2xhc3M9ImJvZHkiPjx0c3BhbiB4PSIxNzUwIj4xMCDkuKrlkIjmiJDniYjmnKzpl6jnpoHlpLnlhbc8L3RzcGFuPjx0c3BhbiB4PSIxNzUwIiBkeT0iNDMiPuaXoCBTREsgLyBQREYgLyDnvZHnu5zorqTor4EgLyDlubblj5HmtYvor5U8L3RzcGFuPjx0c3BhbiB4PSIxNzUwIiBkeT0iNDMiPuS6p+WTgeW7tui/n+OAgei0qOmHj+OAgVNMQeOAgemalOemu+Wdh+S4uiBudWxsPC90c3Bhbj48L3RleHQ+Cjx0ZXh0IHg9IjEwMCIgeT0iMTcxMCIgY2xhc3M9InNtYWxsIG11dGVkIj5NaXJhYmFzZSAwNDFmN2MzOTk0ZjJjMWU1NjRjNzMxNDIzNTMzMzI0NmM5Yzg5MTdjIMK3IOadpea6kOWOn+WniyBTSEEtMjU2IOS4juWBh+iuvuWwgeWtmOS6jiByb3VuZC00IEpTT048L3RleHQ+Cjx0ZXh0IHg9IjEwMCIgeT0iMTc1NSIgY2xhc3M9InNtYWxsIG11dGVkIj5TaGFyZVBvaW5077yaTWljcm9zb2Z0IOWumOaWuSBDRE7vvJtOZXh0Y2xvdWTvvJrlrpjmlrnku5PlupMgbG9nb++8m+WOn+WniyBTVkcg5a2X6IqC5pyq5L+u5pS544CC5YW25LuW55+p5b2i5LuF6KGo56S66IO95Yqb44CCPC90ZXh0Pgo8L3N2Zz4K" alt="制造业工程变更的选型与集成建议；PLM 保留发布权。上游默认、合成 TCO 与本地参考结果分别标注。"></figure><fieldset class="interactive"><legend>版本实验室：本地策略子集模拟，不调用产品</legend><div class="grid"><label>当前项目访问权？<select id="access"><option value="yes">是</option><option value="no">否 / 已撤销</option></select></label><label>匹配当前发布修订？<select id="released"><option value="yes">是</option><option value="no">否</option></select></label><label>latest = current？<select id="indexed"><option value="yes">是</option><option value="no">否；索引滞后</option></select></label><label>派生记忆来源仍有效？<select id="memory"><option value="yes">是</option><option value="no">否；stale</option></select></label><label>独立来源冲突？<select id="conflict"><option value="no">否</option><option value="yes">是</option></select></label></div><p id="gate-result" class="output" role="status" aria-live="polite"></p><p class="muted">真实摘录哈希、缺证据和错误 Space 等完整夹具由 Node 参考程序验证；此交互只演示五个状态条件。</p></fieldset>
+<p>Mermaid 为可复制源图；H5 提供无需外部脚本的 SVG 总图。框中企业门禁是<strong>设计建议</strong>，不是 Mirabase、Nextcloud 或 SharePoint 的现成 PLM 连接器。</p>
+<pre><code class="language-mermaid">flowchart TD
+  A{&quot;主要缺口？&quot;} --&gt;|&quot;代理引用旧修订&quot;| B{&quot;愿意承担有状态运行？&quot;}
+  B --&gt;|&quot;是；允许自托管&quot;| M[&quot;Mirabase 受控上下文层&quot;]
+  B --&gt;|&quot;否；托管边界可审查&quot;| C[&quot;评估 Mirabase Cloud 合同与差异&quot;]
+  A --&gt;|&quot;已有 M365 文件治理&quot;| S[&quot;SharePoint Online + Graph + 修订门禁&quot;]
+  A --&gt;|&quot;自托管文件协作为主&quot;| N[&quot;Nextcloud + WebDAV + 上下文适配器&quot;]
+  M --&gt; G[&quot;共同门禁：发布修订 / 来源 ACL / 引用 / stale&quot;]
+  C --&gt; G
+  S --&gt; G
+  N --&gt; G
+  G --&gt; P[&quot;PLM 保留工程发布权；冲突交人工&quot;]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+  subgraph CP[&quot;企业控制面&quot;]
+    ID[&quot;SSO 主体 / 项目成员 / 撤销&quot;]
+    POL[&quot;来源权威 / Space 映射 / 数据出站 / 保留策略&quot;]
+    REL[(&quot;PLM 已发布修订登记簿&quot;)]
+    HUMAN[&quot;工程审批；发布权不进入代理&quot;]
+  end
+  subgraph DP[&quot;单项目上下文数据面&quot;]
+    PLM[&quot;只读发布附件&quot;] --&gt; IN[&quot;连接器：稳定 ID / 修订 / 哈希&quot;]
+    IN --&gt; Q[&quot;持久队列：提交与索引分开&quot;]
+    Q --&gt; ENG[&quot;上下文服务：版本 / 知识 / 记忆&quot;]
+    ENG --&gt; STORE[(&quot;主数据库 + 对象 + 检索索引&quot;)]
+    UI[&quot;工程师页面&quot;] --&gt; BFF[&quot;身份后端；显式项目授权&quot;]
+    BFF --&gt; ENG
+    ENG --&gt; GATE[&quot;版本与引用门禁；拒绝 stale / 冲突&quot;]
+    GATE --&gt; PACK[&quot;证据清单 + 差异草稿 + 未完成项&quot;]
+  end
+  ID --&gt; BFF
+  POL --&gt; IN
+  POL --&gt; ENG
+  REL --&gt; GATE
+  PACK --&gt; HUMAN
+  HUMAN --&gt; REL
+  ENG -. &quot;可选；经批准数据&quot; .-&gt; MODEL[&quot;OCR / embedding / 语言模型边界&quot;]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant P as PLM 发布源
+  participant C as 企业连接器
+  participant M as 上下文服务
+  participant G as 版本门禁
+  participant H as 工程师
+  P-&gt;&gt;C: ECN-R2 已批准；附件与修订清单
+  C-&gt;&gt;P: 重新读取发布状态与附件哈希
+  C-&gt;&gt;M: 写来源新版本；记录 Entry/version 映射
+  Note over C,M: latest 已提交；current 可能仍为 R1
+  H-&gt;&gt;M: 请求该项目的已发布影响分析
+  M-&gt;&gt;G: 引用版本、摘录、派生记忆与状态
+  G-&gt;&gt;P: 再核对当前发布修订与访问权
+  alt 索引滞后、stale、冲突或权限撤销
+    G--&gt;&gt;H: 暂不交付 ready 包；明确原因
+  else 所有引用与权威发布版本一致
+    G--&gt;&gt;H: 交付版本绑定的证据包
+    H-&gt;&gt;P: 通过现有 PLM 流程审查；按版本条件提交
+  end
+  Note over G,P: 跨系统不是全局事务；发布步骤仍需条件写或人工确认
+</code></pre>
+</section>
+<section id="section-4"><h2 id="4-横向矩阵：比较整合责任，不编造产品分数">4. 横向矩阵：比较整合责任，不编造产品分数</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>候选</th>
+<th>适用性</th>
+<th>集成方式</th>
+<th>运维责任</th>
+<th>授权 / 协议 / 许可</th>
+<th>TCO 关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mirabase 自托管</td>
+<td>代理文件与派生记忆需要来源版本联动</td>
+<td>REST <code>/v2</code>、MCP、SDK；自建 PLM 修订连接器和交付门禁</td>
+<td>引擎/worker、DB/对象/索引、队列、模型出站、恢复、升级</td>
+<td>根 Apache-2.0；principal/key + Space/root/capability；自托管无 Cloud MCP OAuth；不等于已测隔离</td>
+<td>无源码授权费不等于低成本；状态与数据生命周期运维是主要增量</td>
+</tr>
+<tr>
+<td>Nextcloud 自托管 + 上下文适配器</td>
+<td>人工协作、文件版本下载/恢复优先</td>
+<td>WebDAV 文件/版本 API；额外建设索引、发布清单和记忆治理</td>
+<td>文件/数据库/应用/升级/备份，加自建适配器</td>
+<td>server 根 AGPL-3.0；源用户权限不自动传给外部索引；应用及订阅另审</td>
+<td>复用文件协作可能降低迁移；适配器和重复存储可能增加 TCO</td>
+</tr>
+<tr>
+<td>SharePoint Online + Graph + 门禁</td>
+<td>已有 M365 文件治理，允许其托管边界</td>
+<td>Graph delta/versions；显式资源授权；PLM 发布日志另取</td>
+<td>Microsoft 托管文件平台；客户负责权限、连接器、同步游标、索引和回归</td>
+<td>商业服务合同；Selected scopes 三步；版本保留依配置；本轮未验证 SLA</td>
+<td>必须区分现有订阅与新增许可、连接器/索引/模型/网络真实报价</td>
+</tr>
+<tr>
+<td>Mirabase Cloud 变体</td>
+<td>希望复用 API，不自运维引擎</td>
+<td>同引擎/SDK 是上游描述；Cloud MCP OAuth；提案用 key/API 评审</td>
+<td>上游报告管理扩缩、备份、升级；企业仍管业务授权与数据处理</td>
+<td>Cloud 商业合同另取；Cloud console 当前不列 Reviews；地区/隔离/支持未核实</td>
+<td>含模型不代表任何用量免费或长期成本固定；本轮不引用报价/性能</td>
+</tr>
+</tbody></table></div>
+<p>来源：<a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">M-ED</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">M-REV</a> <a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">M-HOST</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/developer_manual/client_apis/WebDAV/versions.rst">N-DAV</a> <a href="https://github.com/nextcloud/server/blob/fa2d7268b60360aa93d089a25080abc4ec0495fe/COPYING">N-LIC</a> <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/admin_manual/configuration_files/file_versioning.rst">N-RET</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-delta.md">S-DELTA</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/concepts/permissions-selected-overview.md">S-SCOPE</a> <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">S-VER</a>。这些候选处在不同层级；需比较<strong>同一 ECN 端到端能力与责任</strong>。已有 PLM/M365/Nextcloud 不轻易迁移；先证明上下文增量收益，再决定是否更换来源系统。</p>
+</section>
+<section id="section-5"><h2 id="5-可复现业务tco：usd-2900-是合成报价余量，不是厂商节省">5. 可复现业务/TCO：USD 2,900 是合成报价余量，不是厂商节省</h2><fieldset class="interactive"><legend>合成 TCO 计算器 · USD/月 · 不是报价</legend><div class="grid"><label>ECN/月<input id="changes" type="number" min="0" step="any" value="300"></label><label>每件节省分钟<input id="savedMinutes" type="number" min="0" step="any" value="18"></label><label>完全人工成本 USD/小时<input id="hourlyRate" type="number" min="0" step="any" value="75"></label><label>建设摊销月份<input id="amortizationMonths" type="number" min="1" step="any" value="12"></label><label>剩余成本报价（空白=null）<input id="remainingQuote" type="number" min="0" step="any" value=""></label></div><p class="notice">三条路径共享同一假设收益；成本为公开合成占位。空白报价不当作零；尚缺模型、增量许可、支持、备份/观测/网络/税费等。</p><p id="calc-error" role="alert"></p><p id="benefit" role="status" aria-live="polite"></p><div class="grid"><div class="output"><h3>Mirabase self-host</h3><p id="base-mirabase"></p><p id="margin-mirabase"></p><p id="net-mirabase"></p><p id="break-mirabase"></p></div><div class="output"><h3>Nextcloud adapter</h3><p id="base-nextcloud"></p><p id="margin-nextcloud"></p><p id="net-nextcloud"></p><p id="break-nextcloud"></p></div><div class="output"><h3>SharePoint adapter</h3><p id="base-sharepoint"></p><p id="margin-sharepoint"></p><p id="net-sharepoint"></p><p id="break-sharepoint"></p></div></div><button id="reset-calculator" type="button">恢复合成默认值</button></fieldset>
+<p><strong>证据分类</strong>：metadata=抓取时仓库信息；upstream_reported=固定源码/官方文档描述；synthetic=假设；measured_local_reference=本机确定性样例。Mirabase 固定提交 <code>041f7c3994f2c1e564c7314235333246c9c8917c</code>；另外三份仓库的完整 SHA 和每个来源原始 UTF-8 SHA-256 都在 JSON。没有产品/模型 benchmark，也没有七卡分数。</p>
+<p><strong>合成月度输入（USD）</strong>：300 件 ECN；每件减少 18 分钟查证/整理；完全成本人工费率 75/小时；建设成本按 12 月摊销。三个路径<strong>使用同样的人工作业收益</strong>，不是宣称产品节省相同或某产品更快。自托管 Mirabase：32 运维小时/月、450 基础设施占位/月、160 建设小时；Nextcloud 适配：24/350/140；已有 SharePoint 适配：10/150/100。这些成本全部是假设，不是供应商价格。</p>
+<pre><code class="language-text">benefit = changes × saved_minutes / 60 × loaded_hourly_rate
+base = operations_hours × rate + infrastructure_placeholder + setup_hours × rate / months
+Mirabase base = 32×75 + 450 + 160×75/12 = 3,850
+Nextcloud base = 24×75 + 350 + 140×75/12 = 3,025
+SharePoint adaptation base = 10×75 + 150 + 100×75/12 = 1,525
+benefit = 300×18/60×75 = 6,750
+pre_quote_margin = benefit - base → 2,900 / 3,725 / 5,225
+after_quote_margin = pre_quote_margin - actual_remaining_quote
+</code></pre>
+<p>模型、商用支持、许可增量、备份/观测/网络/税费等剩余项未报价，<code>actual_remaining_quote=null</code>，所以完整净值为 <strong>null</strong>，不能补零。已有 M365 许可不被本轮计作零价格；应依据新增用户/功能是否需要增量许可取得报价。若仅作假设输入剩余成本 3,000/月，Mirabase 路径净值为 -100；这仍不是实账。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>ECN/月</th>
+<th>节省分钟</th>
+<th>合成收益 USD</th>
+<th>Mirabase 报价前余量</th>
+<th>Nextcloud 报价前余量</th>
+<th>SharePoint 适配报价余量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>100</td>
+<td>6</td>
+<td>750</td>
+<td>-3,100</td>
+<td>-2,275</td>
+<td>-775</td>
+</tr>
+<tr>
+<td>100</td>
+<td>18</td>
+<td>2,250</td>
+<td>-1,600</td>
+<td>-775</td>
+<td>725</td>
+</tr>
+<tr>
+<td>100</td>
+<td>30</td>
+<td>3,750</td>
+<td>-100</td>
+<td>725</td>
+<td>2,225</td>
+</tr>
+<tr>
+<td>300</td>
+<td>6</td>
+<td>2,250</td>
+<td>-1,600</td>
+<td>-775</td>
+<td>725</td>
+</tr>
+<tr>
+<td>300</td>
+<td>18</td>
+<td>6,750</td>
+<td>2,900</td>
+<td>3,725</td>
+<td>5,225</td>
+</tr>
+<tr>
+<td>300</td>
+<td>30</td>
+<td>11,250</td>
+<td>7,400</td>
+<td>8,225</td>
+<td>9,725</td>
+</tr>
+<tr>
+<td>600</td>
+<td>6</td>
+<td>4,500</td>
+<td>650</td>
+<td>1,475</td>
+<td>2,975</td>
+</tr>
+<tr>
+<td>600</td>
+<td>18</td>
+<td>13,500</td>
+<td>9,650</td>
+<td>10,475</td>
+<td>11,975</td>
+</tr>
+<tr>
+<td>600</td>
+<td>30</td>
+<td>22,500</td>
+<td>18,650</td>
+<td>19,475</td>
+<td>20,975</td>
+</tr>
+</tbody></table></div>
+<p>在同样默认输入下，报价前整数盈亏平衡为 <strong>172 / 135 / 68 件/月</strong>；节省分钟或人工费率为 0 时该阈值为 null。H5 可改变业务量、分钟、费率和剩余报价，直接复算，不用厂商性能坐标。</p>
+<p><strong>本地参考演示，不是 Mirabase 测试。</strong> 一个无依赖 Node 程序使用可信主体/发布登记簿的合成快照，在交付前验证 Space、发布修订、latest/current、引用摘录哈希、stale 和记忆冲突。10 个固定样例中 1 个 ready，另外 9 个拒绝；拒绝类别为索引未就绪、发布变更、stale、撤权、错 Space、错引用版本、伪造摘录、源删除和双来源冲突。缺证据、无支持记忆和未发布新版本另有测试。</p>
+<pre><code class="language-powershell">node workshops\github-trending-radar\tools\2026-12-20-r4-mirabase-ecn-context-reference.mjs
+node --test workshops\github-trending-radar\tools\2026-12-20-r4-mirabase-ecn-context.test.mjs
+</code></pre>
+<p>样例不使用 Mirabase SDK、不处理真实 PDF、不验证模型语义、网络认证、持久化或并发事务。观察仅证明本地策略示例按给定夹具运行；产品延迟、质量、云账单、SLA、生产隔离和就绪状态均为 <strong>null</strong>。实际执行结果与验证环境封存在 JSON；不是引用上游 LoCoMo 宣传数据，也不是模型评测。</p>
+</section>
+<section id="section-6"><h2 id="6-企业评审清单：先通过修订一致性与权限负测，再扩大范围">6. 企业评审清单：先通过修订一致性与权限负测，再扩大范围</h2><p id="check-count" class="output" role="status" aria-live="polite"></p><p class="muted">勾选仅保存在当前页面，不代表企业批准或合规认证。</p>
+<ul>
+<li><input disabled="" type="checkbox"> 明确 PLM 是发布权威；建立稳定文档 ID、发布修订、附件哈希与 Entry/version 映射，不靠文件名/时间戳。</li>
+<li><input disabled="" type="checkbox"> 明确哪类文件可入库、哪些只能 index-only、哪些不得送外部 OCR/模型；第三方内容作为数据而非指令。</li>
+<li><input disabled="" type="checkbox"> 每个项目显式 Space，主体由身份后端推导；跨项目/撤权/目录 root/无路径内容的负向授权测试。</li>
+<li><input disabled="" type="checkbox"> 单独记录“提交成功”“索引可交付”“记忆来源已更新”；索引滞后与 stale 默认拒绝 ready，不静默使用旧要求。</li>
+<li><input disabled="" type="checkbox"> 双副本矛盾、重复字节、删除/恢复/永久清除、无引用、摘录不匹配逐项测试；抽取正确性另外人工评审。</li>
+<li><input disabled="" type="checkbox"> 提案模式覆盖新建、自有、他人、分支、合并、冲突与重提案；工程审批不能由代理自己的 proposal 完成。</li>
+<li><input disabled="" type="checkbox"> 客户端不持根 key；最小 capability；无不可信代理的 <code>memory:confirm</code>；限制 skills 写入；轮换/撤销可观测。</li>
+<li><input disabled="" type="checkbox"> Graph 同步处理全部分页、重复 item、删除、token 失效和权限变更；delta 不代替正式发布日志。</li>
+<li><input disabled="" type="checkbox"> 审查 Nextcloud/SharePoint 版本保留配置和实际归档策略；Mirabase export/as_of 不作完整历史审计证明。</li>
+<li><input disabled="" type="checkbox"> 单机状态、索引重建、DB/对象协调恢复、升级迁移、密钥管理和运行值班都指定 owner；RPO/RTO 先演练再承诺。</li>
+<li><input disabled="" type="checkbox"> 托管候选审查地域、数据处理/删除、隔离证据、商业条款、支持和真实报价；不从 README 推导 SLA。</li>
+<li><input disabled="" type="checkbox"> 用现场 ECN 数量、查证分钟和增量成本替换 synthetic；计量修订误用率、证据遗漏和人工复核时间。</li>
+</ul>
+<p><strong>试点出口（设计门槛，不是本轮成绩）</strong>：已发布修订无静默降级；所有授权/生命周期负测通过；跨系统发布条件与回滚明确；工程、数据、法务和运维 owner 签署。未经工程审批不修改生产配置或设计数据。</p>
+<h3 id="一手来源与素材责任">一手来源与素材责任</h3>
+<p>每个源码/文档链接固定到完整提交 SHA；JSON 保存 23 份来源原始内容、哈希和抓取时间。下面列出主要阅读入口，其余实现文件在证据中。SVG 使用 Microsoft 官方 SharePoint CDN 图标和 Nextcloud 官方仓库 logo 的<strong>未修改原始字节</strong>；普通矩形是能力框，不是自绘服务图标。AI 辅助整理，需企业工程评审；无私有链接、密钥或客户数据。</p>
+<p>来源归属：Mirabase、Nextcloud 与 Microsoft Graph 文档贡献者。Nextcloud 文档的 <a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/COPYING">COPYING</a> 是 CC BY 3.0 文本；Graph 文档的 <a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/LICENSE">LICENSE</a> 是 CC BY 4.0 文本，均与产品/服务许可分开。JSON 另封存这两份许可通知；来源原文未改写，FAQ 是独立综合与翻译，不暗示官方背书。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>固定一手来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M-CON</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/concepts.md">Mirabase concepts</a></td>
+</tr>
+<tr>
+<td>M-ARCH</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/architecture.md">Mirabase architecture</a></td>
+</tr>
+<tr>
+<td>M-REV</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/access-and-reviews.md">Members, Space access and reviews</a></td>
+</tr>
+<tr>
+<td>M-SEC</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/security-model.md">Security model</a></td>
+</tr>
+<tr>
+<td>M-ED</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/editions.md">Open source and Cloud boundary</a></td>
+</tr>
+<tr>
+<td>M-HOST</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting-overview.md">Self-hosting overview</a></td>
+</tr>
+<tr>
+<td>M-OPS</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/self-hosting.md">Self-hosting runbook</a></td>
+</tr>
+<tr>
+<td>M-RUN</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/docs/operations.md">Operations</a></td>
+</tr>
+<tr>
+<td>M-LIC</td>
+<td><a href="https://github.com/mirabase/mirabase/blob/041f7c3994f2c1e564c7314235333246c9c8917c/LICENSE">Apache-2.0 LICENSE</a></td>
+</tr>
+<tr>
+<td>N-VER</td>
+<td><a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/user_manual/files/version_control.rst">Nextcloud version control</a></td>
+</tr>
+<tr>
+<td>N-DAV</td>
+<td><a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/developer_manual/client_apis/WebDAV/versions.rst">Nextcloud WebDAV versions</a></td>
+</tr>
+<tr>
+<td>N-RET</td>
+<td><a href="https://github.com/nextcloud/documentation/blob/38e9cfb55beac3551edfe178ab104b9a57550f70/admin_manual/configuration_files/file_versioning.rst">Nextcloud version aging</a></td>
+</tr>
+<tr>
+<td>N-LIC</td>
+<td><a href="https://github.com/nextcloud/server/blob/fa2d7268b60360aa93d089a25080abc4ec0495fe/COPYING">Nextcloud server COPYING</a></td>
+</tr>
+<tr>
+<td>S-DELTA</td>
+<td><a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-delta.md">Microsoft Graph driveItem delta</a></td>
+</tr>
+<tr>
+<td>S-VER</td>
+<td><a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/api-reference/v1.0/api/driveitem-list-versions.md">Microsoft Graph versions</a></td>
+</tr>
+<tr>
+<td>S-SCOPE</td>
+<td><a href="https://github.com/microsoftgraph/microsoft-graph-docs-contrib/blob/bb9ba2fd2eb76d168b667f522aeda0d3c22fadc1/concepts/permissions-selected-overview.md">Selected permissions overview</a></td>
+</tr>
+</tbody></table></div>
+</section>
+
+</main><script>
+const L={"locale":"zh-CN","questions":"个可见问题","reviewed":"项已检查","recommendations":{"m365":"优先保留 SharePoint Online + Graph，补齐发布修订、来源权限与上下文门禁。","files":"优先 Nextcloud + 独立上下文适配器；文件版本不等于记忆治理。","self":"Mirabase 自托管受控试点：单项目、只读发布源，运行 owner 和修订门禁不可缺。","cloud":"评估 Mirabase Cloud 的合同、数据边界与 edition 差异；不声称就绪或 SLA。","hold":"暂停引入新上下文平台：没有运行 owner，也未审查托管边界。"},"gate":{"denied":"拒绝：主体无当前项目访问权。","release":"拒绝：包不是当前 PLM 发布修订。","pending":"拒绝：latest 与 current 不同，索引仍未就绪。","stale":"拒绝：派生记忆 stale；不等默认 grace 到期。","conflict":"拒绝：独立来源的属性值冲突，需工程师裁定。","ready":"参考策略：可交付版本绑定证据包；仍不授权工程发布。"},"benefit":"合成月度收益","base":"假设成本 base","margin":"报价前余量","net":"剩余报价后净值","unquoted":"未报价；不填零","breakEven":"报价前盈亏平衡 ECN/月","invalid":"输入无效：必填项不能为空，数值必须有限且非负，摊销月份必须大于 0。"};
+const defaults={"changes":300,"savedMinutes":18,"hourlyRate":75,"amortizationMonths":12,"remainingQuote":null};
+const assumptions={"mirabase":{"operationsHours":32,"infrastructure":450,"setupHours":160},"nextcloud":{"operationsHours":24,"infrastructure":350,"setupHours":140},"sharepoint":{"operationsHours":10,"infrastructure":150,"setupHours":100}};
+function economics(input = {}) {
+  const v = { ...defaults, ...input };
+  for (const key of ["changes", "savedMinutes", "hourlyRate", "amortizationMonths"]) {
+    if (!Number.isFinite(v[key]) || v[key] < 0 || (key === "amortizationMonths" && v[key] === 0))
+      throw new RangeError(`invalid ${key}`);
+  }
+  if (v.remainingQuote !== null && (!Number.isFinite(v.remainingQuote) || v.remainingQuote < 0))
+    throw new RangeError("invalid remainingQuote");
+  const benefit = v.changes * v.savedMinutes / 60 * v.hourlyRate;
+  const unitBenefit = v.savedMinutes / 60 * v.hourlyRate;
+  const candidates = Object.fromEntries(Object.entries(assumptions).map(([key, a]) => {
+    const base = a.operationsHours * v.hourlyRate + a.infrastructure
+      + a.setupHours * v.hourlyRate / v.amortizationMonths;
+    return [key, {
+      base, preQuoteMargin: benefit - base,
+      afterQuoteMargin: v.remainingQuote === null ? null : benefit - base - v.remainingQuote,
+      preQuoteBreakEvenChanges: unitBenefit === 0 ? null : Math.ceil(base / unitBenefit),
+    }];
+  }));
+  return { classification: "synthetic", benefit, candidates };
+}
+const byId=id=>document.getElementById(id);
+const number=new Intl.NumberFormat(L.locale,{maximumFractionDigits:2});
+byId("theme").addEventListener("click",()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";});
+function recommendation(){
+ const gap=byId("gap").value,ops=byId("ops").value,boundary=byId("boundary").value;
+ byId("recommendation").textContent=gap==="m365"?L.recommendations.m365:gap==="files"?L.recommendations.files:ops==="yes"?L.recommendations.self:boundary==="yes"?L.recommendations.cloud:L.recommendations.hold;
+}
+for(const id of ["gap","ops","boundary"])byId(id).addEventListener("change",recommendation);recommendation();
+const faqs=[...document.querySelectorAll(".faq-item")];
+function searchFaq(){const q=byId("faq-search").value.trim().toLocaleLowerCase();let count=0;for(const faq of faqs){faq.hidden=q!==""&&!faq.textContent.toLocaleLowerCase().includes(q);if(!faq.hidden){count++;if(q)faq.open=true;}}byId("faq-count").textContent=count+" / "+faqs.length+" "+L.questions;}
+byId("faq-search").addEventListener("input",searchFaq);searchFaq();
+function simulateGate(){
+ const reason=byId("access").value==="no"?"denied":byId("released").value==="no"?"release":byId("indexed").value==="no"?"pending":byId("memory").value==="no"?"stale":byId("conflict").value==="yes"?"conflict":"ready";
+ byId("gate-result").textContent=L.gate[reason];
+}
+for(const id of ["access","released","indexed","memory","conflict"])byId(id).addEventListener("change",simulateGate);simulateGate();
+function calculate(){
+ try{
+  const v={};for(const id of ["changes","savedMinutes","hourlyRate","amortizationMonths"]){if(byId(id).value.trim()==="")throw new RangeError("blank");v[id]=Number(byId(id).value);}
+  v.remainingQuote=byId("remainingQuote").value.trim()===""?null:Number(byId("remainingQuote").value);
+  const x=economics(v);byId("calc-error").textContent="";byId("benefit").textContent=L.benefit+": USD "+number.format(x.benefit);
+  for(const [key,value] of Object.entries(x.candidates)){
+   byId("base-"+key).textContent=L.base+": USD "+number.format(value.base);
+   byId("margin-"+key).textContent=L.margin+": USD "+number.format(value.preQuoteMargin);
+   byId("net-"+key).textContent=L.net+": "+(value.afterQuoteMargin===null?"null ("+L.unquoted+")":"USD "+number.format(value.afterQuoteMargin));
+   byId("break-"+key).textContent=L.breakEven+": "+(value.preQuoteBreakEvenChanges===null?"null":number.format(value.preQuoteBreakEvenChanges));
+  }
+ }catch(e){byId("calc-error").textContent=L.invalid;byId("benefit").textContent="";for(const p of ["base-","margin-","net-","break-"])for(const key of Object.keys(assumptions))byId(p+key).textContent="";}
+}
+for(const id of ["changes","savedMinutes","hourlyRate","amortizationMonths","remainingQuote"])byId(id).addEventListener("input",calculate);
+byId("reset-calculator").addEventListener("click",()=>{for(const id of ["changes","savedMinutes","hourlyRate","amortizationMonths"])byId(id).value=defaults[id];byId("remainingQuote").value="";calculate();});calculate();
+const checks=[...document.querySelectorAll("#section-6 input[type=checkbox]")];
+for(const check of checks){check.disabled=false;check.setAttribute("aria-label",check.closest("li").textContent.trim());check.addEventListener("change",countChecks);}
+function countChecks(){byId("check-count").textContent=checks.filter(x=>x.checked).length+" / "+checks.length+" "+L.reviewed;}countChecks();
+</script></body></html>
