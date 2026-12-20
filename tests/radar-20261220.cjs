@@ -28,6 +28,10 @@ test('reference handoff blocks changed, unauthorized, expired and malformed inpu
 test('ranking and velocity use sealed observations, not fabricated daily denominators', () => {
   const pool = JSON.parse(fs.readFileSync(path.join(radar, 'evidence', 'candidate-pool-2026-12-20.json'), 'utf8'));
   const byName = new Map(pool.candidates.map(row => [row.repository, row]));
+  const search = JSON.parse(fs.readFileSync(path.join(radar, 'evidence', 'new-repositories-2026-12-20.json'), 'utf8'));
+  const visibility = JSON.parse(fs.readFileSync(path.join(radar, 'evidence', '2026-12-20-public-visibility.json'), 'utf8'));
+  assert.deepEqual(new Set(visibility.verified_repositories.map(row => row.repository)), new Set(search.items.map(row => row.full_name)));
+  assert.ok(visibility.verified_repositories.every(row => row.private === false && row.visibility === 'public'));
   assert.equal(report.top_15.length, 15);
   assert.equal(new Set(report.top_15.map(row => row.repository)).size, 15);
   assert.equal(report.velocity_top_8.length, 8);
