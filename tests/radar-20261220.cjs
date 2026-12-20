@@ -70,6 +70,7 @@ test('seven-card decks keep 4:5 geometry, strict CSP and data-derived latency ba
     assert.equal((html.match(/<script\b/g) || []).length, 0);
     assert.equal((html.match(/<link\b/g) || []).length, 0);
     assert.ok(html.includes('product_independently_reproduced=false'));
+    assert.ok(!/\.bar\{[^}]*min-width/.test(html), 'Tiny measured bars must not be inflated by a visual minimum');
     const actual = [...html.matchAll(/class="bar (blue|gray)" style="width:([\d.]+)%"/g)].map(match => Number(match[2]));
     const rows = report.reference_contract.latency.rows;
     const max = Math.max(...rows.map(row => row.verified_median_ms));
