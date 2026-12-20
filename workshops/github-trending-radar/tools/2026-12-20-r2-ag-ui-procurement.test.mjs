@@ -238,7 +238,7 @@ test('all owned local links resolve, both FAQs have six sections, and H5 has no 
 test('bilingual H5 actually runs selection, unknown-aware arithmetic, replay, rejection, cancellation, search and review checks', { timeout: 180000 }, async () => {
   const require = createRequire(import.meta.url);
   const puppeteer = require('puppeteer');
-  const browser = await puppeteer.launch({ headless: true,
+  const browser = await puppeteer.launch({ headless: true, pipe: true,
     executablePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' });
   try {
     for (const language of ['', '.en']) {
@@ -339,7 +339,7 @@ test('all six Mermaid diagrams parse with the locally available Mermaid parser',
     }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const browser = await puppeteer.launch({ headless: true,
+  const browser = await puppeteer.launch({ headless: true, pipe: true,
     executablePath: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' });
   try {
     const page = await browser.newPage();
