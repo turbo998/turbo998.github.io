@@ -47,6 +47,14 @@ TCO 与审批样本为合成情景，不是模型或视频能力实测。执行
 `node tests\nightly-ai-infra.cjs` 检查副本哈希、CSP、双语链接及目录集成。
 完整门户生成器也复用同一资源卡片，保留生成后的入口。
 
+**本班会议知识专题**：
+[Anarlog vs Meetily / Teams FAQ](workshops/github-trending-radar/nightly/2026-12-20/anarlog/anarlog-meeting-knowledge-selection-faq.md) ·
+[English](workshops/github-trending-radar/nightly/2026-12-20/anarlog/anarlog-meeting-knowledge-selection-faq.en.md) ·
+[7-Card](workshops/github-trending-radar/nightly/2026-12-20/anarlog/cards.html)。
+录音、AI处理与分享是独立边界；启动数据是上游报告，TCO为合成假设。
+[两次REST新仓观测](workshops/github-trending-radar/nightly/2026-12-20/observed-velocity.json)
+保留真实时间分母，不等同于全天24h增长。
+
 | 主线编号 | 核心工程主线 (Track) | 代表性交互工作台 (Live H5 Workbench) | 密封 7-Card 4:5 基准报告 / 核心指标 |
 | :--- | :--- | :--- | :--- |
 | **Track 01** | **🏗️ Azure Agent Infra (Cycle #376 · 100K Sandboxes)** | [全景 Playbook](https://turbo998.github.io/workshops/azure-agent-infra/index.html) · [AKSClaw×E2B 仿真台](https://turbo998.github.io/workshops/azure-agent-infra/demo.html) · [选型定容计算器](https://turbo998.github.io/workshops/azure-agent-infra/selector.html) | [Agent Infra 7-Card 报告](https://turbo998.github.io/workshops/azure-agent-infra/cards.html)（384 章节 · 377 蓝图 · `108ms` P50 恢复） |

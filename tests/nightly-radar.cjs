@@ -103,4 +103,18 @@ for(const file of ['cards.html','cards.en.html','cards.zh-CN.html']) {
   checkLinks(canonical);
   assert.ok(fs.existsSync(path.join(base,'archive','2026-11-08',file)));
 }
+const observedFile=path.join(dir,'observed-velocity.json');
+if(fs.existsSync(observedFile)) {
+  const observed=JSON.parse(fs.readFileSync(observedFile,'utf8'));
+  const sample=JSON.parse(fs.readFileSync(path.join(base,'evidence','2026-12-20',observed.observation_source),'utf8'));
+  for(const row of observed.rows) {
+    const start=report.new_repository_discovery_proxy.find(item=>item.full_name===row.repo);
+    const end=sample.observations.find(item=>item.repo===row.repo);
+    assert.equal(row.observed_net_delta,end.stars_total-start.stargazers_count);
+    assert.equal(row.interval_hours,(Date.parse(end.collected_at_bjt)-Date.parse(start.collected_at_bjt))/3600000);
+    assert.equal(row.observed_stars_per_hour,row.observed_net_delta/row.interval_hours);
+    assert.equal(row.growth_24h_pct,null);
+  }
+  assert.equal(new Set(observed.rows.map(row=>row.repo)).size,8);
+}
 console.log('NIGHTLY_RADAR_R1_PASS: source hashes, real denominators, null missing metrics, TCO, approval fixtures, timing medians, 7-card format and bilingual links');

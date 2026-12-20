@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
-const {inside,inspectHtml,validateLinks,sha256}=require('./integrate-homepage-packet.cjs');
+const {inside,destination,inspectHtml,validateLinks,sha256}=require('./integrate-homepage-packet.cjs');
 const root=path.resolve(__dirname,'..');
 const registryFile=path.join(root,'docs','nightly','2026-12-20','integrated-packages.json');
 
@@ -21,15 +21,15 @@ function integrate(receiptPath,packetPath,topic) {
     assert.match(source,/\.(?:md|html|svg|json|mjs)$/i,'Only declared static assets and source modules may be archived');
     const file=inside(packetPath,source);
     assert.ok(fs.lstatSync(file).isFile()&&!fs.lstatSync(file).isSymbolicLink(),'Archive entries must be regular files');
-    const content=fs.readFileSync(file),target=webRoot+'/'+source,destination=inside(root,target);
+    const content=fs.readFileSync(file),target=webRoot+'/'+source,targetFile=destination(root,target);
     const text=content.toString('utf8');
     assert.doesNotMatch(text,/C:\\\\?Users\\\\?qichen2|gh[pousr]_[A-Za-z\d]{25,}/,`${source}: private content is not publishable`);
-    if(fs.existsSync(destination)) {
+    if(fs.existsSync(targetFile)) {
       const owned=prior?.files.find(item=>item.target===target);
       assert.ok(owned,'An existing unowned target cannot be overwritten');
-      assert.equal(sha256(fs.readFileSync(destination)),owned.sha256,'Unexpected local modification');
+      assert.equal(sha256(fs.readFileSync(targetFile)),owned.sha256,'Unexpected local modification');
     }
-    return {source,target,destination,content,sha256:sha256(content),
+    return {source,target,destination:targetFile,content,sha256:sha256(content),
       inspection:source.endsWith('.html')?inspectHtml(text,source,true):null};
   });
   assert.equal(new Set(records.map(item=>item.target)).size,records.length);

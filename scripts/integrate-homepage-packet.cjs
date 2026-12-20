@@ -13,9 +13,21 @@ const local = text => text.replace(/[\\/]/g,path.sep);
 
 function inside(base,relative) {
   assert.ok(relative&&!path.isAbsolute(local(relative)),`Expected relative path: ${relative}`);
+  assert.ok(!local(relative).split(path.sep).some(part=>part==='.'||part==='..'),`Path escapes its approved root: ${relative}`);
   const resolved=path.resolve(base,local(relative));
   assert.ok(resolved.startsWith(path.resolve(base)+path.sep),`Path escapes its approved root: ${relative}`);
   return resolved;
+}
+
+function destination(rootDirectory,relative) {
+  const file=inside(rootDirectory,relative);
+  let current=rootDirectory;
+  for(const part of path.relative(rootDirectory,file).split(path.sep)) {
+    current=path.join(current,part);
+    const stat=fs.lstatSync(current,{throwIfNoEntry:false});
+    if(stat)assert.ok(!stat.isSymbolicLink(),`Symbolic target is outside the static packet contract: ${relative}`);
+  }
+  return file;
 }
 
 function inspectHtml(text,file,allowLocalResources=false) {
@@ -45,12 +57,14 @@ function inspectHtml(text,file,allowLocalResources=false) {
     local_resources:resources.filter(([, ,url])=>!/^data:/i.test(url)).map(([,tag,url])=>({tag,url}))};
 }
 
-function validateLinks(records,registry) {
+function validateLinks(records,registry,verifyMarkdown=false) {
   const targets=new Set([...registry.packages.flatMap(item=>item.files.map(file=>file.target)),...records.map(item=>item.target)]);
   const external=[];
   for(const record of records) {
-    if(!record.target.endsWith('.html'))continue;
-    for(const match of record.content.toString('utf8').matchAll(/(?:href|src)=["']([^"']+)["']/g)) {
+    if(!record.target.endsWith('.html')&&!(verifyMarkdown&&record.target.endsWith('.md')))continue;
+    const text=record.content.toString('utf8');
+    const references=record.target.endsWith('.md')?[...text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)]:[...text.matchAll(/(?:href|src)=["']([^"']+)["']/g)];
+    for(const match of references) {
       const href=match[1].replace(/&amp;/g,'&');
       if(/^data:|^#/i.test(href))continue;
       if(/^https?:/i.test(href)){external.push({file:record.target,url:href,verification:'not_yet_remote_verified'});continue;}
@@ -79,8 +93,11 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
   const previous=registry.packages.find(item=>item.web_root===webRoot);
   const records=manifest.files.map(item=>{
     assert.ok(item.target.startsWith(webRoot+'/'),`Unapproved target: ${item.target}`);
-    const destination=inside(root,item.target);
-    const input=inside(manifest.package_directory,item.packet_path||path.basename(local(item.target)));
+    assert.match(item.target,/\.(?:html|md|svg|json|js|mjs|cjs|css|png|jpe?g|webp|gif|mp4|webm|mp3|wav|woff2|glb|bin|wasm)$/i,'Only declared static assets and source modules may be published');
+    const targetDirectory=path.join(root,local(webRoot));
+    inside(targetDirectory,item.target.slice(webRoot.length+1));
+    const targetFile=destination(root,item.target);
+    const input=inside(manifest.package_directory,item.packet_path||item.local||path.basename(local(item.target)));
     assert.ok(fs.lstatSync(input).isFile()&&!fs.lstatSync(input).isSymbolicLink(),`${item.target}: expected a regular file`);
     const content=fs.readFileSync(input);
     assert.equal(sha256(content),item.sha256,`${item.target}: packet hash`);
@@ -89,21 +106,23 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
     assert.equal(sha256(source),item.source_sha256,`${item.source}: source Git blob hash`);
     const text=content.toString('utf8');
     if(manifest.require_preserved_structure) {
-      const permitted=value=>value.replace(/\r\n/g,'\n').replace(/\bhref=(["'])([^"'<>]*)\1/g,'href="ARCHIVED_LINK"');
+      const permitted=value=>value.replace(/\r\n/g,'\n')
+        .replace(/(<a\b[^>]*\bhref=)(["'])([^"'<>]*)\2/gi,'$1$2ARCHIVED_LINK$2')
+        .replace(/(\[[^\]]*\])\(([^)]+)\)/g,'$1(ARCHIVED_LINK)');
       assert.equal(permitted(text),permitted(source.toString('utf8')),`${item.target}: unexpected changes beyond permitted link transformation`);
     }
     const inlineScripts=value=>[...value.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]);
     assert.deepEqual(inlineScripts(text),inlineScripts(source.toString('utf8')),`${item.target}: packet must preserve source inline scripts`);
     assert.doesNotMatch(text,/C:\\\\?Users\\\\?qichen2|gh[pousr]_[A-Za-z\d]{25,}/,`${item.target}: private paths or credentials must not be published`);
-    if(fs.existsSync(destination)) {
+    if(fs.existsSync(targetFile)) {
       const old=previous?.files.find(file=>file.target===item.target);
       assert.ok(old,`${item.target}: will not overwrite an unowned existing file`);
-      assert.equal(sha256(fs.readFileSync(destination)),old.sha256,`${item.target}: unexpected local modification`);
+      assert.equal(sha256(fs.readFileSync(targetFile)),old.sha256,`${item.target}: unexpected local modification`);
     }
-    return {...item,destination,content,inspection:item.target.endsWith('.html')?inspectHtml(text,item.target):null};
+    return {...item,destination:targetFile,content,inspection:item.target.endsWith('.html')?inspectHtml(text,item.target,manifest.allow_local_resources===true):null};
   });
   assert.equal(new Set(records.map(item=>item.target)).size,records.length,'Duplicate targets');
-  const external=validateLinks(records,registry);
+  const external=validateLinks(records,registry,manifest.verify_markdown_links===true);
   for(const record of records) {
     fs.mkdirSync(path.dirname(record.destination),{recursive:true});
     fs.writeFileSync(record.destination,record.content);
@@ -115,6 +134,8 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
     source_validation:'reported_by_producer; not reexecuted by publisher',
     publisher_validation:'source Git blobs and packet hashes, CSP, private-path checks and local links verified',
     source_remote_publication:'not_yet_verified',external_links:external,
+    source_reported_night_rounds:manifest.night_round_count??null,
+    source_reported_preparatory_topics:manifest.preparatory_topic_count??manifest.pre_window_commits?.length??null,
     files:records.map(({source,target,sha256,source_sha256,transform,inspection})=>({source,target,sha256,source_sha256,transform,inspection}))};
   registry.packages=registry.packages.filter(item=>item.web_root!==webRoot);
   registry.packages.push(entry);
@@ -130,4 +151,4 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
 }
 
 if(require.main===module)integrate(process.argv[2],process.argv[3],process.argv[4]);
-module.exports={inside,inspectHtml,validateLinks,sha256};
+module.exports={inside,destination,inspectHtml,validateLinks,sha256};

@@ -1,0 +1,30 @@
+{
+  "scope": "Synthetic meeting-knowledge decision example; no meeting capture, model or product execution",
+  "tco": {
+    "provenance": "synthetic",
+    "monthly_tasks": 1000,
+    "labor_usd_hour": 60,
+    "setup_months": 3,
+    "managed_users": 50,
+    "paths": [
+      {"id":"manual","minutes_per_task":6,"operations_hours":0,"model_budget_usd":0,"device_budget_usd":0,"license_budget_usd":0,"setup_hours":0},
+      {"id":"local","minutes_per_task":2,"operations_hours":8,"model_budget_usd":200,"device_budget_usd":100,"license_budget_usd":0,"setup_hours":24},
+      {"id":"managed","minutes_per_task":1.5,"operations_hours":4,"model_budget_usd":0,"device_budget_usd":0,"license_budget_usd":1000,"setup_hours":8}
+    ],
+    "note": "All inputs are assumptions, including managed licensing; shared existing meeting-platform costs are not counted twice. This is not a Microsoft or Anarlog quote.",
+    "exclusions": ["tax","legal review","rework","migration","shared existing meeting platform","customer-specific storage/network"]
+  },
+  "reference_policy": {
+    "local_capture": ["recording_basis","device_storage"],
+    "cloud_enrichment": ["processing_contract","approved_route","classification_allowed"],
+    "enterprise_export": ["recipient_scope","human_review","retention_policy"]
+  },
+  "cases": [
+    {"id":"local-approved","action":"local_capture","trusted":{"recording_basis":true,"device_storage":true},"expected":"ALLOW_REFERENCE"},
+    {"id":"no-recording-basis","action":"local_capture","trusted":{"recording_basis":false,"device_storage":true},"expected":"DENY_REFERENCE"},
+    {"id":"cloud-contract-denied","action":"cloud_enrichment","trusted":{"processing_contract":false,"approved_route":true,"classification_allowed":true},"expected":"DENY_REFERENCE"},
+    {"id":"cloud-classification-unknown","action":"cloud_enrichment","trusted":{"processing_contract":true,"approved_route":true,"classification_allowed":null},"expected":"REVIEW_REFERENCE"},
+    {"id":"export-approved","action":"enterprise_export","trusted":{"recipient_scope":true,"human_review":true,"retention_policy":true},"expected":"ALLOW_REFERENCE"},
+    {"id":"cross-team-export","action":"enterprise_export","trusted":{"recipient_scope":false,"human_review":true,"retention_policy":true},"expected":"DENY_REFERENCE"}
+  ]
+}

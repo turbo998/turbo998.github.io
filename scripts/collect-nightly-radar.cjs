@@ -114,8 +114,25 @@ function collectMetadata(shiftDate, repos) {
     ({full_name, stargazers_count, created_at, license, latest_release: releases[0] || null}))}, null, 2));
 }
 
+function observeNewRepositories(shiftDate) {
+  assertWindow(shiftDate);
+  const editorial=JSON.parse(fs.readFileSync(path.join(root,'workshops','github-trending-radar','nightly',shiftDate,'editorial.json'),'utf8'));
+  const observations=editorial.new_repo_watch.map(repo=>{
+    const metadata=api(`repos/${repo}`);
+    if(metadata.private)throw new Error(`${repo}: private repository outside the observation scope`);
+    if(!Number.isSafeInteger(metadata.stargazers_count)||metadata.stargazers_count<0)throw new Error(`${repo}: invalid observed star count`);
+    return {repo:metadata.full_name,url:metadata.html_url,api_url:`https://api.github.com/repos/${repo}`,
+      collected_at_bjt:bjt(),stars_total:metadata.stargazers_count,created_at:metadata.created_at,license:metadata.license?.spdx_id||null};
+  });
+  const file=path.join(root,'workshops','github-trending-radar','evidence',shiftDate,`new-observations-${bjt().slice(11,19).replace(/:/g,'')}.json`);
+  fs.writeFileSync(file,JSON.stringify({shift_date:shiftDate,provenance:'measured',scope:'Same eight-repository discovery pool; observed interval is not exact 24h growth',observations},null,2)+'\n');
+  console.log(JSON.stringify({file,observations},null,2));
+}
+
 if (require.main === module) {
-  if (process.argv[3] === '--metadata') {
+  if (process.argv[3] === '--observe') {
+    observeNewRepositories(process.argv[2]);
+  } else if (process.argv[3] === '--metadata') {
     collectMetadata(process.argv[2], process.argv.slice(4));
   } else {
     collect(process.argv[2]).catch(error => {console.error(error); process.exitCode = 1;});

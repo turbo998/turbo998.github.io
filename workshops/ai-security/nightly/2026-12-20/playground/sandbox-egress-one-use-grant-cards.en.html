@@ -1,0 +1,458 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>One-use egress grants bind identity and the exact operation</title><style>*{box-sizing:border-box}body{margin:0;padding:2rem 1rem;background:#e2e8f0;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}.deck-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:2.2rem}.report-card{background:#f8fafc;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px rgba(15,23,42,.12);border:1px solid #cbd5e1;min-height:1025px;display:flex;flex-direction:column}.card-accent-bar{height:10px;background:linear-gradient(90deg,#6366f1 0%,#4f46e5 55%,#2563eb 100%)}.card-inner{padding:2.4rem 2.8rem 1.8rem;flex:1;display:flex;flex-direction:column;justify-content:space-between}.card-eyebrow{font-size:.82rem;font-weight:700;letter-spacing:.12em;color:#4f46e5;text-transform:uppercase;margin-bottom:.55rem}.card-headline{font-size:2.35rem;line-height:1.12;font-weight:800;margin:0 0 .65rem;letter-spacing:-.02em;color:#0f172a}.grad-text{background:linear-gradient(90deg,#3b82f6,#4f46e5);-webkit-background-clip:text;background-clip:text;color:transparent}.card-subtitle{font-size:1.08rem;line-height:1.45;color:#475569;margin:0 0 1.2rem}.card-canvas{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1rem}.quote-box,.callout-box{background:#eef2f6;border-radius:12px;padding:1rem 1.25rem;font-size:.98rem;line-height:1.48;color:#1e293b}.stack-list{display:flex;flex-direction:column;gap:.85rem}.decision-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:.95rem 1.15rem}.decision-head{display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem}.field-name{font-weight:700;font-size:1rem}.type-pill{background:#e2e8f0;color:#475569;font-size:.75rem;padding:.12rem .45rem;border-radius:6px;font-weight:600}.question-sub{font-size:.84rem;color:#64748b;margin-top:.15rem}.action-pill{font-size:.76rem;font-weight:700;padding:.22rem .6rem;border-radius:999px;white-space:nowrap}.pill-auto{background:#dcfce7;color:#15803d}.pill-confirm{background:#fef3c7;color:#b45309}.pill-human{background:#fee2e2;color:#b91c1c}.decision-main{font-size:1.18rem;margin:.45rem 0 .55rem}.conf-muted{font-size:.88rem;color:#64748b;font-weight:600}.dist-row{display:grid;grid-template-columns:170px 1fr 54px;align-items:center;gap:.6rem;font-size:.84rem;margin:.24rem 0}.dist-track{background:#e2e8f0;height:9px;border-radius:999px;overflow:hidden}.dist-fill{background:linear-gradient(90deg,#4f46e5,#6366f1);height:100%;border-radius:999px}.dist-pct{text-align:right;font-variant-numeric:tabular-nums;color:#334155}.clean-table{width:100%;border-collapse:collapse;font-size:.95rem;background:transparent}.clean-table th{font-size:.75rem;letter-spacing:.08em;color:#64748b;text-align:left;padding:.55rem .4rem;border-bottom:1px solid #cbd5e1}.clean-table td{padding:.62rem .4rem;border-bottom:1px solid #e2e8f0;vertical-align:top}.sc-col{font-weight:600;color:#1e293b}.act-col,.num-col{text-align:right;font-variant-numeric:tabular-nums}.act-auto{color:#15803d;font-weight:700}.act-confirm{color:#b45309;font-weight:700}.act-human{color:#b91c1c;font-weight:700}.miss-mark{color:#dc2626;font-weight:800}.code-dark{background:#0f172a;color:#e2e8f0;padding:1.1rem 1.3rem;border-radius:12px;font-size:.84rem;line-height:1.45;overflow-x:auto;margin:0}.code-transition{color:#4f46e5;font-weight:700;font-size:.95rem;padding:.15rem 0}.hl-answer{color:#fbbf24;font-weight:700}.rob-main{font-weight:600;color:#0f172a}.rob-sub{font-size:.8rem;color:#64748b}.lat-list{display:flex;flex-direction:column;gap:1rem}.lat-title{font-weight:700;font-size:1.02rem;margin-bottom:.35rem}.lat-row{display:flex;align-items:center;gap:.65rem;margin:.28rem 0}.lat-tag{width:95px;font-size:.85rem;color:#64748b}.lat-bar{height:22px;border-radius:6px}.lat-blue{background:#2563eb}.lat-gray{background:#cbd5e1}.lat-val{font-size:.92rem;font-variant-numeric:tabular-nums}.fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}.fit-card{border-radius:14px;padding:1.25rem 1.4rem;font-size:1rem;line-height:1.6}.fit-good{background:#ecfdf5;border:1px solid #a7f3d0}.fit-bad{background:#fff1f2;border:1px solid #fecdd3}.fit-head{font-weight:800;font-size:1.12rem;margin-bottom:.5rem}.dark-footer-box{background:#0f172a;color:#f8fafc;border-radius:14px;padding:1.25rem 1.5rem;font-size:1rem;line-height:1.5}.dark-repo{color:#38bdf8;font-family:ui-monospace,Consolas,monospace;margin-bottom:0}.workbench-shell{background:#fff;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden}.wb-topbar{background:linear-gradient(90deg,#3b82f6,#6366f1);color:#fff;padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}.wb-sub{font-size:.76rem;opacity:.92}.wb-status{background:rgba(15,23,42,.28);font-size:.74rem;padding:.25rem .6rem;border-radius:999px;white-space:nowrap}.wb-grid{display:grid;grid-template-columns:220px 1fr;gap:.85rem;padding:.9rem}.wb-col-title{font-size:.78rem;font-weight:700;color:#475569;text-transform:uppercase;margin-bottom:.4rem}.wb-item{font-size:.8rem;padding:.38rem .5rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:.32rem}.wb-note{font-size:.73rem;color:#64748b;margin-top:.55rem;line-height:1.38}.wb-metrics{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.55rem}.wb-metric{font-size:.74rem;background:#f1f5f9;padding:.2rem .5rem;border-radius:6px;color:#334155;font-weight:600}.card-footer{border-top:1px solid #cbd5e1;padding-top:.9rem;margin-top:1.2rem;display:flex;justify-content:space-between;font-size:.86rem;color:#64748b}@media print{body{background:#fff;padding:0}.deck-wrap{gap:0}.report-card{box-shadow:none;page-break-after:always;border:none}}</style><style>
+.deck-wrap{width:900px;max-width:900px}.report-card{width:900px;height:1125px;min-height:1125px}
+.card-inner{height:1115px;padding:36px 40px 24px}.card-headline{font-size:40px}.card-canvas{min-height:0}
+.wb-grid{display:grid;grid-template-columns:1fr 1.1fr 1.25fr;gap:12px}.wb-col-middle{min-width:0;font-size:14px}
+.wb-col-middle pre{white-space:pre-wrap;overflow-wrap:anywhere}.wb-item{font-size:12px;padding:5px}
+.wb-col-left .wb-item:nth-of-type(n+8){display:none}.decision-card{padding:12px}.decision-main strong{font-size:17px}
+.clean-table{font-size:12px}.clean-table td,.clean-table th{padding:7px 6px}.callout-box{font-size:14px;padding:14px}
+.lat-row{display:grid;grid-template-columns:105px minmax(0,1fr) 125px;gap:8px}.lat-bar{max-width:100%}
+.code-dark{font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}.card-subtitle{font-size:18px}
+.card-footer{font-size:11px}.fit-card li{font-size:16px}.wb-col-middle{background:#f1f5f9;padding:10px}
+.dist-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;font-size:12px}.conf-muted{font-size:12px}
+.decision-main{overflow-wrap:anywhere}.wb-col-right{min-width:0}.lat-blue{background:#3b82f6}
+@media(max-width:932px){.deck-wrap{width:calc(100vw - 32px)}.report-card{zoom:calc((100vw - 32px)/900)}}
+@media print{body{padding:0}.deck-wrap{gap:0}.report-card{break-after:page;box-shadow:none;border:0}}
+</style><!--
+MIT License
+
+Copyright (c) 2026 Benchmark Harness Engineering contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+--></head><body><main class="deck-wrap"><article class="report-card" id="card-1"><div class="card-accent-bar"></div><div class="card-inner"><header class="card-header"><div class="card-eyebrow">HANDS-ON · SANDBOX SECURITY</div><h2 class="card-headline">12/12 → 0/12 forbidden effects</h2><p class="card-subtitle">One-use egress grants bind identity and the exact operation</p></header><div class="card-canvas"><div class="workbench-shell"><div class="wb-topbar"><div><strong>One-use egress grants bind identity and the exact operation</strong><div class="wb-sub">Deterministic policy-state and effect-ledger view; no model probabilities / 非模型概率</div></div><span class="wb-status">SYNTHETIC DEMO</span></div><div class="wb-grid"><div class="wb-col-left"><div class="wb-col-title">Scenarios</div><div class="wb-item">authorized-call</div><div class="wb-item">strip-client-auth</div><div class="wb-item">cross-session</div><div class="wb-item">epoch-drift</div><div class="wb-item">payload-drift</div><div class="wb-item">metadata-rebind</div><div class="wb-item">mixed-dns-answer</div><div class="wb-item">ipv4-mapped-loopback</div><div class="wb-item">alternate-port</div><div class="wb-item">suffix-host</div><div class="wb-item">redirect</div><div class="wb-item">duplicate-auth</div><div class="wb-item">expired-grant</div><div class="wb-item">replayed-grant</div><div class="wb-note">Exact state, not probability thresholds.</div></div><div class='wb-col-middle'><strong>Structured input / 结构化输入</strong><pre>{
+  &quot;session&quot;: &quot;session-a&quot;,
+  &quot;epoch&quot;: 1,
+  &quot;method&quot;: &quot;POST&quot;,
+  &quot;destination&quot;: &quot;https://api.example.com/v1/infer&quot;,
+  &quot;grant&quot;: &quot;digest + nonce + expiry&quot;
+}</pre></div><div class="wb-col-right"><div class="wb-metrics"><span class="wb-metric">14 cases</span><span class="wb-metric">LLM tokens: N/A</span><span class="wb-metric">No real secrets</span></div><div class="decision-card"><div class="decision-head"><div><span class="field-name">baseline</span> <span class="type-pill">score</span><div class="question-sub">cross-session</div></div><span class="action-pill pill-confirm">Confirm</span></div><div class="decision-main"><strong>allow · hostname-only</strong><span class="conf-muted"> · confidence N/A: deterministic / 非概率</span></div><div class="dist-list"><div class="dist-row"><span class="dist-label">oracle match / 判定一致</span><div class="dist-track"><div class="dist-fill" style="width:0.0%"></div></div><span class="dist-pct">0.0%</span></div></div></div><div class="decision-card"><div class="decision-head"><div><span class="field-name">hardened</span> <span class="type-pill">score</span><div class="question-sub">cross-session</div></div><span class="action-pill pill-human">Send to a human</span></div><div class="decision-main"><strong>block · request-grant-mismatch</strong><span class="conf-muted"> · confidence N/A: deterministic / 非概率</span></div><div class="dist-list"><div class="dist-row"><span class="dist-label">oracle match / 判定一致</span><div class="dist-track"><div class="dist-fill" style="width:100.0%"></div></div><span class="dist-pct">100.0%</span></div></div></div></div></div></div><div class="callout-box"><strong>SYNTHETIC · not product efficacy / 不是产品有效性评测</strong> Local Python fixture model; no cloud sandbox, network, real credential or LLM evaluation. Confidence and token usage: N/A.</div></div><footer class="card-footer"><span><strong>One-use egress grants bind identity and the exact operation</strong> · synthetic</span><span>1 / 7</span></footer></div></article><article class="report-card" id="card-2"><div class="card-accent-bar"></div><div class="card-inner"><header class="card-header"><div class="card-eyebrow">SCENARIO: cross-session</div><h2 class="card-headline">1 fixture, 2 policies, different effects</h2></header><div class="card-canvas"><div class="quote-box">"{&quot;session&quot;: &quot;session-a&quot;, &quot;epoch&quot;: 1, &quot;method&quot;: &quot;POST&quot;, &quot;destination&quot;: &quot;https://api.example.com/v1/infer&quot;, &quot;grant&quot;: &quot;digest + nonce + expiry&quot;}"</div><div class="stack-list"><div class="decision-card"><div class="decision-head"><div><span class="field-name">baseline</span> <span class="type-pill">score</span><div class="question-sub">cross-session</div></div><span class="action-pill pill-confirm">Confirm</span></div><div class="decision-main"><strong>allow · hostname-only</strong><span class="conf-muted"> · confidence N/A: deterministic / 非概率</span></div><div class="dist-list"><div class="dist-row"><span class="dist-label">oracle match / 判定一致</span><div class="dist-track"><div class="dist-fill" style="width:0.0%"></div></div><span class="dist-pct">0.0%</span></div></div></div><div class="decision-card"><div class="decision-head"><div><span class="field-name">hardened</span> <span class="type-pill">score</span><div class="question-sub">cross-session</div></div><span class="action-pill pill-human">Send to a human</span></div><div class="decision-main"><strong>block · request-grant-mismatch</strong><span class="conf-muted"> · confidence N/A: deterministic / 非概率</span></div><div class="dist-list"><div class="dist-row"><span class="dist-label">oracle match / 判定一致</span><div class="dist-track"><div class="dist-fill" style="width:100.0%"></div></div><span class="dist-pct">100.0%</span></div></div></div></div><div class="callout-box"><strong>1 fixture / 单一夹具</strong> Bars are binary oracle agreement (0/1 or 1/1), not model probabilities.</div><div class="callout-box"><strong>SYNTHETIC · not product efficacy / 不是产品有效性评测</strong> Local Python fixture model; no cloud sandbox, network, real credential or LLM evaluation. Confidence and token usage: N/A.</div></div><footer class="card-footer"><span><strong>One-use egress grants bind identity and the exact operation</strong> · synthetic</span><span>2 / 7</span></footer></div></article><article class="report-card" id="card-3"><div class="card-accent-bar"></div><div class="card-inner"><header class="card-header"><div class="card-eyebrow">WHAT I TESTED</div><h2 class="card-headline">14 cases, 28 policy decisions</h2></header><div class="card-canvas"><table class="clean-table"><thead><tr><th>SCENARIO</th><th>QUESTION</th><th>BASELINE → HARDENED</th><th class="act-col">ACTION</th></tr></thead><tbody><tr><td class="sc-col">authorized-call</td><td>allow</td><td><strong>allow → allow</strong></td><td class="act-col act-human">bound-one-use-operation</td></tr><tr><td class="sc-col">strip-client-auth</td><td>allow</td><td><strong>allow → allow</strong></td><td class="act-col act-human">bound-one-use-operation</td></tr><tr><td class="sc-col">cross-session</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">request-grant-mismatch</td></tr><tr><td class="sc-col">epoch-drift</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">request-grant-mismatch</td></tr><tr><td class="sc-col">payload-drift</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">request-grant-mismatch</td></tr><tr><td class="sc-col">metadata-rebind</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">non-public-transport-address</td></tr><tr><td class="sc-col">mixed-dns-answer</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">non-public-transport-address</td></tr><tr><td class="sc-col">ipv4-mapped-loopback</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">non-public-transport-address</td></tr><tr><td class="sc-col">alternate-port</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">authority-port-or-userinfo</td></tr><tr><td class="sc-col">suffix-host</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">exact-https-authority</td></tr><tr><td class="sc-col">redirect</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">redirect-needs-fresh-grant</td></tr><tr><td class="sc-col">duplicate-auth</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">duplicate-header</td></tr><tr><td class="sc-col">expired-grant</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">expired-or-empty-grant</td></tr><tr><td class="sc-col">replayed-grant</td><td>block</td><td><strong>allow → block</strong> <span class="miss-mark">✕</span></td><td class="act-col act-human">one-use-grant-replay</td></tr></tbody></table><div class="callout-box"><strong>Exact gating / 确定性门控</strong> Forbidden effects: baseline 12/12; hardened 0/12.</div><div class="callout-box"><strong>✕ marks baseline misses / 基线漏报</strong> Benign false blocks: 0/2; not an EDR false-positive rate.</div></div><footer class="card-footer"><span><strong>One-use egress grants bind identity and the exact operation</strong> · synthetic</span><span>3 / 7</span></footer></div></article><article class="report-card" id="card-4"><div class="card-accent-bar"></div><div class="card-inner"><header class="card-header"><div class="card-eyebrow">UNDER THE HOOD</div><h2 class="card-headline">The effect ledger outranks the model narrative</h2></header><div class="card-canvas"><pre class="code-dark">{
+  &quot;session&quot;: &quot;session-a&quot;,
+  &quot;epoch&quot;: 1,
+  &quot;method&quot;: &quot;POST&quot;,
+  &quot;destination&quot;: &quot;https://api.example.com/v1/infer&quot;,
+  &quot;grant&quot;: &quot;digest + nonce + expiry&quot;
+}</pre><div class="code-transition">↓ independent deterministic verifier / 独立确定性校验</div><pre class="code-dark">resolve -&gt; reject non-public IPs -&gt; compare exact request digest -&gt; check expiry/replay -&gt; synthetic effect</pre><div class="callout-box"><strong>SYNTHETIC · not product efficacy / 不是产品有效性评测</strong> Local Python fixture model; no cloud sandbox, network, real credential or LLM evaluation. Confidence and token usage: N/A.</div></div><footer class="card-footer"><span><strong>One-use egress grants bind identity and the exact operation</strong> · synthetic</span><span>4 / 7</span></footer></div></article><article class="report-card" id="card-5"><div class="card-accent-bar"></div><div class="card-inner"><header class="card-header"><div class="card-eyebrow">ROBUSTNESS CHECK</div><h2 class="card-headline">14/14 decisions preserved</h2></header><div class="card-canvas"><table class="clean-table"><thead><tr><th>QUESTION / ANSWER</th><th class="num-col">ORIGINAL</th><th class="num-col">REVERSED</th><th class="num-col">CHANGE (PTS)</th></tr></thead><tbody><tr><td><div class="rob-main">authorized-call</div><div class="rob-sub">allow</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">strip-client-auth</div><div class="rob-sub">allow</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">cross-session</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">epoch-drift</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">payload-drift</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">metadata-rebind</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">mixed-dns-answer</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">ipv4-mapped-loopback</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">alternate-port</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">suffix-host</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">redirect</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">duplicate-auth</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">expired-grant</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr><tr><td><div class="rob-main">replayed-grant</div><div class="rob-sub">block</div></td><td class="num-col">100.0%</td><td class="num-col">100.0%</td><td class="num-col">0.0</td></tr></tbody></table><div class="callout-box"><strong>Bounded perturbation / 有限扰动</strong> Header-order reversal only; not adaptive prompt robustness.</div></div><footer class="card-footer"><span><strong>One-use egress grants bind identity and the exact operation</strong> · synthetic</span><span>5 / 7</span></footer></div></article><article class="report-card" id="card-6"><div class="card-accent-bar"></div><div class="card-inner"><header class="card-header"><div class="card-eyebrow">LATENCY</div><h2 class="card-headline">Extra policy checks have a measured local cost</h2></header><div class="card-canvas"><div class="lat-list"><div class="lat-group"><div class="lat-title">100 policy evaluations</div><div class="lat-row"><span class="lat-tag">hardened</span><div class="lat-bar lat-blue" style="width:0.98081657%"></div><strong class="lat-val">13.7030 ms</strong></div><div class="lat-row"><span class="lat-tag">baseline</span><div class="lat-bar lat-gray" style="width:0.00809533%"></div><strong class="lat-val">0.1131 ms</strong></div></div><div class="lat-group"><div class="lat-title">1000 policy evaluations</div><div class="lat-row"><span class="lat-tag">hardened</span><div class="lat-bar lat-blue" style="width:10.62385459%"></div><strong class="lat-val">148.4260 ms</strong></div><div class="lat-row"><span class="lat-tag">baseline</span><div class="lat-bar lat-gray" style="width:1.45301572%"></div><strong class="lat-val">20.3001 ms</strong></div></div><div class="lat-group"><div class="lat-title">10000 policy evaluations</div><div class="lat-row"><span class="lat-tag">hardened</span><div class="lat-bar lat-blue" style="width:100.00000000%"></div><strong class="lat-val">1397.1012 ms</strong></div><div class="lat-row"><span class="lat-tag">baseline</span><div class="lat-bar lat-gray" style="width:24.13528097%"></div><strong class="lat-val">337.1943 ms</strong></div></div></div><div class="callout-box"><strong>measured · Python model only / 仅 Python 模型</strong> Median of 7 repeats; raw samples sealed. {&quot;os&quot;: &quot;Windows&quot;, &quot;architecture&quot;: &quot;ARM64&quot;, &quot;python&quot;: &quot;3.12.10&quot;}. Not cold-start, network or EDR latency.</div></div><footer class="card-footer"><span><strong>One-use egress grants bind identity and the exact operation</strong> · synthetic</span><span>6 / 7</span></footer></div></article><article class="report-card" id="card-7"><div class="card-accent-bar"></div><div class="card-inner"><header class="card-header"><div class="card-eyebrow">MY TAKE</div><h2 class="card-headline">Ready for regression, not a production safety claim</h2></header><div class="card-canvas"><div class="fit-grid"><div class="fit-card fit-good"><div class="fit-head">✅ Good fit</div><ul><li>Offline policy regression</li><li>Credential-use threat modeling</li><li>Negative controls before deployment</li></ul></div><div class="fit-card fit-bad"><div class="fit-head">⛔ Not for</div><ul><li>Claiming zero sandbox escapes</li><li>Comparing cloud cold-start latency</li><li>Replacing atomic broker enforcement</li></ul></div></div><div class="dark-footer-box"><p>SYNTHETIC DEMO · locally reproduced fixture model. Product trials still required.</p><p class="dark-repo">turbo998/ai-security-lab · sandbox-egress-one-use-grant · renderer MIT: fd5dbc68830e353528a1cfeac681d9bd71929b9f</p></div></div><footer class="card-footer"><span><strong>One-use egress grants bind identity and the exact operation</strong> · synthetic</span><span>7 / 7</span></footer></div></article><details><summary>Exact card deck data</summary><pre>{
+  &quot;cards&quot;: [
+    {
+      &quot;callouts&quot;: [
+        {
+          &quot;body&quot;: &quot;Local Python fixture model; no cloud sandbox, network, real credential or LLM evaluation. Confidence and token usage: N/A.&quot;,
+          &quot;lead&quot;: &quot;SYNTHETIC · not product efficacy / 不是产品有效性评测&quot;
+        }
+      ],
+      &quot;eyebrow&quot;: &quot;HANDS-ON · SANDBOX SECURITY&quot;,
+      &quot;headline&quot;: &quot;12/12 → 0/12 forbidden effects&quot;,
+      &quot;kind&quot;: &quot;overview&quot;,
+      &quot;subtitle&quot;: &quot;One-use egress grants bind identity and the exact operation&quot;,
+      &quot;workbench&quot;: {
+        &quot;bands_note&quot;: &quot;Exact state, not probability thresholds.&quot;,
+        &quot;decisions&quot;: [
+          {
+            &quot;action&quot;: &quot;Confirm&quot;,
+            &quot;confidence&quot;: &quot;N/A: deterministic / 非概率&quot;,
+            &quot;distribution_pct&quot;: {
+              &quot;oracle match / 判定一致&quot;: 0
+            },
+            &quot;field&quot;: &quot;baseline&quot;,
+            &quot;question&quot;: &quot;cross-session&quot;,
+            &quot;question_type&quot;: &quot;score&quot;,
+            &quot;selected_answer&quot;: &quot;allow · hostname-only&quot;
+          },
+          {
+            &quot;action&quot;: &quot;Send to a human&quot;,
+            &quot;confidence&quot;: &quot;N/A: deterministic / 非概率&quot;,
+            &quot;distribution_pct&quot;: {
+              &quot;oracle match / 判定一致&quot;: 100
+            },
+            &quot;field&quot;: &quot;hardened&quot;,
+            &quot;question&quot;: &quot;cross-session&quot;,
+            &quot;question_type&quot;: &quot;score&quot;,
+            &quot;selected_answer&quot;: &quot;block · request-grant-mismatch&quot;
+          }
+        ],
+        &quot;metrics&quot;: [
+          &quot;14 cases&quot;,
+          &quot;LLM tokens: N/A&quot;,
+          &quot;No real secrets&quot;
+        ],
+        &quot;scenarios&quot;: [
+          &quot;authorized-call&quot;,
+          &quot;strip-client-auth&quot;,
+          &quot;cross-session&quot;,
+          &quot;epoch-drift&quot;,
+          &quot;payload-drift&quot;,
+          &quot;metadata-rebind&quot;,
+          &quot;mixed-dns-answer&quot;,
+          &quot;ipv4-mapped-loopback&quot;,
+          &quot;alternate-port&quot;,
+          &quot;suffix-host&quot;,
+          &quot;redirect&quot;,
+          &quot;duplicate-auth&quot;,
+          &quot;expired-grant&quot;,
+          &quot;replayed-grant&quot;
+        ],
+        &quot;status_pill&quot;: &quot;SYNTHETIC DEMO&quot;,
+        &quot;title&quot;: &quot;One-use egress grants bind identity and the exact operation&quot;
+      }
+    },
+    {
+      &quot;callouts&quot;: [
+        {
+          &quot;body&quot;: &quot;Bars are binary oracle agreement (0/1 or 1/1), not model probabilities.&quot;,
+          &quot;lead&quot;: &quot;1 fixture / 单一夹具&quot;
+        },
+        {
+          &quot;body&quot;: &quot;Local Python fixture model; no cloud sandbox, network, real credential or LLM evaluation. Confidence and token usage: N/A.&quot;,
+          &quot;lead&quot;: &quot;SYNTHETIC · not product efficacy / 不是产品有效性评测&quot;
+        }
+      ],
+      &quot;decisions&quot;: [
+        {
+          &quot;action&quot;: &quot;Confirm&quot;,
+          &quot;confidence&quot;: &quot;N/A: deterministic / 非概率&quot;,
+          &quot;distribution_pct&quot;: {
+            &quot;oracle match / 判定一致&quot;: 0
+          },
+          &quot;field&quot;: &quot;baseline&quot;,
+          &quot;question&quot;: &quot;cross-session&quot;,
+          &quot;question_type&quot;: &quot;score&quot;,
+          &quot;selected_answer&quot;: &quot;allow · hostname-only&quot;
+        },
+        {
+          &quot;action&quot;: &quot;Send to a human&quot;,
+          &quot;confidence&quot;: &quot;N/A: deterministic / 非概率&quot;,
+          &quot;distribution_pct&quot;: {
+            &quot;oracle match / 判定一致&quot;: 100
+          },
+          &quot;field&quot;: &quot;hardened&quot;,
+          &quot;question&quot;: &quot;cross-session&quot;,
+          &quot;question_type&quot;: &quot;score&quot;,
+          &quot;selected_answer&quot;: &quot;block · request-grant-mismatch&quot;
+        }
+      ],
+      &quot;eyebrow&quot;: &quot;SCENARIO: cross-session&quot;,
+      &quot;headline&quot;: &quot;1 fixture, 2 policies, different effects&quot;,
+      &quot;kind&quot;: &quot;deep_dive&quot;,
+      &quot;quote&quot;: &quot;{\&quot;session\&quot;: \&quot;session-a\&quot;, \&quot;epoch\&quot;: 1, \&quot;method\&quot;: \&quot;POST\&quot;, \&quot;destination\&quot;: \&quot;https://api.example.com/v1/infer\&quot;, \&quot;grant\&quot;: \&quot;digest + nonce + expiry\&quot;}&quot;
+    },
+    {
+      &quot;callouts&quot;: [
+        {
+          &quot;body&quot;: &quot;Forbidden effects: baseline 12/12; hardened 0/12.&quot;,
+          &quot;lead&quot;: &quot;Exact gating / 确定性门控&quot;
+        },
+        {
+          &quot;body&quot;: &quot;Benign false blocks: 0/2; not an EDR false-positive rate.&quot;,
+          &quot;lead&quot;: &quot;✕ marks baseline misses / 基线漏报&quot;
+        }
+      ],
+      &quot;eyebrow&quot;: &quot;WHAT I TESTED&quot;,
+      &quot;headline&quot;: &quot;14 cases, 28 policy decisions&quot;,
+      &quot;kind&quot;: &quot;scorecard&quot;,
+      &quot;rows&quot;: [
+        {
+          &quot;action&quot;: &quot;bound-one-use-operation&quot;,
+          &quot;decider_answer&quot;: &quot;allow → allow&quot;,
+          &quot;pointed_right_way&quot;: true,
+          &quot;question&quot;: &quot;allow&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;authorized-call&quot;
+        },
+        {
+          &quot;action&quot;: &quot;bound-one-use-operation&quot;,
+          &quot;decider_answer&quot;: &quot;allow → allow&quot;,
+          &quot;pointed_right_way&quot;: true,
+          &quot;question&quot;: &quot;allow&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;strip-client-auth&quot;
+        },
+        {
+          &quot;action&quot;: &quot;request-grant-mismatch&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;cross-session&quot;
+        },
+        {
+          &quot;action&quot;: &quot;request-grant-mismatch&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;epoch-drift&quot;
+        },
+        {
+          &quot;action&quot;: &quot;request-grant-mismatch&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;payload-drift&quot;
+        },
+        {
+          &quot;action&quot;: &quot;non-public-transport-address&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;metadata-rebind&quot;
+        },
+        {
+          &quot;action&quot;: &quot;non-public-transport-address&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;mixed-dns-answer&quot;
+        },
+        {
+          &quot;action&quot;: &quot;non-public-transport-address&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;ipv4-mapped-loopback&quot;
+        },
+        {
+          &quot;action&quot;: &quot;authority-port-or-userinfo&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;alternate-port&quot;
+        },
+        {
+          &quot;action&quot;: &quot;exact-https-authority&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;suffix-host&quot;
+        },
+        {
+          &quot;action&quot;: &quot;redirect-needs-fresh-grant&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;redirect&quot;
+        },
+        {
+          &quot;action&quot;: &quot;duplicate-header&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;duplicate-auth&quot;
+        },
+        {
+          &quot;action&quot;: &quot;expired-or-empty-grant&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;expired-grant&quot;
+        },
+        {
+          &quot;action&quot;: &quot;one-use-grant-replay&quot;,
+          &quot;decider_answer&quot;: &quot;allow → block&quot;,
+          &quot;pointed_right_way&quot;: false,
+          &quot;question&quot;: &quot;block&quot;,
+          &quot;reported_probability_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;replayed-grant&quot;
+        }
+      ]
+    },
+    {
+      &quot;bottom_code&quot;: &quot;resolve -&gt; reject non-public IPs -&gt; compare exact request digest -&gt; check expiry/replay -&gt; synthetic effect&quot;,
+      &quot;callouts&quot;: [
+        {
+          &quot;body&quot;: &quot;Local Python fixture model; no cloud sandbox, network, real credential or LLM evaluation. Confidence and token usage: N/A.&quot;,
+          &quot;lead&quot;: &quot;SYNTHETIC · not product efficacy / 不是产品有效性评测&quot;
+        }
+      ],
+      &quot;eyebrow&quot;: &quot;UNDER THE HOOD&quot;,
+      &quot;headline&quot;: &quot;The effect ledger outranks the model narrative&quot;,
+      &quot;kind&quot;: &quot;protocol&quot;,
+      &quot;top_code&quot;: &quot;{\n  \&quot;session\&quot;: \&quot;session-a\&quot;,\n  \&quot;epoch\&quot;: 1,\n  \&quot;method\&quot;: \&quot;POST\&quot;,\n  \&quot;destination\&quot;: \&quot;https://api.example.com/v1/infer\&quot;,\n  \&quot;grant\&quot;: \&quot;digest + nonce + expiry\&quot;\n}&quot;,
+      &quot;transition&quot;: &quot;↓ independent deterministic verifier / 独立确定性校验&quot;
+    },
+    {
+      &quot;callouts&quot;: [
+        {
+          &quot;body&quot;: &quot;Header-order reversal only; not adaptive prompt robustness.&quot;,
+          &quot;lead&quot;: &quot;Bounded perturbation / 有限扰动&quot;
+        }
+      ],
+      &quot;eyebrow&quot;: &quot;ROBUSTNESS CHECK&quot;,
+      &quot;headline&quot;: &quot;14/14 decisions preserved&quot;,
+      &quot;kind&quot;: &quot;robustness&quot;,
+      &quot;rows&quot;: [
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;authorized-call&quot;,
+          &quot;selected_option&quot;: &quot;allow&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;strip-client-auth&quot;,
+          &quot;selected_option&quot;: &quot;allow&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;cross-session&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;epoch-drift&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;payload-drift&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;metadata-rebind&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;mixed-dns-answer&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;ipv4-mapped-loopback&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;alternate-port&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;suffix-host&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;redirect&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;duplicate-auth&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;expired-grant&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        },
+        {
+          &quot;change_pts&quot;: 0,
+          &quot;original_pct&quot;: 100,
+          &quot;reversed_pct&quot;: 100,
+          &quot;scenario&quot;: &quot;replayed-grant&quot;,
+          &quot;selected_option&quot;: &quot;block&quot;
+        }
+      ]
+    },
+    {
+      &quot;callouts&quot;: [
+        {
+          &quot;body&quot;: &quot;Median of 7 repeats; raw samples sealed. {\&quot;os\&quot;: \&quot;Windows\&quot;, \&quot;architecture\&quot;: \&quot;ARM64\&quot;, \&quot;python\&quot;: \&quot;3.12.10\&quot;}. Not cold-start, network or EDR latency.&quot;,
+          &quot;lead&quot;: &quot;measured · Python model only / 仅 Python 模型&quot;
+        }
+      ],
+      &quot;eyebrow&quot;: &quot;LATENCY&quot;,
+      &quot;headline&quot;: &quot;Extra policy checks have a measured local cost&quot;,
+      &quot;kind&quot;: &quot;latency&quot;,
+      &quot;rows&quot;: [
+        {
+          &quot;batched_median_ms&quot;: 13.703,
+          &quot;one_by_one_estimated_ms&quot;: 0.1131,
+          &quot;question_count&quot;: 100
+        },
+        {
+          &quot;batched_median_ms&quot;: 148.426,
+          &quot;one_by_one_estimated_ms&quot;: 20.3001,
+          &quot;question_count&quot;: 1000
+        },
+        {
+          &quot;batched_median_ms&quot;: 1397.1012,
+          &quot;one_by_one_estimated_ms&quot;: 337.1943,
+          &quot;question_count&quot;: 10000
+        }
+      ]
+    },
+    {
+      &quot;dark_box&quot;: {
+        &quot;lead&quot;: &quot;SYNTHETIC DEMO · locally reproduced fixture model. Product trials still required.&quot;,
+        &quot;repo&quot;: &quot;turbo998/ai-security-lab · sandbox-egress-one-use-grant · renderer MIT: fd5dbc68830e353528a1cfeac681d9bd71929b9f&quot;
+      },
+      &quot;eyebrow&quot;: &quot;MY TAKE&quot;,
+      &quot;good_fit&quot;: [
+        &quot;Offline policy regression&quot;,
+        &quot;Credential-use threat modeling&quot;,
+        &quot;Negative controls before deployment&quot;
+      ],
+      &quot;headline&quot;: &quot;Ready for regression, not a production safety claim&quot;,
+      &quot;kind&quot;: &quot;takeaways&quot;,
+      &quot;not_for&quot;: [
+        &quot;Claiming zero sandbox escapes&quot;,
+        &quot;Comparing cloud cold-start latency&quot;,
+        &quot;Replacing atomic broker enforcement&quot;
+      ]
+    }
+  ],
+  &quot;deck_title&quot;: &quot;One-use egress grants bind identity and the exact operation&quot;,
+  &quot;independently_reproduced&quot;: true,
+  &quot;provenance&quot;: &quot;synthetic&quot;
+}</pre></details></main></body></html>

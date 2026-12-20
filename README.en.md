@@ -48,6 +48,12 @@ not model or video capability measurements. Rebuild with
 `node tests\nightly-radar.cjs`. Earlier cards remain under
 `workshops/github-trending-radar/archive/2026-11-08/`.
 
+[Anarlog meeting-knowledge FAQ](workshops/github-trending-radar/nightly/2026-12-20/anarlog/anarlog-meeting-knowledge-selection-faq.en.md) ·
+[7-Card](workshops/github-trending-radar/nightly/2026-12-20/anarlog/cards.en.html) separates
+recording, AI processing and sharing authority. Startup figures are upstream-reported;
+TCO is synthetic. [Two-snapshot new-repository observations](workshops/github-trending-radar/nightly/2026-12-20/observed-velocity.json)
+retain exact time denominators, not daily-growth extrapolations.
+
 | Track | Engineering Domain | Live Interactive Workbench | Sealed 7-Card 4:5 Benchmark Deck & Key Metrics |
 | :--- | :--- | :--- | :--- |
 | **Track 01** | **🏗️ Azure Agent Infra (Cycle #376 · 100K Sandboxes)** | [Playbook Atlas](https://turbo998.github.io/workshops/azure-agent-infra/index.html) · [AKSClaw×E2B Simulator](https://turbo998.github.io/workshops/azure-agent-infra/demo.html) · [100K Sizer & DR](https://turbo998.github.io/workshops/azure-agent-infra/selector.html) | [Agent Infra 7-Card Deck](https://turbo998.github.io/workshops/azure-agent-infra/cards.html) (384 Chapters · 377 IaC Blueprints · `108ms` P50 resume) |

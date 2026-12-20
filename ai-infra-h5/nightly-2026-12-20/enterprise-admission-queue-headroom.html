@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-pedl6AsMkxdyJDvYBoaYnFXPTOm1/GN1RdgZdPuqtCo=' 'sha256-F3Oe2hvUI0r9StUX0XacsrQlYsJtk1/VPU72qgYVU+A=' 'sha256-U31ykIltoM4CP1oqoAho7Bc9UaiGPohp6cI8BohPxhE='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>80%利用率的排队P95不是零等待 | 80% utilization does not mean zero P95 queue wait</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-pedl6AsMkxdyJDvYBoaYnFXPTOm1/GN1RdgZdPuqtCo=' 'sha256-zqW6frqDs9uopZ6/8bVH+WXpX4/BE4mQzn8pIQITW5I=' 'sha256-6FtaPGRqiG325oXjVWUBS1975ozGWCabn/VIlqjl2rg='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>80%利用率的排队P95不是零等待 | 80% utilization does not mean zero P95 queue wait</title>
 <script>(() => {
   const param = new URLSearchParams(window.location.search).get("scoutTheme");
   const theme = ["light", "dark"].includes(param) ? param : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -129,7 +129,7 @@ footer { padding: 16px 0; color: var(--cp-text-muted); }
 <section><h2><span data-lang="zh">灵魂拷问与选型矩阵</span><span data-lang="en">Critical questions and selection matrix</span></h2><details><summary><span data-lang="zh">Q1：为何70%或80%不是通用安全水位？</span><span data-lang="en">Q1: Why is70%/80% not universally safe?</span></summary><p><span data-lang="zh">真实LLM服务时长受输入/输出、批处理、缓存、网络与模型影响。M/M/1只说明随机到达下尾部如何放大，不能把结果直接用于GPU采购或推导真实Goodput。</span><span data-lang="en">Real LLM service depends on lengths, batching, cache, fabric and model. M/M/1 only illustrates stochastic tail amplification, not GPU procurement or real goodput.</span></p></details><details><summary><span data-lang="zh">Q2：PTU的429与本页排队一样吗？</span><span data-lang="en">Q2: Is PTU429 equivalent to this queue?</span></summary><p><span data-lang="zh">不同。Microsoft文档描述满利用率立即429、按max_tokens与缓存估算占用并事后修正；网关重试会增加用户等待。此页是无限队列的单服务理想模型，不能声称模拟PTU。</span><span data-lang="en">No. Microsoft documents immediate429 at saturation, max_tokens/cache-based estimates and correction after completion; gateway retries add user wait. This page is an infinite-queue single-server idealization, not PTU simulation.</span></p></details><details><summary><span data-lang="zh">Q3：排队P95能加服务P95吗？</span><span data-lang="en">Q3: Can queueP95 add serviceP95?</span></summary><p><span data-lang="zh">不能据此得到联合请求P95。需要同请求配对记录；开放环负载避免客户端等待导致到达率被动下降。真实验收还需失败、超时与队列上限。</span><span data-lang="en">That does not produce joint requestP95. Retain paired records; open-loop loads avoid arrival suppression from client waiting. Validate failures, timeouts and queue limits.</span></p></details></section>
 <section><h2><span data-lang="zh">生产落地 Checklist</span><span data-lang="en">Production checklist</span></h2><ul><li><span data-lang="zh">声明单服务器、Poisson到达、指数服务与无限队列的假设。</span><span data-lang="en">Declare single-server, Poisson, exponential-service and infinite-queue assumptions.</span></li><li><span data-lang="zh">ρ≥1标N/A；平均/P95等待不含服务时间。</span><span data-lang="en">Markρ≥1N/A; mean/P95 waits exclude service.</span></li><li><span data-lang="zh">真实系统以开放环分层负载和请求联合SLO验收，不套PTU或GPU结论。</span><span data-lang="en">Use stratified open-loop loads and joint SLOs for real systems; do not infer PTU/GPU capacity.</span></li></ul><p><span data-lang="zh">默认算例不是生产 SLA，也不是厂商报价。MHA/GQA/MLA 的容量假设不包含实际 Rank 复制、碎片、量化元数据和特定引擎布局；请按对应章节逐项校准。</span><span data-lang="en">Defaults are neither production SLAs nor vendor quotes. MHA/GQA/MLA capacity assumptions omit actual rank replication, fragmentation, quantization metadata and engine-specific layouts; calibrate each item.</span></p></section>
 <section class="sources"><h2><span data-lang="zh">公开依据与每日能力雷达</span><span data-lang="en">Public evidence and capability radar</span></h2><p><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/provisioned-get-started" rel="noreferrer">Microsoft Foundry: Operate provisioned deployments</a> · official-live-documentation<br>Workload-specific PTU sizing and benchmarks; quota versus capacity; deployment before reservation.<br><small>Updated 2026-12-16. Use provider calculator and workload validation; sample economics are not quotations.</small></p><p><a href="https://docs.vllm.ai/en/stable/benchmarking/cli/" rel="noreferrer">vLLM Benchmark CLI</a> · official-live-documentation<br>Feature/regression benchmarks versus production-serving load validation.<br><small>No model benchmark executed. M/M/1 queue formulas are original idealized teaching, not vLLM measured behavior.</small></p><p><span data-lang="zh">本班来源在 2026-12-20/21 按各条说明核验；未镜像第三方全文，未引用未复现提速作为计算系数。点击引用才主动访问外站。</span><span data-lang="en">Sources reviewed during the 2026-12-20/21 shift as noted per entry; no third-party full-text mirroring or unverified speedup coefficients. External visits occur only when reference links are clicked.</span></p></section>
-<footer><div class="actions"><a href="enterprise-tps-kv-capacity-contract.html"><span data-lang="zh">1,024 系统 TPS，不等于单请求 1,024 TPS</span><span data-lang="en">1,024 system TPS is not 1,024 TPS per request</span></a><a href="enterprise-pd-transfer-budget.html"><span data-lang="zh">2.5 GiB KV 在假设 400G 链路上至少传 76.70 ms</span><span data-lang="en">2.5 GiB KV needs at least 76.70 ms on an assumed 400G link</span></a><a href="enterprise-paygo-reserved-goodput-cost.html"><span data-lang="zh">固定成本的拐点由占空比与达标输出决定</span><span data-lang="en">Duty cycle and compliant output determine fixed-cost break-even</span></a><a href="enterprise-speculation-prefix-break-even.html"><span data-lang="zh">80% 条件接受率不等于 80% Decode 提速</span><span data-lang="en">80% conditional acceptance does not mean 80% faster decode</span></a><a href="enterprise-joint-slo-goodput.html"><span data-lang="zh">相同 TTFT/TPOT 分布，联合达标可从 9/20 降到 4/20</span><span data-lang="en">Identical TTFT/TPOT marginals can yield 9/20 or 4/20 joint passes</span></a><a href="enterprise-parallel-communication-budget.html"><span data-lang="zh">增加 TP Rank 会缩短计算，却增加小消息同步成本</span><span data-lang="en">More TP ranks shorten compute but increase small-message synchronization</span></a><a href="enterprise-pd-pool-ratio-capacity.html"><span data-lang="zh">P:D Worker 配比由输入/输出需求分别决定</span><span data-lang="en">Input and output demand separately set the P:D worker ratio</span></a><a href="enterprise-admission-queue-headroom.html"><span data-lang="zh">80%利用率的排队P95不是零等待</span><span data-lang="en">80% utilization does not mean zero P95 queue wait</span></a><a href="enterprise-ai-gateway-quota-contract.html"><span data-lang="zh">有120 RPM，不代表可承载2业务QPS</span><span data-lang="en">120 RPM does not necessarily sustain2 business QPS</span></a></div><p><a href="https://github.com/turbo998/ai-infra-research/blob/main/docs/components/enterprise-admission-queue-headroom-faq.md">中文 FAQ</a> · <a href="https://github.com/turbo998/ai-infra-research/blob/main/docs/components/enterprise-admission-queue-headroom-faq.en.md">English FAQ</a></p><p><span data-lang="zh">原创架构决策与教学算例，不是实机模型 Benchmark。</span><span data-lang="en">Original architecture decisions and teaching examples, not a hardware model benchmark.</span></p></footer></main>
+<footer><div class="actions"><a href="enterprise-tps-kv-capacity-contract.html"><span data-lang="zh">1,024 系统 TPS，不等于单请求 1,024 TPS</span><span data-lang="en">1,024 system TPS is not 1,024 TPS per request</span></a><a href="enterprise-pd-transfer-budget.html"><span data-lang="zh">2.5 GiB KV 在假设 400G 链路上至少传 76.70 ms</span><span data-lang="en">2.5 GiB KV needs at least 76.70 ms on an assumed 400G link</span></a><a href="enterprise-paygo-reserved-goodput-cost.html"><span data-lang="zh">固定成本的拐点由占空比与达标输出决定</span><span data-lang="en">Duty cycle and compliant output determine fixed-cost break-even</span></a><a href="enterprise-speculation-prefix-break-even.html"><span data-lang="zh">80% 条件接受率不等于 80% Decode 提速</span><span data-lang="en">80% conditional acceptance does not mean 80% faster decode</span></a><a href="enterprise-joint-slo-goodput.html"><span data-lang="zh">相同 TTFT/TPOT 分布，联合达标可从 9/20 降到 4/20</span><span data-lang="en">Identical TTFT/TPOT marginals can yield 9/20 or 4/20 joint passes</span></a><a href="enterprise-parallel-communication-budget.html"><span data-lang="zh">增加 TP Rank 会缩短计算，却增加小消息同步成本</span><span data-lang="en">More TP ranks shorten compute but increase small-message synchronization</span></a><a href="enterprise-pd-pool-ratio-capacity.html"><span data-lang="zh">P:D Worker 配比由输入/输出需求分别决定</span><span data-lang="en">Input and output demand separately set the P:D worker ratio</span></a><a href="enterprise-admission-queue-headroom.html"><span data-lang="zh">80%利用率的排队P95不是零等待</span><span data-lang="en">80% utilization does not mean zero P95 queue wait</span></a><a href="enterprise-ai-gateway-quota-contract.html"><span data-lang="zh">有120 RPM，不代表可承载2业务QPS</span><span data-lang="en">120 RPM does not necessarily sustain2 business QPS</span></a><a href="enterprise-tiered-kv-residency-budget.html"><span data-lang="zh">L2 Host命中不等于跨实例共享KV</span><span data-lang="en">L2 host hits do not imply cross-instance KV sharing</span></a><a href="enterprise-quantization-effective-capacity.html"><span data-lang="zh">INT4不代表总权重恰好4bit/参数</span><span data-lang="en">INT4 does not mean exactly4bits per total weight parameter</span></a><a href="enterprise-multirail-cut-failure-budget.html"><span data-lang="zh">Rail-Optimized与Fat-Tree不是二选一</span><span data-lang="en">Rail-optimized placement and fat-tree are not alternatives</span></a></div><p><a href="faq/enterprise-admission-queue-headroom-faq.md">中文 FAQ</a> · <a href="faq/enterprise-admission-queue-headroom-faq.en.md">English FAQ</a></p><p><span data-lang="zh">原创架构决策与教学算例，不是实机模型 Benchmark。</span><span data-lang="en">Original architecture decisions and teaching examples, not a hardware model benchmark.</span></p></footer></main>
 <script>"use strict";
 
 const SizingMath = (() => {
@@ -143,7 +143,10 @@ const SizingMath = (() => {
     topology: { ranks: 8, message: 1, bandwidth: 100, efficiency: 0.7, latency: 4, collectives: 160, compute: 160, stages: 4, microbatches: 8 },
     pools: { qps: 2, input: 8192, output: 512, prefillTPS: 16000, decodeTPS: 2000, utilization: 0.7, prefillCards: 4, decodeCards: 4, gpuPrice: 2, gpuBudget: 16, kvPerToken: 327680, transferGBps: 35 },
     queue: { arrival: 8, service: 10, deadline: 0.5 },
-    gateway: { qps: 2, input: 4096, output: 512, inputTPM: 300000, outputTPM: 90000, combinedTPM: 360000, rpm: 120, attempts: 1, regions: 2 }
+    gateway: { qps: 2, input: 4096, output: 512, inputTPM: 300000, outputTPM: 90000, combinedTPM: 360000, rpm: 120, attempts: 1, regions: 2 },
+    tiered: { prefix: 4096, kvPerToken: 327680, qps: 2, gpuHit: 0.2, hostHit: 0.3, remoteHit: 0.3, gpuMs: 1, hostGBps: 32, hostMs: 2, remoteGBps: 8, remoteMs: 5, prefillTPS: 8000, bypassSlow: 1, unique: 64, copies: 2 },
+    precision: { parameters: 70, bits: 4, group: 128, scaleBytes: 2, zeroBytes: 2, unquantized: 0.02, kvBF16GiB: 40, kvBytes: 2, hbm: 80, reserve: 12, headroom: 0.15 },
+    rails: { rails: 4, failed: 1, rate: 400, efficiency: 0.7, fabricGBps: 100, endpointGBps: 128, demandGBps: 80, payloadGiB: 4, reroute: 1 }
   };
   function number(value, key, minimum, maximum = Infinity, integer = false) {
     if (typeof value !== "number" || !Number.isFinite(value) || value < minimum || value > maximum || (integer && !Number.isInteger(value))) {
@@ -350,7 +353,75 @@ const SizingMath = (() => {
     const attemptQPS = p.qps * p.attempts;
     return { attemptQPS, inputDemand: attemptQPS * p.input * 60, outputDemand: attemptQPS * p.output * 60, combinedDemand: attemptQPS * (p.input + p.output) * 60, rpmDemand: attemptQPS * 60, maximum, fits: p.qps <= maximum, binding: rows.filter((r) => r.maxQPS === maximum).map((r) => r.name).join(", "), independentCombinedAllowance: p.regions * p.combinedTPM, rows };
   }
-  return { defaults, kv, capacity, transfer, cost, speculation, slo, topology, pools, queue, gateway };
+  function tiered(p) {
+    for (const key of ["prefix", "kvPerToken", "unique", "copies"]) number(p[key], key, 1, 10000000, true);
+    for (const key of ["qps", "hostGBps", "remoteGBps", "prefillTPS"]) number(p[key], key, 0.001);
+    for (const key of ["gpuHit", "hostHit", "remoteHit"]) number(p[key], key, 0, 1);
+    for (const key of ["gpuMs", "hostMs", "remoteMs"]) number(p[key], key, 0);
+    number(p.bypassSlow, "bypassSlow", 0, 1, true);
+    const hitSum = p.gpuHit + p.hostHit + p.remoteHit;
+    if (hitSum > 1 + 1e-12) throw new RangeError("hits: mutually exclusive tier fractions must sum to at most one");
+    const miss = Math.max(0, 1 - hitSum);
+    const bytes = p.prefix * p.kvPerToken;
+    const hostReadMs = p.hostMs + bytes / (p.hostGBps * 1e9) * 1000;
+    const recomputeMs = p.prefix / p.prefillTPS * 1000;
+    const remoteAt = (bandwidth) => p.remoteMs + bytes / (bandwidth * 1e9) * 1000 + hostReadMs;
+    const remoteReadMs = remoteAt(p.remoteGBps);
+    const useRemote = p.bypassSlow === 0 || remoteReadMs < recomputeMs;
+    const chosenRemoteMs = useRemote ? remoteReadMs : recomputeMs;
+    const meanMs = p.gpuHit * p.gpuMs + p.hostHit * hostReadMs + p.remoteHit * chosenRemoteMs + miss * recomputeMs;
+    const remaining = recomputeMs - p.remoteMs - hostReadMs;
+    const breakEvenGBps = remaining > 0 ? bytes / (remaining / 1000) / 1e9 : null;
+    return { miss, bytes, gib: bytes / GiB, hostReadMs, remoteReadMs, chosenRemoteMs, recomputeMs, meanMs, useRemote, breakEvenGBps, remoteTrafficGBps: useRemote ? p.qps * p.remoteHit * bytes / 1e9 : 0, storedGiB: bytes * p.unique * p.copies / GiB, rows: [1, 2, 4, 8, 16, 32].map((bandwidth) => ({ bandwidth, remoteMs: remoteAt(bandwidth), recomputeMs })) };
+  }
+  function precision(p) {
+    number(p.parameters, "parameters", 0.001);
+    number(p.bits, "bits", 4, 16, true);
+    if (![4, 8, 16].includes(p.bits)) throw new RangeError("bits: supported teaching choices are 4, 8 and 16");
+    number(p.group, "group", 1, 65536, true);
+    number(p.scaleBytes, "scaleBytes", 0, 16);
+    number(p.zeroBytes, "zeroBytes", 0, 16);
+    number(p.unquantized, "unquantized", 0, 1);
+    number(p.kvBF16GiB, "kvBF16GiB", 0);
+    number(p.kvBytes, "kvBytes", 1, 2);
+    number(p.hbm, "hbm", 1);
+    number(p.reserve, "reserve", 0);
+    number(p.headroom, "headroom", 0, 0.9);
+    const available = p.hbm * (1 - p.headroom) - p.reserve;
+    if (available <= 0) throw new RangeError("reserve: no memory remains");
+    const parameters = p.parameters * 1e9;
+    const cacheGiB = p.kvBF16GiB * p.kvBytes / 2;
+    const at = (bits) => {
+      const quantizedParameters = bits === 16 ? 0 : parameters * (1 - p.unquantized);
+      const groups = Math.ceil(quantizedParameters / p.group);
+      const payloadBytes = quantizedParameters * bits / 8 + (parameters - quantizedParameters) * 2;
+      const metadataBytes = groups * (p.scaleBytes + p.zeroBytes);
+      const weightGiB = (payloadBytes + metadataBytes) / GiB;
+      const cards = Math.max(1, Math.ceil((weightGiB + cacheGiB) / available));
+      return { bits, groups, payloadGiB: payloadBytes / GiB, metadataGiB: metadataBytes / GiB, weightGiB, effectiveBits: (payloadBytes + metadataBytes) / parameters * 8, cacheGiB, cards };
+    };
+    return { ...at(p.bits), available, rows: [4, 8, 16].map(at) };
+  }
+  function rails(p) {
+    number(p.rails, "rails", 1, 64, true);
+    number(p.failed, "failed", 0, p.rails, true);
+    for (const key of ["rate", "fabricGBps", "endpointGBps", "payloadGiB"]) number(p[key], key, 0.001);
+    number(p.efficiency, "efficiency", 0.01, 1);
+    number(p.demandGBps, "demandGBps", 0);
+    number(p.reroute, "reroute", 0, 1, true);
+    const eachGBps = p.rate / 8 * p.efficiency;
+    const at = (failed) => {
+      const active = p.rails - failed;
+      const aggregateGBps = active * eachGBps;
+      const potentialGBps = Math.min(aggregateGBps, p.fabricGBps, p.endpointGBps);
+      const complete = active > 0 && (failed === 0 || p.reroute === 1);
+      const usableGBps = complete ? potentialGBps : 0;
+      const floorMs = usableGBps > 0 ? p.payloadGiB * GiB / (usableGBps * 1e9) * 1000 : null;
+      return { failed, active, aggregateGBps, potentialGBps, complete, usableGBps, floorMs, fits: complete && p.demandGBps < usableGBps, utilization: usableGBps > 0 ? p.demandGBps / usableGBps : null };
+    };
+    return { eachGBps, ...at(p.failed), rows: Array.from({ length: p.rails + 1 }, (_, failed) => at(failed)) };
+  }
+  return { defaults, kv, capacity, transfer, cost, speculation, slo, topology, pools, queue, gateway, tiered, precision, rails };
 })();
 if (typeof module !== "undefined") module.exports = SizingMath;
 if (typeof window !== "undefined") window.SizingMath = SizingMath;
@@ -520,6 +591,48 @@ if (typeof window !== "undefined") window.SizingMath = SizingMath;
     coordinates(["Contract", "Business QPS ceiling"], r.rows.map((x) => [x.name, n(x.maxQPS, 5)]));
     document.querySelector("#verdict").textContent = t(`通用契约：${r.fits ? "需求在限额内" : "需求超过限额"}；瓶颈 ${r.binding}。不是APIM/供应商的真实令牌桶、滑动窗口或PTU模型。重试假设各尝试都消耗相同Token；独立地域计数不等于全局共享预算。`, `Generic contract: ${r.fits ? "demand within limits" : "demand exceeds limits"}; binding ${r.binding}. Not actual APIM/provider token buckets, windows or PTU models. Retries assume equal tokens per attempt; regional counters are not shared global quotas.`);
   }
+  function renderTiered(p, r) {
+    cards([
+      [t("前缀KV", "Prefix KV"), r.gib, "GiB"],
+      [t("Host→GPU读取", "Host→GPU restore"), r.hostReadMs, "ms / assumed staging"],
+      [t("Remote→Host→GPU", "Remote→host→GPU"), r.remoteReadMs, "ms / serial model"],
+      [t("重算前缀", "Prefix recomputation"), r.recomputeMs, "ms / linear model"],
+      [t("平均前缀处理", "Mean prefix processing"), r.meanMs, "ms / exclusive hit categories"],
+      [t("远端存储容量", "Remote storage capacity"), r.storedGiB, "GiB / logical prefixes × copies"]
+    ]);
+    const max = Math.max(...r.rows.map((x) => x.remoteMs), r.recomputeMs, 1) * 1.1;
+    chart.innerHTML = svg(t("远端读取与重算拐点", "Remote restore versus recomputation"), `<path class="axis" d="M60 24 V230 H590"/><path class="line primary" d="${r.rows.map((x, i) => `${i ? "L" : "M"} ${60 + Math.log2(x.bandwidth) * 100} ${230 - x.remoteMs / max * 180}`).join(" ")}"/><path class="line secondary" d="M60 ${230 - r.recomputeMs / max * 180}H560"/>${r.rows.map((x) => `<text x="${60 + Math.log2(x.bandwidth) * 100}" y="260">${x.bandwidth}</text>`).join("")}<text x="15" y="25">ms</text><text x="240" y="278">GB/s · log2</text>`, 300);
+    coordinates(["Remote GB/s", "Remote→host→GPU ms", "Recompute ms"], r.rows.map((x) => [x.bandwidth, n(x.remoteMs, 5), n(x.recomputeMs, 5)]));
+    document.querySelector("#verdict").textContent = t(`远端策略：${r.useRemote ? "读取" : "显式绕过慢读取，重算"}；Miss=${n(r.miss * 100)}%，远端读需求${n(r.remoteTrafficGBps)} GB/s，恢复拐点=${n(r.breakEvenGBps)} GB/s。N/A表示没有有限拐点。L1/L2是实例私有；L3需共享后端/namespace。这里只处理前缀，不是整请求TTFT。`, `Remote policy: ${r.useRemote ? "restore" : "explicitly bypass slow restore and recompute"}; miss=${n(r.miss * 100)}%, remote reads=${n(r.remoteTrafficGBps)}GB/s, restore break-even=${n(r.breakEvenGBps)}GB/s. N/A means no finite crossing. L1/L2 are private; L3 needs shared backend/namespace. Prefix-only timing, not full TTFT.`);
+  }
+  function renderPrecision(p, r) {
+    cards([
+      [t("权重总容量", "Total weight capacity"), r.weightGiB, "GiB / payload + metadata"],
+      [t("有效平均位宽", "Effective average bits"), r.effectiveBits, "bits/total parameter"],
+      [t("量化元数据", "Quantization metadata"), r.metadataGiB, "GiB / assumed groups"],
+      [t("独立KV容量", "Independent KV capacity"), r.cacheGiB, "GiB"],
+      [t("理想显存卡数下界", "Ideal memory GPU floor"), r.cards, "GPUs / not TP selection"],
+      [t("每卡可用空间", "Usable space per GPU"), r.available, "GiB / after reserves"]
+    ]);
+    const max = Math.max(...r.rows.map((x) => x.weightGiB + x.cacheGiB), 1) * 1.2;
+    chart.innerHTML = svg(t("权重Payload、元数据与KV", "Weight payload, metadata and KV"), r.rows.map((x, i) => `<text x="12" y="${47 + i * 64}">W${x.bits}</text><rect class="primary" x="80" y="${26 + i * 64}" width="${x.payloadGiB / max * 380}" height="30"/><rect class="secondary" x="${80 + x.payloadGiB / max * 380}" y="${26 + i * 64}" width="${x.metadataGiB / max * 380}" height="30"/><rect class="tertiary" x="${80 + (x.payloadGiB + x.metadataGiB) / max * 380}" y="${26 + i * 64}" width="${x.cacheGiB / max * 380}" height="30"/><text x="${90 + (x.weightGiB + x.cacheGiB) / max * 380}" y="${48 + i * 64}">${n(x.weightGiB + x.cacheGiB)} GiB</text>`).join(""));
+    coordinates(["Bits", "Payload GiB", "Metadata GiB", "Weights GiB", "KV GiB", "Effective bits", "GPU floor"], r.rows.map((x) => [x.bits, n(x.payloadGiB, 5), n(x.metadataGiB, 5), n(x.weightGiB, 5), n(x.cacheGiB), n(x.effectiveBits, 5), x.cards]));
+    document.querySelector("#verdict").textContent = t("量化只改变所声明的权重/元数据假设；KV精度独立，通信精度与速度不由权重位宽推出。MoE显存用总参数。未模拟打包、逐Rank复制、反量化、质量或真实性能。", "Quantization changes declared weights/metadata only; KV precision is independent, and weight bits imply neither communication precision nor speed. MoE memory uses total parameters. Packing, per-rank replication, dequantization, quality and real performance are not modeled.");
+  }
+  function renderRails(p, r) {
+    cards([
+      [t("每轨有效单向带宽", "Effective one-way bandwidth/rail"), r.eachGBps, "GB/s / assumed"],
+      [t("存活轨合计", "Surviving-rail aggregate"), r.aggregateGBps, "GB/s"],
+      [t("端到端可用带宽", "Usable end-to-end bandwidth"), r.usableGBps, "GB/s / complete-path model"],
+      [t("Payload传输下界", "Payload transfer floor"), r.floorMs, "ms / no queueing"],
+      [t("平均需求水位", "Mean demand utilization"), r.utilization === null ? null : r.utilization * 100, "%"],
+      [t("存活轨数", "Surviving rails"), r.active, `/ ${p.rails}`]
+    ]);
+    const max = Math.max(p.demandGBps, ...r.rows.map((x) => x.usableGBps), 1) * 1.2;
+    chart.innerHTML = svg(t("轨故障与端到端瓶颈", "Rail failures and end-to-end bottlenecks"), r.rows.map((x, i) => `<text x="10" y="${39 + i * 42}">fail=${x.failed}</text><rect class="primary" x="100" y="${20 + i * 42}" width="${x.usableGBps / max * 340}" height="26"/><text x="${110 + x.usableGBps / max * 340}" y="${40 + i * 42}">${n(x.usableGBps)} GB/s</text>`).join("") + `<path class="line secondary" d="M${100 + p.demandGBps / max * 340}10 V${r.rows.length * 42 + 15}"/>`, r.rows.length * 42 + 55);
+    coordinates(["Failed", "Active", "Aggregate GB/s", "Usable GB/s", "Complete", "Floor ms", "Demand fits"], r.rows.map((x) => [x.failed, x.active, n(x.aggregateGBps), n(x.usableGBps), x.complete, n(x.floorMs, 5), x.fits]));
+    document.querySelector("#verdict").textContent = t(`路径${r.complete ? "完整" : "不完整"}，严格余量条件${r.fits ? "通过" : "不通过"}。Rail组织与Fat-Tree/Clos拓扑可以同时存在；多轨可聚合与故障重路由是输入假设，不是硬件保证。传输下界不是P99或实际Goodput。`, `Path ${r.complete ? "complete" : "incomplete"}; strict headroom condition ${r.fits ? "passes" : "fails"}. Rail organization and fat-tree/Clos can coexist. Aggregation/failover are assumptions, not hardware guarantees. Transfer floors are not P99 or measured goodput.`);
+  }
   function update() {
     try {
       const p = { ...m.defaults[page] };
@@ -530,7 +643,7 @@ if (typeof window !== "undefined") window.SizingMath = SizingMath;
       }
       const r = m[page](p);
       error.hidden = true;
-      ({ capacity: renderCapacity, transfer: renderTransfer, cost: renderCost, speculation: renderSpeculation, slo: renderSlo, topology: renderTopology, pools: renderPools, queue: renderQueue, gateway: renderGateway })[page](p, r);
+      ({ capacity: renderCapacity, transfer: renderTransfer, cost: renderCost, speculation: renderSpeculation, slo: renderSlo, topology: renderTopology, pools: renderPools, queue: renderQueue, gateway: renderGateway, tiered: renderTiered, precision: renderPrecision, rails: renderRails })[page](p, r);
       status.textContent = t("结果已更新。教学估算，不是实测。", "Results updated. Teaching estimate, not measured.");
       window.SizingLast = { inputs: p, result: r };
     } catch (failure) {
