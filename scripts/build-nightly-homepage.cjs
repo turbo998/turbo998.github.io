@@ -34,8 +34,8 @@ function packages(root) {
       files:['workbench.html','workbench.en.html','cards.html','cards.en.html'].map(name=>({target:base+'/skills/'+name}))});
   }
   return result.map(item=>({...item,track:group(item.domain),
-    rounds:item.topic==='frameworks'&&fs.existsSync(path.join(root,item.web_root,'round-index.json'))?
-      JSON.parse(fs.readFileSync(path.join(root,item.web_root,'round-index.json'),'utf8')).rounds:null,
+    rounds:item.rounds||(item.topic==='frameworks'&&fs.existsSync(path.join(root,item.web_root,'round-index.json'))?
+      JSON.parse(fs.readFileSync(path.join(root,item.web_root,'round-index.json'),'utf8')).rounds:null),
     html:item.files.filter(file=>file.target.endsWith('.html')).map(file=>({...file,title:title(root,file.target),
       query_language:fs.readFileSync(path.join(root,file.target),'utf8').includes('data-lang="en"'),
       declared_language:fs.readFileSync(path.join(root,file.target),'utf8').match(/<html\b[^>]*lang=["']([^"']+)["']/i)?.[1]||null}))}));
@@ -75,7 +75,17 @@ function purpose(item,en) {
 }
 
 function render(root,items,en) {
-  const roundLinks=item=>!item.rounds?'':`<div>${item.rounds.map(round=>`<h3>${escape(round.topic)}</h3><p><a href="${escape(item.web_root+'/'+round[en?'en':'zh'])}">${en?'Read this independent FAQ':'阅读独立选型FAQ'}</a> · ${escape(round.repository)}</p>`).join('')}</div>`;
+  const roundLinks=item=>{
+    if(!item.rounds)return '';
+    const content=item.rounds.map(round=>{
+      const target=item.web_root+'/'+round[en?'en':'zh'];
+      assert.ok(item.files.some(file=>file.target===target),'Round FAQ is outside declared package');
+      const text=fs.readFileSync(path.join(root,target),'utf8');
+      const heading=target.endsWith('.md')?text.match(/^#\s+(.+)$/m)?.[1]:text.match(/<title>([\s\S]*?)<\/title>/i)?.[1];
+      return `<h3>${escape(heading||round.topic)}</h3><p><a href="${escape(target)}">${en?'Read this independent FAQ':'阅读独立选型FAQ'}</a> · ${escape(round.repository)}</p>`;
+    }).join('');
+    return item.rounds.length>8?`<details><summary>${en?'Independent business topics':'独立业务专题'} · ${item.rounds.length}</summary><div>${content}</div></details>`:`<div>${content}</div>`;
+  };
   return `<!doctype html><html lang="${en?'en':'zh-CN'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>${en?'Enterprise AI application research':'企业AI应用与架构选型研究'} · ${shift}</title>
 <script>(()=>{const q=new URLSearchParams(location.search).get("scoutTheme");document.documentElement.dataset.theme=q||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");})();</script><style>${theme}</style></head><body><main>

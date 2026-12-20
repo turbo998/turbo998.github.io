@@ -18,10 +18,17 @@
 | 10. 分层KV | L1/L2私有、共享L3与恢复/重算预算 | [中文 FAQ](../faq/enterprise-tiered-kv-residency-budget-faq.md) · [English](../faq/enterprise-tiered-kv-residency-budget-faq.en.md) · [H5](../enterprise-tiered-kv-residency-budget.html) |
 | 11. 量化容量 | Payload/元数据/未量化权重与KV独立 | [中文 FAQ](../faq/enterprise-quantization-effective-capacity-faq.md) · [English](../faq/enterprise-quantization-effective-capacity-faq.en.md) · [H5](../enterprise-quantization-effective-capacity.html) |
 | 12. 多轨与故障 | Rail/Fat-Tree可组合、割带宽与路径完整性 | [中文 FAQ](../faq/enterprise-multirail-cut-failure-budget-faq.md) · [English](../faq/enterprise-multirail-cut-failure-budget-faq.en.md) · [H5](../enterprise-multirail-cut-failure-budget.html) |
+| 13. Serving HA | 完整独立组、故障预算与剩余容量 | [中文 FAQ](../faq/enterprise-serving-ha-group-capacity-faq.md) · [English](../faq/enterprise-serving-ha-group-capacity-faq.en.md) · [H5](../enterprise-serving-ha-group-capacity.html) |
+| 14. 重试/溢出 | 总截止、尝试、相关故障与费用分开 | [中文 FAQ](../faq/enterprise-deadline-retry-spillover-budget-faq.md) · [English](../faq/enterprise-deadline-retry-spillover-budget-faq.en.md) · [H5](../enterprise-deadline-retry-spillover-budget.html) |
+| 15. Chunked Prefill | 总工作、粒度、插入Decode与阻塞分开 | [中文 FAQ](../faq/enterprise-chunked-prefill-granularity-faq.md) · [English](../faq/enterprise-chunked-prefill-granularity-faq.en.md) · [H5](../enterprise-chunked-prefill-granularity.html) |
+| 16. MoE/EP偏斜 | 逻辑专家、物理复制、distinct top-k与层级容量 | [中文 FAQ](../faq/enterprise-moe-expert-skew-capacity-faq.md) · [English](../faq/enterprise-moe-expert-skew-capacity-faq.en.md) · [H5](../enterprise-moe-expert-skew-capacity.html) |
+| 17. 互联方向 | bit/byte、单双向、aggregate与端点预算 | [中文 FAQ](../faq/enterprise-interconnect-directional-budget-faq.md) · [English](../faq/enterprise-interconnect-directional-budget-faq.en.md) · [H5](../enterprise-interconnect-directional-budget.html) |
+| 18. Dense Roofline | 显存可行、HBM/算力、Batch与单请求/系统TPS边界 | [中文 FAQ](../faq/enterprise-dense-decode-roofline-faq.md) · [English](../faq/enterprise-dense-decode-roofline-faq.en.md) · [H5](../enterprise-dense-decode-roofline.html) |
+| 19. Agent调用放大 | 业务/模型QPS、用户首响应、TPM与Runtime选型 | [中文 FAQ](../faq/enterprise-agent-call-amplification-faq.md) · [English](../faq/enterprise-agent-call-amplification-faq.en.md) · [H5](../enterprise-agent-call-amplification.html) |
 
 ## 学习方法与证据边界
 
-3 分钟先看默认结论卡与架构图；10 分钟修改输入长度、吞吐假设、KV 布局、带宽或占空比，展开坐标表手算复核。支持手机、键盘、明暗主题、中文/English 和打印。`?lang=en&scoutTheme=dark` 可直接打开英文深色页面。
+3 分钟先看默认结论卡与架构图；10 分钟修改输入长度、吞吐假设、KV 布局、带宽或占空比，展开坐标表手算复核。支持手机、键盘、明暗主题、中文/English 和打印。手机架构图自动纵向排布；复杂数据图保留可读字号，在图表自身区域横向滚动，不撑宽整页。`?lang=en&scoutTheme=dark` 可直接打开英文深色页面。
 
 所有计算与价格都标为 **synthetic**，`independently_reproduced=false`。这不是实机模型 benchmark；`examples.json` 是确定性教学输出，不是遥测。来源在 2026-12-20/21 夜班按各条说明查阅；活文档、版本限制、厂商报告和未验证功能分别标注，不把未复现提速作为计算系数。
 

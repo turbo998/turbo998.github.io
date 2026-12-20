@@ -11,6 +11,28 @@ const git = (workspace,args) => execFileSync('git',['-C',workspace,...args],{max
 const slash = text => text.split(path.sep).join('/');
 const local = text => text.replace(/[\\/]/g,path.sep);
 
+function gitBlobs(workspace,revision,sources) {
+  assert.match(revision,/^[a-f\d]{40,64}$/,'Expected a complete Git revision');
+  const names=[...new Set(sources.map(source=>slash(local(source))))];
+  assert.ok(names.length,'Expected source files');
+  for(const name of names)assert.doesNotMatch(name,/[\r\n]/,'Source paths cannot contain batch separators');
+  const output=execFileSync('git',['-C',workspace,'cat-file','--batch'],{
+    input:names.map(name=>`${revision}:${name}\n`).join(''),maxBuffer:64*1024*1024
+  });
+  const result=new Map();let offset=0;
+  for(const name of names) {
+    const newline=output.indexOf(10,offset);
+    assert.ok(newline>=offset,'Missing Git batch header');
+    const header=output.subarray(offset,newline).toString('utf8').match(/^[a-f\d]{40,64} blob (\d+)$/);
+    assert.ok(header,`${name}: source Git blob is missing or not a file`);
+    const size=Number(header[1]),start=newline+1,end=start+size;
+    assert.ok(Number.isSafeInteger(size)&&end<output.length&&output[end]===10,'Invalid Git batch framing');
+    result.set(name,output.subarray(start,end));offset=end+1;
+  }
+  assert.equal(offset,output.length,'Unexpected Git batch output');
+  return result;
+}
+
 function inside(base,relative) {
   assert.ok(relative&&!path.isAbsolute(local(relative)),`Expected relative path: ${relative}`);
   assert.ok(!local(relative).split(path.sep).some(part=>part==='.'||part==='..'),`Path escapes its approved root: ${relative}`);
@@ -89,8 +111,16 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
   const remote=git(sourceWorkspace,['remote','get-url','origin']).toString('utf8').trim();
   assert.ok(remote.endsWith(`/${manifest.source_repository}.git`)||remote.endsWith(`:${manifest.source_repository}.git`),'Source repository mismatch');
   assert.equal(git(sourceWorkspace,['cat-file','-t',manifest.source_head]).toString('utf8').trim(),'commit','Source commit does not exist');
+  const generated=manifest.generated_assets===true;
+  if(generated) {
+    assert.match(manifest.source_tree,/^[a-f\d]{40,64}$/,'Generated assets require a source tree');
+    assert.equal(git(sourceWorkspace,['rev-parse',`${manifest.source_head}^{tree}`]).toString('utf8').trim(),manifest.source_tree,'Generated source tree mismatch');
+    assert.match(manifest.artifact_sha256,/^[a-f\d]{64}$/,'Generated assets require an immutable archive hash');
+    assert.equal(sha256(fs.readFileSync(manifest.artifact_path)),manifest.artifact_sha256,'Generated archive hash mismatch');
+  }
   const registry=fs.existsSync(registryFile)?JSON.parse(fs.readFileSync(registryFile,'utf8')):{schema_version:'nightly-integrated-packages/1',shift_date:'2026-12-20',packages:[]};
   const previous=registry.packages.find(item=>item.web_root===webRoot);
+  const sourceBlobs=generated?null:gitBlobs(sourceWorkspace,manifest.source_head,manifest.files.map(item=>item.source));
   const records=manifest.files.map(item=>{
     assert.ok(item.target.startsWith(webRoot+'/'),`Unapproved target: ${item.target}`);
     assert.match(item.target,/\.(?:html|md|svg|json|js|mjs|cjs|css|png|jpe?g|webp|gif|mp4|webm|mp3|wav|woff2|glb|bin|wasm)$/i,'Only declared static assets and source modules may be published');
@@ -102,18 +132,19 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
     const content=fs.readFileSync(input);
     assert.equal(sha256(content),item.sha256,`${item.target}: packet hash`);
     assert.equal(content.length,item.bytes,`${item.target}: packet byte count`);
-    const source=git(sourceWorkspace,['show',`${manifest.source_head}:${slash(local(item.source))}`]);
-    assert.equal(sha256(source),item.source_sha256,`${item.source}: source Git blob hash`);
+    const source=generated?null:sourceBlobs.get(slash(local(item.source)));
+    if(!generated)assert.equal(sha256(source),item.source_sha256,`${item.source}: source Git blob hash`);
     const text=content.toString('utf8');
-    if(manifest.require_preserved_structure) {
+    if(manifest.require_preserved_structure&&!generated) {
       const permitted=value=>value.replace(/\r\n/g,'\n')
         .replace(/(<a\b[^>]*\bhref=)(["'])([^"'<>]*)\2/gi,'$1$2ARCHIVED_LINK$2')
         .replace(/(\[[^\]]*\])\(([^)]+)\)/g,'$1(ARCHIVED_LINK)');
       assert.equal(permitted(text),permitted(source.toString('utf8')),`${item.target}: unexpected changes beyond permitted link transformation`);
     }
     const inlineScripts=value=>[...value.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]);
-    assert.deepEqual(inlineScripts(text),inlineScripts(source.toString('utf8')),`${item.target}: packet must preserve source inline scripts`);
+    if(!generated)assert.deepEqual(inlineScripts(text),inlineScripts(source.toString('utf8')),`${item.target}: packet must preserve source inline scripts`);
     assert.doesNotMatch(text,/C:\\\\?Users\\\\?qichen2|gh[pousr]_[A-Za-z\d]{25,}/,`${item.target}: private paths or credentials must not be published`);
+    if(manifest.source_repository_private)assert.ok(!text.includes('https://github.com/'+manifest.source_repository),`${item.target}: private repository URLs are not publishable`);
     if(fs.existsSync(targetFile)) {
       const old=previous?.files.find(file=>file.target===item.target);
       assert.ok(old,`${item.target}: will not overwrite an unowned existing file`);
@@ -125,21 +156,25 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
   if(manifest.entrypoints)for(const target of Object.values(manifest.entrypoints)) {
     assert.ok(records.some(record=>record.target===target),'Entry points must identify an explicit packet file');
   }
+  if(manifest.rounds)for(const round of manifest.rounds)for(const language of ['zh','en']) {
+    assert.ok(records.some(record=>record.target===webRoot+'/'+round[language]),'Round FAQ must identify an explicit packet file');
+  }
   const external=validateLinks(records,registry,manifest.verify_markdown_links===true);
   for(const record of records) {
     fs.mkdirSync(path.dirname(record.destination),{recursive:true});
     fs.writeFileSync(record.destination,record.content);
     assert.equal(sha256(fs.readFileSync(record.destination)),record.sha256,`${record.target}: integrated hash`);
   }
-  const entry={domain:manifest.domain,source_repository:manifest.source_repository,source_commit:manifest.source_head,
+  const entry={domain:manifest.domain,source_repository:manifest.source_repository_private?'private source repository':manifest.source_repository,source_commit:manifest.source_head,
     web_root:webRoot,provenance:manifest.provenance,independently_reproduced:false,
     integrated_at_bjt:new Date(Date.now()+8*3600000).toISOString().replace('Z','+08:00'),
     source_validation:'reported_by_producer; not reexecuted by publisher',
-    publisher_validation:'source Git blobs and packet hashes, CSP, private-path checks and local links verified',
+    publisher_validation:generated?'source Git commit/tree, immutable archive and output hashes, CSP and local links; build not independently reproduced':'source Git blobs and packet hashes, CSP, private-path checks and local links verified',
+    generated_assets:generated,source_tree:generated?manifest.source_tree:null,
     source_remote_publication:'not_yet_verified',external_links:external,
     source_reported_night_rounds:manifest.night_round_count??null,
     source_reported_preparatory_topics:manifest.preparatory_topic_count??manifest.pre_window_commits?.length??null,
-    entrypoints:manifest.entrypoints||null,
+    entrypoints:manifest.entrypoints||null,rounds:manifest.rounds||null,
     files:records.map(({source,target,sha256,source_sha256,transform,inspection})=>({source,target,sha256,source_sha256,transform,inspection}))};
   registry.packages=registry.packages.filter(item=>item.web_root!==webRoot);
   registry.packages.push(entry);
@@ -155,4 +190,4 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
 }
 
 if(require.main===module)integrate(process.argv[2],process.argv[3],process.argv[4]);
-module.exports={inside,destination,inspectHtml,validateLinks,sha256};
+module.exports={inside,destination,inspectHtml,validateLinks,sha256,gitBlobs};
