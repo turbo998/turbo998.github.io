@@ -65,6 +65,25 @@ test('synthetic economics are reproducible and do not masquerade as vendor prici
   assert.equal(report.reference_contract.model_confidence, null);
 });
 
+test('longer-window velocity uses actual endpoints and data-scaled SVG bars', () => {
+  const growth = JSON.parse(read('workshops/github-trending-radar/evidence/2026-12-21-preclosing-growth.json'));
+  const max = Math.max(...growth.rows.map(row => row.sampled_stars_per_hour));
+  for (const row of growth.rows) {
+    const minutes = (Date.parse(row.after_at) - Date.parse(row.before_at)) / 60000;
+    assert.ok(Math.abs(minutes - row.elapsed_minutes) < 0.0001);
+    assert.equal(row.sampled_net_star_delta, row.after_stars - row.before_stars);
+    assert.ok(Math.abs(row.sampled_stars_per_hour - row.sampled_net_star_delta / (row.elapsed_minutes / 60)) < 1e-8);
+    assert.equal(row.exact_24h_growth_pct, null);
+  }
+  for (const suffix of ['', '.en']) {
+    const svg = read(`assets/github-ai-radar-2026-12-21-velocity-window${suffix}.svg`);
+    const widths = [...svg.matchAll(/width="([\d.]+)" height="26" fill="#3B82F6"/g)].map(match => Number(match[1]));
+    assert.equal(widths.length, growth.rows.length);
+    widths.forEach((width, index) => assert.ok(Math.abs(width - growth.rows[index].sampled_stars_per_hour / max * 700) < 1e-6));
+    assert.ok(svg.includes('exact 24h growth: N/A'));
+  }
+});
+
 test('seven-card decks keep 4:5 geometry, strict CSP and data-derived latency bars', () => {
   for (const file of ['deep-dives/2026-12-20-knolo.cards.html', 'deep-dives/2026-12-20-knolo.cards.en.html']) {
     const html = fs.readFileSync(path.join(radar, file), 'utf8');
