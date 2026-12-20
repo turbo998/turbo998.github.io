@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const root = path.resolve(__dirname, '..');
 const radar = path.join(root, 'workshops', 'github-trending-radar');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const report = JSON.parse(fs.readFileSync(path.join(radar, 'report-2026-12-20.json'), 'utf8'));
+const report = JSON.parse(fs.readFileSync(path.join(radar, 'report-2026-12-20-knolo.json'), 'utf8'));
 
 test('reference handoff blocks changed, unauthorized, expired and malformed inputs', async () => {
   const module = await import(pathToFileURL(path.join(radar, 'tools', 'reference-knowledge-contract.mjs')).href);
@@ -62,7 +62,7 @@ test('synthetic economics are reproducible and do not masquerade as vendor prici
 });
 
 test('seven-card decks keep 4:5 geometry, strict CSP and data-derived latency bars', () => {
-  for (const file of ['cards.html', 'cards.en.html']) {
+  for (const file of ['deep-dives/2026-12-20-knolo.cards.html', 'deep-dives/2026-12-20-knolo.cards.en.html']) {
     const html = fs.readFileSync(path.join(radar, file), 'utf8');
     assert.equal((html.match(/class="card" data-card="/g) || []).length, 7);
     assert.ok(html.includes('width:900px;height:1125px'));
@@ -83,6 +83,8 @@ test('new bilingual entrypoints resolve all local HTML and Markdown links', () =
   const files = [
     'workshops/github-trending-radar/cards.html',
     'workshops/github-trending-radar/cards.en.html',
+    'workshops/github-trending-radar/deep-dives/2026-12-20-knolo.cards.html',
+    'workshops/github-trending-radar/deep-dives/2026-12-20-knolo.cards.en.html',
     'workshops/github-trending-radar/daily/2026-12-20.html',
     'workshops/github-trending-radar/daily/2026-12-20.en.html',
     'workshops/github-trending-radar/daily/2026-12-20.cards.html',
@@ -105,13 +107,14 @@ test('new bilingual entrypoints resolve all local HTML and Markdown links', () =
   }
 });
 
-test('dated homepage snapshot is visible without replacing historical interactions', () => {
-  for (const file of ['github-radar.html', 'zh-github-radar.html']) {
-    const html = read(file);
-    assert.equal((html.match(/id="radar-current-2026-12-20"/g) || []).length, 1);
-    assert.ok(html.indexOf('id="radar-current-2026-12-20"') < html.indexOf('id="top"'));
-    assert.ok(html.includes('id="repo-cards-container"'));
-    assert.ok(html.includes('id="repo-detail-drawer"'));
-    assert.ok(html.includes('radar-prerender-repo-cards-container'));
+test('Knolo evidence links remain independent of the homepage current deck', () => {
+  for (const suffix of ['', '.en']) {
+    const faq = read(`workshops/github-trending-radar/docs/2026-12-20-knolo-enterprise-knowledge-selection-faq${suffix}.md`);
+    assert.ok(faq.includes('../deep-dives/2026-12-20-knolo.cards'));
+    assert.ok(faq.includes('../report-2026-12-20-knolo.json'));
+    assert.ok(!/\]\(\.\.\/cards(?:\.en)?\.html\)/.test(faq));
+    const deck = read(`workshops/github-trending-radar/deep-dives/2026-12-20-knolo.cards${suffix}.html`);
+    assert.ok(deck.includes('href="../report-2026-12-20-knolo.json"'));
+    assert.ok(deck.includes(`href="2026-12-20-knolo.cards${suffix ? '' : '.en'}.html"`));
   }
 });
