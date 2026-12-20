@@ -1,0 +1,272 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AG-UI 采购例外审批架构与选型</title>
+<script>(()=>{const param=new URLSearchParams(window.location.search).get("scoutTheme");const theme=param||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",theme);})();</script>
+<style>:root{color-scheme:light;--cp-bg:#f7f4ef;--cp-bg-elevated:#fcfbf8;--cp-surface:#ffffff;--cp-surface-soft:#f5f5f5;--cp-border:#dedede;--cp-border-strong:#919191;--cp-text:#242424;--cp-text-muted:#5c5c5c;--cp-text-soft:#6f6f6f;--cp-accent:#b11f4b;--cp-accent-hover:#9a1a41;--cp-accent-soft:rgba(177,31,75,0.08);--cp-accent-fg:#ffffff;--cp-success:#16a34a;--cp-danger:#dc2626;--cp-warning:#f59e0b;--cp-link:#0078d4;--cp-shadow:0 18px 48px rgba(0,0,0,0.12);--cp-overlay:rgba(255,255,255,0.8);--cp-panel:rgba(255,255,255,0.86);--cp-panel-strong:rgba(255,255,255,0.96);--cp-sheen:rgba(255,255,255,0.55);--cp-highlight:rgba(177,31,75,0.12)}
+html[data-theme="dark"]{color-scheme:dark;--cp-bg:#3d3b3a;--cp-bg-elevated:#343231;--cp-surface:#292929;--cp-surface-soft:#2e2e2e;--cp-border:#474747;--cp-border-strong:#5f5f5f;--cp-text:#dedede;--cp-text-muted:#919191;--cp-text-soft:#b0b0b0;--cp-accent:#fd8ea1;--cp-accent-hover:#fb7b91;--cp-accent-soft:rgba(253,142,161,0.14);--cp-accent-fg:#1a1a1a;--cp-success:#4ade80;--cp-danger:#f87171;--cp-warning:#fbbf24;--cp-link:#4da6ff;--cp-shadow:0 18px 48px rgba(0,0,0,0.32);--cp-overlay:rgba(41,41,41,0.88);--cp-panel:rgba(41,41,41,0.72);--cp-panel-strong:rgba(41,41,41,0.96);--cp-sheen:rgba(255,255,255,0.04);--cp-highlight:rgba(253,142,161,0.12)}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif}main{max-width:1280px;margin:auto;padding:32px 24px}a{color:var(--cp-link);overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center}h1{font-size:clamp(30px,4.6vw,52px);line-height:1.18;max-width:1080px}h2{font-size:clamp(25px,3vw,34px);line-height:1.35;color:var(--cp-accent)}h3{font-size:23px}p{overflow-wrap:anywhere}section,.hero{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;margin:24px 0;padding:28px}.notice{border-left:5px solid var(--cp-accent);background:var(--cp-accent-soft);padding:16px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric{background:var(--cp-surface-soft);padding:18px;border-radius:10px}.metric strong{display:block;font-size:34px;color:var(--cp-accent)}button,input,select{font:inherit;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border-strong);border-radius:10px;padding:8px;max-width:100%}button{cursor:pointer}button:hover{background:var(--cp-accent-soft)}button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:var(--cp-accent);color:var(--cp-accent-fg);border-color:var(--cp-accent)}label{display:block;margin:12px 0}label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:6px}input[type=checkbox]{margin-right:8px}fieldset{border:1px solid var(--cp-border);border-radius:10px;padding:16px;margin:20px 0;min-width:0}legend{font-weight:700}pre{max-width:100%;overflow:auto;background:var(--cp-surface-soft);padding:16px;border-radius:10px;font:14px/1.6 Consolas,"Courier New",Courier,monospace}code{font-family:Consolas,"Courier New",Courier,monospace;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--cp-border);min-width:120px}th{color:var(--cp-text-muted)}.table-scroll{overflow:auto;max-width:100%}summary{cursor:pointer;font-weight:700}details{margin:16px 0;padding:16px;border:1px solid var(--cp-border);border-radius:10px}details[open]{background:var(--cp-surface-soft)}.citation{font-size:.86em}.actions{display:flex;flex-wrap:wrap;gap:12px}.output{padding:16px;background:var(--cp-surface-soft);border-radius:10px;min-height:72px}.diagram{overflow:auto;border:1px solid var(--cp-border);border-radius:10px;background:var(--cp-bg)}.diagram>svg{display:block;width:100%;height:auto;min-width:780px}.muted{color:var(--cp-text-muted)}.toc{display:flex;flex-wrap:wrap;gap:12px}.toc a{font-size:15px}.review-list{columns:2;column-gap:32px}.review-list label{break-inside:avoid}:focus-visible{outline:3px solid var(--cp-accent);outline-offset:3px}[hidden]{display:none!important}@media(max-width:720px){main{padding:20px 14px}section,.hero{padding:18px}.grid{grid-template-columns:1fr}.review-list{columns:1}.diagram>svg{min-width:720px}h1{font-size:32px}}@media print{button,.interactive{display:none}main{max-width:none}section{break-inside:avoid}}
+</style></head><body><main>
+<nav><a href="2026-12-20-r2-ag-ui-procurement.en.html">English</a><a href="../docs/2026-12-20-r2-ag-ui-procurement.md">FAQ Markdown</a><a href="../evidence/2026-12-20-r2-ag-ui-procurement.json">封存证据</a><button id="theme" type="button">浅色 / 深色</button></nav>
+<div class="hero"><h1>AG-UI 采购例外审批：流式结束不等于 ERP 获准写入</h1><p>独立夜间研究 <strong>Round 2</strong> · 2026-12-20 研究日 / 2026-12-21 北京时间核验。主题是现有采购门户内的协作与审批，不是知识交接，也不是通用生成式 UI 展示。</p><p>入口：<a href="2026-12-20-r2-ag-ui-procurement.html">独立交互 H5</a> · <a href="../docs/2026-12-20-r2-ag-ui-procurement.en.md">English FAQ</a> · <a href="../evidence/2026-12-20-r2-ag-ui-procurement.json">封存证据与输入</a> · <a href="../../../assets/github-ai-radar-2026-12-20-r2-ag-ui-procurement.svg">高分辨率架构图</a>。</p><p>固定研究对象：<code>ag-ui-protocol/ag-ui@1ff38611f020c2d171c289bcfe4e570b7927c269</code>；同类前端集成对照：<code>vercel/ai@94bffe07b2a3de442ad262d1e245940f1172fe86</code>。Microsoft Learn 页面可变，证据记录抓取时间、HTML SHA-256 与短摘录，不伪装成不可变版本链接。</p><div class="grid"><div class="metric"><strong>15</strong>封存一手来源记录</div><div class="metric"><strong>20</strong>本地参考 HTTP 双请求</div><div class="metric"><strong>USD 650</strong>合成报价前月度余量</div></div>
+<p class="notice">离线学习资产。无模型调用、真实认证、云部署或 ERP 接入。本地计时不是产品性能；未报价厂商成本保持 null。</p><div class="toc" aria-label="章节"><a href="#section-1">1 · 决策</a><a href="#section-2">2 · 问答</a><a href="#section-3">3 · 架构</a><a href="#section-4">4 · 比较</a><a href="#section-5">5 · 证据/TCO</a><a href="#section-6">6 · 评审</a></div></div>
+<section id="section-1"><h2>1. 执行决策：先决定谁拥有审批，再决定用哪种流</h2>
+<fieldset class="interactive"><legend>交互选型：比较交付层，不打分</legend><div class="grid">
+<label>必须保留现有自定义门户？<select id="custom"><option value="yes">是</option><option value="no">否</option></select></label>
+<label>偏好托管 Agent 运行层？<select id="managed"><option value="no">否</option><option value="yes">是</option></select></label>
+<label>多运行时 / 多语言后端？<select id="heterogeneous"><option value="yes">是</option><option value="no">否</option></select></label></div>
+<p id="recommendation" class="output" role="status" aria-live="polite"></p></fieldset><p><strong>建议：有现成采购门户、需要跨 Agent 运行时的流式协作，才将 AG-UI 作为前端—Agent 的契约候选。采购授权、可靠写入与审计仍由企业后端拥有。</strong> 它不是 ERP、审批引擎、身份平台或托管 SLA。这里的“采用”指进入受控试点，而非宣称生产就绪。<a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/docs/spec/1.0/architecture.mdx">[AG-ARCH]</a></p><p>真实应用形态：采购员提交交期或供应商条件例外；Agent 汇总结构化申请、解释政策差异、准备提交建议；财务审批员核对金额、供应商与版本后批准；后端再将批准的不可变提案写入 ERP。供应商名称、合同和银行资料不进入公共 UI 状态。本轮使用 <strong>合成 CNY 12,000 申请</strong>，不是客户订单，也不测模型判断质量。</p><div class="table-scroll" tabindex="0"><table><tr><th>决策条件</th><th>建议路径</th><th>必须保留的边界</th></tr><tr><td>必须复用现有门户，后端包含多种 Agent 框架或语言</td><td>AG-UI + 框架适配器</td><td>服务端审批、租户/对象权限、ERP 幂等</td></tr><tr><td>前后端主要由一个 TypeScript 团队维护，标准聊天/工具 UI 足够</td><td>AI SDK UI 优先验证</td><td>数据流与工具交互不代替业务授权</td></tr><tr><td>主要希望在现有 Microsoft 渠道内低代码交付</td><td>Copilot Studio 优先验证</td><td>渠道认证、数据策略、连接器权限与 ERP 审批仍须配置</td></tr><tr><td>必须自定义门户，但希望托管 Agent 状态与运行能力</td><td>Foundry Agent Service + 自建 UI/适配层</td><td>托管运行时与 AG-UI 不是二选一；适配器必须单独验证</td></tr><tr><td>无人承担有状态运行、版本升级、值班和审计</td><td>暂缓自建协议栈</td><td>保留人工审批或选择经审查的托管交付</td></tr></table></div><p>Copilot Studio / Foundry 是<strong>交付层级不同的托管替代</strong>，不是对 AG-UI 逐项替换的协议。不能把“有 SDK”推导为“低 TCO”，也不能把“托管”推导为“免治理”。<a class="citation" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-end-user-authentication">[MS-AUTH]</a> <a class="citation" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention">[MS-DLP]</a> <a class="citation" href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/standard-agent-setup">[MS-FOUNDRY]</a></p></section><section id="section-2"><h2>2. 客户 Q&amp;A：看得到进度，不代表有权执行</h2><label class="interactive" for="faq-search">搜索客户问题<input id="faq-search" type="search"></label><p id="faq-count" role="status" aria-live="polite"></p><details class="faq-item"><summary>Q1：什么时候选择开源 AG-UI，而不是直接选云产品？</summary><p> 当客户必须在现有门户保留表单、审批队列与可访问性，同时希望不同 Agent 后端共用一个事件契约时，协议边界有价值。若渠道、连接器和业务人员配置速度比 UI 自由度更重要，先评估 Copilot Studio。若只想托管 Agent 运行时，Foundry 仍可位于 AG-UI 适配器后面；本轮没有部署验证此组合，不宣称即插即用。<a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/docs/spec/1.0/architecture.mdx">[AG-ARCH]</a> <a class="citation" href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/standard-agent-setup">[MS-FOUNDRY]</a></p></details><details class="faq-item"><summary>Q2：AG-UI 与 MCP / Agent-to-Agent 协议是什么关系？</summary><p> 本轮只研究应用—Agent 的有序事件交换。后端可通过工具连接器访问 ERP，或与别的 Agent 协作，但不能因为上游工具返回“成功”，就认为浏览器获得审批权。不要把工具连接协议、Agent 间协调协议与 UI 协议的职责混为一谈。<a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/docs/spec/1.0/architecture.mdx">[AG-ARCH]</a></p></details><details class="faq-item"><summary>Q3：端到端集成有哪些组件？</summary><p> 门户登录后，经网关到 BFF（面向前端的后端）。BFF 验证令牌签发者、受众、到期时间和租户，服务端再检查申请对象权限。适配器将框架事件转为 AG-UI；状态库保存提案版本与待处理 interrupt；审批 API 验证审批员权限与不可变提案摘要；事务/发件箱驱动 ERP 集成；审计库保存主体、决策、版本与回执。浏览器不能持有 ERP 写入凭据，模型不能修改审批策略。</p></details><details class="faq-item"><summary>Q4：SSE 能否断线后从原事件位置恢复？</summary><p> 固定提交的 <strong>1.0 HTTP + SSE 文档明确不使用 Last-Event-ID，也不提供原流续传</strong>。断线后重新运行是新 <code>runId</code>，不能把 EventSource 自动重连当成业务恢复。企业可以增加自己的状态查询/新快照服务，但这是应用能力，不是协议免费提供的保证。HTTP 200 后仍可能出现 <code>RUN_ERROR</code>；缺少终止事件必须显示“状态未知/需同步”，不能显示“已批准”。<a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/docs/spec/1.0/basic/transports/http-sse.mdx">[AG-SSE]</a></p></details><details class="faq-item"><summary>Q5：共享状态能否作为审批事实？</summary><p> <code>STATE_SNAPSHOT</code> 替换视图基线；<code>STATE_DELTA</code> 使用 RFC 6902 JSON Patch。顺序、基线和允许更新的路径必须校验。视图里的 <code>approved=true</code> 只是客户端数据，不能授权 ERP。服务端事实至少包含租户、申请 ID、版本、金额/币种摘要、审批主体、有效期和幂等键；金额变更后必须重新审批。坏 patch 应原子失败并获取新快照。<a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/docs/concepts/state.mdx">[AG-STATE]</a></p></details><details class="faq-item"><summary>Q6：人机协作具体如何继续？</summary><p> 固定提交的 concepts 文档描述：先输出恢复所需的快照，然后以 <code>RUN_FINISHED.outcome.type=&quot;interrupt&quot;</code> 结束当前 run；同一 thread 的新 run 用 <code>resume[]</code> 回答全部未完成 interrupt。<code>resolved</code> 的 payload 可以表达拒绝；<code>cancelled</code> 表达放弃，不等于批准。关联 ID、payload schema、有效期与重复提交都必须处理。协议的恢复关联规则不替企业实现审批角色验证或分布式事务。<a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/docs/concepts/interrupts.mdx">[AG-INTERRUPTS]</a></p></details><details class="faq-item"><summary>Q7：旧客户端会不会把新终态误读成成功？</summary><p> 1.0 生命周期文档说明：未知可选 outcome 被移除后，缺失 outcome 被当作 success。不能用升级后的生产者和未核验消费者处理高风险审批。必须锁定 SDK 版本并测试 interrupt / cancel / error 的真实序列；尤其不能只根据 <code>RUN_FINISHED</code> 写入 ERP。本轮明确采用 concepts 的有限事件子集，不宣称完整 1.0 SDK 一致性。<a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/docs/spec/1.0/events/lifecycle.mdx">[AG-LIFECYCLE]</a></p></details><details class="faq-item"><summary>Q8：云替代能免除这些工作吗？</summary><p> 不能。Copilot Studio 的 Microsoft 自动认证只覆盖文档列出的渠道；其他渠道需按文档配置手动认证，认证更改需发布后生效。数据策略可限制连接器、HTTP 与 Direct Line 等渠道，不代表 ERP 行级审批自动完成。Foundry Standard Setup 文档描述客户自管状态资源和项目级隔离，也明确部分 hosted-agent 会话存储另有行为；项目隔离不等于多个 ERP 业务租户自动隔离。<a class="citation" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-end-user-authentication">[MS-AUTH]</a> <a class="citation" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention">[MS-DLP]</a> <a class="citation" href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/standard-agent-setup">[MS-FOUNDRY]</a></p></details><details class="faq-item"><summary>Q9：取消是不是撤销订单？</summary><p> 不是。关闭 UI 连接只说明客户端不再接收数据。已经提交 ERP 的操作必须通过 ERP 支持的撤销/冲正流程补偿，不能回滚聊天记录来“撤销”。AI SDK 的可恢复流文档也区分断开与取消，要求独立停止端点；同样不能将其等同于 ERP 撤销。<a class="citation" href="https://github.com/vercel/ai/blob/94bffe07b2a3de442ad262d1e245940f1172fe86/content/docs/04-ai-sdk-ui/03-chatbot-resume-streams.mdx">[AI-RESUME]</a></p></details></section><section id="section-3"><h2>3. 三张集成图：选型、信任边界与业务时序</h2><div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1800" viewBox="0 0 2400 1800" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">流式结束不等于 ERP 获准写入</title><desc id="desc">采购例外协作 · 企业应用、端到端集成与横向选型 · 独立 Round 2. Selection, enterprise trust boundaries and approval sequence. All economics are synthetic. Named Microsoft service icons are official unchanged SVG bytes.</desc>
+<style>text{font-family:"Segoe UI",Aptos,Calibri,sans-serif;fill:#242424}.title{font-size:60px;font-weight:700}.head{font-size:35px;font-weight:700}.line{font-size:28px}.small{font-size:24px;fill:#5c5c5c}.accent{fill:#b11f4b}.box{fill:#ffffff;stroke:#dedede;stroke-width:3}.control{fill:#f5f5f5;stroke:#919191;stroke-width:2}.arrow{fill:none;stroke:#919191;stroke-width:4;marker-end:url(#arrow)}</style>
+<defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#919191" stroke-width="2"/></marker></defs>
+<rect width="2400" height="1800" fill="#f7f4ef"/>
+<rect x="0" y="0" width="2400" height="14" fill="#b11f4b"/>
+<text x="70" y="98" class="title">流式结束不等于 ERP 获准写入</text>
+<text x="72" y="152" class="line">采购例外协作 · 企业应用、端到端集成与横向选型 · 独立 Round 2</text>
+<text x="72" y="233" class="head">01 / 先选交付层级，再选应用—Agent 协议</text>
+<rect x="640" y="265" width="1105" height="118" rx="16" class="box"/>
+<text x="664" y="313" class="line">必须保留自定义采购门户？</text>
+<text x="664" y="352" class="small">若是：再选择运行层责任与框架边界</text>
+<path d="M1192 383 V395 H337 V403 M1192 395 H907 V403 M1192 395 H1477 V403 M1192 395 H2055 V403" class="arrow"/>
+<rect x="70" y="411" width="535" height="118" rx="16" class="box"/>
+<text x="94" y="459" class="line">是 + 多运行时 / 多语言后端</text>
+<text x="94" y="498" class="small">AG-UI 契约 + 框架适配器</text>
+<rect x="640" y="411" width="535" height="118" rx="16" class="box"/>
+<text x="664" y="459" class="line">是 + 统一 TypeScript 栈</text>
+<text x="664" y="498" class="small">先验证 AI SDK UI</text>
+<rect x="1210" y="411" width="535" height="118" rx="16" class="box"/>
+<text x="1234" y="459" class="line">是 + 希望托管 Agent 运行层</text>
+<text x="1234" y="498" class="small">自建 UI + 运行时适配器</text>
+<rect x="1780" y="411" width="550" height="118" rx="16" class="box"/>
+<text x="1804" y="459" class="line">否 + 渠道与低代码优先</text>
+<text x="1804" y="498" class="small">评估托管渠道交付</text>
+<text x="72" y="555" class="small">所有路径共同门禁：对象权限 · 不可变审批 · ERP 幂等 · 审计</text>
+<text x="72" y="598" class="head">02 / 企业控制面与运行/集成数据面分离</text>
+<rect x="70" y="624" width="2260" height="212" rx="16" class="control"/>
+<text x="100" y="665" class="small">控制面 / 企业拥有</text>
+<rect x="100" y="683" width="675" height="132" rx="16" class="box"/>
+<text x="124" y="731" class="line">身份与审批策略</text>
+<text x="124" y="770" class="small">签发者 · 受众 · 租户</text>
+<text x="124" y="809" class="small">对象权限 + 审批 scope</text>
+<rect x="820" y="683" width="675" height="132" rx="16" class="box"/>
+<text x="844" y="731" class="line">提案与待审批状态</text>
+<text x="844" y="770" class="small">版本 · 摘要 · 有效期</text>
+<text x="844" y="809" class="small">持久状态；数据最小化</text>
+<rect x="1540" y="683" width="760" height="132" rx="16" class="box"/>
+<text x="1564" y="731" class="line">审计与对账</text>
+<text x="1564" y="770" class="small">主体 · 决策 · ERP 回执</text>
+<text x="1564" y="809" class="small">保留与删除策略</text>
+<path d="M775 750 H813" class="arrow"/><path d="M1495 750 H1533" class="arrow"/>
+<rect x="70" y="878" width="520" height="168" rx="16" class="box"/>
+<text x="94" y="926" class="line">不可信浏览器</text>
+<text x="94" y="965" class="small">只读投影 + 人工审查</text>
+<text x="94" y="1004" class="small">没有 ERP 写入凭据</text>
+<rect x="650" y="878" width="520" height="168" rx="16" class="box"/>
+<image x="670" y="900" width="56" height="56" href="data:image/svg+xml;base64,PHN2ZyBpZD0iZjc4ZWYzN2ItZmRlNC00NjFjLTk0ZTItZGNjZmYzMmRkNWQ3IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImJmOGE5NTgzLWFhZTktNDhmZi04N2Q4LWZiOGY0NGU3ZDZiZCIgeDE9IjkiIHkxPSIxNi44MiIgeDI9IjkiIHkyPSIxLjE4IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTk4YWIzIiAvPjxzdG9wIG9mZnNldD0iMC4wOSIgc3RvcC1jb2xvcj0iIzFmOWRjNCIgLz48c3RvcCBvZmZzZXQ9IjAuMjQiIHN0b3AtY29sb3I9IiMyOGI1ZDkiIC8+PHN0b3Agb2Zmc2V0PSIwLjQiIHN0b3AtY29sb3I9IiMyZGM2ZTkiIC8+PHN0b3Agb2Zmc2V0PSIwLjU3IiBzdG9wLWNvbG9yPSIjMzFkMWYyIiAvPjxzdG9wIG9mZnNldD0iMC43OCIgc3RvcC1jb2xvcj0iIzMyZDRmNSIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iZjliMWJiOGMtNzI4ZS00YWJmLWJjZTUtNmMxMWFjMTcwYzViIiB4MT0iOC4zNiIgeTE9IjExLjM1IiB4Mj0iOC4zNiIgeTI9IjE0LjQ2IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYzY5YWViIiAvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZmNGJiMiIgLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+SWNvbi13ZWItNDI8L3RpdGxlPjxwYXRoIGQ9Ik0xNC4xOCw1Ljg5QTQuODUsNC44NSwwLDAsMCw5LjIzLDEuMTgsNSw1LDAsMCwwLDQuNDgsNC40Nyw0LjYxLDQuNjEsMCwwLDAsLjUsOSw0LjY3LDQuNjcsMCwwLDAsNS4yOSwxMy41YTMsMywwLDAsMCwuNDIsMGgxLjJhMS40NywxLjQ3LDAsMCwxLS4xMS0uNTZ2MEExLjUxLDEuNTEsMCwwLDEsNywxMi4yMUg1LjZsLS4zMSwwQTMuNDEsMy40MSwwLDAsMSwxLjc3LDksMy4zMywzLjMzLDAsMCwxLDQuNjgsNS43M2wuNzYtLjEyLjI1LS43M0EzLjczLDMuNzMsMCwwLDEsOS4yMywyLjQ1LDMuNiwzLjYsMCwwLDEsMTIuOTEsNS45VjdMMTQsNy4xNWEyLjU5LDIuNTksMCwwLDEsMi4yNiwyLjQ5LDIuNjMsMi42MywwLDAsMS0yLjYyLDIuNTRoLS4xNWwtLjA4LDBoLTFBMy45MiwzLjkyLDAsMCwwLDguNTQsOWEuNjQuNjQsMCwxLDAsMCwxLjI3LDIuNjUsMi42NSwwLDAsMSwwLDUuMjkuNjQuNjQsMCwxLDAsMCwxLjI3LDMuOTIsMy45MiwwLDAsMCwzLjg3LTMuMzRoMS4wNWEuNjQuNjQsMCwwLDAsLjIsMEEzLjkxLDMuOTEsMCwwLDAsMTcuNSw5LjY0LDMuODYsMy44NiwwLDAsMCwxNC4xOCw1Ljg5WiIgZmlsbD0idXJsKCNiZjhhOTU4My1hYWU5LTQ4ZmYtODdkOC1mYjhmNDRlN2Q2YmQpIiAvPjxyZWN0IHg9IjYuOCIgeT0iMTEuMzUiIHdpZHRoPSIzLjEyIiBoZWlnaHQ9IjMuMTIiIHJ4PSIxLjU0IiBmaWxsPSJ1cmwoI2Y5YjFiYjhjLTcyOGUtNGFiZi1iY2U1LTZjMTFhYzE3MGM1YikiIC8+PC9zdmc+" data-icon="gateway"/>
+<text x="746" y="926" class="small">Azure API Management</text>
+<text x="674" y="965" class="small">网关 / 企业 BFF</text>
+<text x="674" y="1004" class="small">每个请求均需验证</text>
+<rect x="1230" y="878" width="520" height="168" rx="16" class="box"/>
+<text x="1254" y="926" class="line">Agent 与事件适配层</text>
+<text x="1254" y="965" class="small">AG-UI 或 AI SDK 契约</text>
+<text x="1254" y="1004" class="small">工具默认只读</text>
+<rect x="1810" y="878" width="520" height="168" rx="16" class="box"/>
+<text x="1834" y="926" class="line">审批与 ERP 集成</text>
+<text x="1834" y="965" class="small">事务发件箱 + 幂等键</text>
+<text x="1834" y="1004" class="small">已提交结果走补偿流程</text>
+<path d="M590 970 H642" class="arrow"/>
+<path d="M1170 970 H1222" class="arrow"/>
+<path d="M1750 970 H1802" class="arrow"/>
+<path d="M440 836 V853 H910 V870" class="arrow"/><path d="M1100 836 V853 H1490 V870" class="arrow"/><path d="M2050 836 V870" class="arrow"/>
+<rect x="650" y="1081" width="1100" height="145" rx="16" class="box"/>
+<image x="670" y="1103" width="56" height="56" href="data:image/svg+xml;base64,PHN2ZyBpZD0idXVpZC1mOWRiYjc0Yy1iYjY1LTQ0ZjUtYTBmMi0xODU1NDFjOGYyZTMiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiB2aWV3Qm94PSIwIDAgMTggMTgiPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0idXVpZC1jNDFhMWI1ZC1jM2VlLTQ0MTMtYmVmMi1mNWEwNzJiYTkzNmUiIHgxPSI3LjI4IiB5MT0iMjcyLjg0IiB4Mj0iLjM5IiB5Mj0iMjY3Ljg3IiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMjgwKSBzY2FsZSgxIC0xKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzRmNDJmZCIgLz48c3RvcCBvZmZzZXQ9Ii44IiBzdG9wLWNvbG9yPSIjNzI3NGZmIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ1dWlkLTdhODM5N2JiLWY4MmUtNGI0ZS04ZmIxLWM0OWRjMjBlYWU1MiIgeDE9IjEwLjE5IiB5MT0iMjY4LjQxIiB4Mj0iNC4zOCIgeTI9IjI2NS4xNiIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDI4MCkgc2NhbGUoMSAtMSkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9Ii4yNSIgc3RvcC1jb2xvcj0iIzRmNDJmZCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyYzA4YWMiIC8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InV1aWQtMzY0Y2IzOGItMjVlNi00ZDQ1LWE1ZjMtN2Y3NTY3Y2YxOTQ3IiB4MT0iMTcuNDMiIHkxPSIyNjcuMDIiIHgyPSI1LjA4IiB5Mj0iMjY0Ljk4IiBncmFkaWVudFRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMjgwKSBzY2FsZSgxIC0xKSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iLjIiIHN0b3AtY29sb3I9IiM3Mjc0ZmYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNGY0MmZkIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ1dWlkLWZiMzJlMzM0LTg2N2QtNGVkZS1iZWQxLTU2YWVjYWU3NjJjYiIgeDE9IjEwLjE1IiB5MT0iMjczLjQxIiB4Mj0iMTYuODciIHkyPSIyNjkuNzEiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyODApIHNjYWxlKDEgLTEpIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIuMjUiIHN0b3AtY29sb3I9IiM0ZjQyZmQiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMmMwOGFjIiAvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ1dWlkLTI1N2JlZGViLWNiNGUtNDhlYy05NzhkLTY2N2Q5NDNkNDg4NyIgeDE9IjE3LjY4IiB5MT0iMjcwLjU3IiB4Mj0iOC42OCIgeTI9IjI3OS40MyIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDI4MCkgc2NhbGUoMSAtMSkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0ZjQyZmQiIC8+PHN0b3Agb2Zmc2V0PSIuOCIgc3RvcC1jb2xvcj0iIzcyNzRmZiIgLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idXVpZC1kMjRiM2YyYi01NWJkLTQ3MzEtOGQ4Mi0yY2NiM2E5NDlkYTciIHgxPSI2LjY0IiB5MT0iMjcxLjAyIiB4Mj0iNi42NCIgeTI9IjI3OC4xMiIgZ3JhZGllbnRUcmFuc2Zvcm09InRyYW5zbGF0ZSgwIDI4MCkgc2NhbGUoMSAtMSkiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9Ii4yNSIgc3RvcC1jb2xvcj0iIzRmNDJmZCIgLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyYzA4YWMiIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHBhdGggZD0iTTUuMDIsMTUuMzFsLTIuODItMS42M2MtLjY2LS4zOC0xLjA2LTEuMDgtMS4wNi0xLjgzdi01LjY5YzAtLjc2LjQtMS40NiwxLjA2LTEuODNsMS41My0uODhjLjEtLjA2LjI0LjAxLjI0LjE0djkuOTFjMCwuMzcuMS43My4yOCwxLjA0LjE4LjMyLjQ1LjU5Ljc4Ljc4aDBaIiBmaWxsPSJ1cmwoI3V1aWQtYzQxYTFiNWQtYzNlZS00NDEzLWJlZjItZjVhMDcyYmE5MzZlKSIgLz48cGF0aCBkPSJNMTAuMTQsMTAuNTl2MS43NmMwLC43Ni0uNCwxLjQ2LTEuMDYsMS44M2wtMS45NCwxLjEyYy0uNjUuMzgtMS40Ni4zOC0yLjEyLDAtLjMzLS4xOS0uNTktLjQ2LS43OC0uNzgtLjE4LS4zMS0uMjgtLjY3LS4yOC0xLjA0di0uNDJjMCwuMzYuMzkuNTkuNzEuNGw1LjIzLTMuMDJjLjEtLjA2LjI0LjAxLjI0LjE0WiIgZmlsbD0idXJsKCN1dWlkLTdhODM5N2JiLWY4MmUtNGI0ZS04ZmIxLWM0OWRjMjBlYWU1MikiIC8+PHBhdGggZD0iTTE2Ljg2LDkuNTN2My4yNmMwLC43Ni0uNCwxLjQ2LTEuMDYsMS44M2wtNC45MywyLjg0Yy0uNjUuMzgtMS40Ni4zOC0yLjEyLDBsLTEuNTMtLjg4Yy0uMS0uMDYtLjEtLjIxLDAtLjI3bDguNTktNC45NmMuMzItLjE5LjU4LS40NS43Ni0uNzcuMTgtLjMyLjI4LS42OC4yOC0xLjA2WiIgZmlsbD0idXJsKCN1dWlkLTM2NGNiMzhiLTI1ZTYtNGQ0NS1hNWYzLTdmNzU2N2NmMTk0NykiIC8+PHBhdGggZD0iTTEwLjIyLDcuNDZsMS41My0uODhjLjY1LS4zOCwxLjQ2LS4zOCwyLjEyLDBsMS45NCwxLjEyYy42NS4zOCwxLjA2LDEuMDgsMS4wNiwxLjgzLDAsLjM4LS4xLjc0LS4yOCwxLjA2LS4xOC4zMS0uNDQuNTgtLjc2Ljc3bC0uMzYuMjFjLjMxLS4xOC4zMS0uNjMsMC0uODFsLTUuMjMtMy4wMmMtLjEtLjA2LS4xLS4yMSwwLS4yN1oiIGZpbGw9InVybCgjdXVpZC1mYjMyZTMzNC04NjdkLTRlZGUtYmVkMS01NmFlY2FlNzYyY2IpIiAvPjxwYXRoIGQ9Ik01Ljk0LDIuMTZsMi44Mi0xLjYzYy42Ni0uMzgsMS40Ni0uMzgsMi4xMiwwbDQuOTMsMi44NGMuNjUuMzgsMS4wNiwxLjA4LDEuMDYsMS44M3YxLjc2YzAsLjEyLS4xMy4yLS4yNC4xNEw4LjA0LDIuMTZjLS4zMi0uMTgtLjY4LS4yOC0xLjA1LS4yOC0uMzcsMC0uNzMuMDktMS4wNi4yOGgwWiIgZmlsbD0idXJsKCN1dWlkLTI1N2JlZGViLWNiNGUtNDhlYy05NzhkLTY2N2Q5NDNkNDg4NykiIC8+PHBhdGggZD0iTTcuNDcsOC45NWwtMS41My0uODhjLS42Ni0uMzgtMS4wNi0xLjA4LTEuMDYtMS44M3YtMi4yNGMwLS43Ni40LTEuNDYsMS4wNi0xLjgzLjMzLS4xOS42OS0uMjgsMS4wNi0uMjhzLjcyLjA5LDEuMDQuMjhsLjM2LjIxYy0uMzEtLjE4LS43LjA1LS43LjQxdjYuMDRjMCwuMTItLjEzLjItLjI0LjE0aDBaIiBmaWxsPSJ1cmwoI3V1aWQtZDI0YjNmMmItNTViZC00NzMxLThkODItMmNjYjNhOTQ5ZGE3KSIgLz48L3N2Zz4=" data-icon="foundry"/>
+<text x="746" y="1129" class="small">Foundry Agent Service</text>
+<text x="674" y="1168" class="small">可选托管运行层</text>
+<text x="674" y="1207" class="small">核验支持的数据存储范围</text>
+<rect x="1810" y="1081" width="520" height="145" rx="16" class="box"/>
+<image x="1830" y="1103" width="56" height="56" href="data:image/svg+xml;base64,PHN2ZyBpZD0iYjA4OWNmY2EtMGRlMS00NTFjLWExY2EtNjY4MGVhNTBjYjRmIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDE4IDE4Ij48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImIyNWQwODM2LTk2NGEtNGM4NC04YzIwLTg1NWY2NmU4MzQ1ZSIgY3g9Ii0xMDUuMDA2IiBjeT0iLTEwLjQwOSIgcj0iNS45NTQiIGdyYWRpZW50VHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE3LjczOSAxOS42NDQpIHNjYWxlKDEuMDM2IDEuMDI3KSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMC4xODMiIHN0b3AtY29sb3I9IiM1ZWEwZWYiIC8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDA3OGQ0IiAvPjwvcmFkaWFsR3JhZGllbnQ+PGNsaXBQYXRoIGlkPSJiMzZjN2Y1ZC0yZWYxLTQ3NjAtOGEyNS1lZWI5NjYxZjRlNDciPjxwYXRoIGQ9Ik0xNC45NjksNy41M0E2LjEzNyw2LjEzNywwLDEsMSw3LjU3NCwyLjk4Nyw2LjEzNyw2LjEzNywwLDAsMSwxNC45NjksNy41M1oiIGZpbGw9Im5vbmUiIC8+PC9jbGlwUGF0aD48L2RlZnM+PHRpdGxlPkljb24tZGF0YWJhc2VzLTEyMTwvdGl0bGU+PHBhdGggZD0iTTIuOTU0LDUuMjY2YS4xNzUuMTc1LDAsMCwxLS4xNzYtLjE3NmgwQTIuMDEyLDIuMDEyLDAsMCwwLC43NjksMy4wODFhLjE3Ni4xNzYsMCwwLDEtLjE3Ni0uMTc1aDBhLjE3Ni4xNzYsMCwwLDEsLjE3Ni0uMTc2QTIuMDEyLDIuMDEyLDAsMCwwLDIuNzc4LjcyLjE3NS4xNzUsMCwwLDEsMi45NTQuNTQ0aDBBLjE3NS4xNzUsMCwwLDEsMy4xMy43MmgwQTIuMDEyLDIuMDEyLDAsMCwwLDUuMTM5LDIuNzI5YS4xNzUuMTc1LDAsMCwxLC4xNzYuMTc2aDBhLjE3NS4xNzUsMCwwLDEtLjE3Ni4xNzZoMEEyLjAxMSwyLjAxMSwwLDAsMCwzLjEzLDUuMDkuMTc3LjE3NywwLDAsMSwyLjk1NCw1LjI2NloiIGZpbGw9IiM1MGU2ZmYiIC8+PHBhdGggZD0iTTE1LjYxMSwxNy40NTZhLjE0MS4xNDEsMCwwLDEtLjE0MS0uMTQxaDBhMS42MDksMS42MDksMCwwLDAtMS42MDctMS42MDcuMTQxLjE0MSwwLDAsMS0uMTQxLS4xNGgwYS4xNDEuMTQxLDAsMCwxLC4xNDEtLjE0MWgwYTEuNjA4LDEuNjA4LDAsMCwwLDEuNjA3LTEuNjA3LjE0MS4xNDEsMCwwLDEsLjE0MS0uMTQxaDBhLjE0MS4xNDEsMCwwLDEsLjE0MS4xNDFoMGExLjYwOCwxLjYwOCwwLDAsMCwxLjYwNywxLjYwNy4xNDEuMTQxLDAsMSwxLDAsLjI4MmgwYTEuNjA5LDEuNjA5LDAsMCwwLTEuNjA3LDEuNjA3QS4xNDEuMTQxLDAsMCwxLDE1LjYxMSwxNy40NTZaIiBmaWxsPSIjNTBlNmZmIiAvPjxnPjxwYXRoIGQ9Ik0xNC45NjksNy41M0E2LjEzNyw2LjEzNywwLDEsMSw3LjU3NCwyLjk4Nyw2LjEzNyw2LjEzNywwLDAsMSwxNC45NjksNy41M1oiIGZpbGw9InVybCgjYjI1ZDA4MzYtOTY0YS00Yzg0LThjMjAtODU1ZjY2ZTgzNDVlKSIgLz48ZyBjbGlwLXBhdGg9InVybCgjYjM2YzdmNWQtMmVmMS00NzYwLThhMjUtZWViOTY2MWY0ZTQ3KSI+PHBhdGggZD0iTTUuNzA5LDEzLjExNUExLjYzOCwxLjYzOCwwLDEsMCw1LjcxNCw5Ljg0LDEuMzA3LDEuMzA3LDAsMCwwLDUuNzIxLDkuNywxLjY1MSwxLjY1MSwwLDAsMCw0LjA2LDguMDY0SDIuODMyYTYuMjUxLDYuMjUxLDAsMCwwLDEuNTk1LDUuMDUxWiIgZmlsbD0iI2YyZjJmMiIgLz48cGF0aCBkPSJNMTUuMDQ1LDcuODE1YzAtLjAxNSwwLS4wMy0uMDA3LS4wNDRhNS45NzgsNS45NzgsMCwwLDAtMS40MDYtMi44OCwxLjgyNSwxLjgyNSwwLDAsMC0uMjg5LS4wOSwxLjgwNiwxLjgwNiwwLDAsMC0yLjMsMS42NjMsMiwyLDAsMCwwLS4yLS4wMTMsMS43MzcsMS43MzcsMCwwLDAtLjU4MSwzLjM3NCwxLjQ1MSwxLjQ1MSwwLDAsMCwuNTQxLjFoMi4wM0ExMy40NTMsMTMuNDUzLDAsMCwwLDE1LjA0NSw3LjgxNVoiIGZpbGw9IiNmMmYyZjIiIC8+PC9nPjwvZz48cGF0aCBkPSJNMTcuMTkxLDMuODMyYy0uNjI5LTEuMDQ3LTIuMS0xLjQ1NS00LjE1NS0xLjE0OWExNC42MDYsMTQuNjA2LDAsMCwwLTIuMDgyLjQ1Miw2LjQ1Niw2LjQ1NiwwLDAsMSwxLjUyOC43NjdjLjI0MS0uMDUzLjQ4My0uMTE2LjcxNS0uMTUxQTcuNDksNy40OSwwLDAsMSwxNC4zLDMuNjYyYTIuMTg4LDIuMTg4LDAsMCwxLDEuOTU5LjcyNWgwYy4zODMuNjM4LjA2LDEuNzI5LS44ODYsM2ExNi43MjMsMTYuNzIzLDAsMCwxLTQuNzQ5LDQuMDUxQTE2Ljc1OCwxNi43NTgsMCwwLDEsNC44LDEzLjdjLTEuNTY0LjIzNC0yLjY4MiwwLTMuMDY1LS42MzZzLS4wNi0xLjczLjg4Ni0yLjk5NWMuMTE3LS4xNTcuMTQ2LS4yMzQuMjc5LS4zOTJhNi4yNTIsNi4yNTIsMCwwLDEsLjAyNi0xLjYzQTExLjU1MiwxMS41NTIsMCwwLDAsMS43NTYsOS40MTlDLjUxNywxMS4wNzYuMTgxLDEyLjU2Ni44MDksMTMuNjEzYTMuMTY1LDMuMTY1LDAsMCwwLDIuOSwxLjI0OSw4LjQzNCw4LjQzNCwwLDAsMCwxLjI1MS0uMSwxNy44NTUsMTcuODU1LDAsMCwwLDYuMjE5LTIuNCwxNy44MDgsMTcuODA4LDAsMCwwLDUuMDYxLTQuMzMyQzE3LjQ4Myw2LjM2OSwxNy44MTksNC44OCwxNy4xOTEsMy44MzJaIiBmaWxsPSIjNTBlNmZmIiAvPjwvc3ZnPg==" data-icon="cosmos"/>
+<text x="1906" y="1129" class="small">Azure Cosmos DB（可选）</text>
+<text x="1834" y="1168" class="small">企业自管状态资源</text>
+<text x="1834" y="1207" class="small">不宣称业务租户隔离</text>
+<path d="M1490 1046 V1074" class="arrow"/><path d="M2070 1046 V1074" class="arrow"/>
+<text x="72" y="1170" class="small">视图是只读投影</text>
+<text x="72" y="1210" class="small">审查 ≠ 自动执行</text>
+<text x="72" y="1305" class="head">03 / 提案先暂停；服务端批准后才能提交业务动作</text>
+<rect x="70" y="1338" width="257" height="119" rx="16" class="box"/>
+<text x="94" y="1386" class="line">1 · 草稿</text>
+<text x="94" y="1425" class="small">采购员提交</text>
+<path d="M327 1398 H346" class="arrow"/>
+<rect x="353" y="1338" width="257" height="119" rx="16" class="box"/>
+<text x="377" y="1386" class="line">2 · 验证</text>
+<text x="377" y="1425" class="small">检查对象权限</text>
+<path d="M610 1398 H629" class="arrow"/>
+<rect x="636" y="1338" width="257" height="119" rx="16" class="box"/>
+<text x="660" y="1386" class="line">3 · 快照</text>
+<text x="660" y="1425" class="small">保存提案 v1</text>
+<path d="M893 1398 H912" class="arrow"/>
+<rect x="919" y="1338" width="257" height="119" rx="16" class="control"/>
+<text x="943" y="1386" class="line">4 · 暂停</text>
+<text x="943" y="1425" class="small">零 ERP 写入</text>
+<path d="M1176 1398 H1195" class="arrow"/>
+<rect x="1202" y="1338" width="257" height="119" rx="16" class="box"/>
+<text x="1226" y="1386" class="line">5 · 审查</text>
+<text x="1226" y="1425" class="small">财务人工决策</text>
+<path d="M1459 1398 H1478" class="arrow"/>
+<rect x="1485" y="1338" width="257" height="119" rx="16" class="control"/>
+<text x="1509" y="1386" class="line">6 · 重验</text>
+<text x="1509" y="1425" class="small">权限 / 摘要 / TTL</text>
+<path d="M1742 1398 H1761" class="arrow"/>
+<rect x="1768" y="1338" width="257" height="119" rx="16" class="box"/>
+<text x="1792" y="1386" class="line">7 · 提交</text>
+<text x="1792" y="1425" class="small">发件箱 / 幂等</text>
+<path d="M2025 1398 H2044" class="arrow"/>
+<rect x="2051" y="1338" width="257" height="119" rx="16" class="box"/>
+<text x="2075" y="1386" class="line">8 · 回执</text>
+<text x="2075" y="1425" class="small">未知结果先对账</text>
+<rect x="70" y="1490" width="2260" height="76" rx="12" fill="#ffffff" stroke="#b11f4b" stroke-width="3"/>
+<text x="95" y="1538" class="line accent">断线 / HTTP 200 / RUN_FINISHED ≠ 获得批准；ERP 撤销是独立业务操作。</text>
+<text x="72" y="1630" class="line">合成：1,200 件/月 · 60% 适用 · 75% 采纳 · USD 650/月报价前余量</text>
+<text x="72" y="1682" class="line">本地参考：20 个 HTTP 双请求；无模型 / 真实身份 / ERP；不是产品 benchmark。</text>
+<text x="72" y="1750" class="small">AG-UI 固定 1ff38611f020… · JSON 封存源与输入 · 官方图标未改动 · 不宣称生产就绪或 SLA</text>
+<metadata id="official-icon-provenance">{&quot;archive_sha256&quot;: &quot;f293d99252b3638557dd08ccbff9f2529083473d39b373fb2af29a7200351339&quot;, &quot;icons&quot;: {&quot;foundry&quot;: {&quot;archive_path&quot;: &quot;Azure_Public_Service_Icons/Icons/ai + machine learning/038470523-icon-service-Foundry-Agent-Service.svg&quot;, &quot;sha256&quot;: &quot;aedb65eeb06c1d4f3d57568edd2e8e7205065589ae8ceba4513a2fd21b4053ca&quot;, &quot;bytes&quot;: 3284}, &quot;gateway&quot;: {&quot;archive_path&quot;: &quot;Azure_Public_Service_Icons/Icons/devops/10042-icon-service-API-Management-Services.svg&quot;, &quot;sha256&quot;: &quot;cf794288575f2f7b080c50aa8319d42b02a2f2ae5351e4712c574353fc801f9a&quot;, &quot;bytes&quot;: 1533}, &quot;cosmos&quot;: {&quot;archive_path&quot;: &quot;Azure_Public_Service_Icons/Icons/databases/10121-icon-service-Azure-Cosmos-DB.svg&quot;, &quot;sha256&quot;: &quot;b6f1f2afac15762d1de44366d34984c5a3e6e58f94d9e81407ac01565212e8e3&quot;, &quot;bytes&quot;: 2599}}}</metadata>
+</svg></div>
+<fieldset class="interactive"><legend>本地事件演练 — 仅示意，不是在线 Agent</legend>
+<p>逐步播放合成提案，再试审批门禁的示意结果。浏览器模拟器不联系 ERP；独立 Node 参考测试才运行真实本地 HTTP 门禁。</p>
+<div class="actions"><button id="next-event" type="button">下一事件</button><button id="reset-events" type="button">重置</button><button id="cancel-event" type="button">放弃待审批提案</button></div>
+<p id="event-status" class="output" role="status" aria-live="polite"></p><pre id="event-json"></pre>
+<label>审查主体 fixture<select id="demo-role"><option value="finance">财务审批员</option><option value="buyer">无审批权限的采购员</option></select></label>
+<div class="actions"><button id="approve-event" class="primary" type="button">批准提案</button><button id="reject-event" type="button">拒绝提案</button><button id="replay-approval" type="button">重复相同批准</button></div>
+<p id="gate-status" class="output" role="status" aria-live="polite" data-writes="0"></p></fieldset><p>选择树是架构建议，不是产品评分。图中的策略、BFF、发件箱与 ERP 均为企业能力盒子；微软服务的 SVG 图标来自未改动官方图标包。<a class="citation" href="https://learn.microsoft.com/en-us/azure/architecture/icons/">[MS-ICONS]</a></p><details class="diagram-code"><summary>可复制 Mermaid 源码</summary><pre><code>flowchart TD
+    A[&quot;采购例外协作&quot;] --&gt; B{&quot;必须嵌入现有自定义门户？&quot;}
+    B --&gt;|&quot;否；Microsoft 渠道与低代码优先&quot;| C[&quot;评估 Copilot Studio&quot;]
+    B --&gt;|&quot;是&quot;| D{&quot;希望托管 Agent 运行能力？&quot;}
+    D --&gt;|&quot;是&quot;| E[&quot;评估 Foundry Agent Service + 自建 UI/适配器&quot;]
+    D --&gt;|&quot;否；自营运行时&quot;| F{&quot;多框架/多语言后端？&quot;}
+    F --&gt;|&quot;是&quot;| G[&quot;评估 AG-UI 契约 + 适配器&quot;]
+    F --&gt;|&quot;否；统一 TypeScript&quot;| H[&quot;先验证 AI SDK UI&quot;]
+    C --&gt; I[&quot;共同门禁：对象权限、审批版本、ERP 幂等、审计&quot;]
+    E --&gt; I
+    G --&gt; I
+    H --&gt; I</code></pre></details><details class="diagram-code"><summary>可复制 Mermaid 源码</summary><pre><code>flowchart LR
+    subgraph Browser[&quot;不可信客户端边界&quot;]
+        UI[&quot;采购门户与只读投影视图&quot;]
+    end
+    subgraph Enterprise[&quot;企业控制面&quot;]
+        ID[&quot;身份验证与审批策略&quot;]
+        GW[&quot;网关/BFF&quot;]
+        CP[&quot;版本化提案与待审批状态&quot;]
+        AU[&quot;脱敏审计与回执&quot;]
+    end
+    subgraph Runtime[&quot;运行与集成数据面&quot;]
+        AD[&quot;AG-UI/AI SDK 适配器&quot;]
+        AG[&quot;自营或托管 Agent&quot;]
+        TOOL[&quot;只读业务查询&quot;]
+        AP[&quot;审批 API 与事务发件箱&quot;]
+        ERP[&quot;ERP 幂等写入与补偿&quot;]
+    end
+    UI --&gt;|&quot;HTTPS 输入/事件流；不是授权&quot;| GW
+    ID --&gt;|&quot;可信主体与对象权限&quot;| GW
+    GW &lt;--&gt; AD
+    AD &lt;--&gt; AG
+    AG --&gt; TOOL
+    AD &lt;--&gt; CP
+    UI --&gt;|&quot;新的审批请求&quot;| AP
+    ID --&gt;|&quot;审批员权限与策略&quot;| AP
+    CP --&gt;|&quot;绑定版本/摘要/有效期&quot;| AP
+    AP --&gt; ERP
+    AP --&gt; AU
+    ERP --&gt;|&quot;确定回执或待对账&quot;| AU</code></pre></details><details class="diagram-code"><summary>可复制 Mermaid 源码</summary><pre><code>sequenceDiagram
+    actor Buyer as 采购员
+    participant UI as 门户
+    participant BFF as BFF/适配器
+    participant State as 状态与策略
+    actor Finance as 财务审批员
+    participant ERP as ERP 集成
+    Buyer-&gt;&gt;UI: 提交采购例外草稿
+    UI-&gt;&gt;BFF: 经认证的新 run
+    BFF-&gt;&gt;State: 检查对象权限并保存提案 v1
+    BFF--&gt;&gt;UI: RUN_STARTED / STATE_SNAPSHOT
+    BFF--&gt;&gt;UI: RUN_FINISHED interrupt（无 ERP 写入）
+    Finance-&gt;&gt;UI: 核对金额/版本并批准或拒绝
+    UI-&gt;&gt;BFF: 新 run + resume；原 thread/interrupt
+    BFF-&gt;&gt;State: 重验审批权限、摘要、TTL、幂等记录
+    alt 合法批准且尚未提交
+        State-&gt;&gt;ERP: 持久事务/发件箱与幂等提交
+        ERP--&gt;&gt;State: 回执；未知结果则对账
+        BFF--&gt;&gt;UI: 业务已提交 + 回执
+    else 拒绝、过期、变更或无权限
+        BFF--&gt;&gt;UI: 拒绝/需重审；零新增 ERP 写入
+    end
+    Note over UI,ERP: 断线或 run 结束本身都不授权、也不撤销 ERP</code></pre></details><p><strong>现实部署边界</strong>：门户/BFF、审批服务与集成工作进程在企业订阅或受控网络中；ERP 只允许集成身份访问。每个业务租户的键包含 <code>tenant + object + version</code>，不能仅以 thread ID 作授权。托管 Agent 收到的是最小化提案；是否允许送出合同字段由合规审查决定。可用性目标、私网/出站限制、区域、日志保留与恢复目标必须由具体云资源和合同核实，本轮均未部署。</p></section><section id="section-4"><h2>4. 横向比较：协议、框架与托管平台不要混在一个评分里</h2><div class="table-scroll" tabindex="0"><table><tr><th>路径与层级</th><th>适用性</th><th>集成机制与代价</th><th>运维责任</th><th>授权 / 协议 / 许可证据</th><th>TCO 驱动与边界</th></tr><tr><td>AG-UI：应用—Agent 事件契约</td><td>现有门户、多框架/多语言、共享状态协作</td><td>前端客户端 + 框架适配器；快照、patch、interrupt；完整兼容性需实测</td><td>自建状态、恢复、升级、网关与值班</td><td>固定根 LICENSE 为 MIT、含 AS IS；协议不提供 ERP 授权或商业 SLA <a class="citation" href="https://github.com/ag-ui-protocol/ag-ui/blob/1ff38611f020c2d171c289bcfe4e570b7927c269/LICENSE">[AG-LICENSE]</a></td><td>软件许可不等于运营免费；适配器维护、测试、审计、存储与推理</td></tr><tr><td>AI SDK UI：前端/服务端 SDK</td><td>TypeScript 为主的聊天和工具交互</td><td>useChat/数据流；客户端确认与服务端工具；恢复流需自建存储/端点 <a class="citation" href="https://github.com/vercel/ai/blob/94bffe07b2a3de442ad262d1e245940f1172fe86/content/docs/04-ai-sdk-ui/50-stream-protocol.mdx">[AI-STREAM]</a> <a class="citation" href="https://github.com/vercel/ai/blob/94bffe07b2a3de442ad262d1e245940f1172fe86/content/docs/04-ai-sdk-ui/03-chatbot-tool-usage.mdx">[AI-TOOLS]</a></td><td>应用团队管理状态、恢复流和部署</td><td>固定根 LICENSE 为 Apache 2.0；认证与 ERP 权限需应用实现 <a class="citation" href="https://github.com/vercel/ai/blob/94bffe07b2a3de442ad262d1e245940f1172fe86/LICENSE">[AI-LICENSE]</a></td><td>统一栈可能减少适配面；不代表不需要运行时/云预算</td></tr><tr><td>Copilot Studio：托管低代码渠道</td><td>Microsoft 渠道、连接器和业务人员配置优先</td><td>原生渠道或自定义站点路径；须先核验当前渠道能力与审批连接器</td><td>平台负责部分运行能力；企业仍管策略、连接器、环境与运营</td><td>文档支持认证和数据策略；不声称原生 AG-UI 或此场景已部署 <a class="citation" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-end-user-authentication">[MS-AUTH]</a> <a class="citation" href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention">[MS-DLP]</a></td><td>需要正式渠道/容量/连接器报价；价格、SLA 与数据边界未测，均为 null</td></tr><tr><td>Foundry Agent Service：托管 Agent 运行层</td><td>自定义门户但不想自营全部 Agent 状态/运行能力</td><td>BFF + 自建流适配器；Standard Setup 的 BYO 资源需配置 <a class="citation" href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/standard-agent-setup">[MS-FOUNDRY]</a></td><td>平台 + 企业 BYO 数据/网络/角色权限的共同责任</td><td>标准设置文档限定支持的数据范围；不推广为任意业务多租户隔离</td><td>托管用量、模型、BYO 资源、适配器与支持；无本轮报价或部署测量</td></tr><tr><td>直接 SSE/自建 JSON：定制基线</td><td>非常小且固定的单应用接口</td><td>设计自己的事件、状态、错误和审批合同</td><td>全部由应用团队负责</td><td>没有 AG-UI 兼容承诺；自建代码依赖许可证逐项审查</td><td>初期少依赖，后期契约演进、客户端差异与迁移成本可能扩大</td></tr></table></div><p>这是<strong>定性适配矩阵</strong>，不是速度/安全排名。许可证只验证所引根文件，依赖、示例资产、商标与服务合同需另审。没有依据的“生产就绪”、SLA、区域合规、租户隔离与厂商单位价格都不填入矩阵。</p></section><section id="section-5"><h2>5. 合成商业敏感度与本地参考实测：分开看</h2>
+<fieldset class="interactive"><legend>合成 TCO 计算器 — 不含厂商价格</legend>
+<div class="grid"><label>申请数 / 月<input id="cases" type="number" min="0" step="any" value="1200"></label><label>适用比例（0–1）<input id="eligible" type="number" min="0" max="1" step="any" value="0.6"></label><label>采纳比例（0–1）<input id="adoption" type="number" min="0" max="1" step="any" value="0.75"></label><label>每件节省分钟<input id="minutes" type="number" min="0" step="any" value="4"></label><label>人工 USD / 小时<input id="labor" type="number" min="0" step="any" value="50"></label><label>初期集成工时<input id="integration" type="number" min="0" step="any" value="120"></label><label>运维工时 / 月<input id="ops" type="number" min="0" step="any" value="18"></label><label>基础设施占位 USD<input id="infra" type="number" min="0" step="any" value="250"></label><label>托管报价 USD / 月（留空=未知）<input id="quote" type="number" min="0" step="any" value=""></label><label>推理费用 USD / 月（留空=未知）<input id="inference" type="number" min="0" step="any" value=""></label></div><p id="tco-output" class="output" role="status" aria-live="polite" data-prequote="" data-net="null"></p>
+<p class="muted">空白报价保持 null。正的报价前余量不是 ROI。显式零值只是假设输入。</p></fieldset><p><strong>合成假设（不是报价、客户结果或财务承诺）</strong>：每月 1,200 件申请；60% 适用；75% 采纳；每件适用且采纳申请节省 4 分钟；人工机会成本 USD 50/h；初期集成 120h；每月运维 18h；基础设施占位预算 USD 250/月。推理费用、托管正式报价、税费、资金成本均未测，保持 <code>null</code>。USD 与合成采购金额 CNY 不做汇率换算。</p><pre><code>可释放工时 = 1200 × 0.60 × 0.75 × 4 / 60 = 36 h/月
+毛机会价值 = 36 × 50 = USD 1800/月
+已填占位运行成本 = 18 × 50 + 250 = USD 1150/月
+报价前余量 = 1800 - 1150 = USD 650/月
+初期机会成本 = 120 × 50 = USD 6000
+完整净额 = 650 - 托管报价 - 推理费用（未报价时为 null）
+简单回收期 = 6000 / 完整正净额（完整净额未知或非正时为 null）</code></pre><p>USD 650 是<strong>尚未计入未报价成本的月度余量/上限</strong>，不是实际节省。只有托管报价与推理费用已填且总额小于余量，简单回收期才有意义。零输入是显式合成情景，不等于厂商免费。节省时间未必释放现金或减少岗位。</p><div class="table-scroll" tabindex="0"><table><tr><th>运维工时/月</th><th>采纳 25%</th><th>采纳 50%</th><th>采纳 75%</th><th>采纳 100%</th></tr><tr><td>6h</td><td>USD 50</td><td>USD 650</td><td>USD 1250</td><td>USD 1850</td></tr><tr><td>18h</td><td>USD -550</td><td>USD 50</td><td>USD 650</td><td>USD 1250</td></tr><tr><td>30h</td><td>USD -1150</td><td>USD -550</td><td>USD 50</td><td>USD 650</td></tr></table></div><p>单元格为报价前余量，其他假设不变。负值说明即使不计未报价费用也不划算。预算评审还应加入训练、审批差错返工、审计、日志、数据出口、停机、迁移与退出成本；不要因为矩阵中某条路径看起来更短就假设这些成本为零。</p><p><strong>本地参考实测</strong>：本轮自写的有限事件/审批门禁示例，不导入 AG-UI SDK。Node <code>v26.13.0</code> / Windows ARM64；同一进程 HTTP loopback；5 次预热后顺序执行 20 个“提案 + 审批”双请求；包括 JSON/SSE 编解码，不包括模型、真实身份平台、数据库或 ERP。该次中位数 <strong>6.7616 ms/双请求</strong>，最近秩 p95 <strong>14.0717 ms/双请求</strong>；原始样本在证据中，不用于厂商比较或 SLA。包括预热共 25 次合成写入记录，不是真实 ERP 操作。</p><p>可复现命令（从本仓库根目录；Windows 路径）：</p><pre><code>node .\workshops\github-trending-radar\tools\2026-12-20-r2-ag-ui-procurement-reference.mjs
+node --test .\workshops\github-trending-radar\tools\2026-12-20-r2-ag-ui-procurement.test.mjs</code></pre><p>参考程序只用 Node 内置模块。浏览器/图表测试使用本机已有的 Puppeteer、Mermaid 和 Microsoft Edge；本轮没有安装任何依赖。其他机器需准备这些验证工具，不能把浏览器测试当作零依赖程序。审批 TTL 测试使用固定 fixture 时钟，不是生产身份或时间验证。</p><p><a href="../tools/2026-12-20-r2-ag-ui-procurement-reference.mjs">参考实现</a> / <a href="../tools/2026-12-20-r2-ag-ui-procurement.test.mjs">聚焦测试</a> 验证同租户对象关联、审批范围、摘要/版本/TTL、拒绝/取消、重复和冲突、碎片 SSE、坏 patch 与 HTTP 200 错误。可信主体来自<strong>本地 fixture 映射</strong>，不是认证实现；内存 Map 和同步提交不能证明跨进程 exactly-once、持久恢复或生产租户隔离。本轮不制作七卡评分；已有 <a href="../cards.html">参考七卡</a> 属于另一知识交接示例，不代表 AG-UI 测评。</p></section><section id="section-6"><h2>6. 企业评审清单：先证据，再扩大试点</h2><fieldset class="interactive"><legend>评审工作表 — 勾选只是记录，不是认证</legend><div class="review-list"><label><input type="checkbox" class="review-check">业务负责人与审批策略</label><label><input type="checkbox" class="review-check">固定生产/消费协议与适配器</label><label><input type="checkbox" class="review-check">租户、对象和审批权限检查</label><label><input type="checkbox" class="review-check">不可变提案与有效期</label><label><input type="checkbox" class="review-check">持久发件箱与 ERP 对账</label><label><input type="checkbox" class="review-check">快照、patch 与错误恢复</label><label><input type="checkbox" class="review-check">数据最小化与保留策略</label><label><input type="checkbox" class="review-check">托管渠道与存储边界</label><label><input type="checkbox" class="review-check">正式报价与运维负责人</label><label><input type="checkbox" class="review-check">法务、许可证与支持条款</label></div><p id="review-progress" role="status" aria-live="polite"></p></fieldset><div class="table-scroll" tabindex="0"><table><tr><th>门禁</th><th>需要的证据 / 验收动作</th><th>未通过时</th></tr><tr><td>业务责任</td><td>谁申请、谁批准、哪个系统保存最终状态；审批角色与代理规则</td><td>保留人工操作，禁止自动写入</td></tr><tr><td>版本与协议</td><td>锁定生产/消费 SDK、框架适配器与 event schema；真实 interrupt/cancel/error 合同测试</td><td>不把“上游支持”当成组合兼容</td></tr><tr><td>身份与对象授权</td><td>验证 issuer/audience/expiry、tenant、对象成员关系与审批 scope；测试跨租户/撤权</td><td>服务端拒绝，不能仅隐藏按钮</td></tr><tr><td>提案不可变</td><td>申请金额/币种/供应商、策略版本、摘要、TTL 绑定审批；变更重审</td><td>不执行旧批准</td></tr><tr><td>持久化与 ERP</td><td>数据库事务/发件箱；ERP 幂等键；崩溃、超时未知结果、重试与对账测试</td><td>不宣称 exactly-once 或成功</td></tr><tr><td>状态同步</td><td>全量快照、patch 原子性、允许路径、断线与新 run；错误状态可见</td><td>显示未知并同步，不猜成功</td></tr><tr><td>数据与云边界</td><td>最小共享状态、PII 脱敏、日志保留/删除、云区域/网络/工具出站核验</td><td>敏感字段不送给 Agent</td></tr><tr><td>托管替代</td><td>核验渠道认证、连接器权限、数据策略、Standard Setup 与存储例外</td><td>不将项目隔离等同 ERP 业务租户隔离</td></tr><tr><td>运营与 TCO</td><td>正式报价、容量限制、真实采纳/工时数据、值班、升级、退出方案</td><td>只保留合成敏感度，不报告 ROI</td></tr><tr><td>法务与采购</td><td>固定根许可证、依赖清单、商标、服务合同/SLA 与支持范围</td><td>法务/采购审查后再扩大</td></tr></table></div><p><strong>建议试点范围</strong>：先只读提案与人工核对，再连接 ERP 沙箱的受限例外提交接口；最后经审批将指定采购队列纳入生产。拒绝、过期、版本变更、撤权和重复操作应和正常批准同等重要。上线判定必须依据真实身份、持久存储、ERP 沙箱与运维演练，本轮没有完成这些部署，不能代替企业验收。</p><p><strong>证据说明</strong>：仓库名称/提交属于 metadata；协议机制与云功能属于 upstream-reported；业务/TCO 属于 synthetic；本机参考样本属于 measured_local_reference。<code>product_independently_reproduced=false</code>，产品性能、准确率、报价与 SLA 均为 <code>null</code>。本地校验结果和源/输入封印详见独立 JSON。</p></section><footer><p>来源/输入 SHA-256: <code>9123531cd28f374295c0d7882be9ec86df40b61622442bc31ea64a8fb4a43bf1</code></p><p>微软官方图标未改动嵌入；不暗示背书。完整来源记录见独立证据 JSON。</p></footer></main>
+<script type="application/json" id="round-data">{"locale": "zh-CN", "text": {"selection": {"agui": "AG-UI + 适配器：验证多运行时契约；企业审批仍由服务端拥有。", "sdk": "先验证 AI SDK UI：统一 TypeScript 栈可能减少适配面；业务门禁不能省略。", "foundry": "Foundry Agent Service + 自建 UI/适配器：托管运行时与 AG-UI 可组合；本轮未部署验证。", "studio": "先验证 Copilot Studio：核验渠道、认证、数据策略与 ERP 连接器边界。"}, "invalid": "请输入有限非负数；比例须为 0–1。可选报价留空表示未知。", "tco": "合成报价前余量", "net": "完整净额", "unknown": "未知 / null", "payback": "简单回收期", "na": "不适用 / null", "months": "个月", "notroi": "不是报价或实际节省。", "event": "事件", "paused": "暂停等待审批；零 ERP 写入。", "playing": "提案仍在流式输出；尚未批准。", "start": "已重置：先播放提案再审批。", "denied": "FORBIDDEN_SCOPE：采购员无权批准。", "notready": "此时没有可处理的待审批提案。", "committed": "示意提交回执；合成写入计数", "rejected": "已拒绝；合成写入为零。", "cancelled": "已放弃；合成写入为零。此操作不撤销已提交 ERP。", "replay": "重放相同批准；写入计数仍为", "review": "项评审记录已勾选；不是生产认证", "matches": "个问题可见"}, "inputs": {"classification": "synthetic", "currency": "USD", "cases_per_month": 1200, "eligible_share": 0.6, "adoption_share": 0.75, "minutes_saved_per_eligible_adopted_case": 4, "labor_usd_per_hour": 50, "integration_hours": 120, "operations_hours_per_month": 18, "infrastructure_placeholder_usd_per_month": 250, "managed_quote_usd_per_month": null, "inference_usd_per_month": null, "vendor_unit_prices": null, "sla": null, "product_latency_ms": null, "product_accuracy": null, "customer_cash_savings": null, "business_fixture": {"classification": "synthetic", "currency": "CNY", "purchase_amount": 12000, "policy_version": 1, "approval_ttl_ms": 300000}}, "measurement": {"classification": "measured_local_reference", "repeats": 20, "warmups": 5, "method": "Sequential proposal + approval pair over HTTP loopback; parse both SSE bodies; one process, ephemeral port, no artificial delay.", "median_definition": "Arithmetic mean of the two central samples for even N.", "p95_definition": "Nearest-rank: sorted[ceil(0.95*N)-1].", "samples_pair_ms": [6.854499999999973, 7.492000000000019, 6.0207000000000335, 9.599700000000041, 13.84779999999995, 4.128100000000018, 14.071699999999964, 2.8536000000000286, 5.050299999999993, 21.94939999999997, 5.128000000000043, 9.16450000000009, 10.369300000000067, 5.800600000000031, 3.8865999999999303, 3.4166000000000167, 9.257000000000062, 4.699299999999994, 10.067900000000009, 6.668599999999969], "median_pair_ms": 6.761549999999971, "p95_pair_ms": 14.071699999999964, "writes_including_warmups": 25, "node_version": "v26.13.0", "platform": "win32", "architecture": "arm64", "model_calls": 0, "external_business_calls": 0, "product_latency_ms": null, "product_accuracy": null, "production_identity_verified": false, "source_path": "workshops/github-trending-radar/tools/2026-12-20-r2-ag-ui-procurement-reference.mjs", "source_sha256": "d4c690248d7239deb01b145a636fb9da0f49df0d0e4676dd1a1d28e4e3d01a2a"}, "source_seal": "9123531cd28f374295c0d7882be9ec86df40b61622442bc31ea64a8fb4a43bf1"}</script><script>
+function calculate(v){
+ const needed=['cases','minutes','labor','integration','ops','infra'];
+ if(needed.some(k=>!Number.isFinite(v[k])||v[k]<0)||['eligible','adoption'].some(k=>!Number.isFinite(v[k])||v[k]<0||v[k]>1)||['quote','inference'].some(k=>v[k]!==null&&(!Number.isFinite(v[k])||v[k]<0)))return null;
+ const gross=v.cases*v.eligible*v.adoption*v.minutes/60*v.labor;
+ const prequote=gross-v.ops*v.labor-v.infra;
+ const net=v.quote===null||v.inference===null?null:prequote-v.quote-v.inference;
+ return{prequote,net,payback:net!==null&&net>0?v.integration*v.labor/net:null};
+}
+
+const D=JSON.parse(document.getElementById('round-data').textContent),T=D.text;
+const el=id=>document.getElementById(id);
+el('theme').addEventListener('click',()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark');
+function select(){const key=el('custom').value==='no'?'studio':el('managed').value==='yes'?'foundry':el('heterogeneous').value==='yes'?'agui':'sdk';el('recommendation').textContent=T.selection[key];el('recommendation').dataset.path=key}
+['custom','managed','heterogeneous'].forEach(k=>el(k).addEventListener('change',select));select();
+const keys=['cases','eligible','adoption','minutes','labor','integration','ops','infra','quote','inference'];
+function updateTco(){
+ const v=Object.fromEntries(keys.map(k=>[k,['quote','inference'].includes(k)&&el(k).value===''?null:el(k).valueAsNumber]));
+ const result=calculate(v),out=el('tco-output');
+ if(!result){out.textContent=T.invalid;out.dataset.prequote='invalid';out.dataset.net='null';return}
+ out.dataset.prequote=String(result.prequote);out.dataset.net=result.net===null?'null':String(result.net);
+ out.textContent=`${T.tco}: USD ${result.prequote.toFixed(2)}/month; ${T.net}: ${result.net===null?T.unknown:'USD '+result.net.toFixed(2)}; ${T.payback}: ${result.payback===null?T.na:result.payback.toFixed(2)+' '+T.months}. ${T.notroi}`;
+}
+keys.forEach(k=>el(k).addEventListener('input',updateTco));updateTco();
+const events=[
+ {type:'RUN_STARTED',threadId:'reference-1',runId:'run-reference-1'},
+ {type:'STATE_SNAPSHOT',snapshot:{purchaseId:'po-reference-1',currency:'CNY',amount:12000,version:1,status:'pending'}},
+ {type:'TEXT_MESSAGE_START',messageId:'explanation',role:'assistant'},
+ {type:'TEXT_MESSAGE_CONTENT',messageId:'explanation',delta:'Synthetic purchase exception requires finance review.'},
+ {type:'TEXT_MESSAGE_END',messageId:'explanation'},
+ {type:'RUN_FINISHED',threadId:'reference-1',runId:'run-reference-1',outcome:{type:'interrupt',interrupts:[{id:'approval-reference-1',reason:'approval'}]}}
+];
+let index=0,state='streaming',writes=0;
+function show(){
+ const phase=state==='cancelled'?T.cancelled:state==='rejected'?T.rejected:state==='committed'?`${T.committed}: ${writes}`:state==='pending'?T.paused:T.playing;
+ el('event-status').textContent=`${index}/${events.length} ${T.event} · ${phase}`;
+ el('event-json').textContent=index?JSON.stringify(events[index-1],null,2):T.start;
+ el('next-event').disabled=index===events.length||state!=='streaming';
+ const ready=index===events.length&&state==='pending';
+ el('approve-event').disabled=!ready;el('reject-event').disabled=!ready;
+ el('replay-approval').disabled=state!=='committed';el('cancel-event').disabled=state==='committed'||state==='rejected'||state==='cancelled';
+ el('gate-status').dataset.writes=String(writes);
+}
+function reset(){index=0;state='streaming';writes=0;el('gate-status').textContent=T.start;show()}
+el('next-event').addEventListener('click',()=>{if(index<events.length){index++;if(index===events.length)state='pending';show()}});
+el('reset-events').addEventListener('click',reset);
+function decide(approved){
+ if(state!=='pending'){el('gate-status').textContent=T.notready;return}
+ if(el('demo-role').value!=='finance'){el('gate-status').textContent=T.denied;return}
+ state=approved?'committed':'rejected';writes=approved?1:0;
+ el('gate-status').textContent=approved?`${T.committed}: ${writes}`:T.rejected;show();
+}
+el('approve-event').addEventListener('click',()=>decide(true));el('reject-event').addEventListener('click',()=>decide(false));
+el('replay-approval').addEventListener('click',()=>{if(state==='committed'){el('gate-status').textContent=`${T.replay}: ${writes}`;show()}});
+el('cancel-event').addEventListener('click',()=>{if(!['committed','rejected','cancelled'].includes(state)){state='cancelled';el('gate-status').textContent=T.cancelled;show()}});
+reset();
+const faqs=[...document.querySelectorAll('.faq-item')];
+function search(){const query=el('faq-search').value.toLocaleLowerCase();let visible=0;faqs.forEach(f=>{f.hidden=!f.textContent.toLocaleLowerCase().includes(query);if(!f.hidden)visible++});el('faq-count').textContent=`${visible}/${faqs.length} ${T.matches}`}
+el('faq-search').addEventListener('input',search);search();
+const checks=[...document.querySelectorAll('.review-check')];
+function progress(){el('review-progress').textContent=`${checks.filter(c=>c.checked).length}/${checks.length} ${T.review}`}
+checks.forEach(c=>c.addEventListener('change',progress));progress();
+</script></body></html>
