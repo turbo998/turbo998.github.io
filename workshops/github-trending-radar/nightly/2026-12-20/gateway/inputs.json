@@ -1,0 +1,37 @@
+{
+  "provenance": "synthetic",
+  "reference_policy": {
+    "dispatch": ["tenant_authorized", "provider_contract", "data_egress_allowed", "budget_reserved", "capability_contract"],
+    "release": ["trusted_route_record", "approved_model_match", "output_contract"]
+  },
+  "cases": [
+    {"id":"approved-route","action":"dispatch","trusted":{"tenant_authorized":true,"provider_contract":true,"data_egress_allowed":true,"budget_reserved":true,"capability_contract":true},"expected":"ALLOW_REFERENCE"},
+    {"id":"unapproved-provider","action":"dispatch","trusted":{"tenant_authorized":true,"provider_contract":false,"data_egress_allowed":true,"budget_reserved":true,"capability_contract":true},"expected":"DENY_REFERENCE"},
+    {"id":"unknown-budget","action":"dispatch","trusted":{"tenant_authorized":true,"provider_contract":true,"data_egress_allowed":true,"budget_reserved":null,"capability_contract":true},"expected":"REVIEW_REFERENCE"},
+    {"id":"cross-tenant","action":"dispatch","trusted":{"tenant_authorized":false,"provider_contract":true,"data_egress_allowed":true,"budget_reserved":true,"capability_contract":true},"expected":"DENY_REFERENCE"},
+    {"id":"tool-contract-mismatch","action":"dispatch","trusted":{"tenant_authorized":true,"provider_contract":true,"data_egress_allowed":true,"budget_reserved":true,"capability_contract":false},"expected":"DENY_REFERENCE"},
+    {"id":"alias-is-not-served-model","action":"release","trusted":{"trusted_route_record":true,"approved_model_match":false,"output_contract":true},"expected":"DENY_REFERENCE"}
+  ],
+  "tco": {
+    "provenance": "synthetic",
+    "currency": "USD",
+    "monthly_requests": 300000,
+    "input_tokens_per_request": 2000,
+    "output_tokens_per_request": 500,
+    "input_usd_per_million_tokens": 2,
+    "output_usd_per_million_tokens": 10,
+    "attempt_multiplier": 1.05,
+    "labor_usd_per_hour": 60,
+    "setup_amortization_months": 3,
+    "paths": [
+      {"id":"self-host-budget","gateway_monthly_usd":200,"operations_hours_monthly":16,"setup_hours":40},
+      {"id":"managed-budget","gateway_monthly_usd":900,"operations_hours_monthly":4,"setup_hours":8}
+    ],
+    "limitations": [
+      "Every price and staffing value is an illustrative budget, not an Azure, LiteLLM, Bifrost or model-provider quote.",
+      "Both strategies use the same approved-model token volumes and attempt multiplier; no quality or retry advantage is asserted.",
+      "Commercial add-ons, enterprise support, taxes and existing identity-platform allocations require additional scoped quotes; they are not silently priced at zero.",
+      "Free provider quotas and signed-feed subscription costs do not establish a complete enterprise operating cost."
+    ]
+  }
+}

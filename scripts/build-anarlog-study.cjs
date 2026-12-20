@@ -3,22 +3,12 @@ const path=require('node:path');
 const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
 const {theme}=require('./build-nightly-radar.cjs');
+const {evaluateReferenceAction:evaluate}=require('./lib/reference-policy.cjs');
 const root=path.resolve(__dirname,'..');
 const dir=path.join(root,'workshops','github-trending-radar','nightly','2026-12-20','anarlog');
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
 const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const money=value=>'$'+value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-
-function evaluate(action,trusted,policy) {
-  const fields=policy[action];
-  if(!Array.isArray(fields))throw new Error('Unknown reference action');
-  const checks=fields.map(field=>{
-    if(!Object.hasOwn(trusted,field)||!(typeof trusted[field]==='boolean'||trusted[field]===null))throw new Error(`Invalid trusted field: ${field}`);
-    return {field,value:trusted[field]};
-  });
-  const state=checks.some(check=>check.value===false)?'DENY_REFERENCE':checks.some(check=>check.value===null)?'REVIEW_REFERENCE':'ALLOW_REFERENCE';
-  return {state,checks,model_confidence:null};
-}
 
 function prepare(inputs,sources) {
   const tco=inputs.tco;

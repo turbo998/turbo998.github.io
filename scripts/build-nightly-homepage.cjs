@@ -23,6 +23,11 @@ function packages(root) {
       provenance:'Reported product capabilities and upstream startup fixture; synthetic TCO and local reference cases; no application/model execution',
       files:['workbench.html','workbench.en.html','cards.html','cards.en.html'].map(name=>({target:base+'/anarlog/'+name}))});
   }
+  if(fs.existsSync(path.join(root,base,'gateway','report.json'))) {
+    result.splice(Math.min(2,result.length),0,{domain:'radar',topic:'gateway',web_root:base+'/gateway',
+      provenance:'Pinned reported capabilities; synthetic scoped budget and reference cases; no gateway or model benchmark',
+      files:['workbench.html','workbench.en.html','cards.html','cards.en.html'].map(name=>({target:base+'/gateway/'+name}))});
+  }
   return result.map(item=>({...item,track:group(item.domain),
     rounds:item.topic==='frameworks'&&fs.existsSync(path.join(root,item.web_root,'round-index.json'))?
       JSON.parse(fs.readFileSync(path.join(root,item.web_root,'round-index.json'),'utf8')).rounds:null,
@@ -51,6 +56,7 @@ function purpose(item,en) {
     knolo:['固定版本知识交接、权限与引用核验；比较本地知识包、RAG与托管检索。','Pinned knowledge handoff, authorization and citation checks; local packages versus RAG and managed retrieval.'],
     frameworks:['固定知识、采购审批前端与可恢复事件调查；三类开源组件分别对比托管业务服务。','Pinned knowledge, procurement-approval UIs and durable incident investigation; open components versus managed business services.'],
     anarlog:['会议知识的录音、AI处理与分享独立授权；比较本地助手与M365托管治理。','Separate recording, AI-processing and sharing authority for meeting knowledge; local assistants versus managed M365 governance.'],
+    gateway:['比较个人模型聚合、自建代理与微软托管网关；区分合同、租户、预算与实际模型绑定。','Compare personal aggregation, owned proxies and Microsoft managed gateways; separate contract, tenant, budget and served-model bindings.'],
     'ai-infra':['围绕企业RAG与Agent的容量、预算、队列和SLO进行明确假设的选型推演。','Explicit capacity, budget, queue and SLO assumptions for enterprise RAG and agent architecture.'],
     data:['企业智能问数、湖仓接入与数据治理；先统一指标和权限，再比较平台与成本。','Data agents, lakehouse ingestion and governance; define metrics and permissions before platform and cost comparisons.'],
     commerce:['报价、采购、退款与续订流程；模型提案不能替代确定性资金授权。','Quotes, purchasing, refunds and renewals; model proposals do not replace deterministic financial authority.'],

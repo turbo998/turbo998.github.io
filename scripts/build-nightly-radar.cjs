@@ -136,6 +136,11 @@ html[data-theme="dark"]{color-scheme:dark;--cp-bg:#3d3b3a;--cp-bg-elevated:#3432
 *{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font-family:"Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.6}main{max-width:1280px;margin:auto;padding:28px;overflow-wrap:anywhere}a{color:var(--cp-link)}nav{display:flex;flex-wrap:wrap;gap:16px}h1{font-size:clamp(28px,4vw,46px);line-height:1.15}h2{margin-top:36px}section,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;padding:24px;margin:20px 0}.notice{border-left:5px solid var(--cp-accent)}.muted{color:var(--cp-text-soft)}code,pre{font-family:Consolas,"Courier New",monospace}.table-scroll{overflow-x:auto;max-width:100%}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:12px 10px;text-align:left;border-bottom:1px solid var(--cp-border);vertical-align:top}th{color:var(--cp-text-soft)}.tag{color:var(--cp-accent);font-weight:700}input,button{font:inherit;padding:10px 14px;border:1px solid var(--cp-border-strong);border-radius:10px;background:var(--cp-surface);color:var(--cp-text)}input{width:min(100%,520px)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.grid>div{background:var(--cp-surface-soft);padding:18px;border-radius:10px;min-width:0}svg{width:100%;height:auto}summary{cursor:pointer;font-weight:700}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:3px}@media(max-width:700px){main{padding:16px}section,.notice{padding:16px}.grid{grid-template-columns:minmax(0,1fr)}td,th{min-width:130px}}
 `;
 
+function independentTopicLinks(prefix,en,shiftDate) {
+  return ['anarlog','gateway'].filter(topic=>fs.existsSync(path.join(root,'workshops','github-trending-radar','nightly',shiftDate,topic,'report.json')))
+    .map(topic=>`<a href="${prefix}${topic}/workbench${en?'.en':''}.html">${topic==='gateway'?(en?'AI gateway selection':'AI网关选型'):'Anarlog'}</a>`).join(' · ');
+}
+
 function workbench(report, architecture, en,observed=null) {
   const lang = en ? 'en' : 'zh-CN', suffix = en ? '.en' : '';
   const term = (zh, eng) => en ? eng : zh;
@@ -158,6 +163,7 @@ function workbench(report, architecture, en,observed=null) {
 <script>(()=>{const param=new URLSearchParams(window.location.search).get("scoutTheme");const theme=param||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",theme);})();</script>
 <title>${term('企业AI应用与选型夜间工作台','Enterprise AI application and selection workbench')} · ${report.shift_date}</title><style>${theme}</style></head><body><main>
 <nav><a href="../../../../${en ? '' : 'zh-'}github-radar.html">Radar</a><a href="workbench${en ? '' : '.en'}.html">${en ? '中文' : 'English'}</a><a href="cinetic-enterprise-content-selection-faq${suffix}.md">FAQ</a><a href="cards${suffix}.html">7-Card</a><a href="report.json">${term('封存数据','Sealed data')}</a></nav>
+<p>${independentTopicLinks('',en,report.shift_date)}</p>
 <p class="tag">2026-12-20 NIGHT SHIFT · ROUND 1 · LOCAL RESEARCH</p><h1>${term('企业应用先行；热度不等于投产条件','Enterprise applications first. Popularity is not production readiness.')}</h1>
 <div class="notice"><strong>${term('真实24h增长率：缺失。','True 24-hour growth: missing.')}</strong> ${term('今日增量是GitHub徽标；代理归一化不能冒充滚动24h增长。所有TCO是合成情景，未运行Cinetic或模型。','Daily deltas are GitHub badges; normalized proxies are not rolling 24h growth. All TCO is synthetic. No Cinetic or model was executed.')}</div>
 <div class="grid"><div><strong>15</strong><br>${term('企业相关Trending候选','Enterprise-related Trending candidates')}</div><div><strong>8</strong><br>${term('日徽标飙升项；非全网榜单','Day-badge rising entries; not a global ranking')}</div><div><strong>${report.sealed_at_bjt}</strong><br>${term('封存时间，不是全部源采集时间','Seal time, not every source acquisition time')}</div></div>
@@ -226,11 +232,12 @@ function updateEntrypoint(report, en) {
   let html = fs.readFileSync(file, 'utf8');
   const prefix = 'workshops/github-trending-radar/nightly/2026-12-20/';
   const block = `<!-- nightly-radar-current:start --><section class="panel-box" id="nightly-radar-current"><p><strong>2026-12-20 · ${en?'CURRENT NIGHT SHIFT / LOCAL RESEARCH':'本班新采集 / 本地研究'}</strong></p><h2>${en?'Enterprise applications and selection: 15 candidates, 8 day-badge risers':'企业应用与选型：15个候选、8个日徽标飙升项'}</h2><p>${esc(en?report.scope_en:report.scope_zh)}</p><p>${en?'True 24h growth is missing. Prior material below is an archive, not this shift’s output.':'真实24h增长率缺失。下方旧资料属于历史归档，不计入本班成果。'}</p><p><a href="${prefix}workbench${en?'.en':''}.html">${en?'Open current workbench':'打开本班工作台'}</a> · <a href="${prefix}cinetic-enterprise-content-selection-faq${en?'.en':''}.md">Cinetic FAQ</a> · <a href="${prefix}cards${en?'.en':''}.html">7-Card</a> · <a href="${prefix}report.json">${en?'Evidence':'封存证据'}</a></p>${table(['Rank','Repository','+Stars today','24h'],report.fastest_rising_day_badge.map((row,index)=>[`#V${index+1}`,esc(row.repo),`+${row.stars_today_displayed}`,'not_measured']))}</section><!-- nightly-radar-current:end -->`;
+  const currentBlock=block.replace('</section><!-- nightly-radar-current:end -->',`<p>${independentTopicLinks(prefix,en,report.shift_date)}</p></section><!-- nightly-radar-current:end -->`);
   if (html.includes('<!-- nightly-radar-current:start -->')) {
-    html = html.replace(/<!-- nightly-radar-current:start -->[\s\S]*?<!-- nightly-radar-current:end -->/, block);
+    html = html.replace(/<!-- nightly-radar-current:start -->[\s\S]*?<!-- nightly-radar-current:end -->/, currentBlock);
   } else {
     assert.match(html, /<main\b[^>]*>/);
-    html = html.replace(/<main\b[^>]*>/, match => match + block);
+    html = html.replace(/<main\b[^>]*>/, match => match + currentBlock);
   }
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${en?'GitHub AI enterprise radar':'GitHub AI企业应用雷达'} · 2026-12-20</title>`);
   html = html.replace(/<meta name="description" content="[^"]*" \/>/,
