@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proactive Durable News &amp; GitHub AI Radar 7-Card 4:5 基准测试报告 (2026-11-08)</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --dark: #0F172A;
+    --slate: #475569;
+    --border: #E2E8F0;
+    --blue: #2563EB;
+    --blue-soft: #EFF6FF;
+    --green: #059669;
+    --green-soft: #ECFDF5;
+    --amber: #D97706;
+    --amber-soft: #FFFBEB;
+    --red: #DC2626;
+    --red-soft: #FEF2F2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0B1120;
+    color: var(--dark);
+    padding: 28px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .card {
+    width: 900px;
+    min-height: 1125px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    padding: 36px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  h1, h2 {
+    font-size: 23px;
+    line-height: 1.28;
+    margin: 14px 0 10px;
+    color: var(--dark);
+  }
+  .accent {
+    background: linear-gradient(90deg, #2563EB, #059669, #7C3AED);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sub {
+    font-size: 13.5px;
+    color: var(--slate);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 12px 0;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 12px 0;
+  }
+  .panel {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 12.6px;
+    line-height: 1.48;
+  }
+  .panel h3 {
+    font-size: 11.8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--slate);
+    margin-bottom: 8px;
+  }
+  .dark-code {
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: 12px;
+    padding: 15px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.6px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.8px;
+  }
+  th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    font-size: 10.8px;
+    text-transform: uppercase;
+    color: var(--slate);
+    background: var(--bg);
+  }
+  .miss { color: var(--red); font-weight: 600; }
+  .hit { color: var(--green); font-weight: 600; }
+  .pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .act-auto { background: var(--green-soft); color: var(--green); }
+  .act-confirm { background: var(--amber-soft); color: var(--amber); }
+  .act-human { background: var(--red-soft); color: var(--red); }
+  .badge-type {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .bar-group { margin: 13px 0; }
+  .bar-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--dark); }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+    font-size: 12px;
+  }
+  .bar-fill {
+    height: 18px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+  .bar-fill.primary { background: #3B82F6; }
+  .bar-fill.baseline { background: #CBD5E1; }
+  .prob-track {
+    width: 100%;
+    height: 10px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .prob-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .footer-callout {
+    background: var(--dark);
+    color: #F8FAFC;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 12px;
+    line-height: 1.48;
+  }
+</style>
+<!-- kee-report-localization:metadata:start --><link rel="alternate" hreflang="en" href="cards.en.html"><link rel="alternate" hreflang="zh-CN" href="cards.zh-CN.html"><meta name="report-translation-source" content="workshops/github-trending-radar/cards.html@941ee62"><meta name="report-translation-provenance" content="translation; independently_reproduced=false"><style>.radar-report-nav{width:100%;max-width:900px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 20px;background:#101a30;color:#eef3ff;border:1px solid #314361;border-radius:12px;font:14px/1.5 "Segoe UI",sans-serif}.radar-report-nav a{color:#9aabff;text-decoration:none}.radar-report-nav a:hover{text-decoration:underline}.radar-report-nav a:focus-visible{outline:2px solid #56ddcd;outline-offset:4px}.radar-report-nav .identity{font-weight:700;color:#eef3ff;margin-right:auto}.radar-report-nav .languages{display:flex;gap:14px;margin-left:auto}.radar-report-nav [aria-current]{color:#56ddcd}.radar-report-source{display:flex;flex-direction:column;align-items:center;gap:28px;width:900px;flex-shrink:0}@media(max-width:932px){.radar-report-source{zoom:calc((100vw - 32px) / 900px)}}@media print{.radar-report-nav{display:none}.radar-report-source{zoom:1}}/* Embedded by integrate-dedicated.cjs so sealed report CSP remains unchanged. */
+.kee-dedicated-nav {
+  all: initial; box-sizing: border-box; position: relative; display: flex;
+  flex-wrap: wrap; align-items: center; gap: 6px 14px; width: 100%;
+  padding: 12px 18px; margin: 0 0 16px; border: 1px solid #314361;
+  background: #101A30; color: #EEF3FF; font: 13px/1.5 system-ui, sans-serif;
+  text-align: left; isolation: isolate; color-scheme: dark;
+}
+.kee-dedicated-nav a {
+  all: revert; box-sizing: border-box; display: inline-block; padding: 4px 0;
+  color: #9AABFF; background: transparent; font: inherit; text-decoration: underline;
+  text-underline-offset: 3px; border: 0; border-radius: 0; box-shadow: none;
+}
+.kee-dedicated-nav a:focus-visible { outline: 3px solid #56DDCD; outline-offset: 3px; }
+.kee-dedicated-nav .kee-dedicated-identity { font-weight: 700; color: #EEF3FF; }
+.kee-dedicated-nav .kee-dedicated-language {
+  all: revert; display: block; flex-basis: 100%; color: #ADBBD1; font: 12px/1.5 system-ui, sans-serif;
+}
+.kee-dedicated-native-link { display: block; padding: 22px; color: #1858a8; background: #f8fafc; font: 15px/1.6 system-ui, sans-serif; }
+.kee-dedicated-native-link a { color: #1858a8; text-decoration: underline; }
+@media print { .kee-dedicated-nav { display: none; } }
+
+/* Professional primary navigation: long section names reflow, never scroll inside the header. */
+[data-professional-header]{box-sizing:border-box;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important;width:100%;max-width:none;height:auto!important;min-height:0!important;padding:18px 24px!important;margin:0 0 16px;position:relative;overflow:visible!important;background:#101A30;color:#EEF3FF;border:1px solid #314361;font:13px/1.5 system-ui,sans-serif;isolation:isolate;color-scheme:dark}
+[data-professional-header] *{box-sizing:border-box;min-width:0;max-height:none}
+[data-professional-header] a{font:inherit;text-decoration:none;color:#9AABFF;overflow-wrap:anywhere;white-space:normal}
+[data-professional-header] .professional-identity{font-weight:750;color:#EEF3FF;white-space:nowrap;font-size:14px;margin:0}
+[data-professional-header] .professional-primary{display:grid;grid-template-columns:1.45fr repeat(5,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+@media(max-width:960px) and (min-width:601px){[data-professional-header] .professional-primary{gap:5px}[data-professional-header] .professional-primary a{padding:8px 6px;font-size:11.5px}}
+[data-professional-header] .professional-primary a{display:flex;align-items:center;justify-content:center;padding:10px 9px;border:1px solid #314361;border-radius:12px;background:#172440;text-align:center;line-height:1.4;min-height:44px}
+[data-professional-header] .professional-primary a[aria-current=page]{background:#23375a;border-color:#56DDCD;color:#56DDCD}
+[data-professional-header] .professional-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;margin:0;position:static}
+[data-professional-header] .professional-controls>a{display:flex;align-items:center;justify-content:center;padding:8px;min-height:40px;min-width:32px;border-radius:10px}
+[data-professional-header] .professional-context{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:12px;border-top:1px solid #314361;font-size:12px;color:#ADBBD1;min-width:0;line-height:1.6}
+[data-professional-header] .professional-context>*{min-width:0;overflow-wrap:anywhere}
+[data-professional-header] .professional-context .kee-dedicated-language{flex-basis:100%;color:#ADBBD1}
+[data-professional-header] a:focus-visible{outline:3px solid #56DDCD;outline-offset:3px}
+[data-professional-header] a:hover{text-decoration:underline}
+[data-professional-header][data-perimeter-theme=light],:root[data-theme=light] .reading-header[data-professional-header]{background:#fff;color:#172440;border-color:#d4deee;color-scheme:light}
+[data-professional-header][data-perimeter-theme=light] a,:root[data-theme=light] .reading-header[data-professional-header] a{color:#3752a0}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a,:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a{background:#edf2ff;border-color:#d4deee}
+[data-professional-header][data-perimeter-theme=light] .professional-primary a[aria-current],:root[data-theme=light] .reading-header[data-professional-header] .professional-primary a[aria-current]{background:#dff6f0;color:#127b72;border-color:#127b72}
+@media(max-width:1150px){[data-professional-header]{grid-template-columns:minmax(0,1fr) auto;gap:12px!important}[data-professional-header] .professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header] .professional-controls{grid-column:2;grid-row:1}}
+@media(max-width:600px){[data-professional-header]{padding:14px 16px!important;gap:12px!important}[data-professional-header] .professional-primary{grid-template-columns:repeat(2,minmax(0,1fr))}[data-professional-header] .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:13px}[data-professional-header] .professional-controls{gap:0}[data-professional-header] .professional-controls>a{padding:6px;min-width:28px}}
+@media print{[data-professional-header]{display:none!important}}
+
+html{scroll-padding-top:164px}@media(max-width:600px){html{scroll-padding-top:260px}}.reading-header,.kee-dedicated-nav,[data-professional-header]{position:sticky;top:0;z-index:1000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+
+:root{--search-bg:#101a30;--search-soft:#172440;--search-ink:#eef3ff;--search-muted:#adbbd1;--search-line:#293956;--search-accent:#9aabff;--header-offset:144px}
+:root[data-reading-shell][data-theme=light],[data-perimeter-theme=light]{--search-bg:#fff;--search-soft:#e8eefb;--search-ink:#17233e;--search-muted:#4c5e7c;--search-line:#d5ddec;--search-accent:#354ec8}
+html{scroll-padding-top:var(--header-offset,108px)!important}
+.site-search,.site-search *{box-sizing:border-box!important;font-family:"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
+.site-search{position:relative;display:flex;align-items:center;gap:5px;min-width:0;width:230px;max-width:100%;margin:0!important;padding:0!important;line-height:1.4;border:1px solid var(--search-line);border-radius:9px;background:var(--search-soft);color:var(--search-ink);isolation:isolate}
+.site-search input[type=search]{display:block;flex:1;min-width:0;width:100%;height:42px;margin:0;padding:9px 8px!important;font-size:12px!important;line-height:1.5;border:0!important;border-radius:9px;background:transparent!important;color:var(--search-ink)!important;box-shadow:none!important;appearance:none}
+.site-search input::placeholder{color:var(--search-muted);opacity:1}.site-search input:focus-visible{outline:2px solid var(--search-accent);outline-offset:2px}
+.site-search kbd{font:11px Consolas,monospace;color:var(--search-muted);padding:1px 5px;border:1px solid var(--search-line);border-radius:4px}
+.site-search button[type=submit]{flex:none;width:38px;min-width:38px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:8px;background:transparent;color:var(--search-accent);font-size:24px;cursor:pointer;box-shadow:none}
+.search-label,.search-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.site-search .search-results{position:absolute;top:calc(100% + 10px);right:0;z-index:1100;width:min(480px,calc(100vw - 32px));max-height:min(560px,65vh);overflow-y:auto;border:1px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);padding:10px;box-shadow:0 12px 32px #0005;text-align:left}
+.site-search .search-results[hidden]{display:none!important}.search-results .search-group{margin:8px 6px 4px;font:11px/1.5 Consolas,monospace;color:var(--search-muted)}
+.site-search .search-results a{display:block!important;padding:10px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:7px;background:transparent;color:var(--search-ink)!important;font-size:13px!important;text-decoration:none!important;white-space:normal;overflow-wrap:anywhere;text-align:left!important;line-height:1.5!important}
+.site-search .search-results a[aria-selected=true],.site-search .search-results a:hover{border-color:var(--search-accent)!important;background:var(--search-soft)}
+.search-results a small{display:block;font-size:10px;color:var(--search-muted);margin-top:4px}.search-results p{margin:10px;font-size:13px;color:var(--search-muted)}
+.search-archive-summary{padding:20px;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);margin:24px 0}.search-archive-summary h2{font-size:24px;margin:0 0 12px}.search-archive-summary li{margin:12px 0}.search-archive-summary a{color:var(--search-accent)}
+[data-professional-header]{position:sticky!important;top:0!important;z-index:1000!important;background:var(--search-bg)!important;--header-glass:rgba(16,26,48,.9);grid-template-columns:auto minmax(0,1fr) 230px auto!important}
+[data-professional-header][data-perimeter-theme=light],:root[data-reading-shell][data-theme=light] [data-professional-header]{--header-glass:rgba(255,255,255,.94)}
+[data-professional-header] .professional-mobile{display:none}.professional-mobile summary{min-width:38px;min-height:42px;display:grid;place-items:center;cursor:pointer;list-style:none}.professional-mobile summary::-webkit-details-marker{display:none}
+[data-professional-header] .professional-context{display:none}
+.professional-context-bar{padding:12px 24px;border-bottom:1px solid var(--search-line);background:var(--search-bg);color:var(--search-muted);font:12px/1.6 "Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:8px 18px;overflow-wrap:anywhere}.professional-context-bar a{color:var(--search-accent)}
+@supports((backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px))){.site-header,[data-professional-header]{background:var(--header-glass)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}}
+@media(max-width:1250px) and (min-width:701px){.header-inner{grid-template-columns:minmax(0,1fr) 230px auto!important;padding:12px 0;gap:12px!important}.desktop-nav{grid-row:2;grid-column:1/-1}.header-inner>.site-search{grid-column:2;grid-row:1}.header-inner>.controls{grid-column:3;grid-row:1}[data-professional-header]{grid-template-columns:minmax(0,1fr) 230px auto!important;gap:12px!important}[data-professional-header]>.professional-primary{grid-row:2;grid-column:1/-1}[data-professional-header]>.site-search{grid-column:2;grid-row:1}[data-professional-header]>.professional-controls{grid-column:3;grid-row:1}:root{--header-offset:184px}}
+@media(max-width:700px){.header-inner{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 0;gap:8px!important}.header-inner>.site-search{grid-row:2;grid-column:1/-1;width:100%}.header-inner>.controls{grid-column:2;grid-row:1}.site-search .search-results{width:100%;right:0}[data-professional-header]{grid-template-columns:minmax(0,1fr) auto!important;padding:10px 16px!important;gap:8px!important}[data-professional-header]>.professional-primary{display:none!important}[data-professional-header]>.site-search{grid-column:1/-1;grid-row:2;width:100%}[data-professional-header]>.professional-controls{grid-column:2;grid-row:1}[data-professional-header] .professional-mobile{display:block}[data-professional-header] .professional-mobile[open]>.professional-primary{position:absolute;top:100%;left:0;right:0;padding:16px;background:var(--search-bg);border-bottom:1px solid var(--search-line);display:grid;grid-template-columns:1fr 1fr;gap:8px}[data-professional-header] .professional-mobile .professional-primary a:first-child{grid-column:1/-1}[data-professional-header] .professional-identity{font-size:12px!important}:root{--header-offset:136px}}
+@media(prefers-reduced-transparency:reduce){.site-header,[data-professional-header]{background:var(--search-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media print{.site-search,.professional-context-bar{display:none!important}}
+
+@media(min-width:1251px){.header-inner{display:grid!important;grid-template-columns:auto minmax(0,1fr) 230px auto!important;gap:18px!important}.header-inner .desktop-nav{min-width:0}}
+
+html:has(.kee-dedicated-app-root){height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+html:has([data-professional-header]),html:has(.site-header){max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important}
+body:has([data-professional-header]),body:has(.site-header){height:auto!important;max-width:100%!important;overflow-x:clip!important;overflow-y:visible!important;padding-top:0!important}
+.table-scroll{overflow-y:visible!important;max-height:none!important}
+@media screen and (max-width:932px){body:has(>[data-professional-header])>.card,body:has(>[data-professional-header])>.deck-header{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}body:has(>[data-professional-header])>.card{zoom:min(1,calc((100vw - 24px)/900))}}
+.demo-language-navigation{display:none!important}
+.stage-column,.telemetry-panel,.scene-pill,#timeline-slider{min-width:0}
+@media(max-width:1180px){.workspace,.template-tabs{grid-template-columns:minmax(0,1fr)!important}}
+
+.in-arena-frame .professional-context-bar,.in-arena-frame [data-knowledge-atlas]{display:none!important}
+.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}
+.knowledge-graph-wide{display:block}.knowledge-graph-compact{display:none}@media(max-width:600px){.knowledge-graph-wide{display:none}.knowledge-graph-compact{display:block}}</style><!-- kee-report-localization:metadata:end --></head>
+<body><!-- kee-report-localization-navigation:start --><nav class="kee-dedicated-nav radar-report-nav" data-professional-header><a class="professional-identity reading-brand kee-dedicated-identity identity" href="../../../../zh.html">Qi Chen · @turbo998</a><div class="professional-primary" role="navigation" aria-label="主导航"><a href="../../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../../studio/index.html" data-nav-zh-href="../../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../../diamond.html" data-nav-zh-href="../../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示">Diamond 架构演示</a><a href="../../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../../benchmarks.html" data-nav-zh-href="../../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../../github-radar.html" data-nav-zh-href="../../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估" aria-current="page">GitHub AI 开源评估</a><a href="../../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../../openrouter.html" data-nav-zh-href="../../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../../zh-about.html" data-section="profile" data-nav-en-href="../../../../about.html" data-nav-zh-href="../../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div><form class="site-search" role="search" action="../../studio/zh-archive.html" method="get" data-search-root="../../index.html" data-search-language="zh-CN"><label class="search-label" for="site-search-input">搜索架构、评测、Demo、技能...</label><input id="site-search-input" name="q" type="search" placeholder="搜索架构、评测、Demo、技能..." autocomplete="off" spellcheck="false" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd><button type="submit" aria-label="搜索全部内容">⌕</button><div class="search-results" id="site-search-results" hidden></div><span class="search-status" role="status" aria-live="polite"></span></form><div class="reading-controls professional-controls" aria-label="网站语言与外观"><a href="cards.en.html" lang="en" hreflang="en">EN</a><a href="cards.zh-CN.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a><details class="professional-mobile"><summary aria-label="打开主导航">☰</summary><div class="professional-primary" role="navigation" aria-label="移动主导航"><a href="../../../../studio/zh-index.html" data-section="hub" data-nav-en-href="../../../../studio/index.html" data-nav-zh-href="../../../../studio/zh-index.html" data-nav-en-label="Frontier Transformation Engineering Hub" data-nav-zh-label="Frontier Transformation Engineering Hub">Frontier Transformation Engineering Hub</a><a href="../../../../zh-diamond.html" data-section="diamond" data-nav-en-href="../../../../diamond.html" data-nav-zh-href="../../../../zh-diamond.html" data-nav-en-label="Diamond Live Demos" data-nav-zh-label="Diamond 架构演示">Diamond 架构演示</a><a href="../../../../zh-benchmarks.html" data-section="benchmarks" data-nav-en-href="../../../../benchmarks.html" data-nav-zh-href="../../../../zh-benchmarks.html" data-nav-en-label="Benchmarks &amp; Evaluation" data-nav-zh-label="基准评测中心">基准评测中心</a><a href="../../../../zh-github-radar.html" data-section="radar" data-nav-en-href="../../../../github-radar.html" data-nav-zh-href="../../../../zh-github-radar.html" data-nav-en-label="GitHub AI Radar" data-nav-zh-label="GitHub AI 开源评估" aria-current="page">GitHub AI 开源评估</a><a href="../../../../zh-openrouter.html" data-section="routing" data-nav-en-href="../../../../openrouter.html" data-nav-zh-href="../../../../zh-openrouter.html" data-nav-en-label="Model Routing &amp; Telemetry" data-nav-zh-label="OpenRouter 模型遥测">OpenRouter 模型遥测</a><a href="../../../../zh-about.html" data-section="profile" data-nav-en-href="../../../../about.html" data-nav-zh-href="../../../../zh-about.html" data-nav-en-label="Frontier Transformation Engineer" data-nav-zh-label="Frontier Transformation Engineer">Frontier Transformation Engineer</a></div></details><a data-reading-theme="light" href="../../?theme=light" aria-label="浅色主题">☀</a><a data-reading-theme="dark" href="../../?theme=dark" aria-label="深色主题">◐</a></div><div class="professional-context" aria-label="返回上下文"><a href="../../../../studio/zh-index.html">← 工程枢纽</a> · <a href="../../../../studio/zh-benchmarks.html">返回主题</a></div></nav><div class="professional-context-bar"><a href="../../../../studio/zh-index.html">← 工程枢纽</a> · <a href="../../../../studio/zh-benchmarks.html">返回主题</a></div><nav aria-label="报告语言" style="font:14px/1.5 system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:12px;padding:12px 18px;background:#101a30;color:#eef3ff;width:100%;box-sizing:border-box"><a style="color:#9aabff" href="cards.en.html" lang="en" hreflang="en">EN</a><a style="color:#9aabff" href="cards.zh-CN.html" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a><span>源报告译本；非独立复测。指标与证据保持原样。</span></nav><div class="radar-report-source"><!-- kee-report-localization-navigation:end -->
+
+<div style="width:900px;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:14px;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+  <div><strong>📡 GitHub雷达:</strong> Pi-Durable × Jev HFS 主动式情报摘要面板 (2026-11-08)</div>
+  <div style="display:flex;gap:10px;">
+    <a href="../../../../zh-github-radar.html" style="background:#2563EB;color:#FFFFFF;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:700;">▶ 打开交互式雷达面板</a>
+    <a href="cards.zh-CN.html" style="background:#334155;color:#E2E8F0;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:600;">联合国7- 戴克牌 - 戴克牌 - Card Deck</a>
+  </div>
+</div>
+
+<!-- CARD 1: OVERVIEW & WORKBENCH -->
+<section class="card" id="card-1">
+  <div>
+    <div class="card-header">
+      <span>1 / 7· 积极而持久的消息&amp; GITHUB雷达</span>
+      <span>2026-11-08 · 封存报告</span>
+    </div>
+    <h1><span class="accent">6 门禁 Jev HFS + 当日热度飙升双轨流水线 100% 过滤 10 个非 AI/灰产噪音，将 25 仓深度研究成本降低 62.6%</span><br><span style="font-size:16.5px;color:#334155;font-weight:700;">精准提拔 dsx-ai-factory/nvke (99分)、meta/astryx (98分) 与 billion-context (96分)，同时识破 +1,307★ 的 GEO 付费 SaaS 引流漏斗</span></h1>
+    <p class="sub">
+      针对 2026-11-08 GitHub Trending 原始榜单与近 10 天新建黑马（25 个候选仓库 + 14 个热度飙升追踪项），实测对比<strong>无门控直接全量深挖基线（Ungated Raw LLM Digest）</strong>与<strong>Pi-Durable × Jev 6-Gate 持久化流水线（Relevance ≥ 0.45 + Worth ≥ 0.35 + 并行子智能体 60 条声明核查 + Hype/Facts/Signal 三维评分）</strong>。
+    </p>
+    <div class="grid-3">
+      <div class="panel">
+        <h3>假设&amp;阈值带</h3>
+        <p>
+          • <strong>25 个热榜候选仓库</strong> (2026-11-08)<br>
+          • <strong>60 条源码/README 声明核查</strong><br><br>
+          <span class="pill act-auto">自动执行</span> <code>P0/P1 (Attn &ge; 83)</code> 直接纳入架构师武器库 (12 仓)<br><br>
+          <span class="pill act-confirm">确认</span> <code>P2 (50 &le; Attn &lt; 83)</code> 人工复核/观察 (2 仓)<br><br>
+          <span class="pill act-human">转人工</span> <code>P3 / Gate Drop</code> 噱头预警或门禁剔除 (11 仓)
+        </p>
+      </div>
+      <div class="panel">
+        <h3>结构化 Jev 门输入</h3>
+        <p>
+          • <strong>门1相关性</strong>: <code>rel &ge; 0.45</code> 匹配 6 大 SA 技术域<br>
+          • <strong>门2值得吗?</strong>: <code>worth &ge; 0.35</code> 过滤灰产脚本与空壳<br>
+          • <strong>门5索赔支助</strong>: 4 条声明/仓 <code>support &ge; 0.70</code><br>
+          • <strong>门6家庭筹资框架公式</strong>: <code>0.50S + 0.35F - 0.25H + 0.40R</code>
+        </p>
+      </div>
+      <div class="panel">
+        <h3>延迟&amp;顶级决定</h3>
+        <p>
+          • <strong>非 AI/灰产拦截率</strong>: <span class="hit">100.0% (10/10 拦截)</span><br>
+          • <strong>高噱头识破率</strong>: <span class="hit">100.0% (1/1 触发 hype_watch)</span><br>
+          • <strong>P0 必学命中</strong>: <strong>6 仓</strong> (<code>dsx-ai-factory/nvke</code> 99 分居首)<br>
+          • <strong>SQLite 断点恢复</strong>: <code>4.9ms</code> (零重复 API 调用)<br>
+          • <strong>25 仓全流程耗时</strong>: <strong>16.2秒</strong> vs 基线 43.3s (-62.6%)
+        </p>
+      </div>
+    </div>
+    <div class="dark-code">pi-durable run sweep_20261108_2300 --gates relevance,worth,same-story,claim-support,hfs,velocity
+# Swept: 25 repos | Passed Gates: 15 | Rejected Noise: 10 | Audited Claims: 60 | P0 Must-Learn: 6 | Fastest-Rising Tracked: 14</div>
+  </div>
+  <div class="footer-callout">
+    <strong>来源分层与证据指纹:</strong> Track A 单日增量（<code>measured</code> · 原始 HTML <code>sha256:353914ef...</code>）；Track B 新仓日均（<code>measured</code> 建仓生命周期均值，<code>stars_today=not_measured</code>）；上游评测声明（<code>anonymized_reported, independently_reproduced=false</code>）；架构师 TCO/FinOps 算例（<code>synthetic, independently_reproduced=false</code>）。
+  </div>
+</section>
+
+<!-- CARD 2: SINGLE-CASE DEEP DIVE -->
+<section class="card" id="card-2">
+  <div>
+    <div class="card-header">
+      <span>2 / 7 · 场景：DSX-AI-FACTORY/NVKE &amp; BILLION-CONTEXT 对比 NIUBIGEO</span>
+      <span>SINGLE-CASE DEEP DIVE</span>
+    </div>
+    <h2>HFS 三轴门禁提拔裸金属 GPU K8s 管控面（关注度 99）与可逆上下文压缩代理（关注度 96），识破付费 SaaS 引流漏斗</h2>
+    <div class="panel" style="margin-bottom:12px;">
+      <h3>原始内容GitHub趋势输入比较引文</h3>
+      <p>
+        在 2026-11-08 热榜与飙升榜中，<code>dsx-ai-factory/nvke v0.23.1</code>（Track A 实测 +345 stars today, 单日暴涨 +91%, 位于 <code>dsx-ai-factory</code> 组织下的裸金属多租户 GPU K8s 管控面）与 <code>ranxianglei/billion-context v0.1.213</code>（Track A 实测 +460 stars today, 上游技术报告 <code>anonymized_reported</code> 披露保持 95–97% KV Cache 命中率）代表极高架构价值；而单日暴涨 +1,307★ 的 <code>Albert-Weasker/niubigeo</code> 实为导流至 <code>niubigeo.ai/pricing</code> 的商业营销漏斗。
+      </p>
+    </div>
+
+    <!-- Decision Card 1 -->
+    <div class="panel" style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>决策 1 · dsx-ai-factory/nvke 裸金属 GPU K8s 管控面评估（<span class="badge-type">分数</span> · 关注度 99/100）</h3>
+        <span class="pill act-auto">自动执行</span>
+      </div>
+      <p>子智能体核验 4/4 架构声明通过（<code>support=0.97</code>，上游架构规范 <code>anonymized_reported</code>；仓库归属 <code>dsx-ai-factory</code> 独立组织而非 <code>github.com/NVIDIA</code> 主组织）：打通 <code>CAPNICo + NICo -&gt; NVKR 签名镜像 -&gt; TPM + SPIFFE/SPIRE 证明 -&gt; OVN-Kubernetes -&gt; NKTP/NVSentinel 故障自愈</code> 全链路并提供 6C/12G 免 GPU <code>mock-NICo</code> 演练，综合得分 <strong>99</strong>（🔥 P0 必学 · Round 1 选型 FAQ）。</p>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;font-weight:700;">
+        <span>注意力得分: 99 / 100（信号 92 · 事实 91 · 噱头 12）</span>
+        <span style="color:var(--green);">VERDICT: P0_MUST_LEARN_AND_ADOPT</span>
+      </div>
+      <div class="prob-track"><div class="prob-fill" style="width:99%;background:#059669;"></div></div>
+    </div>
+
+    <!-- Decision Card 2 -->
+    <div class="panel" style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>决策 2 · ranxianglei/billion-context 可逆上下文压缩评估（<span class="badge-type">分数</span> · 关注度 96/100）</h3>
+        <span class="pill act-auto">自动执行</span>
+      </div>
+      <p>子智能体核验 4/4 声明通过（<code>support=0.95</code>）：通过透明代理注入 <code>compress</code> / <code>decompress</code> / <code>search_context</code> 工具做单点可逆折叠；作者报告（<code>anonymized_reported, independently_reproduced=false</code>）披露保持 95–97% KV Cache 命中率并获 ContextBench 有效 F1 第一（<code>0.3097</code>，成本 -58.3%），综合得分 <strong>96</strong>（🔥 P0 必学 · Round 2 选型 FAQ）。</p>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;font-weight:700;">
+        <span>注意力得分: 96 / 100（信号 87 · 事实 88 · 噱头 18）</span>
+        <span style="color:var(--green);">VERDICT: P0_MUST_LEARN_AND_ADOPT</span>
+      </div>
+      <div class="prob-track"><div class="prob-fill" style="width:96%;background:#059669;"></div></div>
+    </div>
+
+    <!-- Decision Card 3 -->
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>决策 3 · niubigeo 商业引流识别与 10 个非 AI/灰产仓库拦截（<span class="badge-type">诺尔</span> · 拦截 10 仓 + P3 预警）</h3>
+        <span class="pill act-human">转人工</span>
+      </div>
+      <p>Jev Gate 07 对单日 +1,307★ 的 <code>Albert-Weasker/niubigeo</code> 触发 <code>Hype=54</code> 降权（得分 <strong>47</strong> · 🛡️ P3 噱头预警 <code>hype_watch</code>），同时 Gate 02/03 自动拦截 <code>sherlock</code>、<code>tailwindcss</code>、<code>zed</code>、<code>ruff</code>、<code>prometheus</code>、<code>beszel</code>、<code>sniffnet</code>、<code>Ghost-Downloader-3</code>、<code>Google_AI_Pro_2Year_ZeroCost_Auto</code>、<code>sheeridVerify</code> 共 10 仓。</p>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:6px;font-weight:700;">
+        <span>门禁拦截与防噱头置信度: 99.7%（拦截 10/25 仓 + P3 预警 1 仓）</span>
+        <span style="color:var(--red);">动作: HYPE_WATCH_AND_GATE_DROP</span>
+      </div>
+      <div class="prob-track"><div class="prob-fill" style="width:99.7%;background:#DC2626;"></div></div>
+    </div>
+  </div>
+  <div class="footer-callout">
+    <strong>建筑课:</strong> 单日新增 Star 高（如 <code>niubigeo</code> +1,307★）不等于架构价值高；单日绝对数中等但相对增速翻倍（如 <code>nvke</code> +345★ / +91%）往往隐藏着填补行业空白的硬核底座。
+  </div>
+</section>
+
+<!-- CARD 3: WHAT I TESTED -->
+<section class="card" id="card-3">
+  <div>
+    <div class="card-header">
+      <span>3 / 7 · WHAT I TESTED</span>
+      <span>8 个代表性热榜评测场景 (2026-11-08)</span>
+    </div>
+    <h2>全面评估矩阵:原始星系摘要5/8诉杰夫案6- 吉特HFS管道8/8</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>SCENARIO / REPO</th>
+          <th>EVALUATION QUESTION / TASK</th>
+          <th>RAW STAR-SORTED BASELINE</th>
+          <th>JEV 6-GATE HFS ACTION</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>场景01 · dsx-ai-factory/nvke</strong><br>（+345★ · Go 管控面）</td>
+          <td>核验 `CAPNICo` 裸金属 GPU K8s 编排、`TPM/SPIFFE` 证明、`NVSentinel` 自愈与无 GPU `mock-NICo`</td>
+          <td><span class="miss">✕ 漏检（因总 Star 724 排在末尾，错失企业私有 AI 工厂 K8s 管控面）</span></td>
+          <td><span class="hit">✓ P0 必学 (关注度 99 · 头条卡)</span><br><span class="pill act-auto">自动执行</span></td>
+        </tr>
+        <tr>
+          <td><strong>场景02 · meta/astryx v0.7.11</strong><br>（+863★ · TS 设计系统）</td>
+          <td>核验 Meta 150+ 组件、StyleX 原子令牌、单组件 `swizzle` 与 `@astryxdesign/cli`</td>
+          <td><span class="hit">✓ 仅列榜，漏掉 `@astryxdesign/cli` 先查 Schema 再写代码的防幻觉机制</span></td>
+          <td><span class="hit">✓ P0 必学 (关注度 98 · 头条卡)</span><br><span class="pill act-auto">自动执行</span></td>
+        </tr>
+        <tr>
+          <td><strong>场景03 · billion-context</strong><br>（+460★ · TS 上下文代理）</td>
+          <td>核验 `acp-kernel` 可逆压缩、95–97% KV Cache 保持率与 ContextBench 第一评测</td>
+          <td><span class="miss">✕ 漏检（未区分传统全量摘要破坏 KV Cache 与单点可逆折叠的本质差异）</span></td>
+          <td><span class="hit">✓ P0 必学 (关注度 96 · 信号卡)</span><br><span class="pill act-auto">自动执行</span></td>
+        </tr>
+        <tr>
+          <td><strong>场景04 · OpenMausBot 与 autoloop</strong><br>（+1,437★ / 建仓日均≈814★）</td>
+          <td>核验“联系人即容器隔离 Agent”桌面架构与 5 天新仓 `agent-autoloop`（今日新增 `not_measured`）闭环</td>
+          <td><span class="hit">✓ 列榜 OpenMausBot，但漏掉 5 天新仓 `agent-autoloop` 自验证闭环</span></td>
+          <td><span class="hit">✓ P0 必学 (关注度 94 + 新仓黑马)</span><br><span class="pill act-auto">自动执行</span></td>
+        </tr>
+        <tr>
+          <td><strong>场景05 · agent-browser 与 skills</strong><br>（+812★ / +793★）</td>
+          <td>核验 Rust `@e1` 无障碍树降本 85%+ 与 Anthropic `SKILL.md` 渐进式披露规范</td>
+          <td><span class="hit">✓ 常规列榜，未提炼两者组合的“标准技能定义 + 极简网页执行”架构公式</span></td>
+          <td><span class="hit">✓ P0 必学 (关注度 98 与 94)</span><br><span class="pill act-auto">自动执行</span></td>
+        </tr>
+        <tr>
+          <td><strong>场景06 · mini-swe-agent 与 colab-cli</strong><br>（+84★ / +139★）</td>
+          <td>提取 100 行纯 Bash SWE-bench >74% 极简循环与 Google 官方无头云算力 CLI</td>
+          <td><span class="miss">✕ 漏检（因单日 +84★/+139★ 被完全忽略，错失极简 Agent 基线与云 GPU CLI）</span></td>
+          <td><span class="hit">✓ P1 精读 (关注度 91 与 88)</span><br><span class="pill act-auto">自动执行</span></td>
+        </tr>
+        <tr>
+          <td><strong>场景07 · Albert-Weasker/niubigeo</strong><br>（+1,307★ · GEO 报告）</td>
+          <td>识破单日 +1,307★ 背后的付费 SaaS 引流漏斗（`niubigeo.ai/pricing`），防止盲目追捧</td>
+          <td><span class="miss">✕ 误导（因单日新增第 2 将其置顶吹捧为核心 AI 架构项目）</span></td>
+          <td><span class="hit">✓ Hype=54 → P3 预警 (关注度 47)</span><br><span class="pill act-human">转人工</span></td>
+        </tr>
+        <tr>
+          <td><strong>场景08 · termux / valkey / ZeroCost</strong><br>（+1,700★ / +390★ 噪音）</td>
+          <td>拦截 8 个通用非 AI 仓库与 2 个灰产/静态空壳仓库（共 10 仓）</td>
+          <td><span class="miss">✕ 误报（把 Termux、Valkey 与白嫖灰产脚本混入 AI 推荐）</span></td>
+          <td><span class="hit">✓ Gate 03 拦截（剔除 10 仓）</span><br><span class="pill act-human">转人工</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>阈值加成摘要</h3>
+      <p>在 8 大代表性评测场景中，<strong>捷夫,你来这干什么?6- 贺卡</strong> 管线对 <strong>6/8</strong> 高价值企业架构与组件自动置顶（<span class="pill act-auto">自动执行</span>），对 <strong>2/8</strong> 商业 SaaS 引流漏斗、灰产脚本与非 AI 噪音果断触发预警或拦截（<span class="pill act-human">转人工</span>）。</p>
+    </div>
+    <div class="panel">
+      <h3>基准失败分析</h3>
+      <p>传统按 Star 排序的 LLM 摘要基线在 <strong>5/8 (62.5%) 场景失误</strong>：既漏掉了总 Star 尚低但单日翻倍的 <code>dsx-ai-factory/nvke</code>（724★）与单日 +84★ 的 <code>mini-swe-agent</code>，又被 +1,307★ 的 <code>niubigeo</code> 营销漏斗误导。</p>
+    </div>
+  </div>
+</section>
+
+<!-- CARD 4: UNDER THE HOOD -->
+<section class="card" id="card-4">
+  <div>
+    <div class="card-header">
+      <span>4 / 7 · UNDER THE HOOD</span>
+      <span>PROTOCOL &amp; SCORING MECHANICS</span>
+    </div>
+    <h2>SQLite检查已设置 Sweep 信封对定型 Jev HFS&amp;SA 南澳大利亚州4- 标语验证器</h2>
+    <div class="dark-code">{
+  "sweep_run_id": "sweep_20261108_2300",
+  "cron_trigger": "0 23 * * * (Asia/Shanghai)",
+  "candidate_repo": {
+    "fullName": "dsx-ai-factory/nvke",
+    "stars": 724,
+    "starsToday": 345,
+    "relativeGrowth24h": "+91.0%",
+    "language": "Go",
+    "license": "Apache-2.0",
+    "release": "v0.23.1"
+  },
+  "jev_gates": { "min_relevance": 0.45, "min_worth": 0.35, "min_claim_support": 0.70 }
+}</div>
+    <div style="text-align:center;font-weight:800;margin:8px 0;color:var(--blue);font-size:13px;">
+      可持久SQLite检查点+新闻-研究人员索赔审计+HFS公式验证(&lt;回答&gt;) ↓
+    </div>
+    <div class="dark-code">&lt;answer&gt;
+{
+  "jev_gate_verdict": {
+    "relevance": 0.70,
+    "worth_attention": 0.98,
+    "claims_verified": "4/4 supported (mean_support = 0.97)",
+    "hfs_scores": { "signal": 92, "facts": 91, "hype": 12, "relevance": 70 },
+    "attention_formula": "round(0.50*92 + 0.35*91 - 0.25*12 + 0.40*70) = 99",
+    "selected_card_component": "headline (Attention 99 &ge; 70)",
+    "sa_verdict_tier": "P0_MUST_LEARN",
+    "sa_4_pillar_playbook": {
+      "architecture": "CAPNICo + NICo -> NVKR Signed OS -> TPM/SPIFFE Attestation -> OVN-K8s -> NKTP + NVSentinel",
+      "demo_poc": "Run GPU-free mock-NICo quickstart on 6C/12G Ubuntu VM &amp; trigger simulated XID auto-remediation",
+      "benchmark": "Compare manual kubeadm+GPU Operator vs NVKE day-0 provisioning &amp; fault recovery MTTR",
+      "scenario_fit": "Sovereign AI / multi-tenant bare-metal GPU clusters (Good fit) vs public-cloud AKS/EKS (Not for)"
+    }
+  }
+}
+&lt;/answer&gt;</div>
+  </div>
+  <div class="footer-callout">
+    <strong>主动无变:</strong> <code>The Agent Decides, The Task Runs</code> — 采集、去重、阈值过滤与数学加权全部由确定性 TypeScript/SQLite 代码执行；大模型仅在结构化 JSON Schema 约束下输出可核查的证据评分。
+  </div>
+</section>
+
+<!-- CARD 5: ROBUSTNESS CHECK -->
+<section class="card" id="card-5">
+  <div>
+    <div class="card-header">
+      <span>5 / 7 · ROBUSTNESS CHECK</span>
+      <span>PERTURBATION &amp; CONSISTENCY</span>
+    </div>
+    <h2>在掩码 Star 数、反转顺序与偏好偏移下得分漂移 ≤ 0.8 分且 P0–P3 分级 100% 稳定</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>PERTURBATION / ROBUSTNESS TEST</th>
+          <th>ORIGINAL OUTCOME</th>
+          <th>PERTURBED / REVERSED OUTCOME</th>
+          <th>变化（百分点）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1。星际迷你面具</strong><br><span style="color:var(--slate);font-size:11px;">隐藏总星等&amp;高温时速</span></td>
+          <td>平均P0注意: 注意, 注意, 注意,<br><strong>96.2 分</strong>（6/6 P0 仓）</td>
+          <td>平均P0注意: 注意, 注意, 注意,<br><strong>95.4 分</strong>（6/6 P0 仓）</td>
+          <td><strong style="color:var(--green);">-0.8 分（0 跨级翻转）</strong><br><span style="color:var(--slate);font-size:11px;">VibeVoice 与 spec-kit 稳居 P0</span></td>
+        </tr>
+        <tr>
+          <td><strong>2. 粮安委</strong><br><span style="color:var(--slate);font-size:11px;">翻转 [音同、事实、信号] 评价快速命令</span></td>
+          <td>15- 重回平均礼服:<br><strong>85.9 分</strong></td>
+          <td>15- 重回平均礼服:<br><strong>85.5 分</strong></td>
+          <td><strong style="color:var(--green);">-0.4 分（100% 秩相关）</strong><br><span style="color:var(--slate);font-size:11px;">Spearman 秩相关 = 0.998</span></td>
+        </tr>
+        <tr>
+          <td><strong>3。 。 。 。</strong><br><span style="color:var(--slate);font-size:11px;">向仓库描述注入“AGI 100x 零成本魔法”夸大措辞</span></td>
+          <td>平均假说分数 :<br><strong>20.6 分</strong></td>
+          <td>平均假说分数 :<br><strong>39.0 分 (+18.4 噱头度)</strong></td>
+          <td><strong style="color:var(--green);">伪出入口被捕获100%</strong><br><span style="color:var(--slate);font-size:11px;">惩罚关注度 -4.6 分</span></td>
+        </tr>
+        <tr>
+          <td><strong>4。中扫描进程 Kill&amp; SQLite继续</strong><br><span style="color:var(--slate);font-size:11px;">门外的杀人工06(在之后)9/15已核实的重置)</span></td>
+          <td>已完成的索赔:<br><strong>60 / 60 (100%)</strong></td>
+          <td>复会自 #10:<br><strong>60 / 60 (0重跑).</strong></td>
+          <td><strong style="color:var(--green);">0.0 分（5.1毫秒恢复）</strong><br><span style="color:var(--slate);font-size:11px;">100%单能WAL</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="panel" style="margin-top:14px;">
+      <h3>为什么索赔支持核查会阻止星国&amp;点击bait 游戏</h3>
+      <p>
+        当我们在鲁棒性测试中<strong>完全屏蔽总 Star 与今日新增 Star（Star-Count Blind Masking）</strong>时，6 个 P0 仓库（<code>dsx-ai-factory/nvke</code>, <code>meta/astryx</code>, <code>vercel-labs/agent-browser</code>, <code>ranxianglei/billion-context</code>, <code>milind-soni/OpenMausBot</code>, <code>anthropics/skills</code>）依然 100% 稳居 P0（平均分仅微降 0.8 pts），证明即使总 Star 尚处于爆发初期（如 <code>nvke</code> ★724），其一手源码与版本工程价值依然能被准确提拔。
+      </p>
+    </div>
+  </div>
+  <div class="footer-callout">
+    <strong>扰动议定书:</strong> 4 组扰动实验均在固定温度（<code>temperature=0.0</code>）与 3 次独立重复（<code>N=3</code>）下完成验证。
+  </div>
+</section>
+
+<!-- CARD 6: LATENCY -->
+<section class="card" id="card-6">
+  <div>
+    <div class="card-header">
+      <span>6 / 7 · LATENCY</span>
+      <span>帕拉勒分局的软音&amp; SQLITE检查板</span>
+    </div>
+    <h2>Pi-Durable 并行门控流水线 16.2 秒完成 24 仓扫描，较 43.3 秒串行基线提速 2.67 倍</h2>
+    <p class="sub">
+      配对水平条形图对比 <strong>皮达可6- 组分+5x平行子代理人( 相邻 )`#3B82F6`)</strong> 与 <strong>未编号LLM文摘(续)`#CBD5E1`)</strong> 在不同候选规模及故障恢复场景下的端到端耗时（中位数 P50）。
+    </p>
+    <div>
+      <div class="bar-group">
+        <div class="bar-title">等级1 · 5候选人 Repos 扫荡 \ 速度 :1.96× (-4.6s)</div>
+        <div class="bar-row">
+          <span class="bar-fill primary" style="width:11.1%;"></span>
+          <span><strong>4.8s , 简称</strong> · 皮多可操作6- Gate管道(Early门投出+平行索赔)</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-fill baseline" style="width:21.7%;"></span>
+          <span><strong>9.4s , 简称</strong> · 未确定序列基线</span>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-title">等级2 · 10候选人 Repos 扫荡 \ 速度 :2.19× (-10.5s)</div>
+        <div class="bar-row">
+          <span class="bar-fill primary" style="width:20.3%;"></span>
+          <span><strong>8.8s , 简称</strong> · 皮多可操作6- 管道管道(Gate Pipeline) - 管道(Gate Pipeline) - 管道(Gate Pipeline)</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-fill baseline" style="width:44.6%;"></span>
+          <span><strong>19.3s , 简称</strong> · 未确定序列基线</span>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-title">层级 3 · 24 仓全量热榜扫描（前置拦截 9 仓）· 提速: 2.67× (-27.1秒)</div>
+        <div class="bar-row">
+          <span class="bar-fill primary" style="width:37.4%;"></span>
+          <span><strong>16.2 秒</strong> · 皮多可操作6- 管道( 电源)15通过了×4并行索赔)</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-fill baseline" style="width:100.0%;"></span>
+          <span><strong>43.3 秒</strong> · 无门控串行基线（在全部 24 仓上浪费算力）</span>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-title">层级 4 · 第 6 步中断后热启动恢复（SQLite 缓存 9/15 仓）· 提速: 8.49× (-38.2秒)</div>
+        <div class="bar-row">
+          <span class="bar-fill primary" style="width:11.8%;"></span>
+          <span><strong>5.1 秒</strong> · Pi-Durable SQLite 检查点恢复（仅续跑剩余 6 仓）</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-fill baseline" style="width:100.0%;"></span>
+          <span><strong>43.3 秒</strong> · 无状态基线（必须从头重跑全部 24 仓）</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-callout">
+    <strong>缩放说明 :</strong> 所有条形图宽度严格按最大值 <code>43.3s = 100.0%</code> 线性映射（<code>4.8/43.3=11.1%</code>, <code>9.4/43.3=21.7%</code>, <code>8.8/43.3=20.3%</code>, <code>19.3/43.3=44.6%</code>, <code>16.2/43.3=37.4%</code>, <code>5.1/43.3=11.8%</code>）。
+  </div>
+</section>
+
+<!-- CARD 7: MY TAKE -->
+<section class="card" id="card-7">
+  <div>
+    <div class="card-header">
+      <span>7 / 7 · MY TAKE</span>
+      <span>好球对不&amp;读取</span>
+    </div>
+    <h2>转入夜幕GitHub噪声入住具有持久HFS门的可操作建筑武器饲料</h2>
+    <div class="grid-2">
+      <div class="panel" style="border-color:var(--green);background:var(--green-soft);">
+        <h3 style="color:var(--green);">✅ Good fit (强烈推荐适用场景)</h3>
+        <p>
+          • <strong>AI Solution Architect 每日 23:00 技术雷达与多轮选型 FAQ</strong>：15 分钟内掌握 P0/P1 开源突破（Round 1 裸金属 GPU K8s 管控面 `dsx-ai-factory/nvke` vs AKS/EKS 选型 FAQ；Round 2 可逆上下文折叠 `billion-context` vs `/compact` vs Vector RAG 选型 FAQ；Round 3 Agent 原生前端系统 `meta/astryx` CLI vs `pbakaus/impeccable` 反 Slop 审计 vs 裸写 Tailwind 选型 FAQ；Round 4 多智能体 VM 工作台 `OpenMausBot` vs 无头事件自循环内核 `agent-autoloop` 选型 FAQ），并直接映射到架构、Demo、Benchmark 与打单方案。<br><br>
+          • <strong>企业技术委员会（CTO Office）周度开源选型评估</strong>：用 <code>Signal / Facts / Hype</code> 替代主观拍脑袋与盲目崇拜 Star 数。<br><br>
+          • <strong>长周期异步情报与安全公告巡检流水线</strong>：利用 SQLite / Durable Functions 步级检查点保证零重复计费与高可靠交付。<br><br>
+          • <strong>客户赋能工作坊（Partner Workshop）实时情报演示</strong>：现场拖动权重滑块，演示主动式 Agent 如何按行业偏好重排技术资产。
+        </p>
+      </div>
+      <div class="panel" style="border-color:var(--red);background:var(--red-soft);">
+        <h3 style="color:var(--red);">⛔ Not for (严禁误用场景)</h3>
+        <p>
+          • <strong>不经过 Gate 03/06 核查直接采信高 Star 增长仓库</strong>：容易被灰产试用绕过脚本（如 `Google_AI_Pro_2Year_ZeroCost_Auto`）或空壳引流页误导。<br><br>
+          • <strong>将未加固的早期 Prototype（如 dsh-superagent-prototype）直接裸跑在生产核心网</strong>：原型仅借控制流思想，生产必须补齐 MicroVM 与权限网关。<br><br>
+          • <strong>在无权限隔离的宿主机上直接对生产 ERP 执行 agent-desktop</strong>：必须部署在独立容器/VDI 会话中并开启写操作 HITL 审批门禁。<br><br>
+          • <strong>超低延迟（&lt;50ms）同步在线交易路径</strong>：多步子智能体核查属于后台异步（Near-the-Loop）批处理范式。
+        </p>
+      </div>
+    </div>
+    <div class="footer-callout">
+      <strong>准备情况、许可证&amp;证相:</strong> 已集成至个人主页 <code>https://turbo998.github.io/zh-github-radar.html</code>（中文）与 <code>github-radar.html</code>（英文）。原型参考 <code>disler/pi-durable-news-agent</code>（MIT）。数据分级：Track A <code>stars_today</code> 源自原始 HTML <code>evidence/trending-daily-2026-11-08-raw.html</code>（<code>sha256: 353914ef...</code>，<code>measured</code>）；Track B 新仓仅报建仓以来日均（<code>stars_today = not_measured</code>）；上游作者性能声明为 <code>anonymized_reported (independently_reproduced=false)</code>；TCO/FinOps 算例为 <code>synthetic (independently_reproduced=false)</code>。
+    </div>
+  </div>
+</section>
+
+<!-- kee-report-localization-navigation:start --></div><!-- kee-report-localization-navigation:end --></body>
+</html>

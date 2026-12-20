@@ -36,6 +36,18 @@ for screenshots and JSON evidence. These portal tests do not claim demo acceptan
 real dedicated smoke and all-page link/layout checks are separate.
 See [migration, language policy, validation and release instructions](docs/redesign/production-migration.md).
 
+### Enterprise application radar — 2026-12-20
+
+[Bilingual workbench](workshops/github-trending-radar/nightly/2026-12-20/workbench.en.html) ·
+[Cinetic content-production FAQ](workshops/github-trending-radar/nightly/2026-12-20/cinetic-enterprise-content-selection-faq.en.md) ·
+[7-Card](workshops/github-trending-radar/cards.en.html).
+The 15 selected enterprise candidates and eight daily-badge risers have current-shift
+snapshots; exact 24h baselines are missing. TCO and approval fixtures are synthetic,
+not model or video capability measurements. Rebuild with
+`node scripts\build-nightly-radar.cjs 2026-12-20`; validate with
+`node tests\nightly-radar.cjs`. Earlier cards remain under
+`workshops/github-trending-radar/archive/2026-11-08/`.
+
 | Track | Engineering Domain | Live Interactive Workbench | Sealed 7-Card 4:5 Benchmark Deck & Key Metrics |
 | :--- | :--- | :--- | :--- |
 | **Track 01** | **🏗️ Azure Agent Infra (Cycle #376 · 100K Sandboxes)** | [Playbook Atlas](https://turbo998.github.io/workshops/azure-agent-infra/index.html) · [AKSClaw×E2B Simulator](https://turbo998.github.io/workshops/azure-agent-infra/demo.html) · [100K Sizer & DR](https://turbo998.github.io/workshops/azure-agent-infra/selector.html) | [Agent Infra 7-Card Deck](https://turbo998.github.io/workshops/azure-agent-infra/cards.html) (384 Chapters · 377 IaC Blueprints · `108ms` P50 resume) |

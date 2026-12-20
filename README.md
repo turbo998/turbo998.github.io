@@ -30,6 +30,14 @@ Release checks: `tests\site-localization.cjs`, `tests\global-search.cjs`, `tests
 
 ### AI Infra 夜班独立研究 / Independent nightly studies
 
+**2026-12-20 企业 AI 应用雷达**：[双语选型工作台](workshops/github-trending-radar/nightly/2026-12-20/workbench.html) ·
+[Cinetic 企业内容生产 FAQ](workshops/github-trending-radar/nightly/2026-12-20/cinetic-enterprise-content-selection-faq.md) ·
+[7-Card](workshops/github-trending-radar/cards.html)。
+15 个企业相关候选与 8 个日徽标飙升项均有本班快照；真实 24h 增长分母缺失。
+TCO 与审批样本为合成情景，不是模型或视频能力实测。执行
+`node scripts\build-nightly-radar.cjs 2026-12-20` 与 `node tests\nightly-radar.cjs`
+可重建展示并核对封存数据；先前七卡保留于 `workshops/github-trending-radar/archive/2026-11-08/`。
+
 [中文归档](workshops/benchmarks/ai-infra-nightly-2026-11-13.html) ·
 [English archive](workshops/benchmarks/ai-infra-nightly-2026-11-13.en.html)：
 2026-11-13 夜班 Round 92–123，共 32 个独立专题的双语 FAQ、原创工作台、SVG 和封存七卡报告。

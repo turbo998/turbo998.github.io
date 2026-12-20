@@ -31,6 +31,17 @@
 真实专用 Demo 冒烟和全页链接/布局审计单独运行。
 详见[迁移、语言策略、验证和发布说明](docs/redesign/production-migration.md)。
 
+### 企业 AI 应用雷达 — 2026-12-20
+
+[双语工作台](workshops/github-trending-radar/nightly/2026-12-20/workbench.html) ·
+[Cinetic 内容生产选型 FAQ](workshops/github-trending-radar/nightly/2026-12-20/cinetic-enterprise-content-selection-faq.md) ·
+[7-Card](workshops/github-trending-radar/cards.html)。
+15 个企业相关候选、8 个日徽标飙升项有本班来源；真实 24h 分母缺失。
+TCO 与审批样本是合成情景，不是模型或影片能力实测。重建：
+`node scripts\build-nightly-radar.cjs 2026-12-20`；核验：
+`node tests\nightly-radar.cjs`。旧七卡保留于
+`workshops/github-trending-radar/archive/2026-11-08/`。
+
 | 主线编号 | 核心工程主线 (Track) | 代表性交互工作台 (Live H5 Workbench) | 密封 7-Card 4:5 基准报告 / 核心指标 |
 | :--- | :--- | :--- | :--- |
 | **Track 01** | **🏗️ Azure Agent Infra (Cycle #376 · 100K Sandboxes)** | [全景 Playbook](https://turbo998.github.io/workshops/azure-agent-infra/index.html) · [AKSClaw×E2B 仿真台](https://turbo998.github.io/workshops/azure-agent-infra/demo.html) · [选型定容计算器](https://turbo998.github.io/workshops/azure-agent-infra/selector.html) | [Agent Infra 7-Card 报告](https://turbo998.github.io/workshops/azure-agent-infra/cards.html)（384 章节 · 377 蓝图 · `108ms` P50 恢复） |
