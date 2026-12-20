@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<title>AI-DLC 软件工程样本怎么读 | How to read the AI-DLC sample</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html[lang="zh-CN"] .en,
+html[lang="en"] .zh,
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+}
+a { color: var(--cp-link); }
+code { font-family: Consolas, "Courier New", Courier, monospace; font-size: 0.92em; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.kicker { letter-spacing: 0.08em; font-size: 12px; color: var(--cp-accent); font-weight: 700; }
+h1 { font-size: 32px; line-height: 1.2; margin: 8px 0; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+h3 { font-size: 16px; margin: 0 0 8px; }
+.lede { color: var(--cp-text-muted); max-width: 720px; margin: 0; }
+.tools { display: flex; gap: 8px; flex-shrink: 0; }
+button {
+  font: inherit;
+  border: 1px solid var(--cp-border);
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  border-radius: 0.625rem;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+button[aria-pressed="true"], .tabs button[aria-selected="true"] {
+  background: var(--cp-accent);
+  color: var(--cp-accent-fg);
+  border-color: var(--cp-accent);
+}
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.pill {
+  border: 1px solid var(--cp-border);
+  background: var(--cp-surface);
+  border-radius: 0.625rem;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--cp-text-muted);
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.panel { display: none; }
+.panel.active { display: block; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+}
+.card p, .card li { color: var(--cp-text-muted); }
+.card strong { color: var(--cp-text); }
+.badge {
+  display: inline-block;
+  border-radius: 0.625rem;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--cp-accent-soft);
+  color: var(--cp-accent);
+}
+.badge.ok { background: var(--cp-highlight); color: var(--cp-success); }
+.badge.warn { color: var(--cp-warning); }
+.badge.stop { color: var(--cp-danger); }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.fit { border-top: 3px solid var(--cp-success); }
+.stop { border-top: 3px solid var(--cp-danger); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--cp-border); vertical-align: top; }
+th { color: var(--cp-text-muted); font-weight: 600; }
+.bar-row { display: grid; grid-template-columns: 140px 1fr 88px; gap: 8px; align-items: center; margin: 8px 0; font-size: 14px; }
+.track { background: var(--cp-surface-soft); border-radius: 0.625rem; height: 10px; overflow: hidden; }
+.fill { height: 10px; background: var(--cp-accent); }
+.fill.alt { background: var(--cp-border-strong); }
+.fill.ok { background: var(--cp-success); }
+.note {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 0.625rem;
+  background: var(--cp-accent-soft);
+  color: var(--cp-text);
+}
+.steps { display: flex; flex-direction: column; gap: 8px; }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 10px; }
+.num {
+  width: 36px; height: 36px; border-radius: 0.625rem;
+  display: grid; place-items: center;
+  background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 700;
+}
+ul { margin: 8px 0 0; padding-left: 18px; }
+.rec { min-height: 96px; }
+.check { list-style: none; padding: 0; }
+.check li { padding: 8px 0 8px 28px; position: relative; border-bottom: 1px solid var(--cp-border); }
+.check li::before { content: "☐"; position: absolute; left: 0; color: var(--cp-accent); }
+footer { margin-top: 28px; color: var(--cp-text-soft); font-size: 13px; }
+@media (max-width: 800px) {
+  .grid, .grid-3, .split, header { grid-template-columns: 1fr; display: block; }
+  header { display: block; }
+  .tools { margin-top: 12px; }
+  h1 { font-size: 26px; }
+  .bar-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">STUDY · AI-DLC · NOT A BENCHMARK</div>
+      <h1 class="zh">先分清能跑的样本，和不能写进方案的 3.1 倍</h1>
+      <h1 class="en" hidden>Separate the sample you can run from the 3.1× you must not propose</h1>
+      <p class="lede zh">读 <code>aws-samples/sample-ai-for-software-engineering-on-aws</code> @ <code>57d49e3</code>。这是 AI 驱动开发生命周期的学习样本，不是可上线平台。下面的分钟数和 credits 来自作者 2026-10 的运行记录；倍数来自样本内置的模拟组织。本页没有复现这些运行。</p>
+      <p class="lede en" hidden>A reading of <code>aws-samples/sample-ai-for-software-engineering-on-aws</code> @ <code>57d49e3</code>. This is a learning sample for an AI-driven development life cycle, not a production platform. Minutes and credits below are the authors' October 2026 run records. The multiples come from a simulated organization shipped in the sample. This page did not reproduce the runs.</p>
+    </div>
+    <div class="tools">
+      <button type="button" id="lang-zh" aria-pressed="true">中文</button>
+      <button type="button" id="lang-en" aria-pressed="false">English</button>
+    </div>
+  </header>
+  <div class="pills">
+    <span class="pill">commit 57d49e3</span>
+    <span class="pill zh">阅读日 2026-12-20</span>
+    <span class="pill en" hidden>Read 2026-12-20</span>
+    <span class="pill zh">未复现 · independently_reproduced = false</span>
+    <span class="pill en" hidden>Not reproduced · independently_reproduced = false</span>
+    <span class="pill zh">成熟度：早期开发</span>
+    <span class="pill en" hidden>Maturity: early development</span>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="brief">01 · <span class="zh">三分钟</span><span class="en" hidden>3 min</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="map">02 · <span class="zh">样本地图</span><span class="en" hidden>Map</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="flow">03 · <span class="zh">一次交付</span><span class="en" hidden>One delivery</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="numbers">04 · <span class="zh">数字边界</span><span class="en" hidden>Numbers</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="choose">05 · <span class="zh">选型</span><span class="en" hidden>Choose</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="check">06 · <span class="zh">清单</span><span class="en" hidden>Checklist</span></button>
+  </nav>
+
+  <section class="panel active" id="brief">
+    <div class="grid">
+      <article class="card">
+        <span class="badge ok zh">能跑</span><span class="badge ok en" hidden>Runnable</span>
+        <h2 class="zh">只有 agent-team 能当晚安装</h2>
+        <h2 class="en" hidden>Only the agent-team sample installs tonight</h2>
+        <p class="zh">Mac、Kiro Crew 0.8+、Node.js 22。<code>setup.sh</code> 约 10 分钟。一次交付 34–51 credits。<strong>不创建 AWS 资源</strong>，站点只听 <code>127.0.0.1</code>。</p>
+        <p class="en" hidden>Mac, Kiro Crew 0.8+, Node.js 22. <code>setup.sh</code> is about 10 minutes. A delivery costs 34–51 credits. <strong>No AWS resources.</strong> The site listens on <code>127.0.0.1</code> only.</p>
+      </article>
+      <article class="card">
+        <span class="badge stop zh">不要写进方案</span><span class="badge stop en" hidden>Do not propose</span>
+        <h2 class="zh">3.1 倍是模拟组织</h2>
+        <h2 class="en" hidden>3.1× is a simulated organization</h2>
+        <p class="zh">60 人、12 周：交付 445 → 1,359，大需求 29.8 → 6.8 天，发布后缺陷 10.9 → 6.1 / 100。来自 <code>app/cto/history.json</code>，不是客户结果。</p>
+        <p class="en" hidden>60 people, 12 weeks: deliveries 445 → 1,359, large cycle 29.8 → 6.8 days, post-release defects 10.9 → 6.1 per 100. Source: <code>app/cto/history.json</code>. Not a customer result.</p>
+      </article>
+      <article class="card">
+        <span class="badge zh">可引用的实测</span><span class="badge en" hidden>Citable measurement</span>
+        <h2 class="zh">促销功能：13 分钟和 20 分钟</h2>
+        <h2 class="en" hidden>Promotion feature: 13 and 20 minutes</h2>
+        <p class="zh">8 个 agent，检查 40/40（28 条公司检查），credits 34 和 36。等人占 6 分钟和 11 分钟。另有 13-agent 网页运行 67 分钟 / 48 credits，以及一次门禁过夜、51 credits、没有端到端分钟数。</p>
+        <p class="en" hidden>8 agents, 40/40 checks (28 company-issued), 34 and 36 credits. Waiting was 6 and 11 minutes. A 13-agent page run took 67 minutes / 48 credits. A fourth run waited overnight: 51 credits, no end-to-end minutes.</p>
+      </article>
+      <article class="card">
+        <span class="badge zh">值得带走的控制面</span><span class="badge en" hidden>Control plane to keep</span>
+        <h2 class="zh">知识被引用，检查改不了，人只决策</h2>
+        <h2 class="en" hidden>Cite the standard, freeze the check, decide at the gate</h2>
+        <p class="zh">公司规则进知识库并被引用；同一规则变成 agent 不能改的检查；失败退回文件责任人；只读评审读 diff；人在范围、启动、发布门禁逐题作答。这套边界可以映射到现有 SDLC，不必迁到 Kiro。</p>
+        <p class="en" hidden>Company rules live in a knowledge base and are cited. The same rules become checks agents cannot change. Failures return to the file owner. A read-only reviewer reads the diff. People answer one question at a time at scope, build-start, and release. Map that boundary onto the SDLC you already have.</p>
+      </article>
+    </div>
+    <div class="split">
+      <article class="card fit">
+        <h3 class="zh">适合拿来学</h3><h3 class="en" hidden>Good fit</h3>
+        <ul>
+          <li class="zh">编码助手已经很快，发布并没有变快</li>
+          <li class="en" hidden>Coding is faster; releases are not</li>
+          <li class="zh">有 Mac 和 Kiro Crew credits，想看门禁和退回</li>
+          <li class="en" hidden>A Mac and Kiro Crew credits, to watch gates and send-backs</li>
+          <li class="zh">嵌入式团队要先把仿真和烧录审批分开</li>
+          <li class="en" hidden>An embedded team separating simulation from flash approval</li>
+        </ul>
+      </article>
+      <article class="card stop">
+        <h3 class="zh">不要拿来承诺</h3><h3 class="en" hidden>Not for</h3>
+        <ul>
+          <li class="zh">Windows 现场演示，或旁边放着生产凭据</li>
+          <li class="en" hidden>A live Windows demo, or a machine with production credentials</li>
+          <li class="zh">把 ERP 受控访问、iOS 商店审核说成已可安装</li>
+          <li class="en" hidden>Saying governed ERP access or iOS store review is installable</li>
+          <li class="zh">用模拟收入（每天 CNY 1,000 的例子约 CNY 430 万）做商业论证</li>
+          <li class="en" hidden>A business case from the simulated revenue example (about CNY 4.3 million at CNY 1,000 a day)</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="map">
+    <div class="grid">
+      <article class="card">
+        <span class="badge ok">Available</span>
+        <h2>agent-team on Kiro Crew</h2>
+        <p class="zh">一句话需求 → 人工门禁 → 公司检查 → 独立评审 → 本机部署 → 签字。编排器不运行 AI-DLC 引擎本身，只沿用阶段和专家定义。</p>
+        <p class="en" hidden>One sentence → human gates → company checks → independent review → local deploy → sign-off. The orchestrator does not run the AI-DLC engine. It follows the phases and the expert definitions.</p>
+      </article>
+      <article class="card">
+        <span class="badge warn zh">框架，开放贡献</span><span class="badge warn en" hidden>Framework, open</span>
+        <h2 class="zh">嵌入式</h2><h2 class="en" hidden>Embedded</h2>
+        <p class="zh">车载开发服务器场景可用，排练指南仍是草稿。机器人孪生 + 烧录门禁还在开发。不要约烧录演示。</p>
+        <p class="en" hidden>The in-vehicle dev-server scenario is usable; its rehearsal guide is still a draft. The robot twin and flash gate are in development. Do not book a flash demo.</p>
+      </article>
+      <article class="card">
+        <span class="badge stop">Planned</span>
+        <h2 class="zh">企业应用与数据</h2><h2 class="en" hidden>Enterprise application and data</h2>
+        <p class="zh">目标是 OpenAPI、行列级权限、带认证授权和审计的 MCP。页面写的是计划，不是可运行连接器。</p>
+        <p class="en" hidden>The intended end state is OpenAPI, row- and column-level access, and MCP with authn, authz, and audit. The page says planned. There is no connector to install.</p>
+      </article>
+      <article class="card">
+        <span class="badge stop">Planned</span>
+        <h2 class="zh">移动，iOS 优先</h2><h2 class="en" hidden>Mobile, iOS first</h2>
+        <p class="zh">商店审核和隐私规则要进完成定义。EC2 Mac 与 Device Farm 是计划中的构建和真机测试接法。</p>
+        <p class="en" hidden>Store review and privacy rules belong in the definition of done. EC2 Mac and Device Farm are the planned build and device-test connectors.</p>
+      </article>
+    </div>
+    <div class="note">
+      <span class="zh">建议布局是 knowledge / checks / mcp / reference-project / rehearsal。agent-team 是 Kiro Crew 应用，不按这个目录，但回答的是同一件事：标准可引用，检查不可改，人在门禁签字。</span>
+      <span class="en" hidden>The suggested layout is knowledge / checks / mcp / reference-project / rehearsal. The agent-team sample is a Kiro Crew app and does not use that tree, but it answers the same question: standards are citable, checks are immutable, and a person signs at the gate.</span>
+    </div>
+  </section>
+
+  <section class="panel" id="flow">
+    <div class="grid">
+      <div class="steps">
+        <div class="step"><div class="num">1</div><div><h3 class="zh">组队</h3><h3 class="en" hidden>Form the team</h3><p class="zh">需求里的词选择团队 JSON。预览角色、适用标准和知识库是否就绪。</p><p class="en" hidden>Words in the requirement select a team JSON. The preview shows roles, applicable standards, and whether the knowledge base is ready.</p></div></div>
+        <div class="step"><div class="num">2</div><div><h3 class="zh">范围门禁</h3><h3 class="en" hidden>Scope gate</h3><p class="zh">Ideation。人逐题作答，可讨论、批准或退回。决定写进后续任务。</p><p class="en" hidden>Ideation. The person answers each question, discusses, approves, or sends back. Decisions are copied into later tasks.</p></div></div>
+        <div class="step"><div class="num">3</div><div><h3 class="zh">启动门禁</h3><h3 class="en" hidden>Build-start gate</h3><p class="zh">Inception：契约、拆分、页面、验收标准。不批准就不写实现。</p><p class="en" hidden>Inception: contracts, split, pages, acceptance criteria. No implementation before approval.</p></div></div>
+        <div class="step"><div class="num">4</div><div><h3 class="zh">并行构建</h3><h3 class="en" hidden>Parallel build</h3><p class="zh">各角色只写自己的路径，各占一个分支。编排器合并后跑检查，失败退回责任人。</p><p class="en" hidden>Each role writes only its paths, on its own branch. After each merge the orchestrator runs checks and returns failures to the owner.</p></div></div>
+        <div class="step"><div class="num">5</div><div><h3 class="zh">评审、发布、签字</h3><h3 class="en" hidden>Review, release, sign-off</h3><p class="zh">只读评审读完整 diff。人批准后部署到 127.0.0.1。签字才合并进<strong>该次运行自己的</strong> main。</p><p class="en" hidden>A read-only reviewer reads the whole diff. After approval, deploy binds to 127.0.0.1. Sign-off merges into <strong>that run's own</strong> main.</p></div></div>
+      </div>
+      <article class="card">
+        <h2 class="zh">三套随仓库附带的团队</h2>
+        <h2 class="en" hidden>Three teams that ship with the sample</h2>
+        <table>
+          <thead><tr><th>JSON</th><th class="zh">角色 / 门禁</th><th class="en" hidden>Roles / gates</th><th class="zh">公司检查</th><th class="en" hidden>Company checks</th></tr></thead>
+          <tbody>
+            <tr><td>team-taoyuan-promo</td><td class="zh">8 · 需求、上线</td><td class="en" hidden>8 · requirements, release</td><td>28 → :8090</td></tr>
+            <tr><td>team-aidlc</td><td class="zh">13 · 范围、启动、上线</td><td class="en" hidden>13 · scope, build start, release</td><td>8 → :8085</td></tr>
+            <tr><td>team-bugfix</td><td class="zh">2 · 无门禁</td><td class="en" hidden>2 · no gates</td><td class="zh">无 · 不部署</td><td class="en" hidden>None · no deploy</td></tr>
+          </tbody>
+        </table>
+        <p class="zh">测试墙还会加上团队自己写的测试，所以检查数通常多于上表。14 个官方专家都装成了 member，示例团队只用了一部分。</p>
+        <p class="en" hidden>The test wall also counts tests the team writes, so a run usually exceeds the table. All 14 official experts are installed as members; the examples use a subset.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="numbers">
+    <article class="card">
+      <span class="badge stop zh">模拟 · 不是结果</span><span class="badge stop en" hidden>Simulated · not a result</span>
+      <h2 class="zh">同样 60 人、12 周的交付数</h2>
+      <h2 class="en" hidden>Deliveries, same 60 people, 12 weeks</h2>
+      <div class="bar-row"><span class="zh">前 445</span><span class="en" hidden>Before 445</span><div class="track"><div class="fill alt" style="width:32.7%"></div></div><span>32.7%</span></div>
+      <div class="bar-row"><span class="zh">后 1,359</span><span class="en" hidden>After 1,359</span><div class="track"><div class="fill" style="width:100%"></div></div><span>3.1×</span></div>
+      <h3 class="zh">大需求周期（天）</h3><h3 class="en" hidden>Large-requirement cycle (days)</h3>
+      <div class="bar-row"><span class="zh">前 29.8</span><span class="en" hidden>Before 29.8</span><div class="track"><div class="fill alt" style="width:100%"></div></div><span>29.8</span></div>
+      <div class="bar-row"><span class="zh">后 6.8</span><span class="en" hidden>After 6.8</span><div class="track"><div class="fill" style="width:22.8%"></div></div><span>6.8</span></div>
+      <p class="zh">缺陷条：10.9 → 6.1 / 100，下降 44%，仍是模拟。实测运行没有发布后时间，不计入这个比率。收入不猜：489 × 8.8 天 × 你填的日毛利。按每天 CNY 1,000 的例子约 CNY 430 万。成本 CNY 2,000 → 452 也是同一套假设。</p>
+      <p class="en" hidden>Defect bar: 10.9 → 6.1 per 100, a 44% drop, still simulated. Measured runs have no post-release time, so they are not in that rate. Revenue is not guessed: 489 × 8.8 days × the daily margin you enter. At CNY 1,000 a day the example is about CNY 4.3 million. Cost CNY 2,000 → 452 uses the same assumptions.</p>
+    </article>
+    <article class="card" style="margin-top:12px">
+      <span class="badge ok zh">作者实测 · 本页未复现</span><span class="badge ok en" hidden>Authors' measurements · not reproduced here</span>
+      <h2 class="zh">需求到部署的分钟数（运行 4 过夜，不画条）</h2>
+      <h2 class="en" hidden>Minutes from requirement to deploy (run 4 waited overnight, no bar)</h2>
+      <div class="bar-row"><span class="zh">运行 1 · 13 分</span><span class="en" hidden>Run 1 · 13 min</span><div class="track"><div class="fill ok" style="width:19.4%"></div></div><span>34 cr</span></div>
+      <div class="bar-row"><span class="zh">运行 2 · 20 分</span><span class="en" hidden>Run 2 · 20 min</span><div class="track"><div class="fill ok" style="width:29.9%"></div></div><span>36 cr</span></div>
+      <div class="bar-row"><span class="zh">运行 3 · 67 分</span><span class="en" hidden>Run 3 · 67 min</span><div class="track"><div class="fill ok" style="width:100%"></div></div><span>48 cr</span></div>
+      <p class="zh">运行 1 的退回不是代码风格：评审通过了代码，价保退款超过审批限额，方案削减 CNY 206,100 后才上线。运行 2 第一次合并只过了 28 条公司检查中的 5 条。</p>
+      <p class="en" hidden>Run 1's send-back was not style. The reviewer passed the code; price-protection refunds were over the approval limit. The plan was cut by CNY 206,100 before release. Run 2's first merge passed 5 of 28 company checks.</p>
+    </article>
+  </section>
+
+  <section class="panel" id="choose">
+    <p class="zh">点一个客户情境。建议只依据仓库写明的状态，不外推。</p>
+    <p class="en" hidden>Pick a customer situation. The recommendation stays inside what the repository states.</p>
+    <div class="grid-3" id="scenarios"></div>
+    <article class="card rec" id="rec" style="margin-top:12px">
+      <h2 class="zh">建议</h2><h2 class="en" hidden>Recommendation</h2>
+      <p id="rec-text" class="zh">先选一个情境。</p>
+      <p id="rec-text-en" class="en" hidden>Pick a situation first.</p>
+    </article>
+    <article class="card" style="margin-top:12px">
+      <h2 class="zh">和现有 SDLC 的对照</h2><h2 class="en" hidden>Mapping onto an existing SDLC</h2>
+      <table>
+        <thead><tr><th class="zh">样本里的物件</th><th class="en" hidden>Object in the sample</th><th class="zh">企业里通常已有</th><th class="en" hidden>Usual enterprise counterpart</th></tr></thead>
+        <tbody>
+          <tr><td class="zh">可引用的知识库</td><td class="en" hidden>Citable knowledge base</td><td class="zh">工程标准、Agents.md、规范库</td><td class="en" hidden>Engineering standards, Agents.md, a standards library</td></tr>
+          <tr><td class="zh">agent 改不了的检查</td><td class="en" hidden>Checks agents cannot change</td><td class="zh">CI 必过、分支保护、策略即代码</td><td class="en" hidden>Required CI, branch protection, policy as code</td></tr>
+          <tr><td class="zh">范围 / 启动 / 发布门禁</td><td class="en" hidden>Scope / build-start / release gates</td><td class="zh">需求、设计、环境保护的部署批准</td><td class="en" hidden>Requirements, design, and environment-protected deploy approval</td></tr>
+          <tr><td class="zh">失败退回文件责任人</td><td class="en" hidden>Failure returned to the file owner</td><td class="zh">测试归属和自动指派</td><td class="en" hidden>Test ownership and auto-assignment</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+
+  <section class="panel" id="check">
+    <div class="split">
+      <article class="card">
+        <h2 class="zh">读完再写方案之前</h2><h2 class="en" hidden>Before a proposal</h2>
+        <ul class="check">
+          <li class="zh">3.1 倍、6.8 天、44%、CNY 430 万全部标成模拟，并注明日毛利要客户自己填。</li>
+          <li class="en" hidden>Label 3.1×, 6.8 days, 44%, and CNY 4.3 million as simulated, and note that daily margin is the customer's input.</li>
+          <li class="zh">速度只引用四次 2026-10 运行，并写明未复现。运行 4 没有端到端分钟数。</li>
+          <li class="en" hidden>Cite speed only from the four October 2026 runs, and say they were not reproduced. Run 4 has no end-to-end minutes.</li>
+          <li class="zh">不把 enterprise / mobile 计划页当成可安装软件。</li>
+          <li class="en" hidden>Do not treat the enterprise or mobile planned pages as installable software.</li>
+          <li class="zh">嵌入式分开证据层级：仿真通过 ≠ 台架通过 ≠ 实机通过。</li>
+          <li class="en" hidden>For embedded work, separate evidence tiers: simulation ≠ bench ≠ device.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2 class="zh">若真要跑一次</h2><h2 class="en" hidden>If you actually run it</h2>
+        <ul class="check">
+          <li class="zh">演示用户没有生产凭据、没有客户数据。不同意自动批准，就让每次工具调用停在 Kiro Crew。</li>
+          <li class="en" hidden>The demo user has no production credentials and no customer data. If you refuse auto-approve, every tool call waits in Kiro Crew.</li>
+          <li class="zh">作者测过的是 Apple silicon macOS，Kiro Crew 0.8.0.9、0.9.0.4、0.11.2。一次一跑。看板是简体中文。</li>
+          <li class="en" hidden>Authors tested Apple silicon macOS and Kiro Crew 0.8.0.9, 0.9.0.4, and 0.11.2. One run at a time. The board is in Simplified Chinese.</li>
+          <li class="zh">清理用 <code>cleanup.sh</code>，只删 <code>.install-state.json</code> 记录的安装物。</li>
+          <li class="en" hidden>Remove it with <code>cleanup.sh</code>. It deletes only what <code>.install-state.json</code> recorded.</li>
+          <li class="zh">一天排练用客户自己的完成定义记分，不拿模拟组织当基线。</li>
+          <li class="en" hidden>Score a one-day rehearsal against the customer's definition of done, not the simulated organization.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    <p class="zh">来源：仓库根 README、agent-team README、嵌入式 README、<code>docs/guided-rehearsal.md</code>。上游方法：awslabs/aidlc-workflows。条宽按表内数字计算：445/1359、6.8/29.8、13/67、20/67。没有把缺失值画成 0。</p>
+    <p class="en" hidden>Sources: root README, agent-team README, embedded README, <code>docs/guided-rehearsal.md</code>. Upstream method: awslabs/aidlc-workflows. Bar widths are 445/1359, 6.8/29.8, 13/67, and 20/67. Missing values were not drawn as zero.</p>
+    <p><a href="https://github.com/aws-samples/sample-ai-for-software-engineering-on-aws">aws-samples/sample-ai-for-software-engineering-on-aws</a></p>
+  </footer>
+</div>
+<script>
+  const scenarios = [
+    { zh: "今晚要看多 agent 交付", en: "See a multi-agent delivery tonight", recZh: "有 Mac 和 Kiro Crew credits 才跑 agent-team 促销样本。人在两个门禁批准或退回。没有 Mac 就只讲控制面，不要承诺现场演示。", recEn: "Run the promotion sample only with a Mac and Kiro Crew credits. The person approves or sends back at two gates. Without a Mac, explain the control plane and do not promise a live demo." },
+    { zh: "编码快，发布不快", en: "Coding is fast, releases are not", recZh: "用样本讲等待决策和检查退回。不要再推荐一个编码模型，也不要引用 3.1 倍。", recEn: "Use the sample to show waiting decisions and check send-backs. Do not recommend another coding model, and do not cite 3.1×." },
+    { zh: "固件，怕烧坏板子", en: "Firmware, afraid of a damaged board", recZh: "讲质量门、动作门、物理门。车载场景可讨论机制。机器人烧录还在开发，不要演示。", recEn: "Teach the quality, action, and physical gates. The in-vehicle scenario can be discussed. The robot flash path is still in development; do not demo it." },
+    { zh: "agent 要改 ERP", en: "Agents must change ERP", recZh: "把 OpenAPI、行列权限、审计过的 MCP 写成要求。样本状态是计划中，没有可安装的受控连接器。", recEn: "Write OpenAPI, row/column rules, and audited MCP as requirements. The sample is planned. There is no governed connector to install." },
+    { zh: "iOS 总被商店打回", en: "iOS keeps failing store review", recZh: "把审核规则写进完成定义和检查。EC2 Mac 与 Device Farm 是计划中的接法，不是已接通的样本。", recEn: "Put review rules in the definition of done and in checks. EC2 Mac and Device Farm are planned connectors, not a wired sample." },
+    { zh: "客户不换 GitHub / Azure", en: "Customer will not leave GitHub / Azure", recZh: "映射知识、不可变检查、门禁和责任人退回。Kiro 是这个样本的运行时，不是迁移目标。", recEn: "Map knowledge, immutable checks, gates, and owner send-back. Kiro is this sample's runtime, not a migration target." }
+  ];
+  const box = document.getElementById("scenarios");
+  scenarios.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "card";
+    button.style.textAlign = "left";
+    button.dataset.index = String(index);
+    const zh = document.createElement("div");
+    zh.className = "zh";
+    zh.textContent = item.zh;
+    const en = document.createElement("div");
+    en.className = "en";
+    en.hidden = true;
+    en.textContent = item.en;
+    button.append(zh, en);
+    button.addEventListener("click", () => {
+      document.getElementById("rec-text").textContent = item.recZh;
+      document.getElementById("rec-text-en").textContent = item.recEn;
+    });
+    box.append(button);
+  });
+  function setLang(lang) {
+    const zh = lang === "zh";
+    document.documentElement.lang = zh ? "zh-CN" : "en";
+    document.querySelectorAll(".zh").forEach((el) => { el.hidden = !zh; });
+    document.querySelectorAll(".en").forEach((el) => { el.hidden = zh; });
+    document.getElementById("lang-zh").setAttribute("aria-pressed", String(zh));
+    document.getElementById("lang-en").setAttribute("aria-pressed", String(!zh));
+  }
+  document.getElementById("lang-zh").addEventListener("click", () => setLang("zh"));
+  document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+  document.querySelectorAll(".tabs button").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".tabs button").forEach((item) => item.setAttribute("aria-selected", "false"));
+      document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+      button.setAttribute("aria-selected", "true");
+      document.getElementById(button.dataset.tab).classList.add("active");
+    });
+  });
+</script>
+</body>
+</html>
