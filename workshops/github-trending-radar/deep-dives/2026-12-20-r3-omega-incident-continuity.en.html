@@ -1,0 +1,398 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>Omega incident investigation: evidence recovery and runtime selection</title><script>(()=>{const param=new URLSearchParams(window.location.search).get("scoutTheme");const theme=param||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",theme);})();</script><style>
+:root{color-scheme:light;--cp-bg:#f7f4ef;--cp-bg-elevated:#fcfbf8;--cp-surface:#ffffff;--cp-surface-soft:#f5f5f5;--cp-border:#dedede;--cp-border-strong:#919191;--cp-text:#242424;--cp-text-muted:#5c5c5c;--cp-text-soft:#6f6f6f;--cp-accent:#b11f4b;--cp-accent-hover:#9a1a41;--cp-accent-soft:rgba(177,31,75,0.08);--cp-accent-fg:#ffffff;--cp-success:#16a34a;--cp-danger:#dc2626;--cp-warning:#f59e0b;--cp-link:#0078d4;--cp-shadow:0 18px 48px rgba(0,0,0,0.12);--cp-overlay:rgba(255,255,255,0.8);--cp-panel:rgba(255,255,255,0.86);--cp-panel-strong:rgba(255,255,255,0.96);--cp-sheen:rgba(255,255,255,0.55);--cp-highlight:rgba(177,31,75,0.12)}
+html[data-theme="dark"]{color-scheme:dark;--cp-bg:#3d3b3a;--cp-bg-elevated:#343231;--cp-surface:#292929;--cp-surface-soft:#2e2e2e;--cp-border:#474747;--cp-border-strong:#5f5f5f;--cp-text:#dedede;--cp-text-muted:#919191;--cp-text-soft:#b0b0b0;--cp-accent:#fd8ea1;--cp-accent-hover:#fb7b91;--cp-accent-soft:rgba(253,142,161,0.14);--cp-accent-fg:#1a1a1a;--cp-success:#4ade80;--cp-danger:#f87171;--cp-warning:#fbbf24;--cp-link:#4da6ff;--cp-shadow:0 18px 48px rgba(0,0,0,0.32);--cp-overlay:rgba(41,41,41,0.88);--cp-panel:rgba(41,41,41,0.72);--cp-panel-strong:rgba(41,41,41,0.96);--cp-sheen:rgba(255,255,255,0.04);--cp-highlight:rgba(253,142,161,0.12)}
+*{box-sizing:border-box}body{margin:0;font:17px/1.75 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--cp-bg);color:var(--cp-text)}main{max-width:1320px;margin:auto;padding:32px 24px}nav,.actions,.toc{display:flex;flex-wrap:wrap;gap:16px;align-items:center}a{color:var(--cp-link);overflow-wrap:anywhere}h1{font-size:clamp(30px,4.5vw,52px);line-height:1.18}h2{font-size:clamp(24px,3vw,34px);line-height:1.3;color:var(--cp-accent)}h3{font-size:23px}section,.hero{border:1px solid var(--cp-border);border-radius:16px;background:var(--cp-surface);padding:28px;margin:24px 0}p,li{overflow-wrap:anywhere}.notice{border-left:5px solid var(--cp-accent);background:var(--cp-accent-soft);padding:16px;border-radius:10px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric,.output{padding:18px;border-radius:10px;background:var(--cp-surface-soft)}.metric strong{display:block;font-size:34px;color:var(--cp-accent)}label{display:block;margin:12px 0}button,input,select{font:inherit;padding:8px;border:1px solid var(--cp-border-strong);border-radius:10px;color:var(--cp-text);background:var(--cp-surface);max-width:100%}input,select{width:100%;margin-top:6px}input[type=checkbox]{width:auto}button{cursor:pointer}button:hover{background:var(--cp-accent-soft)}button:disabled{opacity:.5;cursor:not-allowed}fieldset{min-width:0;border:1px solid var(--cp-border);border-radius:10px;padding:16px;margin:20px 0}legend{font-weight:700}pre{max-width:100%;overflow:auto;background:var(--cp-surface-soft);padding:16px;border-radius:10px;font:14px/1.6 Consolas,"Courier New",Courier,monospace}code{font-family:Consolas,"Courier New",Courier,monospace;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:12px;border-bottom:1px solid var(--cp-border);text-align:left;vertical-align:top;min-width:140px}th{color:var(--cp-text-muted)}.table-scroll,.diagram{max-width:100%;overflow:auto}.diagram{border:1px solid var(--cp-border);border-radius:10px;background:var(--cp-bg)}.diagram svg{display:block;width:100%;height:auto;min-width:1100px}summary{cursor:pointer;font-weight:700}details{margin:16px 0;padding:16px;border:1px solid var(--cp-border);border-radius:10px}details[open]{background:var(--cp-surface-soft)}.muted{color:var(--cp-text-muted)}:focus-visible{outline:3px solid var(--cp-accent);outline-offset:3px}[hidden]{display:none!important}@media(max-width:720px){main{padding:20px 14px}section,.hero{padding:18px}.grid{grid-template-columns:1fr}h1{font-size:32px}}@media print{button,.interactive{display:none}main{max-width:none}section{break-inside:avoid}}
+</style></head><body><main><nav><a href="2026-12-20-r3-omega-incident-continuity.html">中文</a><a href="../docs/2026-12-20-r3-omega-incident-continuity.en.md">FAQ Markdown</a><a href="../evidence/2026-12-20-r3-omega-incident-continuity.json">Sealed evidence</a><a href="../../../assets/github-ai-radar-2026-12-20-r3-omega-incident-continuity.en.svg">SVG</a><button id="theme" type="button">Light / dark</button></nav><div class="hero"><h1>Omega incident investigation: evidence recovery and runtime selection</h1><p>Independent Round 3 / pinned primary sources / offline study</p><p class="notice">Not a product benchmark. Synthetic economics, local reference tests, unmeasured values null. No paid inference or cloud deployment.</p><div class="grid"><div class="metric"><strong>1</strong>bounded read-only business domain</div><div class="metric"><strong>20</strong>real local process terminations</div><div class="metric"><strong>USD 1,020</strong>synthetic managed quote headroom</div></div><p>Omega <code>0e367bdd8232eba95d01b646d172df6fb7647ca1</code>. Primary documentation claims are not independent deployment results.</p><div class="toc"><a href="#section-1">1 · Executive decision</a><a href="#section-2">2 · Customer Q&amp;A</a><a href="#section-3">3 · Selection tree, integration boundary and business sequence</a><a href="#section-4">4 · Comparison matrix</a><a href="#section-5">5 · Reproducible evidence and TCO sensitivity</a><a href="#section-6">6 · Enterprise review checklist</a></div></div><section id="section-1"><h2>1. Executive decision: start with read-only investigation, not autonomous production remediation</h2>
+<fieldset class="interactive"><legend>Choose a layer; no vendor score</legend><div class="grid">
+<label>Primary gap<select id="gap"><option value="compose">Owned long-work composition</option><option value="managed">Managed execution</option></select></label>
+<label>Existing team/assets<select id="stack"><option value="ts">TypeScript</option><option value="py">Python / LangGraph</option></select></label>
+<label>Managed data boundary reviewed?<select id="boundary"><option value="no">No / unknown</option><option value="yes">Yes</option></select></label></div>
+<p id="recommendation" class="output" role="status" aria-live="polite"></p></fieldset><p><strong>Shortlist Omega for a bounded continuous incident-investigation pilot, not as an unattended remediation platform.</strong> It fits a Node/TypeScript team composing schedules, investigation steps, tools and collaboration inside its own service, with owners for state, upgrades and recovery drills. Keep LangGraph when existing Python graphs and explicit checkpointed nodes already fit. Evaluate Amazon Bedrock AgentCore Runtime <strong>plus a validated framework</strong> when managed execution and session boundaries are the principal gap. These candidates occupy different layers; a feature-count winner would be misleading. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/ARCHITECTURE.md">O-ARCH</a> <a href="https://github.com/langchain-ai/docs/blob/43e52eefd92eecd5dce3ac61f3e4a3b9dfcc5875/src/oss/langgraph/persistence.mdx">LG-PERSIST</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html">AWS-RUNTIME</a></p>
+<p><strong>Real application pattern: overnight e-commerce incident investigation and morning handover.</strong> Consolidated monitoring events trigger bounded reads of metrics, redacted log summaries and deployment history. The assistant separates facts, hypotheses and missing evidence. It appends only an evidence-hashed investigation note to the existing ticket. A human decides remediation through the existing change platform. All incident records and volumes here are synthetic, not a customer implementation. The subject is hours-long work and durable evidence, not purchasing approvals.</p>
+<table>
+<thead>
+<tr>
+<th>Decision condition</th>
+<th>First candidate</th>
+<th>Stop condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TypeScript, owned service, composed long-running tools/work</td>
+<td>Omega read-only pilot</td>
+<td>No state, upgrade or on-call owner</td>
+</tr>
+<tr>
+<td>Python or established graph assets with explicit nodes</td>
+<td>LangGraph + persistent checkpointer</td>
+<td>Treating RAM persistence as durable</td>
+</tr>
+<tr>
+<td>Managed compute/session boundary is the missing layer</td>
+<td>AgentCore Runtime + framework</td>
+<td>Region, data transfer, private connectivity or serving contract unreviewed</td>
+</tr>
+<tr>
+<td>Agent should change production configuration</td>
+<td>Existing ITSM/change executor remains authoritative</td>
+<td>None of these pilot tools receives production-write credentials</td>
+</tr>
+</tbody></table>
+<p><strong>Deployment boundary:</strong> one business domain, single-host state, read-only diagnostic tools and one append-only ticket interface initially. This is not evidence of multi-tenant SaaS isolation, multi-host failover or a 24×7 SLA. Omega&#39;s public framework and the private Future AGI hosted product have different ownership; public source does not establish private commercial capabilities. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/product-boundary.json">O-BOUND</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/multinode.md">O-MULTI</a></p>
+</section><section id="section-2"><h2>2. Customer Q&A: separate recovery, tool permission and data ownership</h2><label class="interactive" for="faq-search">Search questions<input id="faq-search" type="search"></label><p id="faq-count" role="status" aria-live="polite"></p><details class="faq-item"><summary>Q1: When should we choose open source rather than a cloud product?</summary>
+<p>Choose open source when your team must own workflow logic, checkpoint storage and tool implementation and can operate the resulting service. Omega suits this TypeScript composition pilot; LangGraph suits established Python graphs and explicit recovery nodes. AgentCore is a hosting layer, not the investigation logic or the ticket authorization system. Apache/MIT source licensing does not imply low total cost; managed hosting does not remove operational work. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/LICENSE">O-LICENSE</a> <a href="https://github.com/langchain-ai/langgraph/blob/88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e/LICENSE">LG-LICENSE</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-service-contract.html">AWS-CONTRACT</a></p>
+</details><details class="faq-item"><summary>Q2: What must the end-to-end application integrate?</summary>
+<p>Verify and deduplicate monitoring events at ingress. The BFF derives the business domain and incident access from a trusted principal. A queue assigns a stable work identity. Workers call enterprise data adapters and persist checkpoints, tool journal and evidence references. Evidence storage contains redacted summaries, source timestamps and hashes, not production tokens. Server-side policy bounds sources, fields, time windows, rows and total calls. An independent ticket adapter checks the current incident revision and implements idempotent append. Audit correlates the event, principal, work version, tool calls and external receipt. The human change platform is outside model authority.</p>
+</details><details class="faq-item"><summary>Q3: Does durability mean any killed process resumes exactly where it stopped?</summary>
+<p>No. The pinned documentation distinguishes workflow checkpoints, durable runs, runtime tool journal, sagas, work queues and governed processes. Application savers must actually persist workflow checkpoints. The <strong>entire in-flight superstep</strong> may repeat, including a parallel node that already finished. A durable run resumes after a usable committed tool turn; without one, or above the <strong>1 MiB JSON</strong> turn limit, it can restart from stored input. One “durability” switch cannot guarantee every recovery path. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/concepts/durability.md">O-DUR</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/how-to/workflows/resume-after-a-crash.md">O-RESUME</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/packages/core/src/runs.ts">O-RUN-CODE</a></p>
+</details><details class="faq-item"><summary>Q4: What if the ticket note succeeds but the journal is not committed before a crash?</summary>
+<p>That is an indeterminate-effect window between the external system and the local record. The pinned JSON-only journal path refuses to repeat a non-succeeded entry; it does not prove exactly-once. The enterprise adapter needs a domain/incident/revision idempotency key and a trustworthy receipt lookup. Reconcile the external payload/version before proceeding; absent or inconsistent receipts go to a human, not blind redrive. Changed evidence or arguments cannot reuse an old receipt, key or approval. This round&#39;s local reference demonstrates the boundary without the Omega SDK. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/packages/core/src/runtime.ts">O-JOURNAL-CODE</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/concepts/durability.md">O-DUR</a></p>
+</details><details class="faq-item"><summary>Q5: Why do read-only tools still require authorization?</summary>
+<p>Logs and metrics can expose tenant information, account identifiers or tokens. Login is not permission to read an incident: derive the domain from the server-side principal and bound sources, fields, rows and time windows. Do not authorize arbitrary browser-supplied tenant IDs. Omega resourceContext exposes persisted context to configured handlers; it does not automatically enforce owners. Unmatched handlers can retain allow-all behavior. Lists, analytics, copy, resume and streams need separate tests. Admitted streams are not continuously reauthorized; long sessions need application-level revocation/reauthentication. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/thread-resource-auth.md">O-AUTH</a></p>
+</details><details class="faq-item"><summary>Q6: Are tool allowlists and durable approvals a sandbox?</summary>
+<p>No. A default-deny authorizer gates names and arguments but cannot contain the implementation of an allowed tool. Restrict execution and egress separately. Durable grants match tool names, identities and covered arguments; same-named tools can share coverage. Namespace tools, minimize credentials and scope, and use short expiry and exact arguments. Ticket annotation and production changes need different connectors and credentials. The production-change connector is not offered to this pilot. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/how-to/tools/deny-tools-by-default.md">O-DENY</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/components/approvals-and-hitl-durable.md">O-APPROVAL</a></p>
+</details><details class="faq-item"><summary>Q7: Can we move the container or add replicas and call it highly available?</summary>
+<p>Do not infer that. The pinned self-hosting page binds <strong>Omega Agents session/memory</strong> to canonical path, device and inode; identity-changing replacement/rehosting is not supported for those records. This is not a universal constraint on every durable-run store. SQLite coordination is a single-host boundary, and multi-host Postgres tenant leases are marked experimental. Fencing can reject a stale journal write, not undo an external tool effect. Validate each mechanism&#39;s backup, identity and failure modes before selecting a replica topology. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/self-hosting.md">O-SELF</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/multinode.md">O-MULTI</a></p>
+</details><details class="faq-item"><summary>Q8: Do AgentCore isolation and authentication replace enterprise tenant controls?</summary>
+<p>AWS documentation reports isolated microVM sessions with up to eight hours; Instances are a separate compute mode, not an unlimited-task promise. Session isolation is not ticket/log object authorization or a complete cross-session state policy. Runtime inbound auth chooses IAM SigV4 or JWT, not both on one Runtime. A user-id header is not verified end-user identity. Review framework serving port/path, token issuer/audience, short-lived outbound credentials, region and retention. This round performed no AWS deployment or isolation test and obtained neither an SLA nor a quote. <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html">AWS-RUNTIME</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html">AWS-AUTH</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-service-contract.html">AWS-CONTRACT</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-lifecycle-settings.html">AWS-LIFE</a></p>
+</details><details class="faq-item"><summary>Q9: May it self-improve from past incidents and deploy changes automatically?</summary>
+<p>Limit the pilot to evidence-linked rule/prompt proposals that enter offline regression and the human change process. Self-improvement primitives are not proof of a safe or deployed improvement. Version new tools, fields, query scopes and prompts; compare regressions and retain a rollback point. README quality/latency claims are not measurements here, and scripted model stand-ins do not establish autonomous root-cause accuracy. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/ARCHITECTURE.md">O-ARCH</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/README.md">O-README</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/help/versioning.md">O-VERSION</a></p>
+</details></section><section id="section-3"><h2>3. Selection tree, integration boundary and business sequence: identify the recovery unit</h2><div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="2800" height="2100" viewBox="0 0 2800 2100" role="img" aria-labelledby="r3-title r3-desc" xml:lang="en"><title id="r3-title">Long work needs evidence, not broader authority</title><desc id="r3-desc">Selection, enterprise control/data planes, receipt reconciliation and explicitly synthetic cost headroom. The AWS AgentCore icon is official unchanged source bytes. Not a product benchmark.</desc><style>text{font-family:"Segoe UI",Aptos,Calibri,sans-serif;fill:#242424}.title{font-size:58px;font-weight:700}.head{font-size:38px;font-weight:700}.body{font-size:30px}.small{font-size:26px;fill:#5c5c5c}.box{fill:#ffffff;stroke:#dedede;stroke-width:3}.control{fill:#f5f5f5;stroke:#919191;stroke-width:3}.arrow{fill:none;stroke:#919191;stroke-width:4;marker-end:url(#r3-arrow)}</style><defs><marker id="r3-arrow" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="#919191" stroke-width="2"/></marker></defs><rect width="2800" height="2100" fill="#f7f4ef"/><rect width="2800" height="14" fill="#b11f4b"/><text x="72" y="100" class="title">Long work needs evidence, not broader authority</text><text x="72" y="157" class="body">Omega incident investigation / enterprise architecture and runtime selection / independent Round 3</text><text x="72" y="236" class="head">01 / Select the missing layer</text><rect x="72" y="267" width="866" height="132" rx="16" class="box"/><text x="98" y="317" class="body">Owned TypeScript long work</text><text x="98" y="363" class="small">Omega: read-only pilot</text><rect x="980" y="267" width="866" height="132" rx="16" class="box"/><text x="1006" y="317" class="body">Existing Python graphs</text><text x="1006" y="363" class="small">LangGraph + persistent checkpointer</text><rect x="1888" y="267" width="866" height="132" rx="16" class="box"/><image x="1910" y="294" width="64" height="64" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzIxMV83MykiPgo8cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIGZpbGw9IiMwMUE4OEQiLz4KPHBhdGggZD0iTTY3LjM3MjEgMjguMDcyN0w2NC4xNzc3IDI2Ljc5Mkw2Mi45MzI2IDIzLjYzMzhDNjIuNzgxMiAyMy4yNTE5IDYyLjQxMjEgMjMuMDAxIDYyLjAwMTkgMjMuMDAxQzYxLjU5MDggMjMuMDAxNCA2MS4yMjE3IDIzLjI1MjkgNjEuMDcxMyAyMy42MzU3TDU5LjgxNDQgMjYuODM3OUw1Ni42Mzc3IDI4LjA3MDhDNTYuMjUyOSAyOC4yMjAyIDU1Ljk5OSAyOC41OTE4IDU2IDI5LjAwNTRDNTYuMDAxIDI5LjQxODkgNTYuMjU2OCAyOS43ODk1IDU2LjY0MjYgMjkuOTM3TDU5Ljg4OTYgMzEuMTc3N0w2MS4wNjI1IDM0LjM0ODFDNjEuMjA1MSAzNC43MzUzIDYxLjU3MjIgMzQuOTk0NiA2MS45ODUzIDM1LjAwMUg2MkM2Mi40MDcyIDM1LjAwMSA2Mi43NzQ0IDM0Ljc1MzkgNjIuOTI3NyAzNC4zNzVMNjQuMjMxNCAzMS4xNDE2TDY3LjM2MDMgMjkuOTM0MUM2Ny43NDMxIDI5Ljc4NjEgNjcuOTk3MSAyOS40MTg0IDY4IDI5LjAwNzNDNjguMDAyOSAyOC41OTY3IDY3Ljc1MzkgMjguMjI1NiA2Ny4zNzIxIDI4LjA3MjdaTTYzLjEwNjQgMjkuNDMxNkM2Mi44NDg2IDI5LjUzMTcgNjIuNjQyNiAyOS43MzM5IDYyLjUzOTEgMjkuOTkwN0w2Mi4wNDAxIDMxLjIyNzVMNjEuNjA3NCAzMC4wNTgxQzYxLjUwNzggMjkuNzg4MSA2MS4yOTU5IDI5LjU3NDIgNjEuMDI3NCAyOS40NzEyTDU5Ljc4MjIgMjguOTk1Nkw2MC45NDczIDI4LjU0MzRDNjEuMjA3IDI4LjQ0MjQgNjEuNDE0MSAyOC4yMzY4IDYxLjUxNTYgMjcuOTc2NUw2Mi4wMDM5IDI2LjczMTlMNjIuNDM0NiAyNy44MjIyQzYyLjUyMjUgMjguMTQyMSA2Mi43NjY2IDI4LjM5ODQgNjMuMDc5MSAyOC41MDU4TDY0LjI2ODYgMjguOTgzNEw2My4xMDY0IDI5LjQzMTZaTTY0LjA1MjcgMzguNjAwMUw1NC45MTQxIDM0LjkzNDVMNTEuMzUwNiAyNS45MDE4QzUxLjEyMyAyNS4zMjUyIDUwLjU3NTIgMjQuOTUzMSA0OS45NTUxIDI0Ljk1MzFDNDkuMzM1IDI0Ljk1MzYgNDguNzg2MSAyNS4zMjcxIDQ4LjU1OTYgMjUuOTA0OEw0NC45NTggMzUuMDgyNUw0MiAzNi4yMzA0VjE2QzQyIDE1LjU2OTMgNDEuNzI0NiAxNS4xODc1IDQxLjMxNjQgMTUuMDUxMkwzMi4zMTY0IDEyLjA1MTJDMzIuMDQyIDExLjk2MDkgMzEuNzQ0MSAxMS45OTA3IDMxLjQ5NjEgMTIuMTM2MkwxOS40OTYxIDE5LjEzNjJDMTkuMTg4NSAxOS4zMTU0IDE5IDE5LjY0NDUgMTkgMjBWMjkuNDE5OUwxMi41MDM5IDMzLjEzMThDMTIuMTkyNCAzMy4zMDk1IDEyIDMzLjY0MTEgMTIgMzRWNDZDMTIgNDYuMzU4OSAxMi4xOTI0IDQ2LjY5MDQgMTIuNTAzOSA0Ni44NjgxTDE5IDUwLjU4VjYwQzE5IDYwLjM1NTQgMTkuMTg4NSA2MC42ODQ1IDE5LjQ5NjEgNjAuODYzN0wzMS40OTYxIDY3Ljg2MzdDMzEuNjUwNCA2Ny45NTQxIDMxLjgyNTIgNjggMzIgNjhDMzIuMTA2NCA2OCAzMi4yMTI5IDY3Ljk4MjkgMzIuMzE2NCA2Ny45NDg3TDQxLjMxNjQgNjQuOTQ4N0M0MS43MjQ2IDY0LjgxMjUgNDIgNjQuNDMwNiA0MiA2NFY0My43Mzg0TDQ1LjIwMDIgNDQuOTYxNEw0OC41NjA2IDU0LjA0NThDNDguNzc3NCA1NC42MzE4IDQ5LjMyMDMgNTUuMDE2NSA0OS45NDUzIDU1LjAyNjNINDkuOTY4OEM1MC41ODQgNTUuMDI2MyA1MS4xMjc5IDU0LjY1OTYgNTEuMzU5NCA1NC4wODc0TDU1LjA4ODkgNDQuODQ1Mkw2NC4wMzUyIDQxLjM5MTZDNjQuNjE0MyA0MS4xNjc5IDY0Ljk5MTIgNDAuNjIyNSA2NC45OTUxIDQwLjAwMTRDNjQuOTk5IDM5LjM4MDggNjQuNjI4OSAzOC44MzEgNjQuMDUyNyAzOC42MDAxWk0zMi4xMTMzIDY1LjkwODJMMjguODY1NCA2NC4wMTM2TDM1LjUzMDMgNTkuODQ4MUwzNC40Njk3IDU4LjE1MThMMjYuOTEzIDYyLjg3NDhMMjEgNTkuNDI1N1Y1MC41MzUxTDI2LjU1NDcgNDYuODMyTDI1LjQ0NTMgNDUuMTY3OUwxOS45NTk1IDQ4LjgyNTJMMTQgNDUuNDE5OVY0MC41ODAyTDIwLjQ5NjEgMzYuODY4MUwxOS41MDM5IDM1LjEzMThMMTQgMzguMjc2OVYzNC41ODAxTDIwIDMxLjE1MTZMMjYgMzQuNTgwMlYzOC40MzM2TDIxLjQ4NTMgNDEuMTQyNUwyMi41MTQ3IDQyLjg1NzRMMjcgNDAuMTY2MkwzMS40ODUzIDQyLjg1NzRMMzIuNTE0NyA0MS4xNDI1TDI4IDM4LjQzMzdWMzQuNTM1MUwzMy41NTQ3IDMwLjgzMkMzMy44MzMgMzAuNjQ2NSAzNCAzMC4zMzQ0IDM0IDMwVjIzSDMyVjI5LjQ2NDhMMjYuOTU5NSAzMi44MjUyTDIxIDI5LjQxOThWMjAuNTc0MkwyNiAxNy42NTc3VjI2SDI4VjE2LjQ5MTFMMzIuMTEzMyAxNC4wOTE4TDQwIDE2LjcyMDdWNDUuNDMzOEwyNS40ODUzIDU0LjE0MjZMMjYuNTE0NyA1NS44NTc0TDQwIDQ3Ljc2NjJWNjMuMjc5M0wzMi4xMTMzIDY1LjkwODJaTTUzLjk2MzkgNDMuMTM1MkM1My43MDYxIDQzLjIzNTMgNTMuNTAxIDQzLjQzNzUgNTMuMzk2NSA0My42OTQzTDQ5Ljk4ODMgNTIuMTQwMUw0Ni45MTggNDMuODQyM0M0Ni44MTg0IDQzLjU3MjIgNDYuNjA2NSA0My4zNTg0IDQ2LjMzNzkgNDMuMjU1M0w0MiA0MS41OTcxVjM4LjM3NTJMNDYuMDg5OSAzNi43ODgxQzQ2LjM1MDYgMzYuNjg3IDQ2LjU1NzYgMzYuNDgxNCA0Ni42NTkyIDM2LjIyMTJMNDkuOTU3IDI3LjgxODNMNTMuMTM5NyAzNS44ODYyQzUzLjIwOSAzNi4yNTI0IDUzLjQ4NjMgMzYuNTQ4MyA1My44Mzk5IDM2LjY1ODdMNjIuMTI4OSAzOS45ODM0TDUzLjk2MzkgNDMuMTM1MloiIGZpbGw9IndoaXRlIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMjExXzczIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo="/><text x="1984" y="317" class="body">Managed runtime gap</text><text x="1984" y="363" class="small">Amazon Bedrock AgentCore Runtime</text><text x="72" y="445" class="small">All paths: object authorization, recovery owner, ticket idempotency, on-call</text><text x="72" y="522" class="head">02 / Enterprise control plane remains authoritative</text><rect x="72" y="551" width="2656" height="195" rx="16" class="control"/><rect x="97" y="578" width="836" height="140" rx="16" class="box"/><text x="123" y="628" class="body">Trusted principal / incident scope</text><text x="123" y="674" class="small">Server-derived domain; not client claims</text><rect x="983" y="578" width="836" height="140" rx="16" class="box"/><text x="1009" y="628" class="body">Tool policy / version / budget</text><text x="1009" y="674" class="small">Read-only scope; redaction; bounded egress</text><rect x="1869" y="578" width="836" height="140" rx="16" class="box"/><text x="1895" y="628" class="body">Existing human change platform</text><text x="1895" y="674" class="small">Production changes stay outside agent tools</text><rect x="72" y="794" width="631" height="140" rx="16" class="box"/><text x="98" y="844" class="body">Monitoring ingress</text><text x="98" y="890" class="small">Signed events; dedup</text><rect x="747" y="794" width="631" height="140" rx="16" class="box"/><text x="773" y="844" class="body">BFF + durable queue</text><text x="773" y="890" class="small">Stable scoped work identity</text><rect x="1422" y="794" width="631" height="140" rx="16" class="box"/><text x="1448" y="844" class="body">Investigation worker</text><text x="1448" y="890" class="small">Omega OR existing graph</text><rect x="2097" y="794" width="631" height="140" rx="16" class="box"/><text x="2123" y="844" class="body">Ticket append adapter</text><text x="2123" y="890" class="small">Revision / key / receipt</text><path d="M703 864 H735" class="arrow"/><path d="M1378 864 H1410" class="arrow"/><path d="M2053 864 H2085" class="arrow"/><rect x="72" y="992" width="866" height="140" rx="16" class="box"/><text x="98" y="1042" class="body">Enterprise read-only adapters</text><text x="98" y="1088" class="small">Metrics / deployments / redacted logs</text><rect x="980" y="992" width="866" height="140" rx="16" class="box"/><text x="1006" y="1042" class="body">Checkpoint / journal / evidence</text><text x="1006" y="1088" class="small">Persist by mechanism; store hashes and timestamps</text><rect x="1888" y="992" width="866" height="140" rx="16" class="box"/><image x="1910" y="1019" width="64" height="64" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzIxMV83MykiPgo8cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIGZpbGw9IiMwMUE4OEQiLz4KPHBhdGggZD0iTTY3LjM3MjEgMjguMDcyN0w2NC4xNzc3IDI2Ljc5Mkw2Mi45MzI2IDIzLjYzMzhDNjIuNzgxMiAyMy4yNTE5IDYyLjQxMjEgMjMuMDAxIDYyLjAwMTkgMjMuMDAxQzYxLjU5MDggMjMuMDAxNCA2MS4yMjE3IDIzLjI1MjkgNjEuMDcxMyAyMy42MzU3TDU5LjgxNDQgMjYuODM3OUw1Ni42Mzc3IDI4LjA3MDhDNTYuMjUyOSAyOC4yMjAyIDU1Ljk5OSAyOC41OTE4IDU2IDI5LjAwNTRDNTYuMDAxIDI5LjQxODkgNTYuMjU2OCAyOS43ODk1IDU2LjY0MjYgMjkuOTM3TDU5Ljg4OTYgMzEuMTc3N0w2MS4wNjI1IDM0LjM0ODFDNjEuMjA1MSAzNC43MzUzIDYxLjU3MjIgMzQuOTk0NiA2MS45ODUzIDM1LjAwMUg2MkM2Mi40MDcyIDM1LjAwMSA2Mi43NzQ0IDM0Ljc1MzkgNjIuOTI3NyAzNC4zNzVMNjQuMjMxNCAzMS4xNDE2TDY3LjM2MDMgMjkuOTM0MUM2Ny43NDMxIDI5Ljc4NjEgNjcuOTk3MSAyOS40MTg0IDY4IDI5LjAwNzNDNjguMDAyOSAyOC41OTY3IDY3Ljc1MzkgMjguMjI1NiA2Ny4zNzIxIDI4LjA3MjdaTTYzLjEwNjQgMjkuNDMxNkM2Mi44NDg2IDI5LjUzMTcgNjIuNjQyNiAyOS43MzM5IDYyLjUzOTEgMjkuOTkwN0w2Mi4wNDAxIDMxLjIyNzVMNjEuNjA3NCAzMC4wNTgxQzYxLjUwNzggMjkuNzg4MSA2MS4yOTU5IDI5LjU3NDIgNjEuMDI3NCAyOS40NzEyTDU5Ljc4MjIgMjguOTk1Nkw2MC45NDczIDI4LjU0MzRDNjEuMjA3IDI4LjQ0MjQgNjEuNDE0MSAyOC4yMzY4IDYxLjUxNTYgMjcuOTc2NUw2Mi4wMDM5IDI2LjczMTlMNjIuNDM0NiAyNy44MjIyQzYyLjUyMjUgMjguMTQyMSA2Mi43NjY2IDI4LjM5ODQgNjMuMDc5MSAyOC41MDU4TDY0LjI2ODYgMjguOTgzNEw2My4xMDY0IDI5LjQzMTZaTTY0LjA1MjcgMzguNjAwMUw1NC45MTQxIDM0LjkzNDVMNTEuMzUwNiAyNS45MDE4QzUxLjEyMyAyNS4zMjUyIDUwLjU3NTIgMjQuOTUzMSA0OS45NTUxIDI0Ljk1MzFDNDkuMzM1IDI0Ljk1MzYgNDguNzg2MSAyNS4zMjcxIDQ4LjU1OTYgMjUuOTA0OEw0NC45NTggMzUuMDgyNUw0MiAzNi4yMzA0VjE2QzQyIDE1LjU2OTMgNDEuNzI0NiAxNS4xODc1IDQxLjMxNjQgMTUuMDUxMkwzMi4zMTY0IDEyLjA1MTJDMzIuMDQyIDExLjk2MDkgMzEuNzQ0MSAxMS45OTA3IDMxLjQ5NjEgMTIuMTM2MkwxOS40OTYxIDE5LjEzNjJDMTkuMTg4NSAxOS4zMTU0IDE5IDE5LjY0NDUgMTkgMjBWMjkuNDE5OUwxMi41MDM5IDMzLjEzMThDMTIuMTkyNCAzMy4zMDk1IDEyIDMzLjY0MTEgMTIgMzRWNDZDMTIgNDYuMzU4OSAxMi4xOTI0IDQ2LjY5MDQgMTIuNTAzOSA0Ni44NjgxTDE5IDUwLjU4VjYwQzE5IDYwLjM1NTQgMTkuMTg4NSA2MC42ODQ1IDE5LjQ5NjEgNjAuODYzN0wzMS40OTYxIDY3Ljg2MzdDMzEuNjUwNCA2Ny45NTQxIDMxLjgyNTIgNjggMzIgNjhDMzIuMTA2NCA2OCAzMi4yMTI5IDY3Ljk4MjkgMzIuMzE2NCA2Ny45NDg3TDQxLjMxNjQgNjQuOTQ4N0M0MS43MjQ2IDY0LjgxMjUgNDIgNjQuNDMwNiA0MiA2NFY0My43Mzg0TDQ1LjIwMDIgNDQuOTYxNEw0OC41NjA2IDU0LjA0NThDNDguNzc3NCA1NC42MzE4IDQ5LjMyMDMgNTUuMDE2NSA0OS45NDUzIDU1LjAyNjNINDkuOTY4OEM1MC41ODQgNTUuMDI2MyA1MS4xMjc5IDU0LjY1OTYgNTEuMzU5NCA1NC4wODc0TDU1LjA4ODkgNDQuODQ1Mkw2NC4wMzUyIDQxLjM5MTZDNjQuNjE0MyA0MS4xNjc5IDY0Ljk5MTIgNDAuNjIyNSA2NC45OTUxIDQwLjAwMTRDNjQuOTk5IDM5LjM4MDggNjQuNjI4OSAzOC44MzEgNjQuMDUyNyAzOC42MDAxWk0zMi4xMTMzIDY1LjkwODJMMjguODY1NCA2NC4wMTM2TDM1LjUzMDMgNTkuODQ4MUwzNC40Njk3IDU4LjE1MThMMjYuOTEzIDYyLjg3NDhMMjEgNTkuNDI1N1Y1MC41MzUxTDI2LjU1NDcgNDYuODMyTDI1LjQ0NTMgNDUuMTY3OUwxOS45NTk1IDQ4LjgyNTJMMTQgNDUuNDE5OVY0MC41ODAyTDIwLjQ5NjEgMzYuODY4MUwxOS41MDM5IDM1LjEzMThMMTQgMzguMjc2OVYzNC41ODAxTDIwIDMxLjE1MTZMMjYgMzQuNTgwMlYzOC40MzM2TDIxLjQ4NTMgNDEuMTQyNUwyMi41MTQ3IDQyLjg1NzRMMjcgNDAuMTY2MkwzMS40ODUzIDQyLjg1NzRMMzIuNTE0NyA0MS4xNDI1TDI4IDM4LjQzMzdWMzQuNTM1MUwzMy41NTQ3IDMwLjgzMkMzMy44MzMgMzAuNjQ2NSAzNCAzMC4zMzQ0IDM0IDMwVjIzSDMyVjI5LjQ2NDhMMjYuOTU5NSAzMi44MjUyTDIxIDI5LjQxOThWMjAuNTc0MkwyNiAxNy42NTc3VjI2SDI4VjE2LjQ5MTFMMzIuMTEzMyAxNC4wOTE4TDQwIDE2LjcyMDdWNDUuNDMzOEwyNS40ODUzIDU0LjE0MjZMMjYuNTE0NyA1NS44NTc0TDQwIDQ3Ljc2NjJWNjMuMjc5M0wzMi4xMTMzIDY1LjkwODJaTTUzLjk2MzkgNDMuMTM1MkM1My43MDYxIDQzLjIzNTMgNTMuNTAxIDQzLjQzNzUgNTMuMzk2NSA0My42OTQzTDQ5Ljk4ODMgNTIuMTQwMUw0Ni45MTggNDMuODQyM0M0Ni44MTg0IDQzLjU3MjIgNDYuNjA2NSA0My4zNTg0IDQ2LjMzNzkgNDMuMjU1M0w0MiA0MS41OTcxVjM4LjM3NTJMNDYuMDg5OSAzNi43ODgxQzQ2LjM1MDYgMzYuNjg3IDQ2LjU1NzYgMzYuNDgxNCA0Ni42NTkyIDM2LjIyMTJMNDkuOTU3IDI3LjgxODNMNTMuMTM5NyAzNS44ODYyQzUzLjIwOSAzNi4yNTI0IDUzLjQ4NjMgMzYuNTQ4MyA1My44Mzk5IDM2LjY1ODdMNjIuMTI4OSAzOS45ODM0TDUzLjk2MzkgNDMuMTM1MloiIGZpbGw9IndoaXRlIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMjExXzczIj4KPHJlY3Qgd2lkdGg9IjgwIiBoZWlnaHQ9IjgwIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo="/><text x="1984" y="1042" class="body">Optional reviewed hosting boundary</text><text x="1984" y="1088" class="small">AgentCore + validated serving adapter</text><path d="M1736 934 V960 H505 V980" class="arrow"/><path d="M1736 960 H1413 V980" class="arrow"/><path d="M1736 960 H2321 V980" class="arrow"/><text x="72" y="1180" class="small">Only reviewed data may cross the optional runtime/model boundary; tenant and log access remain application policy.</text><text x="72" y="1258" class="head">03 / The indeterminate-effect window must reconcile</text><rect x="72" y="1288" width="631" height="148" rx="16" class="box"/><text x="98" y="1338" class="body">Persist evidence</text><text x="98" y="1384" class="small">Completed steps checkpointed</text><rect x="747" y="1288" width="631" height="148" rx="16" class="box"/><text x="773" y="1338" class="body">Mark tool started</text><text x="773" y="1384" class="small">External note succeeds</text><rect x="1422" y="1288" width="631" height="148" rx="16" class="box"/><text x="1448" y="1338" class="body">Crash before success</text><text x="1448" y="1384" class="small">Restart stops blind replay</text><rect x="2097" y="1288" width="631" height="148" rx="16" class="box"/><text x="2123" y="1338" class="body">Look up exact receipt</text><text x="2123" y="1384" class="small">Match → reconcile; else human</text><path d="M703 1362 H735" class="arrow"/><path d="M1378 1362 H1410" class="arrow"/><path d="M2053 1362 H2085" class="arrow"/><text x="72" y="1489" class="small">A checkpoint is not exactly-once. The local file reference is not a multi-writer or product implementation.</text><text x="72" y="1568" class="head">04 / Synthetic economics; no vendor prices</text><rect x="72" y="1598" width="866" height="152" rx="16" class="box"/><text x="98" y="1648" class="body">USD 1,920 / month</text><text x="98" y="1694" class="small">240 events × 8 min saved × USD 60/hour</text><rect x="980" y="1598" width="866" height="152" rx="16" class="box"/><text x="1006" y="1648" class="body">USD -540 self pre-quote</text><text x="1006" y="1694" class="small">Synthetic base 2,460; unquoted items excluded</text><rect x="1888" y="1598" width="866" height="152" rx="16" class="box"/><text x="1914" y="1648" class="body">USD 1,020 managed headroom</text><text x="1914" y="1694" class="small">Synthetic base 900; actual quote stays null</text><text x="72" y="1820" class="small">Local reference: 20 real process kills; 20 unique synthetic notes; median 487.92 ms; p95 696.45 ms.</text><text x="72" y="1873" class="small">Timing includes process and file I/O. No Omega/LangGraph/AWS benchmark, model inference, cloud deployment or SLA test.</text><text x="72" y="1926" class="small">Omega pin 0e367bdd8232eba95d01b646d172df6fb7647ca1 / AWS documentation snapshots sealed in evidence JSON.</text><text x="72" y="1979" class="small">Official AWS AgentCore icon: unchanged SVG bytes, 2026-07-31 package. Other boxes are ordinary capabilities.</text><text x="72" y="2032" class="small">Read the bilingual FAQ and evidence before an enterprise pilot.</text></svg></div><p>These three Mermaid blocks are copyable diagram source. The H5 also contains a high-resolution self-contained SVG summary. Policy and storage boxes are enterprise design recommendations, not verified product capabilities.</p>
+<pre><code class="language-mermaid">flowchart TD
+  A{&quot;What is the main gap?&quot;} --&gt;|&quot;Owned long-work composition&quot;| B{&quot;Team and existing assets?&quot;}
+  B --&gt;|&quot;TypeScript / owned tools&quot;| O[&quot;Omega read-only pilot&quot;]
+  B --&gt;|&quot;Python / existing graph&quot;| L[&quot;LangGraph + persistent checkpointer&quot;]
+  A --&gt;|&quot;Managed execution/session boundary&quot;| C{&quot;AWS region/data boundary approved?&quot;}
+  C --&gt;|&quot;Yes; serving contract validated&quot;| M[&quot;AgentCore Runtime + validated framework&quot;]
+  C --&gt;|&quot;No / not reviewed&quot;| S[&quot;Self-host / defer&quot;]
+  O --&gt; G[&quot;Common gates: object auth, state recovery, ticket idempotency, on-call&quot;]
+  L --&gt; G
+  M --&gt; G
+  G --&gt; H[&quot;Existing change platform owns production remediation&quot;]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+  subgraph CP[&quot;Enterprise control plane: not model-editable prompt text&quot;]
+    ID[&quot;Trusted identity + domain permissions&quot;]
+    P[&quot;Tool policy / budget / version / retention&quot;]
+    CA[&quot;Human ITSM change platform&quot;]
+  end
+  subgraph DP[&quot;Enterprise investigation data plane&quot;]
+    E[&quot;Monitoring + dedup&quot;] --&gt; B[&quot;BFF + incident object authorization&quot;]
+    B --&gt; Q[&quot;Persistent queue / stable work identity&quot;]
+    Q --&gt; W[&quot;Investigation worker&quot;]
+    W --&gt; ST[(&quot;Checkpoint / journal / redacted evidence&quot;)]
+    W --&gt; T[&quot;Read-only data adapters&quot;]
+    T --&gt; D[(&quot;Metrics / deployment / redacted logs&quot;)]
+    W --&gt; A[&quot;Ticket append adapter: key / revision / receipt&quot;]
+    A --&gt; I[(&quot;Existing ITSM&quot;)]
+  end
+  ID --&gt; B
+  P --&gt; W
+  I --&gt; CA
+  W -. &quot;Optional; reviewed data only&quot; .-&gt; R[&quot;Managed runtime or model boundary&quot;]
+  ST --&gt; AU[&quot;Correlated audit and handover&quot;]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+  participant M as Monitoring ingress
+  participant B as Enterprise backend
+  participant W as Investigation worker
+  participant S as Checkpoint/evidence store
+  participant T as Ticket adapter
+  participant H as On-call engineer
+  M-&gt;&gt;B: Signed event, deduplicate
+  B-&gt;&gt;W: Trusted incident scope and stable work identity
+  W-&gt;&gt;S: Persist redacted evidence and completed steps
+  W-&gt;&gt;S: Mark ticket call started
+  W-&gt;&gt;T: Idempotent append by incident/revision/evidence
+  T--&gt;&gt;W: External receipt
+  Note over W,S: Crash window, effect succeeded but journal not committed
+  B-&gt;&gt;W: Restart with the same work identity
+  W-&gt;&gt;S: Read started, stop blind replay
+  W-&gt;&gt;T: Look up trustworthy receipt by business key
+  alt Receipt matches version and digest
+    W-&gt;&gt;S: Reconcile succeeded, do not append again
+    W--&gt;&gt;H: Handover evidence and unverified hypotheses
+  else Missing or inconsistent
+    W--&gt;&gt;H: Indeterminate effect, human reconciliation
+  end
+  H-&gt;&gt;H: Decide remediation in the separate change platform
+</code></pre>
+<p>Current incident validation, stable work identity and external idempotency keys are distinct layers. Read-only queries may repeat, but stale evidence must be refreshed. Redaction is not permission for indefinite retention. Multiple agents are not automatically better than a deterministic workflow; first measure handover omissions before adding roles.</p>
+</section><section id="section-4"><h2>4. Comparison matrix: compare ownership and integration layers, not invented scores</h2><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Fit</th>
+<th>Integration</th>
+<th>Operations</th>
+<th>Authorization / protocol / license</th>
+<th>TCO focus</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Self-hosted Omega framework</td>
+<td>TypeScript, composed long investigations/tools/teams pilot</td>
+<td>SDK in an owned Node service or protected serve; mechanism-specific checkpoint/journal storage</td>
+<td>Enterprise owns supervision, state, backup, trace egress, upgrades; advanced surfaces have different stability tiers</td>
+<td>Root Apache-2.0; configured resourceContext/pre-action policy; HTTP/MCP/A2A do not imply business permission; hosted terms separate</td>
+<td>Source fee is not the dominant question; migration, on-call, connector review and regression can dominate</td>
+</tr>
+<tr>
+<td>Self-hosted LangGraph framework</td>
+<td>Python/JS, explicit graph nodes, established assets</td>
+<td>Graph + persistent checkpointer + Store; app-governed thread IDs/namespaces</td>
+<td>Enterprise owns database, checkpoint pruning, workers and observability; RAM saver is not durable</td>
+<td>Root MIT; interrupt resumes can repeat pre-interrupt code; application owns business auth</td>
+<td>Reuse can reduce rewrite effort; database/runtime ownership remains</td>
+</tr>
+<tr>
+<td>AgentCore Runtime + framework</td>
+<td>Managed execution/session boundary priority; AWS data boundary allowed</td>
+<td>Adapt Runtime serving contract; review inbound/outbound identity, sessions and persistence</td>
+<td>AWS manages hosted compute; customer owns application state, framework, permission, region, data and alerts</td>
+<td>Commercial service terms, not OSS license; microVM isolation is upstream-reported; IAM/JWT inbound choice; not incident object auth</td>
+<td>Runtime, models, observability, network and persistent services need real quotes; analysis gives pre-quote headroom only</td>
+</tr>
+<tr>
+<td>Existing rules + human investigation</td>
+<td>Low volume, unstandardized process or weak evidence</td>
+<td>Existing monitoring and ITSM, no new agent authority</td>
+<td>Existing on-call procedures and queries</td>
+<td>Existing platform access/contracts; no new framework does not mean zero risk</td>
+<td>Avoids new build; manual time may be higher, but this round did not measure it</td>
+</tr>
+</tbody></table>
+<p>Evidence: <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/LICENSE">O-LICENSE</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/thread-resource-auth.md">O-AUTH</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/how-to/tools/deny-tools-by-default.md">O-DENY</a> <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/help/versioning.md">O-VERSION</a> <a href="https://github.com/langchain-ai/langgraph/blob/88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e/LICENSE">LG-LICENSE</a> <a href="https://github.com/langchain-ai/docs/blob/43e52eefd92eecd5dce3ac61f3e4a3b9dfcc5875/src/oss/langgraph/persistence.mdx">LG-PERSIST</a> <a href="https://github.com/langchain-ai/docs/blob/43e52eefd92eecd5dce3ac61f3e4a3b9dfcc5875/src/oss/langgraph/interrupts.mdx">LG-INT</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html">AWS-RUNTIME</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html">AWS-AUTH</a> <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-service-contract.html">AWS-CONTRACT</a>.</p>
+<p><strong>Exclusion gates:</strong> disallow unreviewed managed paths when data cannot leave the enterprise boundary; defer self-built long-running services without state/on-call ownership. Requirements for proven multi-host isolation or SLA need dedicated evidence and contracts. Omega and managed hosting may be combined, but this round did not verify that adapter or claim one-click deployment.</p>
+</section><section id="section-5"><h2>5. Reproducible evidence and TCO sensitivity: USD 1,020 is synthetic quote headroom</h2>
+<fieldset class="interactive"><legend>Synthetic TCO sensitivity; blank quote = unknown</legend><div class="grid">
+<label>Incidents/month<input id="incidents" type="number" min="0" step="1" value="240"></label>
+<label>Minutes saved/incident<input id="saved" type="number" min="0" step="0.5" value="8"></label>
+<label>Loaded labor USD/hour<input id="hourly" type="number" min="0" step="1" value="60"></label>
+<label>Self operations hours/month<input id="self-ops" type="number" min="0" value="28"></label>
+<label>Managed operations hours/month<input id="managed-ops" type="number" min="0" value="8"></label>
+<label>Remaining variable quote USD/month<input id="quote" type="number" min="0" placeholder="null"></label></div>
+<p class="muted">Fixed synthetic placeholders: self 180/month + 120 build hours; managed shared 120/month + 60 build hours; 12-month amortization. Not vendor prices.</p>
+<p id="economics" class="output" role="status" aria-live="polite"></p></fieldset>
+<fieldset class="interactive"><legend>Offline state-boundary simulator; no API</legend>
+<div class="actions"><button id="demo-collect" type="button">1. Save evidence</button><button id="demo-effect" type="button" disabled>2. Effect then crash</button><button id="demo-restart" type="button" disabled>3. Restart</button><button id="demo-reconcile" type="button" disabled>4. Reconcile receipt</button><button id="demo-reset" type="button">Reset</button></div>
+<label>Receipt fixture<select id="receipt"><option value="match">Matching</option><option value="missing">Missing</option><option value="mismatch">Digest mismatch</option></select></label>
+<p id="demo-status" class="output" role="status" aria-live="polite"></p></fieldset><p><strong>Four evidence classes:</strong> metadata identifies repositories/revisions/counts; upstream_reported describes pinned source or official documentation; synthetic denotes explicit assumptions/fixtures; measured_local_reference denotes this machine&#39;s reference tests only. Product quality, product latency, cloud bills, SLA and verified production tenant isolation remain <strong>null</strong>. Omega pin <code>0e367bdd8232eba95d01b646d172df6fb7647ca1</code>; LangGraph code <code>88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e</code> and docs <code>43e52eefd92eecd5dce3ac61f3e4a3b9dfcc5875</code>. Mutable AWS latest pages are sealed with retrieval time, raw-byte SHA-256 and short excerpts, not misrepresented as immutable URLs.</p>
+<p><strong>Synthetic monthly business/TCO inputs (USD):</strong> 240 incidents; 24 baseline minutes versus 16 assisted minutes, saving 8; loaded labor 60/hour. Self-host: 28 operations hours/month, infrastructure placeholder 180/month, initial build 120 hours. Managed path: 8 operations hours/month, shared-infrastructure placeholder 120/month, initial build 60 hours. Amortize builds over 12 months. These are not vendor prices, customer savings or production measurements. Model, Runtime, observability, network, taxes and commercial support are unquoted, never coerced to zero.</p>
+<pre><code class="language-text">benefit = incidents × saved_minutes / 60 × loaded_hourly_rate
+self_base = 28 × 60 + 180 + 120 × 60 / 12 = 2,460
+managed_base = 8 × 60 + 120 + 60 × 60 / 12 = 900
+benefit = 240 × 8 / 60 × 60 = 1,920
+self_pre_quote_margin = 1,920 - 2,460 = -540
+managed_quote_headroom = 1,920 - 900 = 1,020
+managed_after_quote_margin = 1,020 - real_remaining_quote
+</code></pre>
+<p>Headroom is the amount remaining for unmodeled quotes, not actual total TCO or net savings. Quote defaults to null. A <strong>hypothetical</strong> remaining quote of 1,100/month yields -80. Integer break-even thresholds of 308 incidents/month self-hosted and 113 managed <strong>before quotes</strong> share these assumptions and exclude unquoted items. At zero saved minutes the threshold is null.</p>
+<table>
+<thead>
+<tr>
+<th>Incidents/month</th>
+<th>Minutes saved</th>
+<th>Synthetic benefit USD</th>
+<th>Self pre-quote margin USD</th>
+<th>Managed quote headroom USD</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>120</td>
+<td>4</td>
+<td>480</td>
+<td>-1,980</td>
+<td>-420</td>
+</tr>
+<tr>
+<td>120</td>
+<td>8</td>
+<td>960</td>
+<td>-1,500</td>
+<td>60</td>
+</tr>
+<tr>
+<td>120</td>
+<td>12</td>
+<td>1,440</td>
+<td>-1,020</td>
+<td>540</td>
+</tr>
+<tr>
+<td>240</td>
+<td>4</td>
+<td>960</td>
+<td>-1,500</td>
+<td>60</td>
+</tr>
+<tr>
+<td>240</td>
+<td>8</td>
+<td>1,920</td>
+<td>-540</td>
+<td>1,020</td>
+</tr>
+<tr>
+<td>240</td>
+<td>12</td>
+<td>2,880</td>
+<td>420</td>
+<td>1,980</td>
+</tr>
+<tr>
+<td>480</td>
+<td>4</td>
+<td>1,920</td>
+<td>-540</td>
+<td>1,020</td>
+</tr>
+<tr>
+<td>480</td>
+<td>8</td>
+<td>3,840</td>
+<td>1,380</td>
+<td>2,940</td>
+</tr>
+<tr>
+<td>480</td>
+<td>12</td>
+<td>5,760</td>
+<td>3,300</td>
+<td>4,860</td>
+</tr>
+</tbody></table>
+<p><strong>Local reference, not a product benchmark:</strong> 8 passing Node tests include <strong>20 actual child-process terminations</strong> after the synthetic ticket effect but before journal success. Restart stops blind replay, looks up the file-backed external receipt and reconciles. Twenty isolated repeats use the same synthetic incident fixture; each ends with one note, with 0 duplicate notes observed. Focused tests reject wrong domains, missing scope, changed evidence, key conflicts, missing receipts and inconsistent digests.</p>
+<p><code>Node v26.13.0</code> / Windows ARM64; the local end-to-end “child boot + checkpoint/receipt writes + forced termination + reconciliation” wall time has median <strong>487.92 ms</strong> and nearest-rank p95 <strong>696.45 ms</strong> over 20 repeats. Raw samples, including the un-warmed maximum 1911.78 ms, are sealed in JSON. This combines process, disk and host load and predicts neither cloud throughput nor latency. No power-loss, network-partition, real authentication or production-ticket test was performed. The synchronous single-process file ledger is not a multi-writer transaction implementation.</p>
+<pre><code class="language-powershell">node workshops\github-trending-radar\tools\2026-12-20-r3-omega-incident-continuity-reference.mjs
+node --test workshops\github-trending-radar\tools\2026-12-20-r3-omega-incident-continuity.test.mjs
+</code></pre>
+<p>Offline only: no model calls or cloud deployment. The H5 calculator uses the same formulas. No model scores or seven-card evaluation were fabricated, and the reference timing is not a model benchmark.</p>
+</section><section id="section-6"><h2>6. Enterprise review checklist: expand only after the gates pass</h2><ul>
+<li><input disabled="" type="checkbox"> Define the read-only business domain, incident object owner and human accountability; separate facts and root-cause hypotheses.</li>
+<li><input disabled="" type="checkbox"> Signed/deduplicated ingress; derive tenant/owner from trusted identity; negative tests for thread/run/list/stream/resume.</li>
+<li><input disabled="" type="checkbox"> Server-side windows, fields, rows, rates and total budget; redaction and egress allowlist; no production tokens in prompts/logs.</li>
+<li><input disabled="" type="checkbox"> Document each recovery unit: failed saver, partially completed superstep, oversized turn and missing checkpoint.</li>
+<li><input disabled="" type="checkbox"> Business-domain/incident/revision idempotency key; external receipt lookup bound to payload digest; human reconciliation for unknown effects.</li>
+<li><input disabled="" type="checkbox"> Review backup/restore and encryption by store; never infer that file-store encryption covers SQLite or all state.</li>
+<li><input disabled="" type="checkbox"> Start single-host; review container identity, persistent paths, lease fencing and experimental multi-host surfaces individually.</li>
+<li><input disabled="" type="checkbox"> Separate names and credentials for differently privileged tools; deny by default, exact arguments, short-lived grants; no production-change tool.</li>
+<li><input disabled="" type="checkbox"> Pin dependencies/tools/prompts; inventory stable/evolving/experimental surfaces; regression, upgrade drill and rollback owner.</li>
+<li><input disabled="" type="checkbox"> Check trace collector destination and content so a self-hosted service does not send traces to an unreviewed default endpoint. <a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/self-hosting.md">O-SELF</a></li>
+<li><input disabled="" type="checkbox"> Managed path: review selected region, lifecycle, persistence, private network, identity, retention/deletion; obtain contract and actual quote.</li>
+<li><input disabled="" type="checkbox"> Replace synthetic volume/time with field data; track duplicates, recovery failure and handover omissions, not just answer speed.</li>
+</ul>
+<p><strong>Suggested pilot exit gates (design, not results):</strong> negative authorization and indeterminate-effect tests pass; recovery/rollback drills are auditable; on-call and cost owners are named; data/legal/procurement review is complete. Availability targets and incident response belong to enterprise policy/contracts; this round supplies no SLA promise.</p>
+<p><strong>Primary sources and asset provenance:</strong> all links below are first-party. Repository files use full SHA pins. AWS latest documentation is hash-snapshotted, not immutable. The Amazon Bedrock AgentCore SVG icon is from AWS&#39;s official 2026-07-31 package, embedded as exact original bytes without recoloring/redrawing. Other rectangles are ordinary capabilities, not invented service icons. No personal byline, private URL, credential or customer data is archived.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Primary source / classification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>O-LICENSE</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/LICENSE">LICENSE</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-ARCH</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/ARCHITECTURE.md">ARCHITECTURE.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-BOUND</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/product-boundary.json">product-boundary.json</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-README</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/README.md">README.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-DUR</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/concepts/durability.md">docs/public-docs/concepts/durability.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-RESUME</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/how-to/workflows/resume-after-a-crash.md">docs/public-docs/how-to/workflows/resume-after-a-crash.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-AUTH</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/thread-resource-auth.md">docs/public-docs/deploy/thread-resource-auth.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-DENY</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/how-to/tools/deny-tools-by-default.md">docs/public-docs/how-to/tools/deny-tools-by-default.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-APPROVAL</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/components/approvals-and-hitl-durable.md">docs/public-docs/components/approvals-and-hitl-durable.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-SELF</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/self-hosting.md">docs/public-docs/deploy/self-hosting.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-MULTI</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/deploy/multinode.md">docs/public-docs/deploy/multinode.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-VERSION</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/docs/public-docs/help/versioning.md">docs/public-docs/help/versioning.md</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-JOURNAL-CODE</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/packages/core/src/runtime.ts">packages/core/src/runtime.ts</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>O-RUN-CODE</td>
+<td><a href="https://github.com/future-agi/omega/blob/0e367bdd8232eba95d01b646d172df6fb7647ca1/packages/core/src/runs.ts">packages/core/src/runs.ts</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>LG-LICENSE</td>
+<td><a href="https://github.com/langchain-ai/langgraph/blob/88bcebd3ffcc98d1ddc0ec80ce65283b8f43e99e/LICENSE">LICENSE</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>LG-PERSIST</td>
+<td><a href="https://github.com/langchain-ai/docs/blob/43e52eefd92eecd5dce3ac61f3e4a3b9dfcc5875/src/oss/langgraph/persistence.mdx">src/oss/langgraph/persistence.mdx</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>LG-INT</td>
+<td><a href="https://github.com/langchain-ai/docs/blob/43e52eefd92eecd5dce3ac61f3e4a3b9dfcc5875/src/oss/langgraph/interrupts.mdx">src/oss/langgraph/interrupts.mdx</a> · pinned_primary_source</td>
+</tr>
+<tr>
+<td>AWS-RUNTIME</td>
+<td><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html">AWS-RUNTIME</a> · mutable_primary_documentation_snapshot</td>
+</tr>
+<tr>
+<td>AWS-AUTH</td>
+<td><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html">AWS-AUTH</a> · mutable_primary_documentation_snapshot</td>
+</tr>
+<tr>
+<td>AWS-CONTRACT</td>
+<td><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-service-contract.html">AWS-CONTRACT</a> · mutable_primary_documentation_snapshot</td>
+</tr>
+<tr>
+<td>AWS-LIFE</td>
+<td><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-lifecycle-settings.html">AWS-LIFE</a> · mutable_primary_documentation_snapshot</td>
+</tr>
+</tbody></table>
+<p><a href="https://aws.amazon.com/architecture/icons/">AWS official icon permission and package</a>.</p>
+<fieldset class="interactive"><legend>Local review tracker (not certification)</legend><p id="review-count" role="status"></p><button id="review-reset" type="button">Clear checks</button></fieldset></section></main><script>
+const EN=true;const $=id=>document.getElementById(id);const t=(zh,en)=>EN?en:zh;
+$('theme').onclick=()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+function selection(){let r;if($('gap').value==='managed')r=$('boundary').value==='yes'?t('评估 AgentCore Runtime + 已验证框架；继续审查状态、授权和报价。','Evaluate AgentCore Runtime + a validated framework; review state, authorization and quotes.'):t('暂缓托管路径：数据边界未评审。自托管也需要值班与状态负责人。','Defer managed hosting: data boundary unreviewed. Self-hosting still needs state and on-call owners.');else r=$('stack').value==='py'?t('优先保留 LangGraph + 持久 checkpointer；不为新框架重写已有图。','Prefer existing LangGraph + a persistent checkpointer; do not rewrite graphs for novelty.'):t('Omega 只读受控试点；不要把公开框架当私有托管控制面。','Bounded read-only Omega pilot; public framework is not the private hosted control plane.');$('recommendation').textContent=r;}
+['gap','stack','boundary'].forEach(id=>$(id).onchange=selection);selection();
+function calculate(){const ids=['incidents','saved','hourly','self-ops','managed-ops'];const v=ids.map(id=>$(id).value===''?NaN:Number($(id).value));const q=$('quote').value===''?null:Number($('quote').value);
+if(v.some(n=>!Number.isFinite(n)||n<0)||q!==null&&(!Number.isFinite(q)||q<0)){$('economics').textContent=t('无效输入：请输入有限非负数；只有报价可留空。','Invalid input: finite nonnegative numbers required; only quote may be blank.');delete $('economics').dataset.result;return;}
+const [n,m,h,so,mo]=v;const benefit=n*m/60*h,selfBase=so*h+180+120*h/12,managedBase=mo*h+120+60*h/12,headroom=benefit-managedBase,margin=q===null?null:headroom-q;
+const out={benefit,selfBase,managedBase,selfPreQuoteMargin:benefit-selfBase,managedQuoteHeadroom:headroom,managedAfterQuoteMargin:margin};$('economics').dataset.result=JSON.stringify(out);
+const f=n=>n.toLocaleString(EN?'en-US':'zh-CN',{maximumFractionDigits:2});
+$('economics').textContent=t('合成收益','Synthetic benefit')+' USD '+f(benefit)+'; '+t('自建报价前余量','Self pre-quote margin')+' USD '+f(benefit-selfBase)+'; '+t('托管报价余量','Managed quote headroom')+' USD '+f(headroom)+'; '+t('报价后余量','After-quote margin')+' '+(margin===null?t('未知（null），不是 0。','unknown (null), not zero.'):('USD '+f(margin)));}
+['incidents','saved','hourly','self-ops','managed-ops','quote'].forEach(id=>$(id).oninput=calculate);calculate();
+const faq=Array.from(document.querySelectorAll('.faq-item'));function search(){const q=$('faq-search').value.toLocaleLowerCase();let n=0;faq.forEach(el=>{el.hidden=!el.textContent.toLocaleLowerCase().includes(q);if(!el.hidden)n++;});$('faq-count').textContent=n+' / '+faq.length+' '+t('个问题','questions');}$('faq-search').oninput=search;search();
+let state='empty',notes=0;function paintDemo(){$('demo-collect').disabled=state!=='empty';$('demo-effect').disabled=state!=='saved';$('demo-restart').disabled=state!=='crashed';$('demo-reconcile').disabled=state!=='unknown';const messages={empty:t('合成夹具待开始；不会连接真实日志或工单。','Synthetic fixture ready; no connection to real logs or tickets.'),saved:t('证据已保存；尚未写工单。','Evidence saved; no ticket write yet.'),crashed:t('便笺已写，journal=started；模拟进程终止。','Note written; journal=started; simulated process termination.'),unknown:t('重启读到 started：效果未知，禁止盲目重放。','Restart reads started: effect unknown, blind replay blocked.'),done:t('匹配回执：对账成功；未追加第二条。','Matching receipt: reconciled; no second append.'),human:t('回执缺失/不符：人工对账，不重放。','Missing/inconsistent receipt: human reconciliation, no redrive.')};$('demo-status').textContent=messages[state]+' '+t('模拟便笺数量：','Simulated note count: ')+notes;$('demo-status').dataset.state=state;$('demo-status').dataset.notes=notes;}
+$('demo-collect').onclick=()=>{state='saved';paintDemo();};$('demo-effect').onclick=()=>{notes=1;state='crashed';paintDemo();};$('demo-restart').onclick=()=>{state='unknown';paintDemo();};$('demo-reconcile').onclick=()=>{state=$('receipt').value==='match'?'done':'human';paintDemo();};$('demo-reset').onclick=()=>{state='empty';notes=0;$('receipt').value='match';paintDemo();};paintDemo();
+document.querySelectorAll('table').forEach(table=>{const wrap=document.createElement('div');wrap.className='table-scroll';wrap.tabIndex=0;table.before(wrap);wrap.append(table);});
+const checks=Array.from(document.querySelectorAll('#section-6 input[type=checkbox]'));checks.forEach(c=>{c.disabled=false;const li=c.closest('li');const label=document.createElement('label');label.append(...Array.from(li.childNodes));li.append(label);c.onchange=review;});
+function review(){$('review-count').textContent=checks.filter(c=>c.checked).length+' / '+checks.length+' '+t('已勾选，仅当前页面。','checked; this page only.');}$('review-reset').onclick=()=>{checks.forEach(c=>c.checked=false);review();};review();
+</script></body></html>
