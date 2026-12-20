@@ -4,10 +4,10 @@ const crypto=require('node:crypto');
 const assert=require('node:assert/strict');
 const {theme}=require('./build-nightly-radar.cjs');
 const {evaluateReferenceAction}=require('./lib/reference-policy.cjs');
+const {esc,table,renderDeck}=require('./lib/study-view.cjs');
 const root=path.resolve(__dirname,'..');
 const dir=path.join(root,'workshops','github-trending-radar','nightly','2026-12-20','gateway');
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex');
-const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const money=value=>'$'+value.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 function calculate(tco,requests=tco.monthly_requests) {
@@ -47,8 +47,6 @@ function prepare(inputs,sources) {
     product_benchmark_status:'not_measured'};
 }
 
-const table=(headers,rows)=>`<div class="table-scroll"><table><thead><tr>${headers.map(value=>`<th>${esc(value)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(value=>`<td>${value}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-
 function architecture() {
   const icon=fs.readFileSync(path.join(root,'assets','vendor','azure-v25','10042-icon-service-API-Management-Services.svg')).toString('base64');
   const boxes=[['Enterprise application','Support / knowledge / coding'],['Trusted identity and policy','Tenant, classification, budget'],['Selected AI gateway','Approved routing and deadlines'],['Approved model deployment','Binding and capability contract']];
@@ -72,8 +70,7 @@ function cards(report,en) {
     {eye:'LATENCY',title:t('五种方案缺少可比的实测延迟','Five options lack comparable measured latency'),body:table(['OPTION','P95','LOAD','REPEATS'],report.sources.comparison_options.map(item=>[esc(item),'not_measured','not_measured','not_measured']))+callout(t('不把不同上游机器和负载拼成横向柱图；缺失值保持null，不画零值。','Do not combine different upstream machines and loads into a bar comparison. Missing values stay null, not zero.'))+callout(t('生产试点评审：同一模型、输入/输出、流式协议与失败注入；分别测网关开销和端到端延迟。','Pilot on the same model, I/O, streaming contract and failure injection; measure gateway overhead separately from end-to-end latency.'))},
     {eye:'MY TAKE',title:t('先定合同和运维，再选网关','Set contract and operations before choosing a gateway'),body:`<div class="fit"><div><h3>✅ Good fit</h3><p>${t('公开数据个人实验<br>有运维团队的自建代理<br>托管模型与工具治理<br>既有API平台复用','Public-data experiments<br>Owned proxy operations<br>Managed model/tool governance<br>Existing API program reuse')}</p></div><div><h3>⛔ Not for</h3><p>${t('免费额度当SLA<br>别名当模型身份证<br>未知价格填零<br>OSS许可当企业全包','Free quota as SLA<br>Aliases as model proof<br>Unknown prices as zero<br>OSS as complete enterprise license')}</p></div></div><div class="dark">AI Gateway: aigateways · APIM: service<br>Separate products; existing APIM AI remains supported<br>License, region, edition and scope require review</div>${callout(t(`合成范围小计：自建${money(report.tco.paths[0].scoped_subtotal_usd)} / 托管${money(report.tco.paths[1].scoped_subtotal_usd)}。不是完整采购TCO。`,`Synthetic scoped subtotal: self-host ${money(report.tco.paths[0].scoped_subtotal_usd)} / managed ${money(report.tco.paths[1].scoped_subtotal_usd)}. Not complete procurement TCO.`))}`}
   ];
-  const css=fs.readFileSync(path.join(root,'workshops','github-trending-radar','nightly','2026-12-20','cards.html'),'utf8').match(/<style>([\s\S]*?)<\/style>/)[1];
-  return `<!doctype html><html lang="${en?'en':'zh-CN'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>Enterprise AI gateway · 7-Card</title><style>${css}</style></head><body><main>${pages.map((item,index)=>`<article class="card" id="card-${index+1}"><div class="accent"></div><div class="eye">${index+1} / 7 · ${item.eye}</div><h1>${item.title}</h1><div class="body">${item.body}</div><footer><span>REPORTED CAPABILITIES · SYNTHETIC REFERENCE / BUDGET</span><span>${index+1} / 7</span></footer></article>`).join('')}</main></body></html>\n`;
+  return renderDeck(pages,en,'Enterprise AI gateway · 7-Card');
 }
 
 function workbench(report,svg,en) {

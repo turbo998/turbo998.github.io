@@ -129,7 +129,7 @@ The following is a **synthetic decision example**, not a customer measurement or
 
 Above approximately **28.33 operations hours/month**, the assumed net benefit becomes nonpositive. Released capacity is not cash savings unless the work can actually be reassigned. USD 300 infrastructure is a budget assumption, not an Azure or vendor quote. Add model, migration, compliance, training and exit costs.
 
-[English seven-card deck](../cards.en.html) · [中文七卡](../cards.html) · [Sealed data](../report-2026-12-20.json). Local integrity/citation contract checks use synthetic policy text, no customer records and no model calls. They demonstrate reference controls, not product readiness.
+[English seven-card deck](../deep-dives/2026-12-20-knolo.cards.en.html) · [中文七卡](../deep-dives/2026-12-20-knolo.cards.html) · [Sealed data](../report-2026-12-20-knolo.json). These independent entrypoints do not change with the homepage's current deck. Local integrity/citation contract checks use synthetic policy text, no customer records and no model calls. They demonstrate reference controls, not product readiness.
 
 ## 6. Enterprise adoption and architecture-review checklist
 

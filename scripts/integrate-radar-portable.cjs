@@ -33,7 +33,7 @@ function integrate(receiptPath,packetPath,topic) {
       inspection:source.endsWith('.html')?inspectHtml(text,source,true):null};
   });
   assert.equal(new Set(records.map(item=>item.target)).size,records.length);
-  const external=validateLinks(records,registry);
+  const external=validateLinks(records,registry,true);
   for(const record of records) {
     fs.mkdirSync(path.dirname(record.destination),{recursive:true});
     fs.writeFileSync(record.destination,record.content);

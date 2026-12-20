@@ -137,8 +137,9 @@ html[data-theme="dark"]{color-scheme:dark;--cp-bg:#3d3b3a;--cp-bg-elevated:#3432
 `;
 
 function independentTopicLinks(prefix,en,shiftDate) {
-  return ['anarlog','gateway'].filter(topic=>fs.existsSync(path.join(root,'workshops','github-trending-radar','nightly',shiftDate,topic,'report.json')))
-    .map(topic=>`<a href="${prefix}${topic}/workbench${en?'.en':''}.html">${topic==='gateway'?(en?'AI gateway selection':'AI网关选型'):'Anarlog'}</a>`).join(' · ');
+  const labels={anarlog:'Anarlog',gateway:en?'AI gateway selection':'AI网关选型',skills:en?'Skills and enterprise tools':'Skills与企业工具'};
+  return Object.keys(labels).filter(topic=>fs.existsSync(path.join(root,'workshops','github-trending-radar','nightly',shiftDate,topic,'report.json')))
+    .map(topic=>`<a href="${prefix}${topic}/workbench${en?'.en':''}.html">${labels[topic]}</a>`).join(' · ');
 }
 
 function workbench(report, architecture, en,observed=null) {

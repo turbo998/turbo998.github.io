@@ -1,0 +1,31 @@
+{
+  "provenance": "synthetic",
+  "reference_policy": {
+    "activate": ["source_pinned", "content_reviewed", "task_relevant", "license_approved"],
+    "execute_resource": ["source_pinned", "execution_approved", "sandbox_ready", "network_allowed"],
+    "invoke_business_tool": ["tenant_authorized", "tool_allowed", "write_approved", "idempotency_ready"]
+  },
+  "cases": [
+    {"id":"reviewed-sdk-guidance","action":"activate","trusted":{"source_pinned":true,"content_reviewed":true,"task_relevant":true,"license_approved":true},"expected":"ALLOW_REFERENCE"},
+    {"id":"unreviewed-update","action":"activate","trusted":{"source_pinned":true,"content_reviewed":false,"task_relevant":true,"license_approved":true},"expected":"DENY_REFERENCE"},
+    {"id":"unknown-license","action":"activate","trusted":{"source_pinned":true,"content_reviewed":true,"task_relevant":true,"license_approved":null},"expected":"REVIEW_REFERENCE"},
+    {"id":"script-is-not-approval","action":"execute_resource","trusted":{"source_pinned":true,"execution_approved":false,"sandbox_ready":true,"network_allowed":true},"expected":"DENY_REFERENCE"},
+    {"id":"skill-does-not-authorize-write","action":"invoke_business_tool","trusted":{"tenant_authorized":true,"tool_allowed":true,"write_approved":false,"idempotency_ready":true},"expected":"DENY_REFERENCE"},
+    {"id":"approved-business-write","action":"invoke_business_tool","trusted":{"tenant_authorized":true,"tool_allowed":true,"write_approved":true,"idempotency_ready":true},"expected":"ALLOW_REFERENCE"}
+  ],
+  "tco": {
+    "monthly_sdk_tasks": 40,
+    "labor_usd_per_hour": 60,
+    "setup_amortization_months": 3,
+    "paths": [
+      {"id":"ad-hoc-guidance","minutes_per_task":90,"maintenance_hours":0,"setup_hours":0},
+      {"id":"reviewed-skill-library","minutes_per_task":55,"maintenance_hours":8,"setup_hours":12}
+    ],
+    "provenance": "synthetic",
+    "limitations": [
+      "Task duration and staffing are budget assumptions, not measured productivity.",
+      "SDK guidance and MCP/business workflow capabilities are not interchangeable; this calculation compares only the same development task scope.",
+      "Model consumption, MCP hosting, managed workflow licensing and commercial support are not priced by this scoped subtotal."
+    ]
+  }
+}

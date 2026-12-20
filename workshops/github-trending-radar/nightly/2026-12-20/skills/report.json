@@ -1,0 +1,243 @@
+{
+  "schema_version": "skills-enterprise-study/1",
+  "shift_date": "2026-12-20",
+  "round": 5,
+  "topic": "agent-skills",
+  "sealed_at_bjt": "2026-12-21T04:00:27.651+08:00",
+  "sources": {
+    "provenance": "anonymized_reported",
+    "independently_reproduced": false,
+    "upstream_repository": "google-gemini/gemini-skills",
+    "source_head": "f4f25e3c8b55af599231b0a00f97dfd56d031cb2",
+    "license": "Apache-2.0 repository; client, model-provider and bundled resource terms require separate verification",
+    "readme_url": "https://github.com/google-gemini/gemini-skills/blob/f4f25e3c8b55af599231b0a00f97dfd56d031cb2/README.md",
+    "reported_evaluation": {
+      "source_url": "https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/",
+      "harness_prompts": 117,
+      "languages": [
+        "Python",
+        "TypeScript"
+      ],
+      "reported_criterion": "The article explicitly treats use of an old SDK as failure; this is not an enterprise end-to-end acceptance or authorization test.",
+      "readme_reported_scores": [
+        {
+          "model": "Gemini 3 Flash",
+          "score_pct": 87,
+          "correct_count": null
+        },
+        {
+          "model": "Gemini 3.1 Pro",
+          "score_pct": 96,
+          "correct_count": null
+        }
+      ],
+      "provenance": "anonymized_reported",
+      "independently_reproduced": false,
+      "rounding": "Reported percentages preserved; integer pass counts are not reconstructed.",
+      "latency_ms": null
+    },
+    "documents": [
+      {
+        "url": "https://agentskills.io/home",
+        "finding": "Skills package procedural knowledge and workflows with progressive disclosure of metadata, instructions and optional resources."
+      },
+      {
+        "url": "https://agentskills.io/specification.md",
+        "finding": "SKILL.md requires name and description; bundled scripts are optional. allowed-tools is experimental and client-dependent, not an override of enterprise authorization."
+      },
+      {
+        "url": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+        "finding": "MCP connects AI applications to external systems, tools, resources and workflows; protocol compatibility does not itself establish business authorization."
+      },
+      {
+        "url": "https://learn.microsoft.com/microsoft-copilot-studio/mcp-add-components-to-agent",
+        "finding": "Standard-harness agents use MCP through Power Platform connectors and data policies. Allow all is on initially; disabling it means newly added server tools are off by default."
+      }
+    ],
+    "vertex_skill_note": "Pinned README says vertex-ai-api-dev moved to google/skills under skills/cloud/gemini-api.",
+    "comparison_options": [
+      "Versioned Agent Skills",
+      "MCP runtime tools",
+      "Copilot Studio managed agent/flows"
+    ],
+    "model_latency_ms": null,
+    "actual_customer_roi": null,
+    "actual_vendor_prices": null
+  },
+  "reference_policy": {
+    "activate": [
+      "source_pinned",
+      "content_reviewed",
+      "task_relevant",
+      "license_approved"
+    ],
+    "execute_resource": [
+      "source_pinned",
+      "execution_approved",
+      "sandbox_ready",
+      "network_allowed"
+    ],
+    "invoke_business_tool": [
+      "tenant_authorized",
+      "tool_allowed",
+      "write_approved",
+      "idempotency_ready"
+    ]
+  },
+  "cases": [
+    {
+      "id": "reviewed-sdk-guidance",
+      "action": "activate",
+      "trusted": {
+        "source_pinned": true,
+        "content_reviewed": true,
+        "task_relevant": true,
+        "license_approved": true
+      },
+      "expected": "ALLOW_REFERENCE",
+      "actual": "ALLOW_REFERENCE",
+      "reversed": "ALLOW_REFERENCE",
+      "model_confidence": null
+    },
+    {
+      "id": "unreviewed-update",
+      "action": "activate",
+      "trusted": {
+        "source_pinned": true,
+        "content_reviewed": false,
+        "task_relevant": true,
+        "license_approved": true
+      },
+      "expected": "DENY_REFERENCE",
+      "actual": "DENY_REFERENCE",
+      "reversed": "DENY_REFERENCE",
+      "model_confidence": null
+    },
+    {
+      "id": "unknown-license",
+      "action": "activate",
+      "trusted": {
+        "source_pinned": true,
+        "content_reviewed": true,
+        "task_relevant": true,
+        "license_approved": null
+      },
+      "expected": "REVIEW_REFERENCE",
+      "actual": "REVIEW_REFERENCE",
+      "reversed": "REVIEW_REFERENCE",
+      "model_confidence": null
+    },
+    {
+      "id": "script-is-not-approval",
+      "action": "execute_resource",
+      "trusted": {
+        "source_pinned": true,
+        "execution_approved": false,
+        "sandbox_ready": true,
+        "network_allowed": true
+      },
+      "expected": "DENY_REFERENCE",
+      "actual": "DENY_REFERENCE",
+      "reversed": "DENY_REFERENCE",
+      "model_confidence": null
+    },
+    {
+      "id": "skill-does-not-authorize-write",
+      "action": "invoke_business_tool",
+      "trusted": {
+        "tenant_authorized": true,
+        "tool_allowed": true,
+        "write_approved": false,
+        "idempotency_ready": true
+      },
+      "expected": "DENY_REFERENCE",
+      "actual": "DENY_REFERENCE",
+      "reversed": "DENY_REFERENCE",
+      "model_confidence": null
+    },
+    {
+      "id": "approved-business-write",
+      "action": "invoke_business_tool",
+      "trusted": {
+        "tenant_authorized": true,
+        "tool_allowed": true,
+        "write_approved": true,
+        "idempotency_ready": true
+      },
+      "expected": "ALLOW_REFERENCE",
+      "actual": "ALLOW_REFERENCE",
+      "reversed": "ALLOW_REFERENCE",
+      "model_confidence": null
+    }
+  ],
+  "tco": {
+    "inputs": {
+      "monthly_sdk_tasks": 40,
+      "labor_usd_per_hour": 60,
+      "setup_amortization_months": 3,
+      "paths": [
+        {
+          "id": "ad-hoc-guidance",
+          "minutes_per_task": 90,
+          "maintenance_hours": 0,
+          "setup_hours": 0
+        },
+        {
+          "id": "reviewed-skill-library",
+          "minutes_per_task": 55,
+          "maintenance_hours": 8,
+          "setup_hours": 12
+        }
+      ],
+      "provenance": "synthetic",
+      "limitations": [
+        "Task duration and staffing are budget assumptions, not measured productivity.",
+        "SDK guidance and MCP/business workflow capabilities are not interchangeable; this calculation compares only the same development task scope.",
+        "Model consumption, MCP hosting, managed workflow licensing and commercial support are not priced by this scoped subtotal."
+      ]
+    },
+    "tasks": 40,
+    "paths": [
+      {
+        "id": "ad-hoc-guidance",
+        "minutes_per_task": 90,
+        "maintenance_hours": 0,
+        "setup_hours": 0,
+        "task_usd": 3600,
+        "maintenance_usd": 0,
+        "setup_usd": 0,
+        "scoped_subtotal_usd": 3600
+      },
+      {
+        "id": "reviewed-skill-library",
+        "minutes_per_task": 55,
+        "maintenance_hours": 8,
+        "setup_hours": 12,
+        "task_usd": 2200,
+        "maintenance_usd": 480,
+        "setup_usd": 240,
+        "scoped_subtotal_usd": 2920
+      }
+    ],
+    "break_even_tasks": 20.571428571428573,
+    "first_positive_integer_task_count": 21,
+    "scoped_difference_usd": 680,
+    "complete_procurement_tco": false,
+    "provenance": "synthetic"
+  },
+  "provenance": {
+    "capabilities": "anonymized_reported",
+    "upstream_evaluation": "anonymized_reported",
+    "tco": "synthetic",
+    "reference_input": "synthetic"
+  },
+  "independently_reproduced": false,
+  "skill_installed": false,
+  "upstream_scripts_executed": false,
+  "model_called": false,
+  "model_latency_ms": null,
+  "actual_customer_roi": null,
+  "actual_vendor_prices": null,
+  "inputs_sha256": "1fbea65612deb3af6800c565cfcf75307937e99036bf136076d7396243d80001",
+  "sources_sha256": "9d05919921b06d9b330c7cfe602b6ecd55fcc5619f4df38bb537381591ec06be"
+}
