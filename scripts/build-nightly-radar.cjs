@@ -116,15 +116,17 @@ function table(headers, rows) {
 
 function observedVelocityMarkup(data,en) {
   if(!data)return '';
+  const stem=data.render_stem||'observed-velocity';
+  assert.match(stem,/^observed-velocity(?:-closing)?$/);
   return `<section id="observed-velocity"><h2>${en?'New-repository velocity in the observed window':'新仓观测窗口飙升榜'}</h2>${table(['#','Repository',en?'Observed net stars':'观测净增Star',en?'Window/h':'窗口/小时',en?'Observed stars/h':'观测Star/小时','24h'],data.rows.map((row,index)=>[
     `#B${index+1}`,esc(row.repo),row.observed_net_delta,row.interval_hours.toFixed(4),row.observed_stars_per_hour.toFixed(2),'not_measured'
-  ]))}<p>${en?'Two timestamped REST totals from the same eight-repository pool. Windows differ; this is not daily growth, a global ranking, a forecast or an audit of individual star events. Zero is an observed zero delta, not missing data.':'同一八仓库池的两次带时间REST总Star观察。窗口不完全相同；不是全天增长、全球排名、预测或逐个Star事件审计。零值表示观测净增为零，不是缺失值。'}</p><a href="observed-velocity.json">${en?'Exact timestamps and denominators':'精确时间与分母'}</a> · <a href="observed-velocity.svg">SVG</a></section>`;
+  ]))}<p>${en?'Two timestamped REST totals from the same eight-repository pool. Windows differ; this is not daily growth, a global ranking, a forecast or an audit of individual star events. Zero is an observed zero delta, not missing data.':'同一八仓库池的两次带时间REST总Star观察。窗口不完全相同；不是全天增长、全球排名、预测或逐个Star事件审计。零值表示观测净增为零，不是缺失值。'}</p><a href="${stem}.json">${en?'Exact timestamps and denominators':'精确时间与分母'}</a> · <a href="${stem}.svg">SVG</a></section>`;
 }
 
 function observedVelocitySvg(data) {
   const max=Math.max(...data.rows.map(row=>row.observed_stars_per_hour));
   assert.ok(max>0,'At least one positive measured rate is needed for the chart');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="title desc"><title id="title">New-repository velocity within the observed night window</title><desc id="desc">Eight selected repositories, measured REST star-total differences divided by each exact observed interval. Not 24-hour growth or a global ranking.</desc><rect width="1600" height="1160" fill="#f8fafc"/><g font-family="Segoe UI,Arial,sans-serif" fill="#0f172a"><text x="70" y="85" font-size="40" font-weight="700">New-repository velocity within the observed window</text><text x="70" y="134" font-size="22" fill="#475569">2026-12-20 night shift · same eight-repository pool · exact per-row timestamps in observed-velocity.json</text>${data.rows.map((row,index)=>{
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="title desc"><title id="title">New-repository velocity within the observed night window</title><desc id="desc">Eight selected repositories, measured REST star-total differences divided by each exact observed interval. Not 24-hour growth or a global ranking.</desc><rect width="1600" height="1160" fill="#f8fafc"/><g font-family="Segoe UI,Arial,sans-serif" fill="#0f172a"><text x="70" y="85" font-size="40" font-weight="700">New-repository velocity within the observed window</text><text x="70" y="134" font-size="22" fill="#475569">2026-12-20 night shift · same eight-repository pool · exact per-row timestamps in ${esc(data.render_stem||'observed-velocity')}.json</text>${data.rows.map((row,index)=>{
     const width=row.observed_stars_per_hour>0?row.observed_stars_per_hour/max*510:0;
     return `<text x="70" y="${219+index*91}" font-size="24" font-weight="700">#B${index+1}</text><text x="165" y="${219+index*91}" font-size="24">${esc(row.repo)}</text>${row.observed_stars_per_hour>0?`<rect x="790" y="${196+index*91}" width="${width}" height="31" rx="4" fill="#3b82f6"/>`:''}<text x="1320" y="${220+index*91}" font-size="25" font-weight="700">${row.observed_stars_per_hour.toFixed(2)}/h</text><text x="165" y="${252+index*91}" font-size="19" fill="#475569">Observed delta ${row.observed_net_delta} / ${row.interval_hours.toFixed(4)} hours · exact 24h growth: not_measured</text>`;
   }).join('')}<rect x="70" y="975" width="1460" height="117" rx="15" fill="#0f172a"/><text x="97" y="1019" font-size="23" fill="#f8fafc">Scope: REST observations, not individual star-event auditing. Different intervals are explicit.</text><text x="97" y="1060" font-size="21" fill="#cbd5e1">No daily extrapolation, artificial minimum bars, missing-value zeros or product-readiness claims.</text></g></svg>`;
@@ -293,9 +295,9 @@ function build(shiftDate) {
     write(reportFile, JSON.stringify(report,null,2)+'\n');
   }
   const architecture = architectureSvg();
-  const observedFile=path.join(dir,'observed-velocity.json');
+  const observedFile=path.join(dir,fs.existsSync(path.join(dir,'observed-velocity-closing.json'))?'observed-velocity-closing.json':'observed-velocity.json');
   const observed=fs.existsSync(observedFile)?JSON.parse(fs.readFileSync(observedFile,'utf8')):null;
-  if(observed)write(path.join(dir,'observed-velocity.svg'),observedVelocitySvg(observed));
+  if(observed)write(path.join(dir,(observed.render_stem||'observed-velocity')+'.svg'),observedVelocitySvg(observed));
   write(path.join(dir,'cinetic-architecture.svg'),architecture);
   write(path.join(dir,'fastest-rising.svg'),leaderboardSvg(report));
   for (const en of [false,true]) {

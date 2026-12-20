@@ -25,10 +25,14 @@
 | 17. 互联方向 | bit/byte、单双向、aggregate与端点预算 | [中文 FAQ](../faq/enterprise-interconnect-directional-budget-faq.md) · [English](../faq/enterprise-interconnect-directional-budget-faq.en.md) · [H5](../enterprise-interconnect-directional-budget.html) |
 | 18. Dense Roofline | 显存可行、HBM/算力、Batch与单请求/系统TPS边界 | [中文 FAQ](../faq/enterprise-dense-decode-roofline-faq.md) · [English](../faq/enterprise-dense-decode-roofline-faq.en.md) · [H5](../enterprise-dense-decode-roofline.html) |
 | 19. Agent调用放大 | 业务/模型QPS、用户首响应、TPM与Runtime选型 | [中文 FAQ](../faq/enterprise-agent-call-amplification-faq.md) · [English](../faq/enterprise-agent-call-amplification-faq.en.md) · [H5](../enterprise-agent-call-amplification.html) |
+| 20. RAG搜索预算 | 外部Fanout/上下文、Replica/Partition与DedicatedSU/ServerlessCU独立 | [中文 FAQ](../faq/enterprise-rag-fanout-search-budget-faq.md) · [English](../faq/enterprise-rag-fanout-search-budget-faq.en.md) · [H5](../enterprise-rag-fanout-search-budget.html) |
+| 21. 混合业务隔离 | 请求份额、Token/在途需求与共享/隔离整数资源候选 | [中文 FAQ](../faq/enterprise-workload-mix-isolation-faq.md) · [English](../faq/enterprise-workload-mix-isolation-faq.en.md) · [H5](../enterprise-workload-mix-isolation.html) |
+| 22. 响应/Prefix缓存 | 合格答案Hit、Miss内Prefix、上游Token与Cold容量分开 | [中文 FAQ](../faq/enterprise-response-cache-workload-contract-faq.md) · [English](../faq/enterprise-response-cache-workload-contract-faq.en.md) · [H5](../enterprise-response-cache-workload-contract.html) |
+| 23. POC证据预算 | 零违规IID单侧界、样本/时间计划与SLA边界 | [中文 FAQ](../faq/enterprise-poc-slo-evidence-budget-faq.md) · [English](../faq/enterprise-poc-slo-evidence-budget-faq.en.md) · [H5](../enterprise-poc-slo-evidence-budget.html) |
 
 ## 学习方法与证据边界
 
-3 分钟先看默认结论卡与架构图；10 分钟修改输入长度、吞吐假设、KV 布局、带宽或占空比，展开坐标表手算复核。支持手机、键盘、明暗主题、中文/English 和打印。手机架构图自动纵向排布；复杂数据图保留可读字号，在图表自身区域横向滚动，不撑宽整页。`?lang=en&scoutTheme=dark` 可直接打开英文深色页面。
+3 分钟先看默认结论卡与架构图；10 分钟修改输入长度、吞吐假设、KV 布局、带宽或占空比，展开坐标表手算复核。支持手机、键盘、明暗主题、中文/English 和打印。手机架构图自动纵向排布；复杂数据图保留可读字号，在图表自身区域横向滚动，不撑宽整页。`?lang=en&scoutTheme=dark` 可直接打开英文深色页面；本地H5导航保留语言/主题，主动外站引用不修改。
 
 所有计算与价格都标为 **synthetic**，`independently_reproduced=false`。这不是实机模型 benchmark；`examples.json` 是确定性教学输出，不是遥测。来源在 2026-12-20/21 夜班按各条说明查阅；活文档、版本限制、厂商报告和未验证功能分别标注，不把未复现提速作为计算系数。
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-pedl6AsMkxdyJDvYBoaYnFXPTOm1/GN1RdgZdPuqtCo=' 'sha256-F2QIo3yNqe2zrJX8zrvj/vXDxIGj+0qcrM6V5rp0NWM=' 'sha256-ym+h0AJ8DCGlCxxHiH5A61NtEV4W/k1gQwRVReXUFjY='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>2.5 GiB KV 在假设 400G 链路上至少传 76.70 ms | 2.5 GiB KV needs at least 76.70 ms on an assumed 400G link</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-jNSlIoHry/wNzMg5rsljCMBRk49H+D3zuAO9HmmejZg=' 'sha256-syTBPfZknOJQur3r5PajK8x7fuDHnm/tKtTQvgMJZag=' 'sha256-0m8tTNqsFX2QToXRB3JFWB/LP/bkBOds74YLDdZa0mU='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><title>2.5 GiB KV 在假设 400G 链路上至少传 76.70 ms | 2.5 GiB KV needs at least 76.70 ms on an assumed 400G link</title>
 <script>(() => {
   const param = new URLSearchParams(window.location.search).get("scoutTheme");
   const theme = ["light", "dark"].includes(param) ? param : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -10,6 +10,26 @@
   window.addEventListener("error", (e) => window.SizingDiagnostics.push(e.message));
   window.addEventListener("unhandledrejection", (e) => window.SizingDiagnostics.push(String(e.reason)));
   window.addEventListener("securitypolicyviolation", (e) => window.SizingDiagnostics.push("CSP: " + e.violatedDirective));
+  window.SizingSyncLinks = () => {
+    for (const link of document.querySelectorAll("a[href]")) {
+      const href = link.getAttribute("href");
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
+      const parts = href.match(/^([^?#]*\.html)(?:\?([^#]*))?(#.*)?$/);
+      if (parts) {
+        const query = new URLSearchParams(parts[2] || "");
+        query.set("lang", document.documentElement.lang === "en" ? "en" : "zh");
+        query.set("scoutTheme", document.documentElement.dataset.theme);
+        link.setAttribute("href", parts[1] + "?" + query + (parts[3] || ""));
+      } else if (href.startsWith("?")) {
+        const query = new URLSearchParams(href.slice(1));
+        if (query.has("lang")) {
+          query.set("scoutTheme", document.documentElement.dataset.theme);
+          link.setAttribute("href", "?" + query);
+        }
+      }
+    }
+  };
+  window.addEventListener("DOMContentLoaded", window.SizingSyncLinks);
 })();</script><style>:root {
   color-scheme: light;
   --cp-bg: #f7f4ef;
@@ -132,7 +152,7 @@ footer { padding: 16px 0; color: var(--cp-text-soft); }
 <section><h2><span data-lang="zh">灵魂拷问与选型矩阵</span><span data-lang="en">Critical questions and selection matrix</span></h2><details><summary><span data-lang="zh">Q1：PD 分离还是混部 + Chunked Prefill？</span><span data-lang="en">Q1: PD or colocated chunked prefill?</span></summary><p><span data-lang="zh">先用 Continuous Batching + Chunked Prefill 建立基线。若长 Prefill 对 Decode 尾延迟产生明显干扰、P/D 流量比变化大且网络预算足够，才比较 PD 的达标 Goodput/GPU。vLLM 文档明确不把 PD 视作吞吐提升保证；多一套常驻权重与低负载碎片可能抵消收益。</span><span data-lang="en">Start with continuous batching and chunked prefill. Compare PD on compliant goodput/GPU only when long prefills interfere with decode tails, P/D ratios vary and fabric budgets allow it. vLLM does not guarantee throughput gains from PD; duplicate resident weights and low-load fragmentation can offset benefits.</span></p></details><details><summary><span data-lang="zh">Q2：400G 为什么不是 400 GB/s？</span><span data-lang="en">Q2: Why is 400G not 400 GB/s?</span></summary><p><span data-lang="zh">400 Gb/s ÷ 8=50 GB/s；乘 0.7 得 35 GB/s。GiB 必须先转字节。2.5 GiB/35 GB/s=76.70 ms。平均链路负载 λV/Beff 只说明稳定性必要条件，不包含共享存储流量、Incast 或 P99 排队；不把收发双向带宽相加。</span><span data-lang="en">400 Gb/s ÷ 8=50 GB/s; ×0.7 yields 35 GB/s. Convert GiB to bytes. 2.5 GiB/35 GB/s=76.70 ms. Mean load λV/Beff is only a necessary stability condition; it omits storage contention, incast and P99 queueing. Do not sum send and receive rates.</span></p></details><details><summary><span data-lang="zh">Q3：Prefix Caching 能直接减传输量吗？</span><span data-lang="en">Q3: Does prefix caching automatically reduce transfer?</span></summary><p><span data-lang="zh">不能。只有目标 Decode 节点已有同版本、同布局、同租户可授权访问的匹配 KV，才可减少待转移字节。页面 hit 表示接收端实际驻留比例，不是全局前缀命中率。不同 TP/PP 或 MLA 实现可能复制、重排或增加字节。</span><span data-lang="en">No. Bytes fall only when the destination decode node already has compatible, same-version, authorized tenant KV. The hit slider is actual destination residency, not a global prefix-hit ratio. TP/PP changes or MLA implementations may replicate, rearrange or add bytes.</span></p></details><div class="table-wrap"><table><thead><tr><th scope="col"><span data-lang="zh">组件</span><span data-lang="en">Component</span></th><th scope="col"><span data-lang="zh">职责</span><span data-lang="en">Responsibility</span></th><th scope="col"><span data-lang="zh">采购 / 上线边界</span><span data-lang="en">Selection / readiness boundary</span></th></tr></thead><tbody><tr><td>vLLM / SGLang</td><td><span data-lang="zh">模型执行、批处理、KV 布局与连接器。</span><span data-lang="en">Model execution, batching, KV layout and connectors.</span></td><td><span data-lang="zh">核对固定版本的组合支持，不能把单特性支持当任意组合支持。</span><span data-lang="en">Check feature combinations for a pinned version, not isolated support badges.</span></td></tr><tr><td>NVIDIA Dynamo</td><td><span data-lang="zh">分布式编排、KV-aware routing 与 SLA planner；不是替代推理引擎。</span><span data-lang="en">Distributed orchestration, KV-aware routing and SLA planner; not an engine replacement.</span></td><td><span data-lang="zh">v1.8.0 文档确认 vLLM/NIXL 路径；仍需运维与故障域验收。</span><span data-lang="en">v1.8.0 documents the vLLM/NIXL path; validate operations and failure domains.</span></td></tr><tr><td>Mooncake TE / Store</td><td><span data-lang="zh">TE 负责搬运，Store 负责共享缓存池；不等于整个 Serving 平台。</span><span data-lang="en">TE moves data; Store pools shared cache; neither alone is the full serving platform.</span></td><td><span data-lang="zh">核验 GPU-NIC 拓扑、租户隔离、注册及流控。</span><span data-lang="en">Verify GPU-NIC topology, tenant isolation, registration and flow control.</span></td></tr><tr><td>IB / RoCEv2</td><td><span data-lang="zh">协议名称不决定 KV 有效吞吐。</span><span data-lang="en">Protocol names do not determine effective KV throughput.</span></td><td><span data-lang="zh">用同口径字节、P99 与成本选型；RoCE 检查 ECN/DCQCN、PFC watchdog。</span><span data-lang="en">Compare identical bytes, P99 and cost; for RoCE inspect ECN/DCQCN and PFC watchdog.</span></td></tr></tbody></table></div><details><summary><span data-lang="zh">Q4：今天值得追踪哪项能力变化？</span><span data-lang="en">Q4: What capability change is worth tracking?</span></summary><p><span data-lang="zh">Mooncake README 记录 2026-12-11 Infire 集成；Cloudflare 将其定位为参考实现，并说明 P/D 可采用不同并行拓扑。另一项是 SGLang 文档中的 prefill_complete：晚分配 Decode KV 减少空占，但延长 Prefill 驻留并减少传输重叠。未锁定其发布版本，不默认生产可用；不照搬厂商提速百分比。</span><span data-lang="en">Mooncake records Infire integration on 2026-12-11; Cloudflare positions it as a reference implementation and describes distinct P/D topologies. SGLang documents prefill_complete: later decode allocation reduces idle reservations but extends prefill residency and reduces transfer overlap. Its release was not pinned, so do not assume production availability or copy vendor speedup percentages.</span></p></details></section>
 <section><h2><span data-lang="zh">生产落地 Checklist</span><span data-lang="en">Production checklist</span></h2><ul><li><span data-lang="zh">分别记录端口单向带宽、路径共享与 GPU-NIC NUMA。</span><span data-lang="en">Record one-way port bandwidth, path sharing and GPU-NIC NUMA.</span></li><li><span data-lang="zh">测试 P/D 不同拓扑、取消、超时与目标 KV 生命周期。</span><span data-lang="en">Test P/D topology differences, cancellation, timeouts and destination KV lifecycle.</span></li><li><span data-lang="zh">用相同负载验收 P99 TTFT/TPOT 与 Goodput/GPU；不按卡数阈值武断启用 PD。</span><span data-lang="en">Validate P99 TTFT/TPOT and goodput/GPU on identical workloads; do not gate PD by GPU count alone.</span></li></ul><p><span data-lang="zh">默认算例不是生产 SLA，也不是厂商报价。MHA/GQA/MLA 的容量假设不包含实际 Rank 复制、碎片、量化元数据和特定引擎布局；请按对应章节逐项校准。</span><span data-lang="en">Defaults are neither production SLAs nor vendor quotes. MHA/GQA/MLA capacity assumptions omit actual rank replication, fragmentation, quantization metadata and engine-specific layouts; calibrate each item.</span></p></section>
 <section class="sources"><h2><span data-lang="zh">公开依据与每日能力雷达</span><span data-lang="en">Public evidence and capability radar</span></h2><p><a href="https://docs.vllm.ai/en/stable/features/disagg_prefill/" rel="noreferrer">vLLM stable Disaggregated Prefilling</a> · official-documentation-experimental-feature<br>Separate TTFT/ITL tuning, tail interference, connector architecture; no automatic throughput improvement.<br><small>Stable documentation is mutable. Referenced examples currently point at v0.35.0; pin deployment versions.</small></p><p><a href="https://docs.sglang.io/docs/advanced_features/pd_disaggregation" rel="noreferrer">SGLang PD Disaggregation</a> · official-live-documentation<br>Transfer backends; early versus prefill_complete destination reservation and overlap trade-off.<br><small>No release tag established for the new allocation policy; verify pinned runtime support before selecting it.</small></p><p><a href="https://docs.nvidia.com/dynamo/v1.8.0/knowledge-base/modular-components/backends/v-llm/overview" rel="noreferrer">NVIDIA Dynamo v1.8.0 vLLM integration</a> · official-versioned-documentation<br>Distributed runtime, KV-aware routing, NIXL transfer, SLA planner and feature-interaction matrix.<br><small>A supported feature pair does not establish arbitrary multi-feature compatibility or workload performance.</small></p><p><a href="https://github.com/kvcache-ai/Mooncake" rel="noreferrer">Mooncake project overview and dated updates</a> · upstream-project-documentation<br>Transfer Engine versus Store versus EP roles; README records Infire integration on 2026-12-11.<br><small>Mutable README; author-reported performance numbers are not reproduced or used in charts.</small></p><p><a href="https://blog.cloudflare.com/open-sourcing-infire/" rel="noreferrer">Cloudflare: Open-sourcing Infire</a> · vendor-architecture-report<br>Separate P and D machines and parallel topologies; reference implementation; private-network requirement.<br><small>Vendor-reported deployment, not independently reproduced. No reported speedup is used as a sizing multiplier.</small></p><p><span data-lang="zh">本班来源在 2026-12-20/21 按各条说明核验；未镜像第三方全文，未引用未复现提速作为计算系数。点击引用才主动访问外站。</span><span data-lang="en">Sources reviewed during the 2026-12-20/21 shift as noted per entry; no third-party full-text mirroring or unverified speedup coefficients. External visits occur only when reference links are clicked.</span></p></section>
-<footer><div class="actions"><a href="enterprise-tps-kv-capacity-contract.html"><span data-lang="zh">1,024 系统 TPS，不等于单请求 1,024 TPS</span><span data-lang="en">1,024 system TPS is not 1,024 TPS per request</span></a><a href="enterprise-pd-transfer-budget.html"><span data-lang="zh">2.5 GiB KV 在假设 400G 链路上至少传 76.70 ms</span><span data-lang="en">2.5 GiB KV needs at least 76.70 ms on an assumed 400G link</span></a><a href="enterprise-paygo-reserved-goodput-cost.html"><span data-lang="zh">固定成本的拐点由占空比与达标输出决定</span><span data-lang="en">Duty cycle and compliant output determine fixed-cost break-even</span></a><a href="enterprise-speculation-prefix-break-even.html"><span data-lang="zh">80% 条件接受率不等于 80% Decode 提速</span><span data-lang="en">80% conditional acceptance does not mean 80% faster decode</span></a><a href="enterprise-joint-slo-goodput.html"><span data-lang="zh">相同 TTFT/TPOT 分布，联合达标可从 9/20 降到 4/20</span><span data-lang="en">Identical TTFT/TPOT marginals can yield 9/20 or 4/20 joint passes</span></a><a href="enterprise-parallel-communication-budget.html"><span data-lang="zh">增加 TP Rank 会缩短计算，却增加小消息同步成本</span><span data-lang="en">More TP ranks shorten compute but increase small-message synchronization</span></a><a href="enterprise-pd-pool-ratio-capacity.html"><span data-lang="zh">P:D Worker 配比由输入/输出需求分别决定</span><span data-lang="en">Input and output demand separately set the P:D worker ratio</span></a><a href="enterprise-admission-queue-headroom.html"><span data-lang="zh">80%利用率的排队P95不是零等待</span><span data-lang="en">80% utilization does not mean zero P95 queue wait</span></a><a href="enterprise-ai-gateway-quota-contract.html"><span data-lang="zh">有120 RPM，不代表可承载2业务QPS</span><span data-lang="en">120 RPM does not necessarily sustain2 business QPS</span></a><a href="enterprise-tiered-kv-residency-budget.html"><span data-lang="zh">L2 Host命中不等于跨实例共享KV</span><span data-lang="en">L2 host hits do not imply cross-instance KV sharing</span></a><a href="enterprise-quantization-effective-capacity.html"><span data-lang="zh">INT4不代表总权重恰好4bit/参数</span><span data-lang="en">INT4 does not mean exactly4bits per total weight parameter</span></a><a href="enterprise-multirail-cut-failure-budget.html"><span data-lang="zh">Rail-Optimized与Fat-Tree不是二选一</span><span data-lang="en">Rail-optimized placement and fat-tree are not alternatives</span></a><a href="enterprise-serving-ha-group-capacity.html"><span data-lang="zh">12卡的稳态下界不等于可承受1组故障</span><span data-lang="en">A12-GPU steady-state floor does not tolerate one group loss</span></a><a href="enterprise-deadline-retry-spillover-budget.html"><span data-lang="zh">每尝试3秒不等于总请求3秒</span><span data-lang="en">Three seconds per attempt is not three seconds per request</span></a><a href="enterprise-chunked-prefill-granularity.html"><span data-lang="zh">更小Prefill块不必让首Token更快</span><span data-lang="en">Smaller prefill chunks do not necessarily accelerate the first token</span></a><a href="enterprise-moe-expert-skew-capacity.html"><span data-lang="zh">EP增加不保证热点专家负载线性下降</span><span data-lang="en">More EP does not guarantee linearly lower hotspot load</span></a><a href="enterprise-interconnect-directional-budget.html"><span data-lang="zh">3TB/s双向NVLink对400Gb/s链路不等于60倍应用提速</span><span data-lang="en">3TB/sbidirectional NVLink versus400Gb/s is not60×application speed</span></a><a href="enterprise-dense-decode-roofline.html"><span data-lang="zh">Batch提高系统TPS上界，不等于单请求更快</span><span data-lang="en">Batching raises systemTPSceilings,not per-request speed</span></a><a href="enterprise-agent-call-amplification.html"><span data-lang="zh">2业务QPS可变成6模型QPS，用户首响应仍等23.2s</span><span data-lang="en">2 business QPS become6 model QPS while first response waits23.2s</span></a></div><p><a href="faq/enterprise-pd-transfer-budget-faq.md">中文 FAQ</a> · <a href="faq/enterprise-pd-transfer-budget-faq.en.md">English FAQ</a></p><p><span data-lang="zh">原创架构决策与教学算例，不是实机模型 Benchmark。</span><span data-lang="en">Original architecture decisions and teaching examples, not a hardware model benchmark.</span></p></footer></main>
+<footer><div class="actions"><a href="enterprise-tps-kv-capacity-contract.html"><span data-lang="zh">1,024 系统 TPS，不等于单请求 1,024 TPS</span><span data-lang="en">1,024 system TPS is not 1,024 TPS per request</span></a><a href="enterprise-pd-transfer-budget.html"><span data-lang="zh">2.5 GiB KV 在假设 400G 链路上至少传 76.70 ms</span><span data-lang="en">2.5 GiB KV needs at least 76.70 ms on an assumed 400G link</span></a><a href="enterprise-paygo-reserved-goodput-cost.html"><span data-lang="zh">固定成本的拐点由占空比与达标输出决定</span><span data-lang="en">Duty cycle and compliant output determine fixed-cost break-even</span></a><a href="enterprise-speculation-prefix-break-even.html"><span data-lang="zh">80% 条件接受率不等于 80% Decode 提速</span><span data-lang="en">80% conditional acceptance does not mean 80% faster decode</span></a><a href="enterprise-joint-slo-goodput.html"><span data-lang="zh">相同 TTFT/TPOT 分布，联合达标可从 9/20 降到 4/20</span><span data-lang="en">Identical TTFT/TPOT marginals can yield 9/20 or 4/20 joint passes</span></a><a href="enterprise-parallel-communication-budget.html"><span data-lang="zh">增加 TP Rank 会缩短计算，却增加小消息同步成本</span><span data-lang="en">More TP ranks shorten compute but increase small-message synchronization</span></a><a href="enterprise-pd-pool-ratio-capacity.html"><span data-lang="zh">P:D Worker 配比由输入/输出需求分别决定</span><span data-lang="en">Input and output demand separately set the P:D worker ratio</span></a><a href="enterprise-admission-queue-headroom.html"><span data-lang="zh">80%利用率的排队P95不是零等待</span><span data-lang="en">80% utilization does not mean zero P95 queue wait</span></a><a href="enterprise-ai-gateway-quota-contract.html"><span data-lang="zh">有120 RPM，不代表可承载2业务QPS</span><span data-lang="en">120 RPM does not necessarily sustain2 business QPS</span></a><a href="enterprise-tiered-kv-residency-budget.html"><span data-lang="zh">L2 Host命中不等于跨实例共享KV</span><span data-lang="en">L2 host hits do not imply cross-instance KV sharing</span></a><a href="enterprise-quantization-effective-capacity.html"><span data-lang="zh">INT4不代表总权重恰好4bit/参数</span><span data-lang="en">INT4 does not mean exactly4bits per total weight parameter</span></a><a href="enterprise-multirail-cut-failure-budget.html"><span data-lang="zh">Rail-Optimized与Fat-Tree不是二选一</span><span data-lang="en">Rail-optimized placement and fat-tree are not alternatives</span></a><a href="enterprise-serving-ha-group-capacity.html"><span data-lang="zh">12卡的稳态下界不等于可承受1组故障</span><span data-lang="en">A12-GPU steady-state floor does not tolerate one group loss</span></a><a href="enterprise-deadline-retry-spillover-budget.html"><span data-lang="zh">每尝试3秒不等于总请求3秒</span><span data-lang="en">Three seconds per attempt is not three seconds per request</span></a><a href="enterprise-chunked-prefill-granularity.html"><span data-lang="zh">更小Prefill块不必让首Token更快</span><span data-lang="en">Smaller prefill chunks do not necessarily accelerate the first token</span></a><a href="enterprise-moe-expert-skew-capacity.html"><span data-lang="zh">EP增加不保证热点专家负载线性下降</span><span data-lang="en">More EP does not guarantee linearly lower hotspot load</span></a><a href="enterprise-interconnect-directional-budget.html"><span data-lang="zh">3TB/s双向NVLink对400Gb/s链路不等于60倍应用提速</span><span data-lang="en">3TB/sbidirectional NVLink versus400Gb/s is not60×application speed</span></a><a href="enterprise-dense-decode-roofline.html"><span data-lang="zh">Batch提高系统TPS上界，不等于单请求更快</span><span data-lang="en">Batching raises systemTPSceilings,not per-request speed</span></a><a href="enterprise-agent-call-amplification.html"><span data-lang="zh">2业务QPS可变成6模型QPS，用户首响应仍等23.2s</span><span data-lang="en">2 business QPS become6 model QPS while first response waits23.2s</span></a><a href="enterprise-rag-fanout-search-budget.html"><span data-lang="zh">4路检索放大搜索QPS，不自动放大最终模型TPM</span><span data-lang="en">Four retrieval requests amplify search QPS,not final-model TPM</span></a><a href="enterprise-workload-mix-isolation.html"><span data-lang="zh">10%长输出请求占58.18%输出需求与75.60%在途请求</span><span data-lang="en">10% long-output requests drive58.18% output demand and75.60% concurrency</span></a><a href="enterprise-response-cache-workload-contract.html"><span data-lang="zh">响应缓存少调用模型，Prefix KV只少做Prefill</span><span data-lang="en">Response caching skips model calls;prefixKV skips prefill work</span></a><a href="enterprise-poc-slo-evidence-budget.html"><span data-lang="zh">3000个假设零违规样本只能给99.90019%单侧下界</span><span data-lang="en">3000 hypothetical zero-violation samples give a99.90019% one-sided floor</span></a></div><p><a href="faq/enterprise-pd-transfer-budget-faq.md">中文 FAQ</a> · <a href="faq/enterprise-pd-transfer-budget-faq.en.md">English FAQ</a></p><p><span data-lang="zh">原创架构决策与教学算例，不是实机模型 Benchmark。</span><span data-lang="en">Original architecture decisions and teaching examples, not a hardware model benchmark.</span></p></footer></main>
 <script>"use strict";
 
 const SizingMath = (() => {
@@ -156,7 +176,11 @@ const SizingMath = (() => {
     experts: { tokens: 1024, experts: 8, topK: 2, share: 0.5, copies: 1, expertTPS: 512, expertGiB: 10, hidden: 4096, elementBytes: 2, remoteFraction: 0.5, networkGBps: 25 },
     links: { nvlinkBiGBps: 3000, pcieBiGBps: 128, nicGbps: 400, nics: 1, efficiency: 0.7, endpointGBps: 1000, payloadGiB: 4 },
     roofline: { parameters: 70, weightBytes: 2, batch: 16, kvPerRequestGiB: 2, kvReadMultiplier: 1, gpus: 4, hbmGiB: 80, reserveGiB: 12, headroom: 0.15, hbmTBps: 3, hbmEfficiency: 0.7, computeTFps: 500, computeEfficiency: 0.5, communicationMs: 2 },
-    agent: { qps: 2, calls: 3, input: 4096, output: 256, tools: 2, ttft: 0.6, tpot: 40, toolSeconds: 0.4, appSeconds: 0.2, inputPrice: 2, outputPrice: 8, toolPrice: 0.001, platformHourly: 12, prefillTPS: 16000, decodeTPS: 2000, utilization: 0.7, cards: 4 }
+    agent: { qps: 2, calls: 3, input: 4096, output: 256, tools: 2, ttft: 0.6, tpot: 40, toolSeconds: 0.4, appSeconds: 0.2, inputPrice: 2, outputPrice: 8, toolPrice: 0.001, platformHourly: 12, prefillTPS: 16000, decodeTPS: 2000, utilization: 0.7, cards: 4 },
+    rag: { qps: 2, fanout: 4, candidates: 20, duplicates: 0.25, topK: 8, chunk: 256, base: 1024, context: 8192, queryMs: 100, parallel: 1, prepareMs: 150, appMs: 30, rerankDocsTPS: 1000, rerankFixedMs: 20, rerankWorkers: 1, replicas: 2, partitions: 3, indexGiB: 300, partitionGiB: 100, queryPerReplica: 10, utilization: 0.7, suLimit: 36, suPrice: 0.5, cuHoursPerHour: 4, cuPrice: 1, storagePrice: 0.1, monthHours: 720, rerankPrice: 2, overhead: 12, inputPrice: 2, outputPrice: 8, output: 512, ttft: 0.6, tpot: 40, prefillTPS: 8000, decodeTPS: 900, cards: 4 },
+    mix: { qps: 2, ragShare: 0.25, reasonShare: 0.1, chatOutput: 256, ragOutput: 512, reasonOutput: 4096, reasonTpot: 80, prefillTPS: 8000, decodeTPS: 900, utilization: 0.7, parameters: 70, weightBytes: 2, kvBytesPerToken: 327680, hbmGiB: 80, reserveGiB: 12, headroom: 0.15, gpuPrice: 2, overhead: 8 },
+    response: { qps: 2, input: 8192, output: 512, responseHit: 0.3, prefixHit: 0.5, prefix: 4096, block: 16, cachedSeconds: 0.01, modelTTFT: 0.8, tpot: 40, prefillTPS: 8000, decodeTPS: 900, utilization: 0.7, cards: 4, inputPrice: 2, cachedInputPrice: 0.5, outputPrice: 8, lookupPrice: 0.001, platformHourly: 4 },
+    evidence: { samples: 3000, confidence: 0.95, target: 0.999, qps: 10, failures: 0 }
   };
   function number(value, key, minimum, maximum = 1e12, integer = false) {
     if (typeof value !== "number" || !Number.isFinite(value) || value < minimum || value > maximum || (integer && !Number.isInteger(value))) {
@@ -598,7 +622,120 @@ const SizingMath = (() => {
     };
     return { ...at(p.calls), modelSeconds, externalSeconds, visibleOutputTPS: p.qps * p.output, visibleSingleTPS: p.output === 1 ? null : 1000 / p.tpot, modelInflight: p.qps * p.calls * modelSeconds, toolInflight: p.qps * p.tools * p.toolSeconds, appInflight: p.qps * p.appSeconds, segments: [{ name: "Hidden model calls", seconds: (p.calls - 1) * modelSeconds, kind: "primary" }, { name: "Tools + app", seconds: externalSeconds, kind: "secondary" }, { name: "Final first token", seconds: p.ttft, kind: "outline" }, { name: "Final token tail", seconds: (p.output - 1) * p.tpot / 1000, kind: "tertiary" }], rows: [...new Set([1, 2, 3, 4, 5, 6, p.calls])].sort((a, b) => a - b).map(at) };
   }
-  return { defaults, kv, capacity, transfer, cost, speculation, slo, topology, pools, queue, gateway, tiered, precision, rails, ha, retries, chunking, experts, links, roofline, agent };
+  function rag(p) {
+    for (const key of ["qps", "queryMs", "prepareMs", "appMs", "rerankFixedMs", "indexGiB", "suPrice", "cuHoursPerHour", "cuPrice", "storagePrice", "rerankPrice", "overhead", "inputPrice", "outputPrice", "ttft"]) number(p[key], key, 0);
+    for (const key of ["fanout", "candidates", "topK", "chunk", "base", "context", "rerankWorkers", "replicas", "partitions", "suLimit", "output", "cards"]) number(p[key], key, 1, 10000000, true);
+    for (const key of ["rerankDocsTPS", "partitionGiB", "queryPerReplica", "monthHours", "tpot", "prefillTPS", "decodeTPS"]) number(p[key], key, 0.001);
+    number(p.duplicates, "duplicates", 0, 0.99);
+    number(p.utilization, "utilization", 0.01, 1);
+    number(p.parallel, "parallel", 0, 1, true);
+    const rawCandidates = p.fanout * p.candidates;
+    const unique = rawCandidates - Math.floor(rawCandidates * p.duplicates);
+    if (p.topK > unique) throw new RangeError("topK: exceeds available deduplicated candidates");
+    const searchQPS = p.qps * p.fanout;
+    const queryBudget = p.replicas * p.queryPerReplica * p.utilization;
+    const su = p.replicas * p.partitions;
+    const indexFits = p.indexGiB <= p.partitions * p.partitionGiB;
+    const unitsFit = su <= p.suLimit;
+    const rerankSeconds = p.rerankFixedMs / 1000 + unique / p.rerankDocsTPS;
+    const rerankUtilization = p.qps * rerankSeconds / p.rerankWorkers;
+    const storageGB = p.indexGiB * GiB / 1e9;
+    const dedicatedSearchCost = su * p.suPrice;
+    const serverlessSearchCost = p.cuHoursPerHour * p.cuPrice + storageGB * p.storagePrice / p.monthHours;
+    const at = (topK) => {
+      const input = p.base + topK * p.chunk;
+      const contextFits = input <= p.context;
+      const budgetsFit = indexFits && unitsFit && contextFits && searchQPS <= queryBudget && rerankUtilization <= p.utilization;
+      const prefixSeconds = (p.prepareMs + p.appMs) / 1000 + rerankSeconds + p.ttft;
+      const parallelTTFT = budgetsFit ? prefixSeconds + p.queryMs / 1000 : null;
+      const serialTTFT = budgetsFit ? prefixSeconds + p.fanout * p.queryMs / 1000 : null;
+      const userTTFT = p.parallel ? parallelTTFT : serialTTFT;
+      const e2el = userTTFT === null ? null : userTTFT + (p.output - 1) * p.tpot / 1000;
+      const inputTPS = p.qps * input;
+      const outputTPS = p.qps * p.output;
+      const modelGroups = p.qps === 0 ? 0 : Math.max(Math.ceil(inputTPS / (p.prefillTPS * p.utilization)), Math.ceil(outputTPS / (p.decodeTPS * p.utilization)));
+      const sharedCost = p.qps * 3600 * (input * p.inputPrice + p.output * p.outputPrice) / 1e6 + p.rerankWorkers * p.rerankPrice + p.overhead;
+      return { topK, input, inputTPM: inputTPS * 60, outputTPM: outputTPS * 60, contextFits, budgetsFit, parallelTTFT, serialTTFT, userTTFT, e2el, inflight: e2el === null ? null : p.qps * e2el, gpus: modelGroups * p.cards, dedicatedCost: sharedCost + dedicatedSearchCost, serverlessCost: sharedCost + serverlessSearchCost };
+    };
+    return { ...at(p.topK), rawCandidates, unique, searchQPS, queryBudget, searchInflight: searchQPS * p.queryMs / 1000, su, indexFits, unitsFit, rerankSeconds, rerankUtilization, rerankDocsDemand: p.qps * unique, storageGB, dedicatedSearchCost, serverlessSearchCost, rows: [...new Set([2, 4, 8, 16, 32, p.topK])].filter(k => k <= unique).sort((a, b) => a - b).map(at) };
+  }
+  function mix(p) {
+    number(p.qps, "qps", 0);
+    for (const key of ["ragShare", "reasonShare"]) number(p[key], key, 0, 1);
+    if (p.ragShare + p.reasonShare > 1) throw new RangeError("shares: mutually exclusive request fractions exceed one");
+    for (const key of ["chatOutput", "ragOutput", "reasonOutput"]) number(p[key], key, 1, 10000000, true);
+    for (const key of ["reasonTpot", "prefillTPS", "decodeTPS", "parameters", "kvBytesPerToken", "hbmGiB"]) number(p[key], key, 0.001);
+    number(p.weightBytes, "weightBytes", 0.25, 8);
+    number(p.utilization, "utilization", 0.01, 1);
+    number(p.headroom, "headroom", 0, 0.9);
+    for (const key of ["reserveGiB", "gpuPrice", "overhead"]) number(p[key], key, 0);
+    const availableGiB = p.hbmGiB * (1 - p.headroom) - p.reserveGiB;
+    if (availableGiB <= 0) throw new RangeError("reserveGiB: no model memory remains");
+    const weightsGiB = p.parameters * 1e9 * p.weightBytes / GiB;
+    const groupsFor = (inputTPS, outputTPS) => Math.max(Math.ceil(inputTPS / (p.prefillTPS * p.utilization)), Math.ceil(outputTPS / (p.decodeTPS * p.utilization)));
+    const rows = [
+      { name: "Short chat", share: 1 - p.ragShare - p.reasonShare, input: 1024, output: p.chatOutput, ttft: 0.5, tpot: 30 },
+      { name: "Long-input RAG", share: p.ragShare, input: 8192, output: p.ragOutput, ttft: 0.8, tpot: 40 },
+      { name: "Long output", share: p.reasonShare, input: 4096, output: p.reasonOutput, ttft: 1, tpot: p.reasonTpot }
+    ].map(row => {
+      const qps = p.qps * row.share;
+      const duration = row.ttft + (row.output - 1) * row.tpot / 1000;
+      const inflight = qps * duration;
+      const inputTPS = qps * row.input;
+      const outputTPS = qps * row.output;
+      const groups = groupsFor(inputTPS, outputTPS);
+      const perGroupCacheGiB = groups === 0 ? 0 : Math.ceil(inflight / groups) * (row.input + row.output) * p.kvBytesPerToken / GiB;
+      const memoryCards = groups === 0 ? 0 : Math.ceil((weightsGiB + perGroupCacheGiB) / availableGiB);
+      return { ...row, qps, duration, inflight, inputTPS, outputTPS, groups, perGroupCacheGiB, memoryCards, isolatedGPUs: memoryCards * groups };
+    });
+    const sum = key => rows.reduce((total, row) => total + row[key], 0);
+    const inputTPS = sum("inputTPS");
+    const outputTPS = sum("outputTPS");
+    const inflight = sum("inflight");
+    const sharedGroups = groupsFor(inputTPS, outputTPS);
+    const sharedCacheGiB = sharedGroups === 0 ? 0 : rows.reduce((total, row) => total + Math.ceil(row.inflight / sharedGroups) * (row.input + row.output) * p.kvBytesPerToken / GiB, 0);
+    const sharedCardsPerGroup = sharedGroups === 0 ? 0 : Math.ceil((weightsGiB + sharedCacheGiB) / availableGiB);
+    const sharedGPUs = sharedGroups * sharedCardsPerGroup;
+    const isolatedGPUs = sum("isolatedGPUs");
+    return { rows, inputTPS, outputTPS, inputTPM: inputTPS * 60, outputTPM: outputTPS * 60, inflight, meanDuration: p.qps === 0 ? null : inflight / p.qps, reasonOutputFraction: outputTPS === 0 ? null : rows[2].outputTPS / outputTPS, reasonInflightFraction: inflight === 0 ? null : rows[2].inflight / inflight, weightsGiB, availableGiB, sharedGroups, sharedCacheGiB, sharedCardsPerGroup, sharedGPUs, isolatedGroups: sum("groups"), isolatedGPUs, sharedCost: sharedGPUs * p.gpuPrice + p.overhead, isolatedCost: isolatedGPUs * p.gpuPrice + p.overhead };
+  }
+  function response(p) {
+    for (const key of ["qps", "cachedSeconds", "modelTTFT", "inputPrice", "cachedInputPrice", "outputPrice", "lookupPrice", "platformHourly"]) number(p[key], key, 0);
+    for (const key of ["responseHit", "prefixHit"]) number(p[key], key, 0, 1);
+    for (const key of ["input", "output", "block", "cards"]) number(p[key], key, 1, 10000000, true);
+    number(p.prefix, "prefix", 0, p.input, true);
+    for (const key of ["tpot", "prefillTPS", "decodeTPS"]) number(p[key], key, 0.001);
+    number(p.utilization, "utilization", 0.01, 1);
+    const fullPrefix = Math.floor(p.prefix / p.block) * p.block;
+    const modelSeconds = p.modelTTFT + (p.output - 1) * p.tpot / 1000;
+    const at = (name, responseHit, prefixHit) => {
+      const modelQPS = p.qps * (1 - responseHit);
+      const cachedTokensPerMiss = prefixHit * fullPrefix;
+      const inputTPS = modelQPS * p.input;
+      const outputTPS = modelQPS * p.output;
+      const prefillWorkTPS = modelQPS * (p.input - cachedTokensPerMiss);
+      const groups = Math.max(Math.ceil(prefillWorkTPS / (p.prefillTPS * p.utilization)), Math.ceil(outputTPS / (p.decodeTPS * p.utilization)));
+      const modelCost = modelQPS * 3600 * ((p.input - cachedTokensPerMiss) * p.inputPrice + cachedTokensPerMiss * p.cachedInputPrice + p.output * p.outputPrice) / 1e6;
+      const meanE2EL = responseHit * p.cachedSeconds + (1 - responseHit) * modelSeconds;
+      return { name, modelQPS, inputTPS, outputTPS, inputTPM: inputTPS * 60, outputTPM: outputTPS * 60, prefillWorkTPS, cachedTokensPerMiss, groups, gpus: groups * p.cards, meanE2EL: p.qps === 0 ? null : meanE2EL, inflight: p.qps * meanE2EL, modelCost, declaredCost: modelCost + p.qps * 3600 * p.lookupPrice + p.platformHourly };
+    };
+    const rows = [at("No reuse", 0, 0), at("Prefix only", 0, p.prefixHit), at("Response only", p.responseHit, 0), at("Both", p.responseHit, p.prefixHit)];
+    return { ...rows[3], rows, fullPrefix, modelSeconds, visibleOutputTPS: p.qps * p.output, coldGPUs: rows[0].gpus, missTPOT: p.output === 1 ? null : p.tpot, cacheHitTPOT: null };
+  }
+  function evidence(p) {
+    number(p.samples, "samples", 0, 1e9, true);
+    number(p.failures, "failures", 0, p.samples, true);
+    if (p.failures !== 0) throw new RangeError("failures: zero-violation formula does not cover nonzero counts");
+    number(p.confidence, "confidence", 0.5, 0.9999);
+    number(p.target, "target", 0.5, 0.9999999);
+    number(p.qps, "qps", 0);
+    const logAlpha = Math.log1p(-p.confidence);
+    const requiredSamples = Math.ceil(logAlpha / Math.log(p.target));
+    const at = samples => ({ samples, lowerPass: samples === 0 ? null : Math.exp(logAlpha / samples), upperFailure: samples === 0 ? null : -Math.expm1(logAlpha / samples) });
+    const current = at(p.samples);
+    return { ...current, requiredSamples, sufficient: p.samples === 0 ? null : current.lowerPass >= p.target, plannedSeconds: p.qps === 0 ? null : requiredSamples / p.qps, sampleSeconds: p.qps === 0 ? null : p.samples / p.qps, rows: [...new Set([100, 300, 1000, 3000, 10000, 30000, requiredSamples, p.samples])].sort((a, b) => a - b).map(at), assumption: "hypothetical_zero_violations_iid" };
+  }
+  return { defaults, kv, capacity, transfer, cost, speculation, slo, topology, pools, queue, gateway, tiered, precision, rails, ha, retries, chunking, experts, links, roofline, agent, rag, mix, response, evidence };
 })();
 if (typeof module !== "undefined") module.exports = SizingMath;
 if (typeof window !== "undefined") window.SizingMath = SizingMath;
@@ -620,7 +757,7 @@ if (typeof window !== "undefined") window.SizingMath = SizingMath;
     table.innerHTML = `<table><thead><tr>${headers.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   }
   function cards(values) {
-    result.innerHTML = `<div class="kpis">${values.map(([label, value, unit]) => `<div class="kpi"><span>${label}</span><strong>${n(value)}</strong><small>${unit}</small></div>`).join("")}</div>`;
+    result.innerHTML = `<div class="kpis">${values.map(([label, value, unit, digits = 2]) => `<div class="kpi"><span>${label}</span><strong>${n(value, digits)}</strong><small>${unit}</small></div>`).join("")}</div>`;
   }
   function renderCapacity(p, r) {
     cards([
@@ -929,6 +1066,76 @@ if (typeof window !== "undefined") window.SizingMath = SizingMath;
     coordinates(["Model calls/turn", "InputTPM", "OutputTPM", "UserTTFTs", "E2ELs", "Mean in-flight", "HypotheticalGPUs", "Declared$/h"], r.rows.map((x) => [x.calls, n(x.inputTPM), n(x.outputTPM), n(x.userTTFT), n(x.duration), n(x.inflight), x.gpus, n(x.hourlyCost)]));
     document.querySelector("#verdict").textContent = t(`最终可见输出${n(r.visibleOutputTPS)}TPS，上游全部调用${n(r.outputTPS)}TPS；不是同一分母。${r.groups}组×${p.cards}GPU只通过假设吞吐预算，未验证显存、HA或SLO。应用只展示最后一次模型调用；全部等长调用/工具串行，输入固定，不含Provider隐藏推理、缓存折扣、并行、重试或审批。`, `Final visible output${n(r.visibleOutputTPS)}TPS versus all upstream calls${n(r.outputTPS)}TPS:different denominators. ${r.groups}groups×${p.cards}GPUs only satisfy assumed throughput budgets,not memory,HA or SLOs. Only the last model call is shown;equal-length calls/tools are serial with fixed inputs. Provider-hidden reasoning,cache discounts,parallelism,retries and approvals are excluded.`);
   }
+  function renderRag(p, r) {
+    cards([
+      [t("外部搜索需求", "External search demand"), r.searchQPS, "queries/s / not shard fanout"],
+      [t("单次重排候选", "Rerank candidates/turn"), r.unique, "authorized documents / assumed"],
+      [t("模型输入需求", "Model input demand"), r.inputTPM, "tokens/min / one answer call"],
+      [t("用户TTFT假设", "Assumed user TTFT"), r.userTTFT, "s / Dedicated budget model"],
+      [t("Search Units", "Search Units"), r.su, "replicas×partitions / not CUs"],
+      [t("推理吞吐GPU候选", "Inference-throughput GPU candidate"), r.gpus, "GPUs / not provider hardware"],
+      [t("Dedicated情景费用", "Dedicated scenario cost"), r.dedicatedCost, "$/h / not a quote"],
+      [t("Serverless计价模板", "Serverless pricing template"), r.serverlessCost, "$/h / capacity unverified"]
+    ]);
+    const latency = r.budgetsFit ? svg(t("相同确定性查询：并行0.96s vs串行1.26s为默认", "Equal deterministic queries:default parallel0.96s versus serial1.26s"), [r.parallelTTFT, r.serialTTFT].map((value, i) => `<text x="12" y="${48 + i * 70}">${i ? "Serial" : "Parallel"}</text><rect class="${i ? "secondary" : "primary"}" x="150" y="${24 + i * 70}" width="${value / Math.max(r.parallelTTFT, r.serialTTFT, 0.001) * 340}" height="32"/><text x="510" y="${47 + i * 70}">${n(value)}s</text>`).join(""), 200) : `<p>${t("容量/上下文预算不满足，时延坐标N/A。", "Capacity/context budgets fail;latency coordinatesN/A.")}</p>`;
+    const maxCost = Math.max(r.dedicatedCost, r.serverlessCost, 1);
+    const costs = svg(t("声明费用比较不等于可部署方案比较", "Declared cost comparison is not deployable-option comparison"), [r.dedicatedCost, r.serverlessCost].map((value, i) => `<text x="12" y="${48 + i * 70}">${i ? "Serverless" : "Dedicated"}</text><rect class="${i ? "secondary" : "primary"}" x="150" y="${24 + i * 70}" width="${value / maxCost * 340}" height="32"/><text x="510" y="${47 + i * 70}">$${n(value)}/h</text>`).join(""), 200);
+    chart.innerHTML = latency + costs;
+    coordinates(["Context chunks", "Model input", "InputTPM", "Context fit", "Budgets fit", "UserTTFTs", "E2ELs", "Inference-only GPUs", "Dedicated$/h", "Serverless$/h"], r.rows.map((x) => [x.topK, x.input, n(x.inputTPM), x.contextFits, x.budgetsFit, n(x.userTTFT), n(x.e2el), x.gpus, n(x.dedicatedCost), n(x.serverlessCost)]));
+    document.querySelector("#verdict").textContent = t(`Dedicated教学预算${r.budgetsFit ? "满足" : "不满足，时延N/A"}：索引${r.indexFits}，SU${r.unitsFit}，上下文${r.contextFits}，搜索需求${n(r.searchQPS)}/${n(r.queryBudget)}QPS，重排水位${n(r.rerankUtilization * 100)}%。TPM不乘搜索fanout。CU输入独立，未验证Serverless容量/私网或三方质量；固定其他费用只是计价演示，不是迁移或选型冠军。`, `Dedicated teaching budgets ${r.budgetsFit ? "fit" : "fail;latencyN/A"}:index${r.indexFits},SU${r.unitsFit},context${r.contextFits},search${n(r.searchQPS)}/${n(r.queryBudget)}QPS,rerank utilization${n(r.rerankUtilization * 100)}%. ModelTPM is not multiplied by search fanout. CU input is independent;Serverless capacity/private networking and quality are unverified. Holding other costs fixed is pricing illustration,not migration or a winner.`);
+  }
+  function renderMix(p, r) {
+    cards([
+      [t("集群输入TPM", "Cluster input TPM"), r.inputTPM, "tokens/min"],
+      [t("集群输出TPS", "Cluster output TPS"), r.outputTPS, "tokens/s / required not measured"],
+      [t("平均在途请求", "Mean in-flight requests"), r.inflight, "requests / not peak or P99"],
+      [t("长输出占输出需求", "Long-output demand fraction"), r.reasonOutputFraction === null ? null : r.reasonOutputFraction * 100, "%"],
+      [t("共享池候选GPU", "Shared-pool GPU candidate"), r.sharedGPUs, "ideal memory/throughput conditions"],
+      [t("隔离池候选GPU", "Isolated-pool GPU candidate"), r.isolatedGPUs, "no HA/topology/SLO validation"]
+    ]);
+    const maxTPS = Math.max(...r.rows.map(row => row.outputTPS), 1);
+    const demands = svg(t("业务比例不是Token或在途请求比例", "Request fractions are not token or in-flight fractions"), r.rows.map((row, i) => `<text x="12" y="${36 + i * 90}">${row.name}</text><rect class="primary" x="180" y="${15 + i * 90}" width="${row.outputTPS / maxTPS * 240}" height="24"/><text x="440" y="${33 + i * 90}">${n(row.outputTPS)}TPS</text><text x="180" y="${65 + i * 90}">Requests:${n(row.share * 100)}% · In-flight:${n(row.inflight)}</text>`).join(""), 300);
+    const maxGPUs = Math.max(r.sharedGPUs, r.isolatedGPUs, 1);
+    const pools = svg(t("共享/隔离的理想资源候选，不是成本冠军", "Ideal shared/isolated resource candidates,not a cost winner"), [{ name: "Shared", gpus: r.sharedGPUs, cost: r.sharedCost }, { name: "Isolated", gpus: r.isolatedGPUs, cost: r.isolatedCost }].map((row, i) => `<text x="12" y="${45 + i * 70}">${row.name}</text><rect class="${i ? "secondary" : "primary"}" x="150" y="${22 + i * 70}" width="${row.gpus / maxGPUs * 280}" height="30"/><text x="450" y="${43 + i * 70}">${n(row.gpus)}GPUs · $${n(row.cost)}/h</text>`).join(""), 180);
+    chart.innerHTML = demands + pools;
+    coordinates(["Business class", "Request fraction", "Input/output tokens", "Required outputTPS", "MeanE2ELs", "Mean in-flight", "Isolated groups", "Ideal GPUs"], r.rows.map(row => [row.name, n(row.share), `${row.input}/${row.output}`, n(row.outputTPS), n(row.duration), n(row.inflight), row.groups, row.isolatedGPUs]));
+    document.querySelector("#verdict").textContent = t(`共享${r.sharedGroups}组×${r.sharedCardsPerGroup}理想卡数；隔离${r.isolatedGroups}组。长输出在途比例${n(r.reasonInflightFraction === null ? null : r.reasonInflightFraction * 100)}%。同一假设TPS校准、均匀路由、逻辑KV上界与理想显存分片；隔离不保证公平/尾延迟，共享不保证真实资源节省。必须补齐合法TP/PP/EP、逐Rank显存、混部干扰、队列、HA与业务质量。`, `Shared${r.sharedGroups}groups×${r.sharedCardsPerGroup}ideal cards;isolated${r.isolatedGroups}groups. Long-output in-flight fraction${n(r.reasonInflightFraction === null ? null : r.reasonInflightFraction * 100)}%. Same assumedTPS calibration,balanced routing,logicalKV upper bound/ideal sharding. Isolation does not guarantee fairness/tails,and sharing does not prove actual savings. Validate legalTP/PP/EP,per-rank memory,interference,queues,HA and quality.`);
+  }
+  function renderResponse(p, r) {
+    cards([
+      [t("上游模型调用", "Upstream model calls"), r.modelQPS, "QPS / business requests differ"],
+      [t("上游完整输入TPM", "Full upstream input TPM"), r.inputTPM, "tokens/min / cached-prefix tokens included"],
+      [t("Prefill工作量", "Prefill work demand"), r.prefillWorkTPS, "input tokens/s / not API quota"],
+      [t("上游输出TPS", "Upstream output demand"), r.outputTPS, "tokens/s / not cache delivery"],
+      [t("平均业务E2EL", "Mean business E2EL"), r.meanE2EL, "s / fixed conditional times,not P99"],
+      [t("Warm候选GPU", "Warm candidate GPUs"), r.gpus, "throughput only,no memory/SLO verification"],
+      [t("Cold候选GPU", "Cold candidate GPUs"), r.coldGPUs, "no response/prefix reuse"]
+    ]);
+    const max = Math.max(...r.rows.map(row => row.inputTPS), 1);
+    chart.innerHTML = svg(t("响应缓存与Prefix KV改变不同需求", "Response and prefixKV caches change different demands"), r.rows.map((row, i) => `<text x="12" y="${39 + i * 78}">${row.name}</text><rect class="primary" x="155" y="${15 + i * 78}" width="${row.inputTPS / max * 250}" height="15"/><rect class="secondary" x="155" y="${36 + i * 78}" width="${row.prefillWorkTPS / max * 250}" height="15"/><text x="420" y="${28 + i * 78}">API input:${n(row.inputTPS)}TPS</text><text x="420" y="${50 + i * 78}">Prefill:${n(row.prefillWorkTPS)}TPS</text><text x="155" y="${70 + i * 78}">Output:${n(row.outputTPS)}TPS · ${row.gpus}GPUs</text>`).join(""), 330);
+    coordinates(["Reuse scenario", "UpstreamQPS", "InputTPM", "PrefillworkTPS", "OutputTPS", "CandidateGPUs", "MeanE2ELs", "Declared$/h"], r.rows.map(row => [row.name, n(row.modelQPS), n(row.inputTPM), n(row.prefillWorkTPS), n(row.outputTPS), row.gpus, n(row.meanE2EL), n(row.declaredCost)]));
+    document.querySelector("#verdict").textContent = t(`合格响应命中直接交付完整答案；TPOT=N/A，不伪装成无限生成速度。Prefix仅跳过声明的完整块Prefill工作，仍计上游完整输入/输出。用户可见输出需求${n(r.visibleOutputTPS)}TPS不是模型吞吐。缓存失效需Cold${r.coldGPUs}GPU候选或准入/降级容量，不能依赖平均Hit配额采购。价格/Hit均是假设，未证明语义正确性、租户授权或实际收费。`, `Valid response hits return complete answers;TPOT=N/A,not infinite generation speed. Prefix reuse skips declared full-block prefill work but retains full upstream input/output accounting. Visible delivery demand${n(r.visibleOutputTPS)}TPS is not model throughput. Cache failure needs cold${r.coldGPUs}GPU candidates or admission/degraded capacity. Prices/hits are assumptions,not semantic correctness,tenant authorization or actual billing.`);
+  }
+  function renderEvidence(p, r) {
+    cards([
+      [t("假设零违规样本", "Hypothetical zero-violation samples"), p.samples, "not measured / IID required"],
+      [t("单侧达标率下界", "One-sided pass-rate lower bound"), r.lowerPass === null ? null : r.lowerPass * 100, "% / frequentist bound", 6],
+      [t("违规率上界", "Violation-rate upper bound"), r.upperFailure === null ? null : r.upperFailure * 100, "% / not measured error rate", 6],
+      [t("零违规计划最少样本", "Minimum zero-violation plan"), r.requiredSamples, "requests / fixed threshold"],
+      [t("计划采集时间", "Planned collection time"), r.plannedSeconds, "s / fixed arrival rate,not wall-clock guarantee"]
+    ]);
+    const valid = r.rows.filter(row => row.samples > 0);
+    const lowX = Math.log10(valid[0].samples);
+    const highX = Math.log10(valid.at(-1).samples) + 0.05;
+    const lowY = Math.log10(Math.min(...valid.map(row => row.upperFailure), 1 - p.target)) - 0.1;
+    const highY = Math.log10(Math.max(...valid.map(row => row.upperFailure), 1 - p.target)) + 0.1;
+    const x = value => 60 + (Math.log10(value) - lowX) / (highX - lowX) * 490;
+    const y = value => 230 - (Math.log10(value) - lowY) / (highY - lowY) * 190;
+    const ticks = Array.from({ length: Math.ceil(highY) - Math.floor(lowY) + 1 }, (_, i) => Math.floor(lowY) + i).filter(exponent => exponent >= lowY && exponent <= highY);
+    chart.innerHTML = svg(t("零违规情景的精确单侧上界，不是实测可靠性", "Exact one-sided zero-violation bounds,not measured reliability"), `<path class="axis" d="M60 24V230H590"/><path class="line primary" d="${valid.map((row, i) => `${i ? "L" : "M"}${x(row.samples)} ${y(row.upperFailure)}`).join(" ")}"/><path class="line secondary" d="M60 ${y(1 - p.target)}H590"/>${ticks.map(exponent => `<text x="8" y="${y(10 ** exponent) + 4}">${n(10 ** exponent * 100, 4)}%</text>`).join("")}${valid.map(row => `<circle class="primary" cx="${x(row.samples)}" cy="${y(row.upperFailure)}" r="3"><title>n=${row.samples},bound=${row.upperFailure}</title></circle>`).join("")}<text x="12" y="18">Failurebound · log10</text><text x="60" y="255">${valid[0].samples}</text><text x="520" y="255">${valid.at(-1).samples}</text><text x="60" y="285">Target violation:${n((1 - p.target) * 100, 5)}% · sampleslog10</text><text x="60" y="310">Confidence:${n(p.confidence * 100)}% · IID assumed</text>`, 330);
+    coordinates(["Hypothetical samples", "Pass lower bound%", "Failure upper bound%"], r.rows.map(row => [row.samples, n(row.lowerPass === null ? null : row.lowerPass * 100, 6), n(row.upperFailure === null ? null : row.upperFailure * 100, 6)]));
+    document.querySelector("#verdict").textContent = t(`零违规IID情景${r.sufficient === null ? "无样本，N/A" : r.sufficient ? "满足" : "不满足"}目标下界。只适用于预先固定的同一请求联合质量/SLO谓词、独立同分布样本与无选择性丢弃；不是测得P99、可用性SLA、故障恢复或未来成功概率。相关流量、缓存、漂移、重试与多重选择需单独设计；有违规时使用完整区间，不套零违规公式。`, `Zero-violationIIDscenario ${r.sufficient === null ? "has no samples:N/A" : r.sufficient ? "meets" : "does not meet"}the target lower bound. Requires fixed joint quality/SLO predicates,IID samples and no selective omissions. Not measuredP99,availabilitySLA,recovery orfuture-success probability. Correlation,caches,drift,retries andmultiple comparisons need separate design;nonzero failures need full intervals.`);
+  }
   function update() {
     try {
       const p = { ...m.defaults[page] };
@@ -939,7 +1146,7 @@ if (typeof window !== "undefined") window.SizingMath = SizingMath;
       }
       const r = m[page](p);
       error.hidden = true;
-      ({ capacity: renderCapacity, transfer: renderTransfer, cost: renderCost, speculation: renderSpeculation, slo: renderSlo, topology: renderTopology, pools: renderPools, queue: renderQueue, gateway: renderGateway, tiered: renderTiered, precision: renderPrecision, rails: renderRails, ha: renderHA, retries: renderRetries, chunking: renderChunking, experts: renderExperts, links: renderLinks, roofline: renderRoofline, agent: renderAgent })[page](p, r);
+      ({ capacity: renderCapacity, transfer: renderTransfer, cost: renderCost, speculation: renderSpeculation, slo: renderSlo, topology: renderTopology, pools: renderPools, queue: renderQueue, gateway: renderGateway, tiered: renderTiered, precision: renderPrecision, rails: renderRails, ha: renderHA, retries: renderRetries, chunking: renderChunking, experts: renderExperts, links: renderLinks, roofline: renderRoofline, agent: renderAgent, rag: renderRag, mix: renderMix, response: renderResponse, evidence: renderEvidence })[page](p, r);
       status.textContent = t("结果已更新。教学估算，不是实测。", "Results updated. Teaching estimate, not measured.");
       window.SizingLast = { inputs: p, result: r };
     } catch (failure) {
@@ -958,9 +1165,11 @@ if (typeof window !== "undefined") window.SizingMath = SizingMath;
     document.documentElement.lang = en() ? "zh-CN" : "en";
     document.querySelector("#language").textContent = en() ? "中文" : "English";
     update();
+    window.SizingSyncLinks();
   });
   document.querySelector("#theme").addEventListener("click", () => {
     document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    window.SizingSyncLinks();
   });
   document.querySelector("#reset").addEventListener("click", () => {
     controls.querySelectorAll("[data-key]").forEach((input) => { input.value = String(m.defaults[page][input.dataset.key]); });
