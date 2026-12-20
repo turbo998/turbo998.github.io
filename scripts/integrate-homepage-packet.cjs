@@ -1,0 +1,133 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const {execFileSync} = require('node:child_process');
+
+const root = path.resolve(__dirname,'..');
+const registryFile = path.join(root,'docs','nightly','2026-12-20','integrated-packages.json');
+const sha256 = data => crypto.createHash('sha256').update(data).digest('hex');
+const git = (workspace,args) => execFileSync('git',['-C',workspace,...args],{maxBuffer:8*1024*1024});
+const slash = text => text.split(path.sep).join('/');
+const local = text => text.replace(/[\\/]/g,path.sep);
+
+function inside(base,relative) {
+  assert.ok(relative&&!path.isAbsolute(local(relative)),`Expected relative path: ${relative}`);
+  const resolved=path.resolve(base,local(relative));
+  assert.ok(resolved.startsWith(path.resolve(base)+path.sep),`Path escapes its approved root: ${relative}`);
+  return resolved;
+}
+
+function inspectHtml(text,file,allowLocalResources=false) {
+  const policy=text.match(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*content="([^"]+)"/i)?.[1];
+  assert.ok(policy&&policy.includes("default-src 'none'"),`${file}: missing offline CSP`);
+  assert.doesNotMatch(text,/<(?:iframe|form)\b/i,`${file}: embedded frames or forms are outside the static packet contract`);
+  const resources=[...text.matchAll(/<(script|img|link|image|video|audio|source)\b[^>]*(?:src|href)=["']([^"']+)["']/gi)];
+  for(const [,tag,url] of resources) {
+    assert.ok(/^data:/i.test(url)||(allowLocalResources&&!/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(url)),`${file}: non-inline ${tag} resource ${url}`);
+  }
+  assert.doesNotMatch(text,/document\.cookie|navigator\.credentials|window\.opener/,`${file}: private browser capabilities are outside the packet contract`);
+  const scripts=[...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]);
+  const markup=text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
+  for(const tag of ['main','article','aside','section','nav','header','footer']) {
+    const opened=[...markup.matchAll(new RegExp(`<${tag}\\b`,'gi'))].length;
+    const closed=[...markup.matchAll(new RegExp(`</${tag}\\s*>`,'gi'))].length;
+    assert.equal(opened,closed,`${file}: unbalanced ${tag} containers`);
+  }
+  const scriptPolicy=policy.match(/(?:^|;)\s*script-src\s+([^;]*)/i)?.[1]||'';
+  if(!scriptPolicy.includes("'unsafe-inline'")&&scripts.length) {
+    for(const script of scripts) {
+      const digest=crypto.createHash('sha256').update(script).digest('base64');
+      assert.ok(policy.includes(`'sha256-${digest}'`),`${file}: inline script does not match its CSP hash`);
+    }
+  }
+  return {csp:policy,inline_scripts:scripts.length,automatic_external_resources:0,
+    local_resources:resources.filter(([, ,url])=>!/^data:/i.test(url)).map(([,tag,url])=>({tag,url}))};
+}
+
+function validateLinks(records,registry) {
+  const targets=new Set([...registry.packages.flatMap(item=>item.files.map(file=>file.target)),...records.map(item=>item.target)]);
+  const external=[];
+  for(const record of records) {
+    if(!record.target.endsWith('.html'))continue;
+    for(const match of record.content.toString('utf8').matchAll(/(?:href|src)=["']([^"']+)["']/g)) {
+      const href=match[1].replace(/&amp;/g,'&');
+      if(/^data:|^#/i.test(href))continue;
+      if(/^https?:/i.test(href)){external.push({file:record.target,url:href,verification:'not_yet_remote_verified'});continue;}
+      if(/^[a-z][a-z\d+.-]*:/i.test(href))continue;
+      const relative=href.split(/[?#]/)[0];
+      if(!relative)continue;
+      const resolved=path.resolve(path.dirname(record.destination),local(decodeURIComponent(relative)));
+      assert.ok(resolved.startsWith(root+path.sep),`${record.target}: local link escapes site root`);
+      const target=slash(path.relative(root,resolved));
+      assert.ok(targets.has(target)||fs.existsSync(resolved),`${record.target}: missing local link ${href}`);
+    }
+  }
+  return external;
+}
+
+function integrate(manifestPath,sourceWorkspace,webRoot) {
+  const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
+  assert.equal(manifest.shift_date,'2026-12-20','Only this shift may be integrated');
+  assert.match(webRoot,/^(?:ai-infra-h5|workshops|articles|voice|animation|game)\/[a-z\d/_-]+$/i,'Web root must be a named static publication directory');
+  assert.equal(manifest.requested_web_root,webRoot,'The exact target root must be explicitly selected');
+  assert.match(manifest.source_head,/^[a-f\d]{40}$/,'A full source commit is required');
+  const remote=git(sourceWorkspace,['remote','get-url','origin']).toString('utf8').trim();
+  assert.ok(remote.endsWith(`/${manifest.source_repository}.git`)||remote.endsWith(`:${manifest.source_repository}.git`),'Source repository mismatch');
+  assert.equal(git(sourceWorkspace,['cat-file','-t',manifest.source_head]).toString('utf8').trim(),'commit','Source commit does not exist');
+  const registry=fs.existsSync(registryFile)?JSON.parse(fs.readFileSync(registryFile,'utf8')):{schema_version:'nightly-integrated-packages/1',shift_date:'2026-12-20',packages:[]};
+  const previous=registry.packages.find(item=>item.web_root===webRoot);
+  const records=manifest.files.map(item=>{
+    assert.ok(item.target.startsWith(webRoot+'/'),`Unapproved target: ${item.target}`);
+    const destination=inside(root,item.target);
+    const input=inside(manifest.package_directory,item.packet_path||path.basename(local(item.target)));
+    assert.ok(fs.lstatSync(input).isFile()&&!fs.lstatSync(input).isSymbolicLink(),`${item.target}: expected a regular file`);
+    const content=fs.readFileSync(input);
+    assert.equal(sha256(content),item.sha256,`${item.target}: packet hash`);
+    assert.equal(content.length,item.bytes,`${item.target}: packet byte count`);
+    const source=git(sourceWorkspace,['show',`${manifest.source_head}:${slash(local(item.source))}`]);
+    assert.equal(sha256(source),item.source_sha256,`${item.source}: source Git blob hash`);
+    const text=content.toString('utf8');
+    if(manifest.require_preserved_structure) {
+      const permitted=value=>value.replace(/\r\n/g,'\n').replace(/\bhref=(["'])([^"'<>]*)\1/g,'href="ARCHIVED_LINK"');
+      assert.equal(permitted(text),permitted(source.toString('utf8')),`${item.target}: unexpected changes beyond permitted link transformation`);
+    }
+    const inlineScripts=value=>[...value.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]);
+    assert.deepEqual(inlineScripts(text),inlineScripts(source.toString('utf8')),`${item.target}: packet must preserve source inline scripts`);
+    assert.doesNotMatch(text,/C:\\\\?Users\\\\?qichen2|gh[pousr]_[A-Za-z\d]{25,}/,`${item.target}: private paths or credentials must not be published`);
+    if(fs.existsSync(destination)) {
+      const old=previous?.files.find(file=>file.target===item.target);
+      assert.ok(old,`${item.target}: will not overwrite an unowned existing file`);
+      assert.equal(sha256(fs.readFileSync(destination)),old.sha256,`${item.target}: unexpected local modification`);
+    }
+    return {...item,destination,content,inspection:item.target.endsWith('.html')?inspectHtml(text,item.target):null};
+  });
+  assert.equal(new Set(records.map(item=>item.target)).size,records.length,'Duplicate targets');
+  const external=validateLinks(records,registry);
+  for(const record of records) {
+    fs.mkdirSync(path.dirname(record.destination),{recursive:true});
+    fs.writeFileSync(record.destination,record.content);
+    assert.equal(sha256(fs.readFileSync(record.destination)),record.sha256,`${record.target}: integrated hash`);
+  }
+  const entry={domain:manifest.domain,source_repository:manifest.source_repository,source_commit:manifest.source_head,
+    web_root:webRoot,provenance:manifest.provenance,independently_reproduced:false,
+    integrated_at_bjt:new Date(Date.now()+8*3600000).toISOString().replace('Z','+08:00'),
+    source_validation:'reported_by_producer; not reexecuted by publisher',
+    publisher_validation:'source Git blobs and packet hashes, CSP, private-path checks and local links verified',
+    source_remote_publication:'not_yet_verified',external_links:external,
+    files:records.map(({source,target,sha256,source_sha256,transform,inspection})=>({source,target,sha256,source_sha256,transform,inspection}))};
+  registry.packages=registry.packages.filter(item=>item.web_root!==webRoot);
+  registry.packages.push(entry);
+  fs.mkdirSync(path.dirname(registryFile),{recursive:true});
+  fs.writeFileSync(registryFile,JSON.stringify(registry,null,2)+'\n');
+  const attributesFile=path.join(root,'.gitattributes');
+  const attribute=`${webRoot}/** -text -whitespace`;
+  const attributes=fs.readFileSync(attributesFile,'utf8');
+  if(!attributes.split(/\r?\n/).includes(attribute))fs.appendFileSync(attributesFile,attribute+'\n');
+  console.log(JSON.stringify({domain:entry.domain,source_commit:entry.source_commit,web_root:webRoot,
+    files:records.length,external_links_requiring_closeout_verification:external.length,
+    publisher_validation:entry.publisher_validation},null,2));
+}
+
+if(require.main===module)integrate(process.argv[2],process.argv[3],process.argv[4]);
+module.exports={inside,inspectHtml,validateLinks,sha256};

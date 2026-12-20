@@ -293,4 +293,4 @@ if (require.main === module) {
     build(process.argv[2]);
   }
 }
-module.exports = {makeReport,tcoTotal,evaluateArtifact,renderCards,workbench};
+module.exports = {makeReport,tcoTotal,evaluateArtifact,renderCards,workbench,theme};
