@@ -24,15 +24,19 @@ function packages(root) {
       files:['workbench.html','workbench.en.html','cards.html','cards.en.html'].map(name=>({target:base+'/anarlog/'+name}))});
   }
   return result.map(item=>({...item,track:group(item.domain),
+    rounds:item.topic==='frameworks'&&fs.existsSync(path.join(root,item.web_root,'round-index.json'))?
+      JSON.parse(fs.readFileSync(path.join(root,item.web_root,'round-index.json'),'utf8')).rounds:null,
     html:item.files.filter(file=>file.target.endsWith('.html')).map(file=>({...file,title:title(root,file.target),
-      query_language:fs.readFileSync(path.join(root,file.target),'utf8').includes('data-lang="en"')}))}));
+      query_language:fs.readFileSync(path.join(root,file.target),'utf8').includes('data-lang="en"'),
+      declared_language:fs.readFileSync(path.join(root,file.target),'utf8').match(/<html\b[^>]*lang=["']([^"']+)["']/i)?.[1]||null}))}));
 }
 
 function links(item,en) {
-  const preferred=item.html.filter(file=>en?/\.en\.html$|\/index\.html$/.test(file.target):!file.target.endsWith('.en.html'));
+  const preferred=item.html.filter(file=>en?(file.declared_language?.startsWith('en')||file.query_language):file.declared_language?.startsWith('zh'));
   const selected=preferred.length?preferred:item.html;
   const ordered=[...selected].sort((a,b)=>a.target.split('/').length-b.target.split('/').length||a.target.localeCompare(b.target));
-  const primary=ordered.find(file=>/\/index(?:\.en)?\.html$/.test(file.target))||
+  const entryTarget=item.entrypoints?.[en?'en':'zh']||item.entrypoints?.bilingual;
+  const primary=item.html.find(file=>file.target===entryTarget)||ordered.find(file=>/\/index(?:\.en)?\.html$/.test(file.target))||
     ordered.find(file=>/workbench|lab\.en\.html|lab\.html/.test(file.target))||ordered[0];
   const secondary=ordered.find(file=>file!==primary&&/cards/.test(file.target));
   const brief=[primary,secondary].filter(Boolean);
@@ -45,6 +49,7 @@ function purpose(item,en) {
   const descriptions={
     cinetic:['可编辑产品讲解与品牌文案改版；比较代码工具链与托管内容平台。','Editable product explainers and brand-copy revisions; code-based tooling versus managed content platforms.'],
     knolo:['固定版本知识交接、权限与引用核验；比较本地知识包、RAG与托管检索。','Pinned knowledge handoff, authorization and citation checks; local packages versus RAG and managed retrieval.'],
+    frameworks:['固定知识、采购审批前端与可恢复事件调查；三类开源组件分别对比托管业务服务。','Pinned knowledge, procurement-approval UIs and durable incident investigation; open components versus managed business services.'],
     anarlog:['会议知识的录音、AI处理与分享独立授权；比较本地助手与M365托管治理。','Separate recording, AI-processing and sharing authority for meeting knowledge; local assistants versus managed M365 governance.'],
     'ai-infra':['围绕企业RAG与Agent的容量、预算、队列和SLO进行明确假设的选型推演。','Explicit capacity, budget, queue and SLO assumptions for enterprise RAG and agent architecture.'],
     data:['企业智能问数、湖仓接入与数据治理；先统一指标和权限，再比较平台与成本。','Data agents, lakehouse ingestion and governance; define metrics and permissions before platform and cost comparisons.'],
@@ -58,6 +63,7 @@ function purpose(item,en) {
 }
 
 function render(root,items,en) {
+  const roundLinks=item=>!item.rounds?'':`<div>${item.rounds.map(round=>`<h3>${escape(round.topic)}</h3><p><a href="${escape(item.web_root+'/'+round[en?'en':'zh'])}">${en?'Read this independent FAQ':'阅读独立选型FAQ'}</a> · ${escape(round.repository)}</p>`).join('')}</div>`;
   return `<!doctype html><html lang="${en?'en':'zh-CN'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>${en?'Enterprise AI application research':'企业AI应用与架构选型研究'} · ${shift}</title>
 <script>(()=>{const q=new URLSearchParams(location.search).get("scoutTheme");document.documentElement.dataset.theme=q||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");})();</script><style>${theme}</style></head><body><main>
@@ -65,7 +71,7 @@ function render(root,items,en) {
 <p class="tag">ENTERPRISE APPLICATIONS · ARCHITECTURE · SELECTION</p><h1>${en?'Enterprise AI research: verified artifacts, explicit limits':'企业AI研究：封存交付物与明确边界'}</h1>
 <div class="notice">${en?'This collection contains independently checked local artifact packages, not certified products or a cloud-service performance ranking. Synthetic calculations and reported capabilities remain labeled. Repository and website publication are separate checks.':'本合集只收录经独立核包的本地交付物，不是产品认证或云服务性能排行榜。合成计算与上游能力保持明确标注；仓库和网站是否发布须单独核验。'}</div>
 <section><h2>${en?'Applications and selection before implementation detail':'先看应用场景与选型，再看实现细节'}</h2><p>${en?'Start with the business bottleneck, authorization boundary, integration effort and operating cost. The current Radar separates GitHub daily badges from exact 24-hour growth; missing baselines are not filled with zeros.':'先明确业务痛点、权限边界、集成投入与运维成本。本班Radar区分GitHub日徽标和精确24小时增长；缺失分母不填零。'}</p></section>
-${items.map(item=>`<section data-nightly-domain="${escape(item.domain)}"><p class="tag">${escape(item.domain)}${item.topic?' · '+escape(item.topic):''}</p><h2>${escape(item.topic||item.html.find(file=>/\/index\.html$/.test(file.target))?.title||item.domain)}</h2><p>${escape(purpose(item,en))}</p><p class="muted">${escape(item.provenance)}</p>${links(item,en)}${item.source_commit?`<details><summary>${en?'Artifact provenance':'交付物来源'}</summary><p>${escape(item.source_repository)} · <code>${escape(item.source_commit)}</code></p><p>${escape(item.publisher_validation)}</p><p>${en?'Source remote publication is a separate closeout check; a local SHA is not an online receipt.':'来源远端发布是独立收官检查；本地SHA不等于已在线收据。'}</p></details>`:''}</section>`).join('')}
+${items.map(item=>`<section data-nightly-domain="${escape(item.domain)}"><p class="tag">${escape(item.domain)}${item.topic?' · '+escape(item.topic):''}</p><h2>${escape(item.topic||item.html.find(file=>/\/index\.html$/.test(file.target))?.title||item.domain)}</h2><p>${escape(purpose(item,en))}</p><p class="muted">${escape(item.provenance)}</p>${roundLinks(item)}${links(item,en)}${item.source_commit?`<details><summary>${en?'Artifact provenance':'交付物来源'}</summary><p>${escape(item.source_repository)} · <code>${escape(item.source_commit)}</code></p><p>${escape(item.publisher_validation)}</p><p>${en?'Source remote publication is a separate closeout check; a local SHA is not an online receipt.':'来源远端发布是独立收官检查；本地SHA不等于已在线收据。'}</p></details>`:''}</section>`).join('')}
 <section><h2>${en?'Evidence and enterprise adoption':'证据与企业引入'}</h2><p>${en?'Use the original sealed report for numeric denominators and assumptions. Recheck source licenses, customer permissions, workload quality, actual invoices and operation staffing before production adoption. No live customer data, payment or model benchmark is implied.':'量化分母和假设以原始封存report为准。企业引入前重新核验许可、客户权限、工作负载质量、实际账单与运维人力。本合集不暗示使用了真实客户数据、支付或模型基准。'}</p></section>
 </main></body></html>\n`;
 }

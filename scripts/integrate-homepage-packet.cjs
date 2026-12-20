@@ -83,7 +83,7 @@ function validateLinks(records,registry,verifyMarkdown=false) {
 function integrate(manifestPath,sourceWorkspace,webRoot) {
   const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
   assert.equal(manifest.shift_date,'2026-12-20','Only this shift may be integrated');
-  assert.match(webRoot,/^(?:ai-infra-h5|workshops|articles|voice|animation|game)\/[a-z\d/_-]+$/i,'Web root must be a named static publication directory');
+  assert.match(webRoot,/^(?:voice|(?:ai-infra-h5|workshops|articles|voice|animation|game)\/[a-z\d/_-]+)$/i,'Web root must be a named static publication directory');
   assert.equal(manifest.requested_web_root,webRoot,'The exact target root must be explicitly selected');
   assert.match(manifest.source_head,/^[a-f\d]{40}$/,'A full source commit is required');
   const remote=git(sourceWorkspace,['remote','get-url','origin']).toString('utf8').trim();
@@ -122,6 +122,9 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
     return {...item,destination:targetFile,content,inspection:item.target.endsWith('.html')?inspectHtml(text,item.target,manifest.allow_local_resources===true):null};
   });
   assert.equal(new Set(records.map(item=>item.target)).size,records.length,'Duplicate targets');
+  if(manifest.entrypoints)for(const target of Object.values(manifest.entrypoints)) {
+    assert.ok(records.some(record=>record.target===target),'Entry points must identify an explicit packet file');
+  }
   const external=validateLinks(records,registry,manifest.verify_markdown_links===true);
   for(const record of records) {
     fs.mkdirSync(path.dirname(record.destination),{recursive:true});
@@ -136,6 +139,7 @@ function integrate(manifestPath,sourceWorkspace,webRoot) {
     source_remote_publication:'not_yet_verified',external_links:external,
     source_reported_night_rounds:manifest.night_round_count??null,
     source_reported_preparatory_topics:manifest.preparatory_topic_count??manifest.pre_window_commits?.length??null,
+    entrypoints:manifest.entrypoints||null,
     files:records.map(({source,target,sha256,source_sha256,transform,inspection})=>({source,target,sha256,source_sha256,transform,inspection}))};
   registry.packages=registry.packages.filter(item=>item.web_root!==webRoot);
   registry.packages.push(entry);
