@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;">
+<title>AI-DLC 控制面怎么接到微软 SDLC | Adapting the AI-DLC control plane</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme = param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+* { box-sizing: border-box; }
+html[lang="zh-CN"] .en, html[lang="en"] .zh, [hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+}
+a { color: var(--cp-link); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+.kicker { font-size: 12px; letter-spacing: 0.08em; color: var(--cp-accent); font-weight: 700; }
+h1 { font-size: 32px; line-height: 1.2; margin: 8px 0; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+.lede { color: var(--cp-text-muted); max-width: 720px; }
+button {
+  border: 1px solid var(--cp-border-strong);
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  border-radius: 0.625rem;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+button[aria-pressed="true"], button[aria-selected="true"] {
+  background: var(--cp-accent);
+  color: var(--cp-accent-fg);
+  border-color: var(--cp-accent);
+}
+.pills, .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills { margin: 16px 0 8px; }
+.tabs { margin: 20px 0; }
+.pill, .badge {
+  border: 1px solid var(--cp-border);
+  background: var(--cp-surface);
+  border-radius: 0.625rem;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--cp-text-muted);
+}
+.badge { display: inline-block; font-size: 12px; font-weight: 700; background: var(--cp-accent-soft); color: var(--cp-accent); border: 0; }
+.badge.ok { color: var(--cp-success); }
+.badge.warn { color: var(--cp-warning); }
+.badge.stop { color: var(--cp-danger); }
+.panel { display: none; }
+.panel.active { display: block; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+}
+.card p, .card li, td { color: var(--cp-text-muted); }
+.card strong, th { color: var(--cp-text); }
+.fit { border-top: 3px solid var(--cp-success); }
+.stop { border-top: 3px solid var(--cp-danger); }
+.later { border-top: 3px solid var(--cp-warning); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--cp-border); vertical-align: top; }
+.bar-row { display: grid; grid-template-columns: 120px 1fr 72px; gap: 8px; align-items: center; margin: 8px 0; font-size: 14px; }
+.track { background: var(--cp-surface-soft); border-radius: 0.625rem; height: 10px; overflow: hidden; }
+.fill { height: 10px; background: var(--cp-accent); }
+.fill.alt { background: var(--cp-border-strong); }
+.note { margin-top: 12px; padding: 12px 14px; border-radius: 0.625rem; background: var(--cp-accent-soft); }
+.lane { display: grid; grid-template-columns: 140px 1fr; gap: 8px; margin: 8px 0; }
+.lane b { font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--cp-surface-soft); border: 1px solid var(--cp-border); border-radius: 0.625rem; padding: 8px 10px; font-size: 13px; }
+.check { list-style: none; padding: 0; margin: 0; }
+.check li { padding: 8px 0 8px 28px; position: relative; border-bottom: 1px solid var(--cp-border); }
+.check li::before { content: "☐"; position: absolute; left: 0; color: var(--cp-accent); }
+footer { margin-top: 28px; color: var(--cp-text-soft); font-size: 13px; }
+code { font-family: Consolas, "Courier New", Courier, monospace; font-size: 0.92em; }
+@media (max-width: 800px) {
+  .grid, .grid-3, header { display: block; }
+  h1 { font-size: 26px; }
+  .bar-row, .lane { grid-template-columns: 1fr; }
+  .tools { margin-top: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">SOLUTION ARCHITECTURE · CONTROL PLANE · NOT A PORT</div>
+      <h1 class="zh">价值在门禁上的决策，不在 3.1 倍，也不在 Kiro</h1>
+      <h1 class="en" hidden>The value is the decision at the gate, not 3.1× and not Kiro</h1>
+      <p class="lede zh">从 <code>57d49e3</code> 深读控制面之后的改造建议。促销实测里，等待人的时间占 13 分钟中的 6 分钟、20 分钟中的 11 分钟、67 分钟中的 27 分钟。微软侧先保护公司检查和人工发布批准，不要移植看板。</p>
+      <p class="lede en" hidden>An adaptation recommendation after reading the control plane at <code>57d49e3</code>. In the measured promotion runs, waiting for a person was 6 of 13 minutes, 11 of 20, and 27 of 67. On Microsoft, protect the company checks and the human release approval first. Do not port the board.</p>
+    </div>
+    <div class="tools">
+      <button type="button" id="lang-zh" aria-pressed="true">中文</button>
+      <button type="button" id="lang-en" aria-pressed="false">English</button>
+    </div>
+  </header>
+  <div class="pills">
+    <span class="pill">57d49e3 · 2026-12-21</span>
+    <span class="pill zh">实测未复现</span>
+    <span class="pill en" hidden>Runs not reproduced</span>
+    <span class="pill zh">3.1 倍禁止入方案</span>
+    <span class="pill en" hidden>3.1× stays out of proposals</span>
+    <a class="pill" href="aidlc-microsoft-adaptation-faq.md">FAQ</a>
+    <a class="pill" href="aidlc-aws-sample-study.html"><span class="zh">上一篇：怎么读样本</span><span class="en" hidden>Previous: how to read the sample</span></a>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="value">01 · <span class="zh">价值</span><span class="en" hidden>Value</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="keep">02 · <span class="zh">不变量</span><span class="en" hidden>Invariants</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="fit">03 · <span class="zh">场景</span><span class="en" hidden>Fit</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="arch">04 · <span class="zh">架构</span><span class="en" hidden>Architecture</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="entry">05 · <span class="zh">切入点</span><span class="en" hidden>Entry</span></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="score">06 · <span class="zh">记分卡</span><span class="en" hidden>Scorecard</span></button>
+  </nav>
+
+  <section class="panel active" id="value">
+    <div class="grid">
+      <article class="card">
+        <span class="badge ok zh">可辩护</span><span class="badge ok en" hidden>Defensible</span>
+        <h2 class="zh">关键路径是等人，不是模型</h2>
+        <h2 class="en" hidden>The critical path is waiting, not the model</h2>
+        <div class="bar-row"><span class="zh">运行 1 等待</span><span class="en" hidden>Run 1 wait</span><div class="track"><div class="fill" style="width:46%"></div></div><span>6/13</span></div>
+        <div class="bar-row"><span class="zh">运行 2 等待</span><span class="en" hidden>Run 2 wait</span><div class="track"><div class="fill" style="width:55%"></div></div><span>11/20</span></div>
+        <div class="bar-row"><span class="zh">运行 3 等待</span><span class="en" hidden>Run 3 wait</span><div class="track"><div class="fill" style="width:40%"></div></div><span>27/67</span></div>
+        <p class="zh">条宽是等待分钟 / 端到端分钟。来自样本 README 对 2026-10 运行记录的转述，本页未复现。等待主导是读数，不是要拆掉门禁的理由。</p>
+        <p class="en" hidden>Bar width is wait minutes / elapsed minutes, transcribed from the sample README's October 2026 records. Not reproduced here. Waiting dominating the path is the finding. It is not a reason to remove the gate.</p>
+      </article>
+      <article class="card stop">
+        <span class="badge stop zh">不要写进方案</span><span class="badge stop en" hidden>Do not propose</span>
+        <h2 class="zh">模拟组织不是业务案例</h2>
+        <h2 class="en" hidden>The simulated organization is not a business case</h2>
+        <p class="zh">445 → 1,359、29.8 → 6.8 天、缺陷 10.9 → 6.1 / 100、按每天毛利 CNY 1,000 估算的约 CNY 430 万，来自 <code>history.json</code>。毛利是输入。CNY 206,100 是样本签字单上的价保削减记录，不是客户节省。</p>
+        <p class="en" hidden>445 → 1,359, 29.8 → 6.8 days, defects 10.9 → 6.1 per 100, and about CNY 4.3 million at CNY 1,000 margin a day come from <code>history.json</code>. Margin is an input. CNY 206,100 is a price-protection cut on the sample's sign-off record, not a customer saving.</p>
+      </article>
+    </div>
+    <div class="note">
+      <span class="zh"><strong>完成定义要存在两处。</strong>知识库供引用规则号。同一条规则再变成编排器运行的检查。PP-2：价保退差超过 30 万必须 CFO 审批，不能直接上线。运行 1 里评审通过了代码，人仍因这条业务规则退回。</span>
+      <span class="en" hidden><strong>The definition of done exists twice.</strong> The knowledge base is for citing a rule id. The same rule is a check the orchestrator runs. PP-2: price-protection refunds over CNY 300,000 need a CFO and cannot launch. In run 1, review passed the code and a person still sent it back on that business rule.</span>
+    </div>
+  </section>
+
+  <section class="panel" id="keep">
+    <article class="card">
+      <table>
+        <thead>
+          <tr>
+            <th class="zh">不变量</th><th class="en" hidden>Invariant</th>
+            <th class="zh">样本</th><th class="en" hidden>Sample</th>
+            <th class="zh">微软控制</th><th class="en" hidden>Microsoft control</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="zh">团队是数据</td><td class="en" hidden>Team is data</td>
+            <td><code>team-*.json</code></td>
+            <td class="zh">仓库 <code>sdlc/team.json</code> + custom agent。单轨道用 Spec Kit，不建应用</td>
+            <td class="en" hidden>Repo <code>sdlc/team.json</code> plus custom agents. Spec Kit for one track. No new app</td>
+          </tr>
+          <tr>
+            <td class="zh">引用不是执行</td><td class="en" hidden>Citation is not execution</td>
+            <td class="zh">overlay 拷入 <code>tests/enterprise</code>，已存在则不覆盖</td>
+            <td class="en" hidden>Overlay copies <code>tests/enterprise</code> only if absent</td>
+            <td class="zh">Required status check。CODEOWNERS 保护检查和 workflow</td>
+            <td class="en" hidden>Required status check. CODEOWNERS on checks and workflows</td>
+          </tr>
+          <tr>
+            <td class="zh">人逐题决策</td><td class="en" hidden>A person answers each question</td>
+            <td><code>decisions.md</code></td>
+            <td class="zh">Environment required reviewers。Copilot 批准不计入发布合并</td>
+            <td class="en" hidden>Environment required reviewers. Copilot approval does not count on release</td>
+          </tr>
+          <tr>
+            <td class="zh">失败退回责任人</td><td class="en" hidden>Failure returns to the owner</td>
+            <td class="zh"><code>test_owners</code>，最多 2 轮</td>
+            <td class="en" hidden><code>test_owners</code>, cap of 2 rounds</td>
+            <td class="zh">Workflow 叫对应 agent，然后升级给人</td>
+            <td class="en" hidden>Workflow calls that agent, then escalates to a person</td>
+          </tr>
+          <tr>
+            <td class="zh">写范围</td><td class="en" hidden>Write scope</td>
+            <td class="zh">合并时检查，干活时拦不住</td>
+            <td class="en" hidden>Checked at merge, not while the agent works</td>
+            <td class="zh">先做同样的合并检查。去掉编辑工具才是预防</td>
+            <td class="en" hidden>Start with the same merge check. Prevention needs edit tools removed</td>
+          </tr>
+          <tr>
+            <td class="zh">签字才合并</td><td class="en" hidden>Sign-off is the merge</td>
+            <td class="zh">只合并进该次运行自己的 main</td>
+            <td class="en" hidden>Merges only into that run's own main</td>
+            <td class="zh">人合并 PR。Agent 身份不能合主干</td>
+            <td class="en" hidden>A person merges the PR. The agent identity cannot merge trunk</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="zh">编排器不运行 AI-DLC workflow engine。14 个专家定义是 MIT-0 提示词起点，不是微软产品。</p>
+      <p class="en" hidden>The orchestrator does not run the AI-DLC workflow engine. The 14 expert definitions are an MIT-0 starting point for prompts, not a Microsoft product.</p>
+    </article>
+  </section>
+
+  <section class="panel" id="fit">
+    <div class="grid">
+      <article class="card fit">
+        <span class="badge ok zh">现在做</span><span class="badge ok en" hidden>Do now</span>
+        <h2 class="zh">内部功能，完成定义仍靠人记得看</h2>
+        <h2 class="en" hidden>Internal feature, definition of done still depends on memory</h2>
+        <p class="zh">和能跑的样本同形。Windows + GitHub + Copilot 不要去装这个 Mac 样本，直接做切入点 1。</p>
+        <p class="en" hidden>Same shape as the runnable sample. On Windows with GitHub and Copilot, do not install the Mac sample. Start at entry 1.</p>
+      </article>
+      <article class="card fit">
+        <span class="badge ok zh">现在做</span><span class="badge ok en" hidden>Do now</span>
+        <h2 class="zh">价格、个人信息、品牌、账号能写成断言</h2>
+        <h2 class="en" hidden>Pricing, personal data, brand, or account rules can be asserts</h2>
+        <p class="zh">检查包先于 agent。至少一条要是代码评审会放过的，用来复现 PP-2。</p>
+        <p class="en" hidden>The check pack comes before the agents. At least one rule must be one code review would pass, to reproduce PP-2.</p>
+      </article>
+      <article class="card later">
+        <span class="badge warn zh">以后单独立项</span><span class="badge warn en" hidden>Later, separate case</span>
+        <h2 class="zh">ERP、财务、供应链</h2>
+        <h2 class="en" hidden>ERP, finance, supply chain</h2>
+        <p class="zh">AWS 这一页是 planned。入口是受控 MCP，不是编码速度。合成数据先行。</p>
+        <p class="en" hidden>That AWS page is planned. The entry is governed MCP, not coding speed. Synthetic data first.</p>
+      </article>
+      <article class="card stop">
+        <span class="badge stop zh">拒绝</span><span class="badge stop en" hidden>Refuse</span>
+        <h2 class="zh">3.1 倍立项、生产凭据、Copilot 自批发布</h2>
+        <h2 class="en" hidden>A 3.1× case, production credentials, or Copilot approving its own release</h2>
+        <p class="zh">烧录和 iOS 上架也不在本次范围。那些样本是草稿或 planned。</p>
+        <p class="en" hidden>Firmware flash and iOS store release are also out of scope. Those samples are draft or planned.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="arch">
+    <article class="card">
+      <h2 class="zh">控制面落在已有的 GitHub 和身份上</h2>
+      <h2 class="en" hidden>The control plane sits on the GitHub and identity systems already in place</h2>
+      <div class="lane"><b class="zh">控制面</b><b class="en" hidden>Control</b><div class="chips">
+        <span class="chip">sdlc/team.json</span>
+        <span class="chip">Spec Kit workflow</span>
+        <span class="chip">Copilot custom agents</span>
+        <span class="chip zh">GitHub environment 人工批准</span><span class="chip en" hidden>GitHub environment, human approval</span>
+        <span class="chip">Required status checks</span>
+        <span class="chip">Entra Agent ID</span>
+      </div></div>
+      <div class="lane"><b class="zh">数据面</b><b class="en" hidden>Data</b><div class="chips">
+        <span class="chip zh">每角色一条分支</span><span class="chip en" hidden>One branch per role</span>
+        <span class="chip zh">经批准的知识</span><span class="chip en" hidden>Approved knowledge</span>
+        <span class="chip zh">非生产部署</span><span class="chip en" hidden>Non-production deploy</span>
+      </div></div>
+      <div class="lane"><b class="zh">企业系统</b><b class="en" hidden>Enterprise</b><div class="chips">
+        <span class="chip">Agent 365</span>
+        <span class="chip">Azure API Management MCP</span>
+        <span class="chip">Defender + Purview</span>
+        <span class="chip zh">禁止直连数据库</span><span class="chip en" hidden>No direct database</span>
+      </div></div>
+      <p class="zh">产品名是公开文档中的服务，不是手绘图标。Agent 365 与 APIM 的集成在 2026-10-09 仍是公开预览：v2 只做到服务器级阻断，单工具阻断在 AI Gateway 层。预览不能当唯一生产依赖。Agent Framework 的 permission handler 批的是工具调用，不是 SDLC 门禁。</p>
+      <p class="en" hidden>These are product names from public docs, not drawn icons. The Agent 365 and API Management integration was still public preview on 2026-10-09: v2 blocks servers, per-tool blocking is on the AI Gateway tier. A preview cannot be the only production dependency. An Agent Framework permission handler approves tool calls, not an SDLC gate.</p>
+    </article>
+  </section>
+
+  <section class="panel" id="entry">
+    <div class="grid">
+      <article class="card">
+        <span class="badge">0</span>
+        <h2 class="zh">检查先于平台</h2>
+        <h2 class="en" hidden>Checks before platform</h2>
+        <p class="zh">1–2 周准备，一天。5–15 条检查，CODEOWNERS，决策写入后续任务必须读的文件。退出：领导签字的基线，没有生产力数字。</p>
+        <p class="en" hidden>One to two weeks, then one day. Five to fifteen checks, CODEOWNERS, decisions in a file later tasks must read. Exit: a baseline signed by leadership, with no productivity number.</p>
+      </article>
+      <article class="card">
+        <span class="badge">1</span>
+        <h2 class="zh">GitHub 单轨道</h2>
+        <h2 class="en" hidden>Single track on GitHub</h2>
+        <p class="zh">Spec Kit 在规格和发布前暂停。四个 custom agent，一个 PR，人合并。退出：记分卡有等待、首次通过率、退回责任人。</p>
+        <p class="en" hidden>Spec Kit pauses before the spec is accepted and before release. Four custom agents, one PR, a person merges. Exit: the scorecard has wait, first-pass rate, and send-back owners.</p>
+      </article>
+      <article class="card">
+        <span class="badge">2</span>
+        <h2 class="zh">薄编排器，按需</h2>
+        <h2 class="en" hidden>Thin orchestrator, only if needed</h2>
+        <p class="zh">只有退回集中在不同文件责任人，或两个角色互相覆盖时才做。不移植看板。编排器不能合主干。</p>
+        <p class="en" hidden>Build it only when send-backs cluster on different file owners, or two roles overwrite each other. Do not port the board. The orchestrator cannot merge trunk.</p>
+      </article>
+      <article class="card">
+        <span class="badge">3</span>
+        <h2 class="zh">受控 MCP，样本未实现</h2>
+        <h2 class="en" hidden>Governed MCP, not in the sample</h2>
+        <p class="zh">OpenAPI 先经主人批准。OBO 调用。没有数据库连接串。安全签字清单之前不接生产 ERP。</p>
+        <p class="en" hidden>OpenAPI is approved by owners first. Calls use On-Behalf-Of. No database connection string. No production ERP before security signs the inventory.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" id="score">
+    <article class="card">
+      <h2 class="zh">一次交付在指名的人签字之后才计数</h2>
+      <h2 class="en" hidden>A delivery counts after a named person signs</h2>
+      <ul class="check">
+        <li class="zh">分开记 agent/CI 时间和每个门禁的等待。禁止用 6.8 天代替。</li>
+        <li class="en" hidden>Record agent/CI time separately from wait at each gate. Do not substitute 6.8 days.</li>
+        <li class="zh">报告首次合并通过数，不要只报最终 40/40。运行 2 第一次是 5/28。</li>
+        <li class="en" hidden>Report the first-merge pass count. Do not report only the final 40/40. Run 2 started at 5/28.</li>
+        <li class="zh">记实际 Copilot 用量。不要换算成 CNY 2,000 → 452。</li>
+        <li class="en" hidden>Record actual Copilot usage. Do not convert it with the CNY 2,000 → 452 formula.</li>
+        <li class="zh">发布后缺陷只有在发布后真的过了时间才计数。</li>
+        <li class="en" hidden>A post-release defect counts only after there has been time after release.</li>
+        <li class="zh">没有客户自己的每天毛利，收入格空着。</li>
+        <li class="en" hidden>If the customer has no margin per day, the revenue cell stays empty.</li>
+        <li class="zh">基线不跨团队比。系统若在 Azure DevOps，用同样的不变量，不要发明多 agent 产品。</li>
+        <li class="en" hidden>Do not compare baselines across teams. If the system of record is Azure DevOps, keep the same invariants. Do not invent a multi-agent product.</li>
+      </ul>
+    </article>
+    <footer>
+      <span class="zh">阅读材料，不是客户承诺。样本 early development。微软预览能力以当时文档为准，生产依赖前要复核生命周期。</span>
+      <span class="en" hidden>A reading aid, not a customer commitment. The sample is early development. Preview capabilities follow the cited docs and need a lifecycle check before a production dependency.</span>
+    </footer>
+  </section>
+</div>
+<script>
+  const root = document.documentElement;
+  function setLang(lang) {
+    root.lang = lang;
+    document.getElementById("lang-zh").setAttribute("aria-pressed", String(lang === "zh-CN"));
+    document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+  }
+  document.getElementById("lang-zh").addEventListener("click", () => setLang("zh-CN"));
+  document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+  document.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", "false"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      btn.setAttribute("aria-selected", "true");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+</script>
+</body>
+</html>
