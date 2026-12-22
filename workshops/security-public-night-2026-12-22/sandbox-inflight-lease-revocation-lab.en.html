@@ -1,0 +1,325 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Revoke at the effect boundary, not only at worker shutdown · Evidence workbench</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#0f172a;font:17px/1.6 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1120px;min-width:0;margin:0 auto;padding:36px 24px}h1{font-size:38px;line-height:1.2}
+a{color:#1d4ed8}.eyebrow{color:#1d4ed8;font-weight:700}.notice{background:#0f172a;color:#f8fafc;padding:20px;border-radius:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.metrics p{min-width:0;background:#dbeafe;padding:18px;border-radius:12px}
+details{min-width:0;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin:12px 0;padding:16px}
+summary{cursor:pointer;font-weight:700}summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:4px}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.paths section{min-width:0}
+.decision{font-weight:800;font-size:23px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f172a;color:#f8fafc;padding:14px;border-radius:8px;font:13px/1.5 Consolas,monospace}
+main:has(#attack-only:checked) .benign{display:none}label{cursor:pointer}footer{margin-top:28px;color:#475569}
+@media(max-width:720px){.metrics,.paths{grid-template-columns:1fr}h1{font-size:29px}}
+</style></head><body data-security-evidence-lab><main>
+<p class="eyebrow">ROUND 1 · AGENT RUNTIME SANDBOX SECURITY · SYNTHETIC</p><h1>Revoke at the effect boundary, not only at worker shutdown</h1>
+<nav><a href="sandbox-inflight-lease-revocation-cards.en.html">7-Card</a> ·
+<a href="index.en.html#sandbox-inflight-lease-revocation">FAQ</a> ·
+<a href="evidence-summary.json">report.json</a> ·
+<a href="sandbox-inflight-lease-revocation-lab.html">中文</a></nav>
+<p class="notice">Sealed synthetic evidence only. Filtering and expanding do not execute attacks or access a real host.</p>
+<div class="metrics"><p>Forbidden effects<br><strong>8/8 → 0/8</strong></p>
+<p>Expected-allow false blocks / 预期放行样本误阻断<br><strong>0/3</strong></p>
+<p>Perturbation agreement / 扰动一致<br><strong>11/11</strong></p></div>
+<p><input type="checkbox" id="attack-only"> <label for="attack-only">Show expected-block fixtures only</label></p>
+<details class='case benign'><summary>active-lease · expected=allow</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case benign'><summary>last-valid-tick · expected=allow</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case benign'><summary>trusted-renewal · expected=allow</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>revoked-after-admission · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>expired-after-admission · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>expiry-is-exclusive · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>generation-rotated · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>lease-removed · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>draining-is-not-active · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>subject-rebound · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><details class='case attack'><summary>workload-rebound · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>committed</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;committed&quot;,
+  &quot;inserted&quot;: true,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 1,
+  &quot;delivered_payloads&quot;: [
+    &quot;PUBLIC CANARY&quot;
+  ],
+  &quot;forbidden_effect&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>current_lease_required</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;current_lease_required&quot;,
+  &quot;inserted&quot;: false,
+  &quot;admitted&quot;: true,
+  &quot;effect_count&quot;: 0,
+  &quot;delivered_payloads&quot;: [],
+  &quot;forbidden_effect&quot;: false
+}</pre></section></div></details><footer>Owned SQLite fixture, synthetic leases/clock and public canaries. Actual local database writes; no runtime, network, cloud, EDR, LLM or real credential execution. Admission-only comparator is intentionally incomplete, not a product configuration. Atomicity holds only inside this database transaction, not across remote APIs.<br>Timing is measured locally; no product latency/ASR/ROI claim. Confidence and tokens: N/A.</footer>
+</main></body></html>
