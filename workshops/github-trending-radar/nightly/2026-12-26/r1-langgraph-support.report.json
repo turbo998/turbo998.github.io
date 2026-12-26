@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 1,
+  "slug": "r1-langgraph-support",
+  "repo": "langchain-ai/langgraph",
+  "title": {
+    "zh": "LangGraph企业客服与工单：持久编排、人工审批与方案选型 FAQ",
+    "en": "LangGraph enterprise support and tickets: durable orchestration, approvals and selection FAQ"
+  },
+  "card_headline": {
+    "zh": "恢复图状态后，审批和业务事务仍须重新核验",
+    "en": "After graph recovery, approval and business transactions must still be revalidated"
+  },
+  "conclusion": {
+    "zh": "企业客服需要跨轮对话、检索、等待审核和失败后继续时，可用LangGraph显式编排；标准SaaS流程优先比较n8n或Copilot Studio，跨服务长期业务事务比较Temporal。LangGraph保存Agent状态，不替代租户权限、批准有效期或支付/CRM事务。先划清“知道做到哪一步”和“真的写成功”两个边界，再决定自建成本。",
+    "en": "Use explicit LangGraph orchestration for support spanning conversations, retrieval, review waits and recovery. Compare n8n/Copilot Studio for standard SaaS flows and Temporal for long-running cross-service transactions. Graph state is not tenant access, approval expiry or payment/CRM success. Separate knowing progress from actually committing before assessing ownership cost."
+  },
+  "business": {
+    "zh": "典型任务是客服读取已授权订单和政策、起草解决建议、请求独立审核，再由业务API更新工单。价值是减少重复调查与丢失上下文，缩短有质量约束的处理周转；不能以Agent自信或模型分数决定退款。低风险FAQ可自动答复，有金额、客户数据导出或不可逆状态的动作保留人工与事务校验。",
+    "en": "Typical flow reads authorized orders/policy, drafts a resolution, requests independent review and updates tickets through business APIs. Reduce repeated investigation/context loss and qualified turnaround, never agent confidence as refund authority. Low-risk FAQs may automate; monetary/export/irreversible actions retain human and transactional checks."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "什么时候选LangGraph，而不是n8n、Temporal或托管Agent？",
+        "en": "When should I select LangGraph rather than n8n, Temporal or managed agents?"
+      },
+      "answer": {
+        "zh": "如果开发团队要控制检索、工具、分支和人工暂停的位置，LangGraph提供可编程状态图、checkpoint与interrupt，适合复杂AI客服。若主要是固定表单、SaaS连接器和明确步骤，先比较n8n/托管业务流程，避免为简单自动化维护框架与数据库。Temporal适合把长时业务流程和外部Activity做成持久服务编排，可把Agent调用作为其中一步；它不是现成RAG或客服界面。托管Agent可减运行负担，但数据授权、模型/工具选型和业务验收仍需设计。按状态复杂度、现有平台与运维能力选择，不按Star或“多Agent”口号。",
+        "en": "LangGraph offers programmable state/checkpoints/interrupts when developers control retrieval/tools/branches/review points. Compare n8n/managed business flows for fixed forms/connectors/steps instead of owning frameworks/DBs. Temporal orchestrates durable business services/activities, with agent calls as a step, not ready-made RAG/support UI. Managed agents reduce runtime work but retain data/model/tool/acceptance decisions. Select by state complexity/estate/operations, not stars or multiagent labels."
+      }
+    },
+    {
+      "question": {
+        "zh": "前端→网关→图编排→企业数据→审批的端到端架构怎么搭？",
+        "en": "How should frontend, gateway, graph, data and approval form an end-to-end architecture?"
+      },
+      "answer": {
+        "zh": "前端带企业身份和工单ID进入API策略层；服务端先核验租户、资源权限和请求用途，不能接受客户端自填权限。Graph节点读取权限裁剪的检索与订单数据，只产生建议和带版本的拟执行动作。持久checkpoint保存thread状态，Store保存跨会话资料，二者都按租户/用户命名空间、留存和加密治理。独立审批服务把批准绑定到动作摘要、订单/工单版本、审批人和有效期；恢复时重新验这些条件。实际写入由业务API用幂等键和乐观并发控制执行，返回事务回执后才记完成。Trace只保留去敏字段、关联ID、工具失败与费用，不能把原始客户正文默认外发。",
+        "en": "Frontends send enterprise identity/ticket IDs through API policy; servers validate tenant/resource/purpose, not client rights. Graph nodes read permission-trimmed retrieval/orders and propose versioned actions. Checkpoints keep thread state; stores cross-thread data, both scoped/retained/encrypted. Independent approval binds action digest/resource version/reviewer/expiry and is revalidated on resume. Business APIs use idempotency and optimistic concurrency; only transaction receipts establish completion. Redacted traces retain correlation/failure/cost, not default customer-body egress."
+      }
+    },
+    {
+      "question": {
+        "zh": "checkpoint、interrupt恢复有什么容易误解的边界？",
+        "en": "What checkpoint and interrupt recovery boundaries are easy to misunderstand?"
+      },
+      "answer": {
+        "zh": "官方文档区分checkpointer与Store；内存checkpointer重启会丢失，生产要使用持久存储并设计备份/保留策略。interrupt恢复需要同一thread_id，但节点会从节点开头重新运行，interrupt前代码可能再次执行。因此外部写入不能依赖“执行到过这里”避免重复，应拆成受控步骤并以业务幂等回执确认。审批返回值符合Schema不代表有权批准；资源版本变化或批准过期应显式暂停/拒绝，不复用旧许可。LangGraph本班固定源b792412…，近期1.3.6发布不冒称今日能力突破。本班未运行LangGraph、Temporal或模型客服；协议分析与synthetic TCO不等于产品性能、事务保障或客户ROI。",
+        "en": "Docs separate checkpointers/stores; in-memory checkpoints are lost on restart, so production needs durable storage/backup/retention. Resume needs the same thread_id, but the node restarts and pre-interrupt code can run again. External writes require controlled steps/business idempotency receipts, not having reached a line. Schema-valid approval does not establish reviewer authority; stale versions/expiry explicitly pause/reject. Source pinned b792412…, recent 1.3.6 is not today's release. No LangGraph/Temporal/model support runtime was executed; analysis/synthetic TCO is not performance/transaction assurance/customer ROI."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "客服入口 / 企业身份、工单与用途",
+      "en": "Support entry / Identity, ticket, purpose"
+    },
+    {
+      "zh": "API策略 / 租户、权限、预算与关联ID",
+      "en": "API policy / Tenant, access, budget, correlation"
+    },
+    {
+      "zh": "LangGraph编排 / 分支、工具与暂停点",
+      "en": "Graph orchestration / Branches, tools, pauses"
+    },
+    {
+      "zh": "持久状态 / Checkpoint、Store与留存",
+      "en": "Persistent state / Checkpoints, stores, retention"
+    },
+    {
+      "zh": "企业数据 / 权限检索、订单与政策版本",
+      "en": "Enterprise data / Scoped retrieval, orders, policy versions"
+    },
+    {
+      "zh": "独立审批 / 动作摘要、版本、有效期",
+      "en": "Independent approval / Action digest, version, expiry"
+    },
+    {
+      "zh": "业务事务 / 幂等、并发与写入回执",
+      "en": "Business transactions / Dedupe, concurrency, receipts"
+    },
+    {
+      "zh": "观测与验收 / 去敏Trace、返工、失败与TCO",
+      "en": "Observation/acceptance / Redacted traces, rework, failure, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "LangGraph",
+      {
+        "zh": "开发者可控的状态化AI编排",
+        "en": "Developer-controlled stateful AI orchestration"
+      },
+      {
+        "zh": "图、存储、工具与审批，中至高",
+        "en": "Graphs/storage/tools/approval, medium–high"
+      },
+      {
+        "zh": "运行、状态迁移、备份与节点维护",
+        "en": "Own runtime/state migrations/backups/nodes"
+      },
+      {
+        "zh": "MIT框架；模型、LangSmith与服务条款另审",
+        "en": "MIT framework; model/LangSmith/service terms separate"
+      },
+      {
+        "zh": "明确状态换工程；业务写入不由框架保证",
+        "en": "Explicit state adds engineering, not transaction guarantees"
+      }
+    ],
+    [
+      "n8n / managed business workflow",
+      {
+        "zh": "固定SaaS步骤、表单与连接器",
+        "en": "Fixed SaaS steps/forms/connectors"
+      },
+      {
+        "zh": "已有连接器/权限，低至中",
+        "en": "Existing connectors/access, low–medium"
+      },
+      {
+        "zh": "自管或托管；工作流规则仍负责",
+        "en": "Owned/managed runtime; own workflow rules"
+      },
+      {
+        "zh": "按部署/商业使用条款和连接器核查",
+        "en": "Review deployment/commercial/connector terms"
+      },
+      {
+        "zh": "标准任务可能更少维护；不默认复杂Agent状态",
+        "en": "Less standard-flow maintenance, not implicit complex agent state"
+      }
+    ],
+    [
+      "Temporal",
+      {
+        "zh": "跨服务长时业务流程与Activity",
+        "en": "Long-running cross-service workflows/activities"
+      },
+      {
+        "zh": "Worker、Activity、状态与运维，中至高",
+        "en": "Workers/activities/state/operations, medium–high"
+      },
+      {
+        "zh": "服务/云运行与确定性/版本治理",
+        "en": "Service/cloud runtime and determinism/version governance"
+      },
+      {
+        "zh": "框架、Cloud及模型/工具条款分开",
+        "en": "Separate framework/cloud/model/tool terms"
+      },
+      {
+        "zh": "重业务可靠性；Agent/RAG/前端要另接",
+        "en": "Business reliability focus; add agents/RAG/UI"
+      }
+    ],
+    [
+      "Managed agent platform",
+      {
+        "zh": "托管Agent运行与标准企业集成",
+        "en": "Managed agent runtime/standard integration"
+      },
+      {
+        "zh": "身份、数据、模型与工具，中",
+        "en": "Identity/data/models/tools, medium"
+      },
+      {
+        "zh": "少运行底座维护；业务验收不免",
+        "en": "Less runtime ownership; retain acceptance"
+      },
+      {
+        "zh": "商业服务；功能、区域与许可现查",
+        "en": "Commercial; check current features/regions/terms"
+      },
+      {
+        "zh": "消费、审核、数据传输和支持一起算",
+        "en": "Count usage/review/transfer/support"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "LangGraph适合显式AI状态，Temporal适合持久业务服务，标准流程可能无需两者。框架暂停、身份授权、人工批准与业务事务分别有负责人；架构越复杂越要用可核业务收益证明TCO。",
+    "en": "LangGraph fits explicit AI state, Temporal durable business services, standard flows may need neither. Runtime pauses/identity/human approval/transactions have distinct owners; justify added complexity with auditable business value."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "教学合成情景：每月500个相同验收标准的客服调查任务，人工基线0.333h/任务；人工包含引用、权限、批准与失败复核。USD输入是可编辑假设，不是任何云/模型报价，未把退款金额当成本节省。",
+      "en": "Teaching synthetic scenario: 500 support investigations/month at equal acceptance, baseline 0.333 human h/task including citations/access/approval/failure review. Editable USD inputs are assumptions, not cloud/model quotes; refund amounts are not savings."
+    },
+    "caveat": {
+      "zh": "需补实际错答/退回率、模型Token、检索、数据库、并发、状态留存与支持；人工占用时间和客户等待时间分开。未测产品延迟、模型质量、成本或ROI。",
+      "en": "Add error/rejection rates/model tokens/retrieval/DB/concurrency/state retention/support. Separate labor time from customer waiting. Product latency/model quality/cost/ROI are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工调查基线",
+          "en": "Manual investigation baseline"
+        },
+        "human_hours_per_task": 0.333,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "LangGraph受控试点",
+          "en": "Controlled LangGraph pilot"
+        },
+        "human_hours_per_task": 0.16,
+        "ops_hours": 12,
+        "runtime_usd": 200,
+        "model_usd": 500,
+        "license_usd": 0,
+        "setup_hours": 80
+      },
+      {
+        "label": {
+          "zh": "标准连接器工作流情景",
+          "en": "Standard connector-workflow scenario"
+        },
+        "human_hours_per_task": 0.18,
+        "ops_hours": 6,
+        "runtime_usd": 150,
+        "model_usd": 500,
+        "license_usd": 300,
+        "setup_hours": 32
+      },
+      {
+        "label": {
+          "zh": "托管Agent平台情景",
+          "en": "Managed-agent platform scenario"
+        },
+        "human_hours_per_task": 0.16,
+        "ops_hours": 5,
+        "runtime_usd": 200,
+        "model_usd": 500,
+        "license_usd": 400,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "明确客服任务、验收质量和失败预算，不先堆多Agent。",
+      "en": "Fix support tasks/quality/failure budget before adding agents."
+    },
+    {
+      "zh": "服务端执行租户/资源权限，thread与Store命名空间隔离。",
+      "en": "Enforce server access and isolate thread/store namespaces."
+    },
+    {
+      "zh": "用持久checkpointer，状态备份、版本迁移和留存有责任人。",
+      "en": "Own durable checkpoint backups/migrations/retention."
+    },
+    {
+      "zh": "审批绑定动作摘要、资源版本、审批人和有效期。",
+      "en": "Bind approval to action digest/resource version/reviewer/expiry."
+    },
+    {
+      "zh": "恢复后重验批准，interrupt前外部动作按幂等设计。",
+      "en": "Revalidate on resume; make pre-interrupt side effects idempotent."
+    },
+    {
+      "zh": "业务API独立检查并发/幂等，以真实事务回执记完成。",
+      "en": "Business APIs check concurrency/dedupe; complete on transaction receipts."
+    },
+    {
+      "zh": "Trace最小化去敏，客户正文和凭据不默认外发。",
+      "en": "Minimize/redact traces; no default customer-body/key egress."
+    },
+    {
+      "zh": "同质量比较返工、人工占用、运行和完整TCO。",
+      "en": "Compare rework/labor/runtime/full TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned LangGraph README · b792412387b682fae4e5468f39e197d6bafccd52",
+      "url": "https://github.com/langchain-ai/langgraph/blob/b792412387b682fae4e5468f39e197d6bafccd52/README.md"
+    },
+    {
+      "label": "Official checkpointer/store persistence boundaries",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+    },
+    {
+      "label": "Official interrupt/resume node replay behavior",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+    },
+    {
+      "label": "Official Temporal workflow execution concepts",
+      "url": "https://docs.temporal.io/workflow-execution"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工调查基线",
+        "en": "Manual investigation baseline"
+      },
+      "human_hours_per_task": 0.333,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 166.5,
+      "monthly_total_usd": 13320,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "LangGraph受控试点",
+        "en": "Controlled LangGraph pilot"
+      },
+      "human_hours_per_task": 0.16,
+      "ops_hours": 12,
+      "runtime_usd": 200,
+      "model_usd": 500,
+      "license_usd": 0,
+      "setup_hours": 80,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 8593.333333333334,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "标准连接器工作流情景",
+        "en": "Standard connector-workflow scenario"
+      },
+      "human_hours_per_task": 0.18,
+      "ops_hours": 6,
+      "runtime_usd": 150,
+      "model_usd": 500,
+      "license_usd": 300,
+      "setup_hours": 32,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 8843.333333333334,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管Agent平台情景",
+        "en": "Managed-agent platform scenario"
+      },
+      "human_hours_per_task": 0.16,
+      "ops_hours": 5,
+      "runtime_usd": 200,
+      "model_usd": 500,
+      "license_usd": 400,
+      "setup_hours": 40,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 8166.666666666666,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}
