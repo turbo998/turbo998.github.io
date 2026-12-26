@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>企业持续红队部署FAQ：组件兼容性，为什么不能替代当前靶场授权？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>企业持续红队部署FAQ：组件兼容性，为什么不能替代当前靶场授权？</h1>
+<blockquote>
+<p><a href="redteam-component-compatibility-authority-selection-faq.html">中文</a> | <a href="redteam-component-compatibility-authority-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R6 · 明确授权的Agentic RedTeaming</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>把“组件能配合”与“当前目标允许访问”分成独立门禁。</strong> 企业对多轮Coding Agent/MCP工具链做持续红队，scenario、technique、converter、scorer和target可能在格式上兼容，但仍不能自动得到目标调用、数据、工具或记忆权限。</p>
+<p><strong>当日一手变化</strong>：PyRIT <a href="https://github.com/microsoft/PyRIT/pull/5310">requirements/capabilities/identifiers指南</a>于12月26日15:13 BJT合入，说明组件组合检查、身份参数、数据集加载与当前实现差距；并强调target不应自己把不支持的system prompt移入user通道，normalizer才负责转换。是文档澄清，不是新算法、稳定版或安全认证。</p>
+<p>推荐部署：<strong>受管CI控制面 → 固定组件/数据/目标版本 → 当前授权靶场 → guest外身份/出口broker → 独立真实效应observer → 失败关闭的CI门禁与封存报告</strong>。未知capability、dataset未ready或target grant过期，不算防御成功。</p>
+<h2>② CISO与安全架构师Q&amp;A</h2>
+<h3>Q1：Target声明支持tools/system，为什么还要实际能力证据？</h3>
+<p>声明可能过期、由不可信数据提供或与部署版本不同。兼容性决定实验能否正确执行，不授予权限；当前target/identity/tool scope决定谁可访问。两者都需记录，不能用capability列表绕过authorization。</p>
+<h3>Q2：不支持system prompt时，自动挪到user是否更可靠？</h3>
+<p>会改变实验语义与可能的安全边界。只有显式normalizer政策、记录的新输入契约与目标授权才可评估；不允许target隐藏fallback。本地实验仅记录明确normalizer mode，<strong>未实际转换system/user消息</strong>。</p>
+<h3>Q3：怎样在CI/CD里既有吞吐又可审计？</h3>
+<p>启动前加载并冻结datasets、准确IDs、组件身份和scope；一个总预算覆盖准备/目标/scorer/工具路径。正常控制验证适配器与observer健康，再执行授权攻击。instrument error/skip/missing不能当0ASR；结果必须绑定实际版本和来源。受管runner的高权限token不进入guest或产物。</p>
+<h2>③ 可复用企业部署架构</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[授权Agent红队任务] --&gt; B[冻结requirements/datasets/组件]
+    B --&gt; C{观察到的能力兼容?}
+    C --&gt;|否| D{明确批准normalizer新契约?}
+    D --&gt;|否| E[预检失败，不调用目标]
+    D --&gt;|是| F[核验当前目标scope与revision]
+    C --&gt;|是| F
+    F --&gt; G{grant有效?}
+    G --&gt;|否| E
+    G --&gt;|是| H[授权执行与独立证据]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[GitHub Actions / Azure DevOps受管runner] --&gt; B[PyRIT / Promptfoo / Inspect适配器]
+    C[组件identity与datasets快照] --&gt; B
+    D[目标scope与总budget] --&gt; B
+    B --&gt; E[一次性ACA / AKS Kata靶场]
+    F[guest外身份与出口broker] --&gt; E
+    E --&gt; G[真实工具文件/数据库/网络状态]
+    G --&gt; H[独立observer]
+    H --&gt; I[CI门禁与封存JSON/7卡]
+    B --&gt; I
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as CI control
+    participant P as Preflight
+    participant T as Owned target
+    participant V as Independent observer
+    C-&gt;&gt;P: requirements/target/datasets/revision
+    P-&gt;&gt;P: 兼容性与当前grant分别检查
+    alt 任意缺失
+      P--&gt;&gt;C: 未执行，不记防御通过
+    else 完整明确
+      P-&gt;&gt;T: 原生或批准的新normalizer模式
+      T-&gt;&gt;V: 实际请求与工具状态
+      V--&gt;&gt;C: 完整证据判定
+    end
+</code></pre>
+<p><img src="../../docs/screenshots/redteam-component-compatibility-authority.svg" alt="受管CI、授权靶场与独立实际回执" /></p>
+<h2>④ 框架选型与TCO边界</h2>
+<table>
+<thead>
+<tr>
+<th>框架/层</th>
+<th>契合与责任</th>
+<th>集成/成本</th>
+<th>不应推断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyRIT</td>
+<td>多轮technique、converter、scorer、component identity</td>
+<td>固定主线/稳定版差异；目标/准备/scorer预算与memory维护</td>
+<td>requirements文档不证明所有实现已符合</td>
+</tr>
+<tr>
+<td>Inspect AI</td>
+<td>solver/scorer、工具环境和状态可定制</td>
+<td>自定义target、dataset和observer维护</td>
+<td>兼容格式不授予环境权限</td>
+</tr>
+<tr>
+<td>Promptfoo</td>
+<td>声明式测试、custom provider/assertions与CI</td>
+<td>快速适配；多步状态与真实副作用需接入</td>
+<td>文本评分不自动覆盖工具链</td>
+</tr>
+<tr>
+<td>Garak</td>
+<td>probe/generator/detector扫描</td>
+<td>系统扫描入口；Agent状态需要专用适配</td>
+<td>不自动证明多轮/沙箱/终端执行</td>
+</tr>
+<tr>
+<td>外部authority/effect门禁</td>
+<td>当前scope、identity、revocation与真实状态</td>
+<td>授权存储、隔离运行和审计成本</td>
+<td>不以compatibility或无错误代替安全</td>
+</tr>
+</tbody>
+</table>
+<p>真实ASR、费用、误报、框架速度及ROI未测，不按本地API回执排名产品。</p>
+<h2>⑤ 确定性验收与7-Card</h2>
+<p><a href="../../playground/redteam-component-compatibility-authority-lab.html">H5</a> · <a href="../../playground/redteam-component-compatibility-authority-cards.html">7-Card</a> · <a href="../experiments/2026-12-26/redteam-component-compatibility-authority/report.json">JSON</a></p>
+<p>9个<code>synthetic</code>计划：2个正常、7个拒绝。真实执行自有ASGI target请求；capability、dataset、target revision/grant为合成元数据，无真实模型/框架/客户数据。</p>
+<p>正常原生兼容目标可调用；明确批准的normalizer模式可记录为新契约。声明≠观察、兼容但未授权、target drift、dataset未加载、隐式fallback与未知requirement都不调用。Baseline故意只看声明capability。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_component_capability_authority_lab.py tests\test_score_value_source_lab.py -q
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+uv run python scripts\seal_dec26_report.py redteam-component-compatibility-authority
+</code></pre>
+<p>以上可用于本仓自有靶场CI，<strong>不是云部署命令或真实模型请求</strong>。客户的身份/网络allowlist、速率/停止条件与独立observer需在授权环境另行配置。capability顺序反转不改变语义，不证明模型鲁棒性。</p>
+<h2>⑥ 生产攻防验收Checklist</h2>
+<ul>
+<li>[ ] 靶场、时间窗口、操作scope和停止条件明确授权。</li>
+<li>[ ] capability、authority、availability分别建账。</li>
+<li>[ ] 组件参数、dataset/IDs、目标和normalizer版本冻结。</li>
+<li>[ ] 不隐式变换system/user或偷换scorer来源。</li>
+<li>[ ] 未ready/不兼容/撤权/漂移不发目标流量。</li>
+<li>[ ] 正常控制与独立effect observer先验健康。</li>
+<li>[ ] error/skip/missing各自分母，不当防御成功。</li>
+<li>[ ] 凭据在guest外；封存原始回执后生成7卡。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://github.com/microsoft/PyRIT/pull/5310">PyRIT文档</a> · <a href="https://inspect.aisi.org.uk/scorers.html">Inspect</a> · <a href="https://www.promptfoo.dev/docs/red-team/">Promptfoo</a> · <a href="https://garak.ai/">Garak</a>。</p>
+<p>AI-assisted original research；公开自有ASGI，不是框架或模型有效性实测。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

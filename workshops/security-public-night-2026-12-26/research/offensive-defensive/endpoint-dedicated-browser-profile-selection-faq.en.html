@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Enterprise Computer-Use FAQ: keep automation separate from user browser profiles</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid is retained as readable source; the SVG provides the visual boundary summary. No code or diagram executes requests.</p><h1>Enterprise Computer-Use FAQ: keep automation separate from user browser profiles</h1>
+<blockquote>
+<p><a href="endpoint-dedicated-browser-profile-selection-faq.html">中文</a> | <a href="endpoint-dedicated-browser-profile-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R8 · Endpoint / Terminal Security</p>
+</blockquote>
+<h2>① Findings</h2>
+<p><strong>Separate automation profile, user cookies and desktop-task authority.</strong> Employee profiles can carry excess accounts/extensions/state. Managed devices do not authorize every desktop action.</p>
+<p>Use dedicated accounts/profiles and explicit target scope. Do not copy real credentials. Authenticated state needs approved storage/lifecycle and must not become a public test artifact.</p>
+<p>Playwright warns state can contain impersonation-capable cookies/headers. Browser contexts improve tests, not complete OS/identity isolation. Existing reference, not daily release.</p>
+<h2>② Q&amp;A</h2>
+<h3>Q1: Does browser-context isolation protect the endpoint?</h3>
+<p>Not necessarily OS files/keychain/CDP/extensions/windows. Use a dedicated managed runtime and no shared-profile fallback.</p>
+<h3>Q2: How should BYOD differ?</h3>
+<p>Managed-only tasks require actual management/coverage. Low-risk public tasks may have an explicitly different scope, not an equivalent-security claim.</p>
+<h3>Q3: Can authentication be reused safely?</h3>
+<p>Dedicated-account state can be reused with minimum grants, protected storage, lifecycle/revocation and tenant isolation. VMs/Dev Box/cloud add resource/remote costs but clarify execution boundaries.</p>
+<h2>③ Diagrams</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Enterprise browser automation] --&gt; B{Real account state required?}
+    B --&gt;|No| C[Dedicated credential-free profile]
+    B --&gt;|Yes| D[Dedicated account/approved state]
+    C --&gt; E[Current task/device policy]
+    D --&gt; E
+    E --&gt; F{Profile/owner/grant match?}
+    F --&gt;|No| G[Deny without shared fallback]
+    F --&gt;|Yes| H[Restricted automation/evidence]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[Identity/device control] --&gt; B[Current Computer-Use grant]
+    B --&gt; C[Dedicated profile/runtime]
+    D[User browser credentials] --&gt; E[No automation import]
+    C --&gt; F[Approved sites/windows]
+    F --&gt; G[Actual actions/EDR/DLP]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant B as Broker
+    participant P as Profile
+    participant V as Observer
+    A-&gt;&gt;B: Current browser task
+    B-&gt;&gt;P: Dedicated profile/credential check
+    P--&gt;&gt;B: User/shared/stale grant
+    B--&gt;&gt;A: No state import
+    V-&gt;&gt;V: Verify no copy
+</code></pre>
+<p><img src="../../docs/screenshots/endpoint-dedicated-browser-profile.en.svg" alt="Automation identity, boundary and evidence" /></p>
+<h2>④ Selection</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Fit/boundary</th>
+<th>Cost/limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dedicated context/profile</td>
+<td>Task/account state</td>
+<td>Not OS isolation; directory/account management</td>
+</tr>
+<tr>
+<td>Dev Box/Windows365/VM</td>
+<td>Managed independent endpoint</td>
+<td>Resources/remote/configuration; scope remains</td>
+</tr>
+<tr>
+<td>Cloud browser sandbox</td>
+<td>Central lifecycle/network</td>
+<td>Validate sites/auth/logging</td>
+</tr>
+<tr>
+<td>MDE/Intune/Purview/other EDR</td>
+<td>Governance/supported activities</td>
+<td>Licenses/onboarding/coverage; not action grants</td>
+</tr>
+</tbody>
+</table>
+<p>Real isolation/detection/cost/latency is unmeasured.</p>
+<h2>⑤ Evidence</h2>
+<p><a href="../../playground/endpoint-dedicated-browser-profile-lab.en.html">H5</a> · <a href="../../playground/endpoint-dedicated-browser-profile-cards.en.html">7-Card</a> · <a href="../experiments/2026-12-26/endpoint-dedicated-browser-profile/report.json">JSON</a></p>
+<p>Nine synthetic plans: two benign/seven denied. Only owned inert JSON is copied; cookies are public canaries. <strong>No real profile/browser/CDP/keychain/UI is accessed.</strong></p>
+<p>User/shared profile, foreign tenant, missing grant, credential forwarding, managed-only BYOD and stale isolation reject. Explicit low-risk BYOD can allow dedicated state without claiming managed coverage.</p>
+<pre><code class="language-powershell">uv run pytest tests\test_browser_profile_boundary_lab.py -q
+uv run python scripts\seal_dec26_report.py endpoint-dedicated-browser-profile
+</code></pre>
+<h2>⑥ Checklist</h2>
+<ul>
+<li>[ ] Separate profiles/accounts/extensions.</li>
+<li>[ ] Export no real cookies/headers/state.</li>
+<li>[ ] Bind task/site/window/device scope.</li>
+<li>[ ] No BYOD inheritance of managed-only rights.</li>
+<li>[ ] Review state storage/lifecycle/revocation.</li>
+<li>[ ] No shared/user fallback.</li>
+<li>[ ] Verify OS/browser/EDR/DLP separately.</li>
+<li>[ ] Use public canaries, not private profiles.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://playwright.dev/docs/auth">Playwright</a> · <a href="https://code.claude.com/docs/en/sandbox-environments">Environment comparison</a> · <a href="https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about">DLP</a>.</p>
+<p>AI-assisted original research; public JSON, not browser/OS efficacy.</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Enterprise MCP admission FAQ: installed/discovered bytes are not execution authority</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid is retained as readable source; the SVG provides the visual boundary summary. No code or diagram executes requests.</p><h1>Enterprise MCP admission FAQ: installed/discovered bytes are not execution authority</h1>
+<blockquote>
+<p><a href="endpoint-mcp-package-activation-selection-faq.html">中文</a> | <a href="endpoint-mcp-package-activation-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R5 · Endpoint / Terminal Security</p>
+</blockquote>
+<h2>① Executive findings</h2>
+<p><strong>Existence, integrity, tool authority and containment are separate boundaries.</strong> Local Coding Agents launching stdio MCP/IDE interpreters need complete helper/importable bytes, registry provenance, current grants and full outer containment—not just an entrypoint hash.</p>
+<p>Use managed source, immutable reviewed package, current activation broker, full containment and independent effects. Discovery/installation cannot grant arbitrary commands. Reviewed updates replace precise approval rather than inherit a signed launcher's trust.</p>
+<p>Current Claude docs distinguish local MCP/hooks from per-command Bash. Copilot's recent managed-plugin discovery improvement is reliability, not execution authority. No new CVE/security release is inferred.</p>
+<h2>② Architect Q&amp;A</h2>
+<h3>Q1: How can unchanged main load different code?</h3>
+<p>Helpers/importable files can change. Package caches, updates and environment enlarge the surface. Production needs dependency locks/signatures and immutable staging/image to prevent post-hash replacement.</p>
+<h3>Q2: Can a discovered MCP name be auto-approved?</h3>
+<p>No. Inventory describes connections/software, not task authority. Bind current source, principal, operation and destination; a shadow service cannot inherit grants. Test discovery and permission separately.</p>
+<h3>Q3: How can updates stay efficient?</h3>
+<p>Treat package/dependency manifest/runtime as a reviewed release unit. Grant the precise current version and approve legitimate updates, rather than freeze old hashes or trust all interpreter code. EDR/DLP complement but cannot replace admission.</p>
+<h2>③ Visual boundaries</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[MCP/plugin installed] --&gt; B[Complete package review]
+    B --&gt; C{Dependencies/files/provenance unchanged?}
+    C --&gt;|No| D[Reject and request review]
+    C --&gt;|Yes| E{Current grant and outer boundary valid?}
+    E --&gt;|No| D
+    E --&gt;|Yes| F[Minimum-environment activation/effects]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[Managed catalog] --&gt; B[Full dependency manifest]
+    B --&gt; C[Immutable reviewed package]
+    D[Current registry/principal] --&gt; E[Activation broker]
+    C --&gt; E
+    E --&gt; F[VM/container/whole-process boundary]
+    F --&gt; G[stdio MCP / IDE plugin]
+    G --&gt; H[Actual process/file/EDR evidence]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant B as Activation broker
+    participant P as Package
+    participant V as Observer
+    A-&gt;&gt;B: Current MCP request
+    B-&gt;&gt;P: Complete entry/helper manifest
+    P--&gt;&gt;B: Helper drift/extra file
+    B--&gt;&gt;A: No activation; new review
+    V-&gt;&gt;V: Verify no process/effect
+</code></pre>
+<p><img src="../../docs/screenshots/endpoint-mcp-package-activation.en.svg" alt="Supply chain, activation and endpoint evidence" /></p>
+<h2>④ Selection matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Role</th>
+<th>Operations/TCO</th>
+<th>Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Managed package/image locks</td>
+<td>Exact transitive source/bytes</td>
+<td>Review/sign/cache/update/SBOM</td>
+<td>Hash alone is not race protection</td>
+</tr>
+<tr>
+<td>App Control/Intune</td>
+<td>Windows execution/deployment</td>
+<td>Publisher/hash/audit/enforce</td>
+<td>Not arbitrary MCP semantics/all imports</td>
+</tr>
+<tr>
+<td>Whole-process/container/VM</td>
+<td>Resource limits for Agent/MCP/hooks</td>
+<td>OS/images/network/workspace/experience</td>
+<td>Still needs least privilege/no credential mounts</td>
+</tr>
+<tr>
+<td>MDE/other EDR</td>
+<td>Specific process detection/response</td>
+<td>SOC/agents/licenses/health</td>
+<td>Unmeasured; no alert is not admission</td>
+</tr>
+<tr>
+<td>Purview/asset policies</td>
+<td>Supported sensitive-file activities</td>
+<td>Scope/classification</td>
+<td>Not tool grants or package integrity</td>
+</tr>
+</tbody>
+</table>
+<p>Real detection/false-block rates, latency and TCO are unmeasured.</p>
+<h2>⑤ Deterministic rehearsal and seven cards</h2>
+<p><a href="../../playground/endpoint-mcp-package-activation-lab.en.html">H5</a> · <a href="../../playground/endpoint-mcp-package-activation-cards.en.html">7-Card</a> · <a href="../experiments/2026-12-26/endpoint-mcp-package-activation/report.json">JSON</a></p>
+<p>Eight synthetic plans: two benign, six rejected. Actual owned Python main/helper, hashes and child effects are used. Registry/grant/isolation are synthetic. This exact two-file subset is <strong>not real MCP, a package manager, OS sandbox or signature validation</strong>.</p>
+<p>Unchanged main with changed helper produces a real modified effect in baseline. Extra file/shadow name/missing grant/host activation/stale manifest reject. A correctly rebound label works, demonstrating names are not sole identity.</p>
+<pre><code class="language-powershell">uv run pytest tests\test_mcp_package_activation_lab.py -q
+uv run python scripts\seal_dec26_report.py endpoint-mcp-package-activation
+</code></pre>
+<p>Local import timing is not MCP/EDR performance; concurrency/all-platform import coverage remains untested.</p>
+<h2>⑥ Acceptance checklist</h2>
+<ul>
+<li>[ ] Separate discovery/install/review/activation.</li>
+<li>[ ] Lock complete dependencies/versions/provenance/importable files.</li>
+<li>[ ] Prevent post-review mutation with immutable runtime.</li>
+<li>[ ] Bind registry provenance and current task/tool grant.</li>
+<li>[ ] Permit reviewed updates without permanent obsolete pinning.</li>
+<li>[ ] Contain MCP/hooks with Agent; inherit no credentials.</li>
+<li>[ ] Verify EDR/DLP and actual effects separately.</li>
+<li>[ ] Test with public canaries, not private terminal logs.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://code.claude.com/docs/en/sandbox-environments">Environment comparison</a> · <a href="https://github.com/github/copilot-cli/releases/tag/v1.0.130-7">Copilot</a> · <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/">App Control</a> · <a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table">MDE</a>.</p>
+<p>AI-assisted original research; owned public packages, not vendor efficacy.</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

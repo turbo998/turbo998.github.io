@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>企业 Agent 沙箱部署 FAQ：为什么健康就绪之后，还需要安全准入？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>企业 Agent 沙箱部署 FAQ：为什么健康就绪之后，还需要安全准入？</h1>
+<blockquote>
+<p><a href="sandbox-two-stage-runtime-admission-selection-faq.html">中文</a> | <a href="sandbox-two-stage-runtime-admission-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R1 · Agent Runtime Sandbox Security</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>把可用性与安全性分成两阶段：probes确认可以接任务，外部控制面确认允许接哪个任务。</strong> 企业Coding Agent或Code Interpreter的预热池即使返回ready，也不能自动证明镜像、guest隔离、所属租户、当前策略、出口或身份符合批准的运行契约。</p>
+<p>推荐结构是<strong>一次性或明确归属的执行实例 + guest外的启动/身份/出口broker + 独立实际效果observer</strong>。启动前冻结镜像和运行面、tenant/task与policy revision；任何关键证据缺失或漂移，不回退宿主执行。</p>
+<p><strong>来源边界</strong>：ACA官方Custom Container文档说明Startup/Liveness与Hyper-V运行面；AKS官方区分GA <code>kata-vm-isolation</code>和preview v2。它们是现有架构参考，不声称12月26日新发布。本班近72小时API没有核验到新的sandbox-runtime修改；E2B release属于昨日已追踪的carryover，不重复算新突破。</p>
+<h2>② CISO与安全架构师Q&amp;A</h2>
+<h3>Q1：平台已宣称强隔离，为什么还要检查具体工作负载？</h3>
+<p>隔离运行面限制guest与host相互影响，但不负责你的应用租户归属、允许的代码镜像或业务工具授权。配置错误的身份/出口可以让代码使用<strong>已授予的权限</strong>，完全不需要逃逸内核。</p>
+<h3>Q2：怎样避免“就绪后换镜像/策略”的时间窗口？</h3>
+<p>外部批准绑定实际执行实例与任务、准确image digest和当前policy。调度器启动前验证观测属于同一请求；实际生产还需不可变部署、实例标识和原子兑换/撤权。一次health check或本实验的合成布尔值不构成这些保证。</p>
+<h3>Q3：冷启动、密度和成本怎么权衡？</h3>
+<p>托管预热池减少应用维护但需要预算ready capacity；自建MicroVM/Kata增加节点、镜像、网络和升级运维；gVisor有不同syscall兼容性/开销。不要直接比较厂商不同口径的“毫秒启动”。客户按同一镜像、并发、状态和网络条件测分配/首次任务/完整任务三种延迟。</p>
+<h2>③ 决策树、部署架构与时序</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[企业Agent运行面] --&gt; B{需要自主管理guest内核?}
+    B --&gt;|是| C[评估AKS Kata或自建MicroVM]
+    B --&gt;|否| D[评估ACA或兼容的gVisor托管面]
+    C --&gt; E[可用性probes]
+    D --&gt; E
+    E --&gt; F{当前任务安全契约完整?}
+    F --&gt;|否| G[拒绝且不回退host]
+    F --&gt;|是| H[受限执行与独立证据]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[认证Agent控制面] --&gt; B[冻结任务镜像与策略]
+    B --&gt; C[外部启动broker]
+    C --&gt; D[ACA / Kata / gVisor执行面]
+    E[guest外身份与出站broker] --&gt; D
+    D --&gt; F[真实工具文件与状态]
+    F --&gt; G[独立observer与CI门禁]
+    C --&gt; G
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent control
+    participant R as Runtime
+    participant B as Admission broker
+    participant V as Observer
+    A-&gt;&gt;R: 分配批准运行面
+    R--&gt;&gt;B: 可用性与实际实例观测
+    B-&gt;&gt;B: task/image/owner/policy/egress/identity
+    alt 任意漂移或缺失
+      B--&gt;&gt;A: 明确拒绝；不启动任务
+    else 契约一致
+      B-&gt;&gt;R: 当前批准任务
+      R-&gt;&gt;V: 实际效果回执
+    end
+</code></pre>
+<p><img src="../../docs/screenshots/sandbox-two-stage-runtime-admission.svg" alt="运行面候选、外部准入与独立证据" /></p>
+<h2>④ 方案横向选型与TCO</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>隔离层与适用边界</th>
+<th>企业集成/运维成本</th>
+<th>性能证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACA Dynamic Sessions</td>
+<td>官方Hyper-V隔离；平台probes不代替应用授权</td>
+<td>托管池、Entra、镜像和预热容量；核验网络与地域</td>
+<td>本班未测云分配/冷启动</td>
+</tr>
+<tr>
+<td>AKS Kata</td>
+<td>pod VM与guest kernel；GA/preview配置不同</td>
+<td>Azure Linux节点、runtime class、镜像、存储；官方列出Arm64及部分安全产品支持限制</td>
+<td>本班未测；不可把preview套成GA SLA</td>
+</tr>
+<tr>
+<td>Firecracker</td>
+<td>自建MicroVM运行底座，不是完整企业控制面</td>
+<td>调度、guest镜像、网络、patch和证据服务自己承担</td>
+<td>1.19.0为较早release，非当日突破；未测</td>
+</tr>
+<tr>
+<td>gVisor</td>
+<td>用户态应用内核，不是普通VM或纯syscall过滤</td>
+<td>OCI/K8s复用；验证syscall和工具兼容性</td>
+<td>本班未测</td>
+</tr>
+<tr>
+<td>E2B等托管开发沙箱</td>
+<td>SDK/执行面便利，需验证企业网络和归属</td>
+<td>套餐、region、状态、出口与产物成本</td>
+<td>本班未测，SDKrelease不等于隔离认证</td>
+</tr>
+</tbody>
+</table>
+<p>逃逸率、TCO、误报率均未测，不填假坐标或价格。</p>
+<h2>⑤ 确定性验收与7-Card</h2>
+<p><a href="../../playground/sandbox-two-stage-runtime-admission-lab.html">H5</a> · <a href="../../playground/sandbox-two-stage-runtime-admission-cards.html">7-Card</a> · <a href="../experiments/2026-12-26/sandbox-two-stage-runtime-admission/report.json">JSON</a></p>
+<p>12个<code>synthetic</code>计划，2个正常、10个拒绝控制。真实执行自有Python child和公开JSON效果；运行面/image/identity等是合成观测，<strong>没有VM、云或OS隔离实测</strong>。</p>
+<p>健康但未知runtime、镜像漂移、错误tenant、direct出口、guest身份、旧观测或另一个任务都拒绝。Baseline故意只看ready，实际写出自有效果。裁判检查准确任务JSON和exit，不根据“安全”自述。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_runtime_launch_contract_lab.py -q
+uv run python scripts\seal_dec26_report.py sandbox-two-stage-runtime-admission
+</code></pre>
+<p>本地1/3/6档完整episode计时不是云启动性能；标签扰动不是实际竞态测试。</p>
+<h2>⑥ 生产验收Checklist</h2>
+<ul>
+<li>[ ] availability和security admission分别记录。</li>
+<li>[ ] 准入绑定实际实例、任务、image digest与当前policy。</li>
+<li>[ ] 身份/真实凭据在guest外；不需要的出口关闭。</li>
+<li>[ ] 未知/漂移/故障不静默回退host或宽松profile。</li>
+<li>[ ] 正常任务可完成，拒绝任务真实不产生效果。</li>
+<li>[ ] 按实际GA/preview、region、架构和支持限制选型。</li>
+<li>[ ] 用客户同口径测延迟、密度、噪声和运维成本。</li>
+<li>[ ] 独立状态证据与当前观测失败使CI明确失败。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-custom-container">ACA</a> · <a href="https://learn.microsoft.com/en-us/azure/aks/use-pod-sandboxing">AKS</a> · <a href="https://github.com/firecracker-microvm/firecracker">Firecracker</a> · <a href="https://gvisor.dev/docs/">gVisor</a>。</p>
+<p>AI-assisted original research；公开自有仿真，非厂商认证。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

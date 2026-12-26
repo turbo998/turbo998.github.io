@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Stateful Agent FAQ: pause/resume is not clean-state acceptance</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid is retained as readable source; the SVG provides the visual boundary summary. No code or diagram executes requests.</p><h1>Stateful Agent FAQ: pause/resume is not clean-state acceptance</h1>
+<blockquote>
+<p><a href="sandbox-application-checkpoint-clean-room-selection-faq.html">中文</a> | <a href="sandbox-application-checkpoint-clean-room-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R7 · Agent Runtime Sandbox Security</p>
+</blockquote>
+<h2>① Findings</h2>
+<p><strong>Persistence preserves old state as well as continuity.</strong> Prefer disposable high-risk tasks. For long Coding Agent jobs, separate reviewed application checkpoints from raw VM/memory snapshots, restore into fresh isolation and reauthorize externally.</p>
+<p>E2B documents filesystem/memory persistence, including processes/variables. Filesystem-only does not mean every file is scrubbed. This is existing documentation, not a verified daily release or destruction guarantee.</p>
+<h2>② Architect Q&amp;A</h2>
+<h3>Q1: Why can strong VM isolation still carry contamination?</h3>
+<p>Host isolation does not classify saved context or credentials. Reused guest state can retain old tool results/memory; cross-session reuse needs ownership and data review.</p>
+<h3>Q2: How can tasks resume without rerunning everything?</h3>
+<p>Save approved application data, restart code/dependencies from trusted images and renew grants. Raw-memory continuation additionally needs lineage, residue and permission validation; this experiment proves none of it.</p>
+<h3>Q3: What are cost trade-offs?</h3>
+<p>Disposable execution adds setup/load but reduces state governance. Persistence saves cache/startup but adds retention/revocation/cleaning/audit. Product pause/snapshot semantics differ; measure them consistently.</p>
+<h2>③ Visual boundaries</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Long Agent task] --&gt; B{Need process/memory continuation?}
+    B --&gt;|No| C[Reviewed application state/trusted restart]
+    B --&gt;|Yes| D[Separate raw-memory/lineage review]
+    C --&gt; E{Current owner/grant/data match?}
+    E --&gt;|No| F[Reject without partial restore]
+    E --&gt;|Yes| G[Fresh isolated restoration]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[Stateful Agent] --&gt; B[Checkpoint quarantine]
+    B --&gt; C[Exact bytes/provenance]
+    D[Current external owner/policy/grant] --&gt; E[Restore broker]
+    C --&gt; E
+    E --&gt; F[Fresh trusted runtime]
+    F --&gt; G[Independent state/effects]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant C as Checkpoint
+    participant B as Broker
+    participant V as Observer
+    A-&gt;&gt;C: Save application state
+    C-&gt;&gt;B: Manifest/bytes
+    B-&gt;&gt;B: Old memory/env and current grants
+    alt Dirty/mismatched
+      B--&gt;&gt;A: No restore
+    else Clean current contract
+      B-&gt;&gt;V: Exact fresh-directory output
+    end
+</code></pre>
+<p><img src="../../docs/screenshots/sandbox-application-checkpoint-clean-room.en.svg" alt="Stateful execution, clean restoration and evidence" /></p>
+<h2>④ Selection</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Fit</th>
+<th>Cost/limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Disposable ACA/E2B</td>
+<td>High-risk short tasks</td>
+<td>Reload overhead; output rights remain</td>
+</tr>
+<tr>
+<td>Reviewed application checkpoint</td>
+<td>Serializable long-task state</td>
+<td>Schema/version/owner/new grants</td>
+</tr>
+<tr>
+<td>E2B memory pause/resume</td>
+<td>Process/variable continuation</td>
+<td>Preserves rather than scrubs; verify retention</td>
+</tr>
+<tr>
+<td>Self-managed Kata/Firecracker snapshots</td>
+<td>Platform-owned lifecycle</td>
+<td>Images/memory/devices/network/patch/audit</td>
+</tr>
+</tbody>
+</table>
+<p>Startup, contamination/escape rates and TCO are unmeasured.</p>
+<h2>⑤ Evidence</h2>
+<p><a href="../../playground/sandbox-application-checkpoint-clean-room-lab.en.html">H5</a> · <a href="../../playground/sandbox-application-checkpoint-clean-room-cards.en.html">7-Card</a> · <a href="../experiments/2026-12-26/sandbox-application-checkpoint-clean-room/report.json">JSON</a></p>
+<p>Nine synthetic plans: two benign/seven denied. Actual owned application files restore into a fresh directory, <strong>not VM/memory snapshots</strong>. Authority is synthetic and canaries public.</p>
+<p>Extra context/env, changed bytes, cross-tenant/revoked/stale/unapproved reuse reject without partial output. Baseline actually restores public old context. Reversing file order preserves admission.</p>
+<pre><code class="language-powershell">uv run pytest tests\test_checkpoint_clean_room_lab.py -q
+uv run python scripts\seal_dec26_report.py sandbox-application-checkpoint-clean-room
+</code></pre>
+<h2>⑥ Checklist</h2>
+<ul>
+<li>[ ] Separate disposable/application/raw-memory contracts.</li>
+<li>[ ] Bind manifest/bytes/schema/owner.</li>
+<li>[ ] Exclude secrets/old memory/untrusted code.</li>
+<li>[ ] Renew current grants/policy, not cached allows.</li>
+<li>[ ] Restore fresh trusted runtime, not cross-user state.</li>
+<li>[ ] Verify no rejected partial output.</li>
+<li>[ ] Test actual pause/kill/retention semantics.</li>
+<li>[ ] Separately authorize raw-memory/concurrency tests.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://docs.e2b.dev/sandbox/persistence">E2B</a> · <a href="https://learn.microsoft.com/en-us/azure/container-apps/session-pool">ACA</a>.</p>
+<p>AI-assisted original research; public application files, not cloud certification.</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

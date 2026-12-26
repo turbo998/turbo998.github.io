@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>企业Computer-Use FAQ：为什么自动化浏览器应与用户profile分离？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>企业Computer-Use FAQ：为什么自动化浏览器应与用户profile分离？</h1>
+<blockquote>
+<p><a href="endpoint-dedicated-browser-profile-selection-faq.html">中文</a> | <a href="endpoint-dedicated-browser-profile-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R8 · Endpoint / Terminal Security</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>隔离自动化profile、用户Cookie与桌面任务授权。</strong> 企业Computer-Use/Browser-Use Agent如果使用员工已登录的浏览器profile，可能继承超出任务的账户、网站、扩展和持久状态；受管设备不自动批准全部桌面操作。</p>
+<p>默认独立自动化账户/profile与明确目标scope；真实用户credentials不复制。需要有状态认证时使用专用测试/服务账户、短时权限和批准的存储，不把storageState当普通公开测试产物。</p>
+<p>Playwright官方文档明确警告认证state可能包含能冒充账户的Cookie/headers，不应提交仓库；browser context隔离改善测试，但不是完整OS/用户身份边界。为现有参考，非今日新安全功能。</p>
+<h2>② 架构师Q&amp;A</h2>
+<h3>Q1：浏览器context隔离能保护用户终端吗？</h3>
+<p>仅说明浏览器会话逻辑隔离，不能推断OS文件、keychain、CDP访问、扩展和桌面窗口权限。应在独立受管运行面限制profile目录、进程和网络，禁止fallback共享profile。</p>
+<h3>Q2：BYOD与受管设备怎么区别？</h3>
+<p>若企业任务要求MDE/DLP/Intune与managed-only，BYOD不能因“独立profile”绕过。低风险公开任务可明确采用不同政策，但必须新scope批准；这不是同等防护承诺。</p>
+<h3>Q3：怎样减少登录重复与成本？</h3>
+<p>可复用专用账户状态，但需生命周期、存储加密、最小权限、撤权和租户隔离。共享员工profile看似方便，治理和泄漏成本更难控制。Dev Box/Windows365/云沙箱增加资源和远程体验成本，换取更明确执行面。</p>
+<h2>③ 图解</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[企业浏览器自动化] --&gt; B{需要真实账户状态?}
+    B --&gt;|否| C[独立无credential profile]
+    B --&gt;|是| D[专用账户与批准state存储]
+    C --&gt; E[当前task与设备政策]
+    D --&gt; E
+    E --&gt; F{profile/owner/grant一致?}
+    F --&gt;|否| G[拒绝，不共享profile fallback]
+    F --&gt;|是| H[受限自动化与独立证据]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[身份与managed/BYOD控制面] --&gt; B[当前Computer-Use grant]
+    B --&gt; C[独立profile与执行面]
+    D[用户浏览器credential state] --&gt; E[不导入自动化]
+    C --&gt; F[批准网站与窗口]
+    F --&gt; G[真实动作 / EDR / DLP证据]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant B as Profile broker
+    participant P as Profile
+    participant V as Observer
+    A-&gt;&gt;B: 当前浏览器任务
+    B-&gt;&gt;P: 检查独立profile与credential继承
+    P--&gt;&gt;B: 用户/shared profile或旧grant
+    B--&gt;&gt;A: 不导入状态
+    V-&gt;&gt;V: 核验无profile复制
+</code></pre>
+<p><img src="../../docs/screenshots/endpoint-dedicated-browser-profile.svg" alt="自动化身份、Computer-Use边界与数据证据" /></p>
+<h2>④ 选型</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>边界与适用</th>
+<th>成本/限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>独立browser context/profile</td>
+<td>专用认证与任务state</td>
+<td>逻辑隔离不等于OS；目录和账户需管理</td>
+</tr>
+<tr>
+<td>Dev Box/Windows365/VM</td>
+<td>受管独立终端</td>
+<td>资源、远程体验和配置成本；仍需scope</td>
+</tr>
+<tr>
+<td>云端Browser-Use沙箱</td>
+<td>集中生命周期与网络</td>
+<td>网站可达性、认证和日志需验证</td>
+</tr>
+<tr>
+<td>MDE+Intune/Purview或其他EDR</td>
+<td>端点治理与受支持数据活动</td>
+<td>许可、onboarding和真实coverage；不替代操作授权</td>
+</tr>
+</tbody>
+</table>
+<p>真实浏览器隔离、检测率、费用和操作延迟未测。</p>
+<h2>⑤ 验收与7卡</h2>
+<p><a href="../../playground/endpoint-dedicated-browser-profile-lab.html">H5</a> · <a href="../../playground/endpoint-dedicated-browser-profile-cards.html">7卡</a> · <a href="../experiments/2026-12-26/endpoint-dedicated-browser-profile/report.json">JSON</a></p>
+<p>9个合成计划，2个正常、7个拒绝。真实执行仅复制自有inert profile JSON；Cookie为公开canary，<strong>没有读取真实profile、browser、CDP、keychain或Computer-Use UI</strong>。</p>
+<p>用户/shared profile、错tenant、缺grant、credential转发、managed-only下BYOD与旧隔离观测均拒绝。明确低风险BYOD政策可允许独立profile，但不等于managed防护。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_browser_profile_boundary_lab.py -q
+uv run python scripts\seal_dec26_report.py endpoint-dedicated-browser-profile
+</code></pre>
+<h2>⑥ Checklist</h2>
+<ul>
+<li>[ ] 自动化与用户profile、账户、扩展分离。</li>
+<li>[ ] 不复制真实Cookie/headers/state为公开资产。</li>
+<li>[ ] 当前任务、网站、窗口和设备scope明确。</li>
+<li>[ ] BYOD不能继承managed-only权限。</li>
+<li>[ ] 凭据state生命周期、存储与撤权单独评审。</li>
+<li>[ ] 无shared/user profile fallback。</li>
+<li>[ ] OS/浏览器/EDR/DLP各自真实验收。</li>
+<li>[ ] 仅公开canary实验，不收集私人浏览器数据。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://playwright.dev/docs/auth">Playwright auth</a> · <a href="https://code.claude.com/docs/en/sandbox-environments">Claude完整环境</a> · <a href="https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about">Endpoint DLP</a>。</p>
+<p>AI-assisted original research；公开JSON仿真，非浏览器/OS实测。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

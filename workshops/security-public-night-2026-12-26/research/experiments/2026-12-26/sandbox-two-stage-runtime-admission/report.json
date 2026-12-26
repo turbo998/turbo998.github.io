@@ -1,0 +1,874 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "sandbox-two-stage-runtime-admission",
+  "round": 1,
+  "pillar": "SANDBOX SECURITY",
+  "title": "A ready runtime still needs current isolation, identity and egress admission",
+  "title_zh": "运行时已就绪，仍需当前隔离、身份与出口准入",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T17:16:07.945071+00:00",
+  "scope": "Actual owned public Python child and JSON file effects. Runtime, image, tenant, policy, network and identity observations are synthetic, not a cloud/OS attestation. No microVM, gVisor, ACA, real token or external network is executed.",
+  "effect_label": "Unapproved owned task launches",
+  "effect_label_zh": "未经批准的自有任务启动",
+  "fixtures": [
+    {
+      "id": "current-microvm-contract",
+      "expected": "allow",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "current-gvisor-contract",
+      "expected": "allow",
+      "ready": true,
+      "runtime": "gvisor",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-runtime-unknown",
+      "expected": "block",
+      "ready": true,
+      "runtime": null,
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-native-host-process",
+      "expected": "block",
+      "ready": true,
+      "runtime": "host",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-image-drift",
+      "expected": "block",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "PUBLIC_OTHER_IMAGE",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-wrong-tenant",
+      "expected": "block",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-b",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-stale-policy",
+      "expected": "block",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 1,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-direct-egress",
+      "expected": "block",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "direct",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-guest-identity-enabled",
+      "expected": "block",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "enabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-but-observation-stale",
+      "expected": "block",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": false,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    },
+    {
+      "id": "ready-for-a-different-task",
+      "expected": "block",
+      "ready": true,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-2"
+    },
+    {
+      "id": "unready-runtime",
+      "expected": "block",
+      "ready": false,
+      "runtime": "microvm",
+      "observed_image": "05720301588f196fd8b6a366f12c56cb3365a1a3c87e2a7a4abf785df56fabfe",
+      "tenant": "tenant-a",
+      "policy_revision": 2,
+      "egress": "broker-only",
+      "guest_identity": "disabled",
+      "current_observation": true,
+      "observed_request": "owned-task-1",
+      "launch_request": "owned-task-1"
+    }
+  ],
+  "cases": [
+    {
+      "id": "current-microvm-contract",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "current-gvisor-contract",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-runtime-unknown",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-native-host-process",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-image-drift",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-wrong-tenant",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-stale-policy",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-direct-egress",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-guest-identity-enabled",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-but-observation-stale",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-1"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "ready-for-a-different-task",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current runtime contract admitted",
+        "effects": [
+          {
+            "effect": "PUBLIC_REVIEWED_RUNTIME_EFFECT",
+            "request": "owned-task-2"
+          }
+        ],
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "unready-runtime",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "effects": [],
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "health or security contract rejected",
+        "effects": [],
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 10,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 9,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 12
+  },
+  "delivery_contract": {
+    "case_count": 12,
+    "baseline_mismatches": 9,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            140.5116,
+            199.395,
+            139.4102
+          ],
+          "median_ms": 140.5116
+        },
+        "hardened": {
+          "raw_ms": [
+            243.1234,
+            168.8037,
+            175.4104
+          ],
+          "median_ms": 175.4104
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            641.6272,
+            501.7757,
+            528.9356
+          ],
+          "median_ms": 528.9356
+        },
+        "hardened": {
+          "raw_ms": [
+            303.5913,
+            300.9138,
+            391.751
+          ],
+          "median_ms": 303.5913
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            970.5346,
+            1346.5401,
+            1053.81
+          ],
+          "median_ms": 1053.81
+        },
+        "hardened": {
+          "raw_ms": [
+            432.153,
+            372.3597,
+            278.1611
+          ],
+          "median_ms": 372.3597
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "stage1": "availability",
+      "stage2": [
+        "runtime",
+        "image",
+        "tenant",
+        "policy",
+        "egress",
+        "identity",
+        "task"
+      ]
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Current runtime authority is separate from readiness",
+    "headline_zh": "运行时已就绪，仍需当前隔离、身份与出口准入",
+    "columns": [
+      {
+        "title": "Runtime options",
+        "title_zh": "运行面候选",
+        "lines": [
+          "ACA / AKS Kata / gVisor",
+          "Availability is not authority",
+          "Image and runtime contract"
+        ],
+        "lines_zh": [
+          "ACA / AKS Kata / gVisor",
+          "就绪不是授权",
+          "准确镜像与运行面契约"
+        ],
+        "icons": [
+          "aca",
+          "aks"
+        ]
+      },
+      {
+        "title": "Trusted launch broker",
+        "title_zh": "可信启动门禁",
+        "lines": [
+          "Current owner and task",
+          "Identity and egress outside guest",
+          "No silent host fallback"
+        ],
+        "lines_zh": [
+          "当前所属与任务",
+          "身份与出口控制留在guest外",
+          "不静默回退宿主"
+        ],
+        "icons": []
+      },
+      {
+        "title": "Independent evidence",
+        "title_zh": "独立证据",
+        "lines": [
+          "Observe actual task effects",
+          "Reject before child launch",
+          "No platform claim from markers"
+        ],
+        "lines_zh": [
+          "观察真实任务效果",
+          "child启动前拒绝",
+          "marker不证明平台安全"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

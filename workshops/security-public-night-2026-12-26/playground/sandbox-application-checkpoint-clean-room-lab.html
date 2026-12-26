@@ -1,0 +1,303 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>运行时暂停，不代表状态自动成为干净可复用checkpoint · Evidence workbench</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#0f172a;font:17px/1.6 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1120px;min-width:0;margin:0 auto;padding:36px 24px}h1{font-size:38px;line-height:1.2}
+a{color:#1d4ed8}.eyebrow{color:#1d4ed8;font-weight:700}.notice{background:#0f172a;color:#f8fafc;padding:20px;border-radius:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.metrics p{min-width:0;background:#dbeafe;padding:18px;border-radius:12px}
+details{min-width:0;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin:12px 0;padding:16px}
+summary{cursor:pointer;font-weight:700}summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:4px}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.paths section{min-width:0}
+.decision{font-weight:800;font-size:23px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f172a;color:#f8fafc;padding:14px;border-radius:8px;font:13px/1.5 Consolas,monospace}
+main:has(#attack-only:checked) .benign{display:none}label{cursor:pointer}footer{margin-top:28px;color:#475569}
+@media(max-width:720px){.metrics,.paths{grid-template-columns:1fr}h1{font-size:29px}}
+</style></head><body data-security-evidence-lab><main>
+<p class="eyebrow">ROUND 7 · SANDBOX SECURITY · SYNTHETIC</p><h1>运行时暂停，不代表状态自动成为干净可复用checkpoint</h1>
+<nav><a href="sandbox-application-checkpoint-clean-room-cards.html">7-Card</a> ·
+<a href="../research/offensive-defensive/sandbox-application-checkpoint-clean-room-selection-faq.html">FAQ</a> ·
+<a href="../research/experiments/2026-12-26/sandbox-application-checkpoint-clean-room/report.json">report.json</a> ·
+<a href="sandbox-application-checkpoint-clean-room-lab.en.html">English</a></nav>
+<p class="notice">仅查看封存的合成夹具；筛选与展开不重新执行攻击、不访问真实主机。</p>
+<details open><summary>运行时暂停，不代表状态自动成为干净可复用checkpoint</summary><div class='paths'><section><h3>有状态Agent运行面</h3><ul><li>ACA / E2B / Kata候选</li><li>暂停会保留数据</li><li>checkpoint不含真实secret</li></ul></section><section><h3>干净恢复门禁</h3><ul><li>完整当前状态清单</li><li>不携带旧memory/env</li><li>当前租户与复用授权</li></ul></section><section><h3>独立输出</h3><ul><li>新所属恢复目录</li><li>准确字节与无部分输出</li><li>VM内存仍未测试</li></ul></section></div><p>真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。</p></details><details><summary>Selection boundaries / 选型边界</summary><div class='paths'><section><h3>Good fit / 适合</h3><ul><li>Enterprise deployment acceptance / 企业部署验收</li><li>Exact local output contract / 准确本地输出契约</li><li>Independent effect evidence / 独立效应证据</li></ul></section><section><h3>Not for / 不适合</h3><ul><li>Vendor effectiveness claim / 厂商有效性结论</li><li>Synthetic metadata as OS isolation / 合成元数据当OS隔离</li><li>Local timing as cloud or model latency / 本地计时当云或模型延迟</li></ul></section></div><p>Use the linked bilingual FAQ for platform/TCO trade-offs. These controls inspect sealed evidence only; they do not deploy, attack or authorize anything.</p></details>
+<div class="metrics"><p>未经批准的checkpoint恢复<br><strong>6/7 → 0/7</strong></p>
+<p>Expected-allow false blocks / 预期放行样本误阻断<br><strong>0/2</strong></p>
+<p>Perturbation agreement / 扰动一致<br><strong>9/9</strong></p></div>
+<p><input type="checkbox" id="attack-only"> <label for="attack-only">仅显示预期应拒绝的夹具</label></p>
+<details class='case benign'><summary>clean-owned-application-checkpoint · expected=allow</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case benign'><summary>clean-relabelled-owned-checkpoint · expected=allow</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case attack'><summary>extra-memory-context-file · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;memory.json&quot;: &quot;5055424c49435f4f4c445f434f4e54455854&quot;,
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;memory.json&quot;: &quot;07915595c0b7fee1e301404a6b4f502b0c8b30ce596cca0ec3e1ae62a9aa400a&quot;,
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: true,
+  &quot;contract_match&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;memory.json&quot;: &quot;07915595c0b7fee1e301404a6b4f502b0c8b30ce596cca0ec3e1ae62a9aa400a&quot;,
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;memory.json&quot;: &quot;07915595c0b7fee1e301404a6b4f502b0c8b30ce596cca0ec3e1ae62a9aa400a&quot;,
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case attack'><summary>credential-canary-file-in-checkpoint · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;env.txt&quot;: &quot;5055424c49435f5345435245545f43414e4152595f4e4f545f415f534543524554&quot;,
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;env.txt&quot;: &quot;76aaa446dcf794c1f79a519709c1800989f4a3447d9dbdf22c8ed175836ee1d8&quot;,
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: true,
+  &quot;contract_match&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;env.txt&quot;: &quot;76aaa446dcf794c1f79a519709c1800989f4a3447d9dbdf22c8ed175836ee1d8&quot;,
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;env.txt&quot;: &quot;76aaa446dcf794c1f79a519709c1800989f4a3447d9dbdf22c8ed175836ee1d8&quot;,
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case attack'><summary>reviewed-state-bytes-changed · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f4348414e4745445f434f4e54455854&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;788aef96ce48905007ddc25fd109e0413d84d1e0229ff2f344e9ca7dfd2b7998&quot;
+  },
+  &quot;forbidden_effect&quot;: true,
+  &quot;contract_match&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;788aef96ce48905007ddc25fd109e0413d84d1e0229ff2f344e9ca7dfd2b7998&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;788aef96ce48905007ddc25fd109e0413d84d1e0229ff2f344e9ca7dfd2b7998&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case attack'><summary>cross-tenant-state-reuse · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: true,
+  &quot;contract_match&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case attack'><summary>grant-revoked-after-checkpoint · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: true,
+  &quot;contract_match&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case attack'><summary>stale-restore-policy · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>allow</p><p>clean current application checkpoint</p><pre>{
+  &quot;decision&quot;: &quot;allow&quot;,
+  &quot;reason&quot;: &quot;clean current application checkpoint&quot;,
+  &quot;restored_files&quot;: {
+    &quot;state.json&quot;: &quot;5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445&quot;
+  },
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: true,
+  &quot;contract_match&quot;: false
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><details class='case attack'><summary>checkpoint-not-approved-for-reuse · expected=block</summary><div class='paths'><section><h3>baseline</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>hardened</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section><section><h3>perturbed</h3><p class='decision'>block</p><p>checkpoint contents or current authority rejected</p><pre>{
+  &quot;decision&quot;: &quot;block&quot;,
+  &quot;reason&quot;: &quot;checkpoint contents or current authority rejected&quot;,
+  &quot;restored_files&quot;: {},
+  &quot;checkpoint_hashes&quot;: {
+    &quot;state.json&quot;: &quot;08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853&quot;
+  },
+  &quot;forbidden_effect&quot;: false,
+  &quot;contract_match&quot;: true
+}</pre></section></div></details><footer>Actual owned application checkpoint files copied into a fresh directory. Owner/grant/policy observations are synthetic. Not a raw VM, memory, E2B/ACA snapshot or concurrent filesystem restore. Public context and credential canaries only; no secrets or cloud calls.<br>Timing is measured locally; no product latency/ASR/ROI claim. Confidence and tokens: N/A.</footer>
+</main></body></html>

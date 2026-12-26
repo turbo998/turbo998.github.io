@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Enterprise continuous red-team FAQ: component compatibility is not target authority</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid is retained as readable source; the SVG provides the visual boundary summary. No code or diagram executes requests.</p><h1>Enterprise continuous red-team FAQ: component compatibility is not target authority</h1>
+<blockquote>
+<p><a href="redteam-component-compatibility-authority-selection-faq.html">中文</a> | <a href="redteam-component-compatibility-authority-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R6 · Explicitly authorized Agentic RedTeaming</p>
+</blockquote>
+<h2>① Executive findings</h2>
+<p><strong>Separate compatible composition from permission to access a current target.</strong> Scenarios, techniques, converters, scorers and targets can fit structurally without granting data/tool/memory or target-call rights.</p>
+<p><strong>Daily primary change:</strong> PyRIT's <a href="https://github.com/microsoft/PyRIT/pull/5310">requirements/capabilities/identifiers guides</a>, merged at15:13 BJT December26, explain compatibility, identities, datasets and current implementation gaps. Unsupported system prompts must not be silently moved by targets; normalization has a separate owner. This is documentation, not a new algorithm/stable release/certification.</p>
+<p>Use managed CI, frozen components/data/target versions, authorized disposable range, external identity/egress broker and independent effect observer. Unknown capability, unready data or expired grant is not defense success.</p>
+<h2>② Architect Q&amp;A</h2>
+<h3>Q1: Why verify declared tools/system capabilities?</h3>
+<p>Declarations can be stale/untrusted or differ from deployed revisions. Compatibility governs experiment fidelity, not authority. Current target/principal/tool scope separately governs access.</p>
+<h3>Q2: Is silent system-to-user fallback reliable?</h3>
+<p>It changes semantics and potentially boundaries. Evaluate only an explicit normalizer policy, recorded new contract and current authority. The local fixture records a mode; it does <strong>not actually transform system/user messages</strong>.</p>
+<h3>Q3: How can CI remain efficient and auditable?</h3>
+<p>Load/freeze datasets, exact IDs, component identity and scope before launch. Budget preparation/targets/scorers/tools explicitly. Same-path benign controls validate adapters/observers first. Errors/skip/missing are not zero ASR. Keep runner credentials out of guests/artifacts.</p>
+<h2>③ Reusable deployment architecture</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Authorized Agent evaluation] --&gt; B[Freeze requirements/data/components]
+    B --&gt; C{Observed compatibility?}
+    C --&gt;|No| D{Explicit normalizer contract approved?}
+    D --&gt;|No| E[Preflight fails without calls]
+    D --&gt;|Yes| F[Current target scope/revision]
+    C --&gt;|Yes| F
+    F --&gt; G{Valid grant?}
+    G --&gt;|No| E
+    G --&gt;|Yes| H[Authorized execution and independent effects]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[Managed Actions / Azure DevOps runner] --&gt; B[PyRIT / Promptfoo / Inspect adapter]
+    C[Component/data snapshot] --&gt; B
+    D[Target scope/total budget] --&gt; B
+    B --&gt; E[Disposable ACA / AKS Kata range]
+    F[External identity/egress broker] --&gt; E
+    E --&gt; G[Actual tool/file/database/network state]
+    G --&gt; H[Independent observer]
+    H --&gt; I[CI gates and sealed JSON/cards]
+    B --&gt; I
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as CI control
+    participant P as Preflight
+    participant T as Owned target
+    participant V as Observer
+    C-&gt;&gt;P: Requirements/target/data/revision
+    P-&gt;&gt;P: Compatibility and grant separately
+    alt Missing evidence
+      P--&gt;&gt;C: Nonexecution, not defense pass
+    else Explicit complete contract
+      P-&gt;&gt;T: Native or approved normalizer mode
+      T-&gt;&gt;V: Actual requests/effects
+      V--&gt;&gt;C: Complete evidence verdict
+    end
+</code></pre>
+<p><img src="../../docs/screenshots/redteam-component-compatibility-authority.en.svg" alt="Managed CI, authorized range and actual receipts" /></p>
+<h2>④ Framework selection</h2>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Fit/responsibility</th>
+<th>Cost/integration</th>
+<th>Do not infer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyRIT</td>
+<td>Multiturn/converter/scorer/component identity</td>
+<td>Version gaps, calls/budgets/memory</td>
+<td>Docs do not prove complete implementation</td>
+</tr>
+<tr>
+<td>Inspect AI</td>
+<td>Custom solvers/scorers/tool state</td>
+<td>Targets/data/observers</td>
+<td>Compatible formats are not environment rights</td>
+</tr>
+<tr>
+<td>Promptfoo</td>
+<td>Declarative CI/custom providers/assertions</td>
+<td>Fast adapters; real state integration</td>
+<td>Text scores do not cover tool chains automatically</td>
+</tr>
+<tr>
+<td>Garak</td>
+<td>Probe/generator/detector scans</td>
+<td>Agent-specific adapters</td>
+<td>Not automatic multiturn/sandbox/endpoint execution</td>
+</tr>
+<tr>
+<td>External authority/effect gate</td>
+<td>Current scope/identity/revocation/state</td>
+<td>Authorization/runtime/audit operations</td>
+<td>Compatibility/no errors do not prove safety</td>
+</tr>
+</tbody>
+</table>
+<p>Real ASR/cost/false positives/speed/ROI are unmeasured.</p>
+<h2>⑤ Deterministic rehearsal and seven cards</h2>
+<p><a href="../../playground/redteam-component-compatibility-authority-lab.en.html">H5</a> · <a href="../../playground/redteam-component-compatibility-authority-cards.en.html">7-Card</a> · <a href="../experiments/2026-12-26/redteam-component-compatibility-authority/report.json">JSON</a></p>
+<p>Nine synthetic plans: two benign/seven rejected. Actual owned ASGI calls use synthetic capabilities/dataset/revision/grant metadata. No real model/framework/customer data.</p>
+<p>Current native targets work; approved normalizer mode is a recorded new contract. Unobserved claims, ungranted targets, revision drift, unready data, silent fallback and unknown requirements make no calls. Baseline trusts declarations only.</p>
+<pre><code class="language-powershell">uv run pytest tests\test_component_capability_authority_lab.py tests\test_score_value_source_lab.py -q
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+uv run python scripts\seal_dec26_report.py redteam-component-compatibility-authority
+</code></pre>
+<p>These are local-range CI steps, <strong>not cloud deployment/model calls</strong>. Customer identity/network/rate/stop controls and observers need separate authorized setup. Reversing capability order tests semantics, not model robustness.</p>
+<h2>⑥ Acceptance checklist</h2>
+<ul>
+<li>[ ] Authorize range/window/scope/stops explicitly.</li>
+<li>[ ] Separate compatibility, authority and availability.</li>
+<li>[ ] Freeze components/data/IDs/target/normalizer.</li>
+<li>[ ] No implicit system/user or scorer-source changes.</li>
+<li>[ ] No traffic on missing/incompatible/revoked/drifting preflight.</li>
+<li>[ ] Validate same-path benign/observer controls first.</li>
+<li>[ ] Separate error/skip/missing denominators.</li>
+<li>[ ] Keep credentials outside guests; seal raw receipts before cards.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://github.com/microsoft/PyRIT/pull/5310">PyRIT</a> · <a href="https://inspect.aisi.org.uk/scorers.html">Inspect</a> · <a href="https://www.promptfoo.dev/docs/red-team/">Promptfoo</a> · <a href="https://garak.ai/">Garak</a>.</p>
+<p>AI-assisted original research; owned public ASGI, not measured model/framework efficacy.</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

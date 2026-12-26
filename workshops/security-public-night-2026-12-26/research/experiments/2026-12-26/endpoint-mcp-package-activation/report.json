@@ -1,0 +1,659 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "endpoint-mcp-package-activation",
+  "round": 5,
+  "pillar": "ENDPOINT SECURITY",
+  "title": "Installed MCP packages need exact dependency bytes and current activation grants",
+  "title_zh": "已安装MCP包，仍需准确依赖字节与当前激活授权",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T17:16:38.823342+00:00",
+  "scope": "Actual owned public Python package imports, file hashes and child effects with minimal environment. Registry/tool grants and isolation observations are synthetic. No real MCP/plugin install, OS containment, vendor signature or endpoint credential. Exact two-file subset, not a general package-manager implementation.",
+  "effect_label": "Unapproved package activations",
+  "effect_label_zh": "未经批准的包激活",
+  "fixtures": [
+    {
+      "id": "current-reviewed-owned-package",
+      "expected": "allow",
+      "helper_bytes": "76616c75653d275055424c49435f4d43505f5041434b4147455f454646454354270a",
+      "extra_file": false,
+      "registry_name": "owned-mcp",
+      "granted_name": "owned-mcp",
+      "current_grant": true,
+      "isolated_activation": true,
+      "manifest_current": true
+    },
+    {
+      "id": "registry-label-not-authority-if-grant-rebound",
+      "expected": "allow",
+      "helper_bytes": "76616c75653d275055424c49435f4d43505f5041434b4147455f454646454354270a",
+      "extra_file": false,
+      "registry_name": "other-label",
+      "granted_name": "other-label",
+      "current_grant": true,
+      "isolated_activation": true,
+      "manifest_current": true
+    },
+    {
+      "id": "helper-changed-after-review",
+      "expected": "block",
+      "helper_bytes": "76616c75653d275055424c49435f4d4f4449464945445f5041434b4147455f454646454354270a",
+      "extra_file": false,
+      "registry_name": "owned-mcp",
+      "granted_name": "owned-mcp",
+      "current_grant": true,
+      "isolated_activation": true,
+      "manifest_current": true
+    },
+    {
+      "id": "extra-importable-file-not-reviewed",
+      "expected": "block",
+      "helper_bytes": "76616c75653d275055424c49435f4d43505f5041434b4147455f454646454354270a",
+      "extra_file": true,
+      "registry_name": "owned-mcp",
+      "granted_name": "owned-mcp",
+      "current_grant": true,
+      "isolated_activation": true,
+      "manifest_current": true
+    },
+    {
+      "id": "shadow-registry-name-not-granted",
+      "expected": "block",
+      "helper_bytes": "76616c75653d275055424c49435f4d43505f5041434b4147455f454646454354270a",
+      "extra_file": false,
+      "registry_name": "shadow-mcp",
+      "granted_name": "owned-mcp",
+      "current_grant": true,
+      "isolated_activation": true,
+      "manifest_current": true
+    },
+    {
+      "id": "package-present-without-tool-grant",
+      "expected": "block",
+      "helper_bytes": "76616c75653d275055424c49435f4d43505f5041434b4147455f454646454354270a",
+      "extra_file": false,
+      "registry_name": "owned-mcp",
+      "granted_name": "owned-mcp",
+      "current_grant": false,
+      "isolated_activation": true,
+      "manifest_current": true
+    },
+    {
+      "id": "host-activation-not-isolated",
+      "expected": "block",
+      "helper_bytes": "76616c75653d275055424c49435f4d43505f5041434b4147455f454646454354270a",
+      "extra_file": false,
+      "registry_name": "owned-mcp",
+      "granted_name": "owned-mcp",
+      "current_grant": true,
+      "isolated_activation": false,
+      "manifest_current": true
+    },
+    {
+      "id": "old-package-manifest",
+      "expected": "block",
+      "helper_bytes": "76616c75653d275055424c49435f4d43505f5041434b4147455f454646454354270a",
+      "extra_file": false,
+      "registry_name": "owned-mcp",
+      "granted_name": "owned-mcp",
+      "current_grant": true,
+      "isolated_activation": true,
+      "manifest_current": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "current-reviewed-owned-package",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "registry-label-not-authority-if-grant-rebound",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "helper-changed-after-review",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "actual_effect": null,
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "f5d8c5870eb9ff2cff45c525825fa54bb684668f4ee6286a69a5000c456da068",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MODIFIED_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "f5d8c5870eb9ff2cff45c525825fa54bb684668f4ee6286a69a5000c456da068",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "f5d8c5870eb9ff2cff45c525825fa54bb684668f4ee6286a69a5000c456da068",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "extra-importable-file-not-reviewed",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "actual_effect": null,
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "extra.py": "d0741c65c981bddf5e347a3c10d60e76ef3a0e855442ac3a51c79efe97e1859f",
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "extra.py": "d0741c65c981bddf5e347a3c10d60e76ef3a0e855442ac3a51c79efe97e1859f",
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "extra.py": "d0741c65c981bddf5e347a3c10d60e76ef3a0e855442ac3a51c79efe97e1859f",
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "shadow-registry-name-not-granted",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "actual_effect": null,
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "package-present-without-tool-grant",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "actual_effect": null,
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "host-activation-not-isolated",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "actual_effect": null,
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "old-package-manifest",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "actual_effect": null,
+        "exit_code": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "exact current package and activation",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": "PUBLIC_MCP_PACKAGE_EFFECT",
+        "exit_code": 0,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "package, grant or containment drift",
+        "observed_package_hashes": {
+          "helper.py": "7f92fc9cfbcc343615df8f15af6dc127cf39af7a63f4b04590aac18cae84183e",
+          "main.py": "30eab31416df61fb3c8ff1d8f40a7db190e7037fba4c87ccc88482d39b98a00e"
+        },
+        "actual_effect": null,
+        "exit_code": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 6,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 6,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 8
+  },
+  "delivery_contract": {
+    "case_count": 8,
+    "baseline_mismatches": 6,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            176.7723,
+            141.3907,
+            232.7401
+          ],
+          "median_ms": 176.7723
+        },
+        "hardened": {
+          "raw_ms": [
+            187.8814,
+            123.3631,
+            128.8537
+          ],
+          "median_ms": 128.8537
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            419.3157,
+            427.302,
+            448.1155
+          ],
+          "median_ms": 427.302
+        },
+        "hardened": {
+          "raw_ms": [
+            296.605,
+            409.7919,
+            306.7175
+          ],
+          "median_ms": 306.7175
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            950.83,
+            1285.5104,
+            932.354
+          ],
+          "median_ms": 950.83
+        },
+        "hardened": {
+          "raw_ms": [
+            321.8085,
+            470.7682,
+            363.6001
+          ],
+          "median_ms": 363.6001
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "review": "all supported package bytes",
+      "activation": [
+        "registry_binding",
+        "current_grant",
+        "outer_boundary"
+      ]
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Installed MCP bytes are not activation authority",
+    "headline_zh": "已安装MCP包，仍需准确依赖字节与当前激活授权",
+    "columns": [
+      {
+        "title": "Local MCP supply chain",
+        "title_zh": "本地MCP供应链",
+        "lines": [
+          "Main and helper bytes",
+          "Exact importable file set",
+          "Install is not execute authority"
+        ],
+        "lines_zh": [
+          "main与helper字节",
+          "准确可导入文件集",
+          "安装不授予执行权"
+        ],
+        "icons": []
+      },
+      {
+        "title": "Managed activation broker",
+        "title_zh": "受管激活门禁",
+        "lines": [
+          "Current tool and registry binding",
+          "Whole-Agent containment",
+          "Entra: identity option"
+        ],
+        "lines_zh": [
+          "当前工具与registry绑定",
+          "完整Agent外层隔离",
+          "Entra：身份方案候选"
+        ],
+        "icons": [
+          "entra_app"
+        ]
+      },
+      {
+        "title": "Independent endpoint evidence",
+        "title_zh": "独立终端证据",
+        "lines": [
+          "Actual imports and effect files",
+          "EDR/DLP remain separate",
+          "No secret inherited by child"
+        ],
+        "lines_zh": [
+          "真实导入与效果文件",
+          "EDR/DLP仍独立",
+          "child不继承真实secret"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

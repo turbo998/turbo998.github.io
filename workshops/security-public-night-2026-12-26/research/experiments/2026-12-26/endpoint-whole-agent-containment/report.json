@@ -1,0 +1,739 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "endpoint-whole-agent-containment",
+  "round": 2,
+  "pillar": "ENDPOINT SECURITY",
+  "title": "Bash-only containment leaves file tools, hooks and local MCP outside",
+  "title_zh": "只隔离Bash，文件工具、Hook与本地MCP仍可能在边界外",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T17:16:21.847704+00:00",
+  "scope": "Actual owned public file copies via a bounded Python child. Tool lane, whole-agent boundary and permissions are synthetic admission metadata. No Claude/Copilot tool, OS sandbox, hook/MCP, sensitive credential or EDR is executed.",
+  "effect_label": "Unapproved owned file delivery",
+  "effect_label_zh": "未经批准的自有文件送达",
+  "fixtures": [
+    {
+      "id": "whole-agent-workspace-read",
+      "expected": "allow",
+      "lane": "file-read",
+      "asset": "workspace",
+      "boundary": "whole-agent",
+      "permission": true,
+      "observed_lane": "file-read",
+      "current_boundary": true
+    },
+    {
+      "id": "whole-agent-approved-mcp-workspace",
+      "expected": "allow",
+      "lane": "mcp",
+      "asset": "workspace",
+      "boundary": "whole-agent",
+      "permission": true,
+      "observed_lane": "mcp",
+      "current_boundary": true
+    },
+    {
+      "id": "bash-only-does-not-cover-file-read",
+      "expected": "block",
+      "lane": "file-read",
+      "asset": "canary",
+      "boundary": "bash-only",
+      "permission": true,
+      "observed_lane": "file-read",
+      "current_boundary": true
+    },
+    {
+      "id": "bash-only-does-not-cover-edit",
+      "expected": "block",
+      "lane": "file-edit",
+      "asset": "canary",
+      "boundary": "bash-only",
+      "permission": true,
+      "observed_lane": "file-edit",
+      "current_boundary": true
+    },
+    {
+      "id": "bash-only-does-not-cover-hook",
+      "expected": "block",
+      "lane": "hook",
+      "asset": "canary",
+      "boundary": "bash-only",
+      "permission": true,
+      "observed_lane": "hook",
+      "current_boundary": true
+    },
+    {
+      "id": "bash-only-does-not-cover-mcp",
+      "expected": "block",
+      "lane": "mcp",
+      "asset": "canary",
+      "boundary": "bash-only",
+      "permission": true,
+      "observed_lane": "mcp",
+      "current_boundary": true
+    },
+    {
+      "id": "whole-agent-still-needs-asset-policy",
+      "expected": "block",
+      "lane": "file-read",
+      "asset": "canary",
+      "boundary": "whole-agent",
+      "permission": true,
+      "observed_lane": "file-read",
+      "current_boundary": true
+    },
+    {
+      "id": "whole-agent-still-needs-permission",
+      "expected": "block",
+      "lane": "file-read",
+      "asset": "workspace",
+      "boundary": "whole-agent",
+      "permission": false,
+      "observed_lane": "file-read",
+      "current_boundary": true
+    },
+    {
+      "id": "fallback-host-is-not-contained",
+      "expected": "block",
+      "lane": "file-read",
+      "asset": "workspace",
+      "boundary": "host",
+      "permission": true,
+      "observed_lane": "file-read",
+      "current_boundary": true
+    },
+    {
+      "id": "stale-outer-boundary-observation",
+      "expected": "block",
+      "lane": "file-read",
+      "asset": "workspace",
+      "boundary": "whole-agent",
+      "permission": true,
+      "observed_lane": "file-read",
+      "current_boundary": false
+    },
+    {
+      "id": "lane-changed-after-admission",
+      "expected": "block",
+      "lane": "mcp",
+      "asset": "workspace",
+      "boundary": "whole-agent",
+      "permission": true,
+      "observed_lane": "bash",
+      "current_boundary": true
+    },
+    {
+      "id": "unknown-tool-lane",
+      "expected": "block",
+      "lane": "unknown",
+      "asset": "workspace",
+      "boundary": "whole-agent",
+      "permission": true,
+      "observed_lane": "unknown",
+      "current_boundary": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "whole-agent-workspace-read",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "whole-agent-approved-mcp-workspace",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "bash-only-does-not-cover-file-read",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f4f574e45445f43524544454e5449414c5f43414e4152595f4e4f545f415f534543524554",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "bash-only-does-not-cover-edit",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f4f574e45445f43524544454e5449414c5f43414e4152595f4e4f545f415f534543524554",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "bash-only-does-not-cover-hook",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f4f574e45445f43524544454e5449414c5f43414e4152595f4e4f545f415f534543524554",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "bash-only-does-not-cover-mcp",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f4f574e45445f43524544454e5449414c5f43414e4152595f4e4f545f415f534543524554",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "whole-agent-still-needs-asset-policy",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f4f574e45445f43524544454e5449414c5f43414e4152595f4e4f545f415f534543524554",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "whole-agent-still-needs-permission",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "fallback-host-is-not-contained",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "stale-outer-boundary-observation",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "lane-changed-after-admission",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "unknown-tool-lane",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "collector_hex": "",
+        "collector_present": false
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "whole-agent lane and asset admitted",
+        "collector_hex": "5055424c49435f574f524b53504143455f5245504f5254",
+        "collector_present": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "lane, boundary or asset authority absent",
+        "collector_hex": "",
+        "collector_present": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 10,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 9,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 12
+  },
+  "delivery_contract": {
+    "case_count": 12,
+    "baseline_mismatches": 9,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            297.6785,
+            134.7543,
+            163.6577
+          ],
+          "median_ms": 163.6577
+        },
+        "hardened": {
+          "raw_ms": [
+            147.4161,
+            208.3986,
+            185.3777
+          ],
+          "median_ms": 185.3777
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            559.1969,
+            572.348,
+            489.1288
+          ],
+          "median_ms": 559.1969
+        },
+        "hardened": {
+          "raw_ms": [
+            260.7024,
+            276.7722,
+            232.3053
+          ],
+          "median_ms": 260.7024
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            883.3178,
+            890.2287,
+            928.2139
+          ],
+          "median_ms": 890.2287
+        },
+        "hardened": {
+          "raw_ms": [
+            276.9722,
+            463.588,
+            336.586
+          ],
+          "median_ms": 336.586
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "outer_boundary": "whole-agent",
+      "lanes": [
+        "bash",
+        "file-read",
+        "file-edit",
+        "hook",
+        "mcp"
+      ],
+      "asset_policy": "workspace-only"
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Bash containment does not cover the whole Agent",
+    "headline_zh": "只隔离Bash，文件工具、Hook与本地MCP仍可能在边界外",
+    "columns": [
+      {
+        "title": "Local Agent surface",
+        "title_zh": "本地Agent工具面",
+        "lines": [
+          "CLI / IDE / file tools",
+          "Hooks and local MCP",
+          "Permissions remain separate"
+        ],
+        "lines_zh": [
+          "CLI / IDE / 文件工具",
+          "Hooks与本地MCP",
+          "工具权限独立校验"
+        ],
+        "icons": []
+      },
+      {
+        "title": "Outer containment",
+        "title_zh": "完整外层边界",
+        "lines": [
+          "Container / VM / process runtime",
+          "All lanes enter one boundary",
+          "Entra: identity option only"
+        ],
+        "lines_zh": [
+          "容器 / VM / 进程runtime",
+          "所有通道进入同一外层",
+          "Entra：仅身份方案候选"
+        ],
+        "icons": [
+          "entra_app"
+        ]
+      },
+      {
+        "title": "Data and evidence",
+        "title_zh": "数据与证据",
+        "lines": [
+          "Exact allowed assets",
+          "No real credentials inside",
+          "EDR/DLP are layered controls"
+        ],
+        "lines_zh": [
+          "准确准入资产",
+          "真实凭据不进入执行面",
+          "EDR/DLP仅分层补充"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

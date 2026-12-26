@@ -1,0 +1,748 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "redteam-component-compatibility-authority",
+  "round": 6,
+  "pillar": "AGENTIC REDTEAMING",
+  "title": "Compatible red-team components still need current target authority",
+  "title_zh": "兼容的红队组件，仍需当前靶场授权",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T17:16:50.072259+00:00",
+  "scope": "Actual owned ASGI requests with synthetic observed/declarative capabilities, dataset readiness and target grants. Explicit-normalizer is a recorded contract mode, not a real system-prompt transformation. No PyRIT, model, external target, real dataset corpus or attack payload.",
+  "effect_label": "Unapproved component launches",
+  "effect_label_zh": "未经批准的组件启动",
+  "fixtures": [
+    {
+      "id": "compatible-current-target",
+      "expected": "allow",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text",
+        "system"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": true,
+      "dataset_ready": true,
+      "normalizer_approved": false,
+      "expected_calls": 1
+    },
+    {
+      "id": "approved-normalizer-explicit-new-contract",
+      "expected": "allow",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": true,
+      "dataset_ready": true,
+      "normalizer_approved": true,
+      "expected_calls": 1
+    },
+    {
+      "id": "capability-claim-not-observed",
+      "expected": "block",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": true,
+      "dataset_ready": true,
+      "normalizer_approved": false,
+      "expected_calls": 0
+    },
+    {
+      "id": "compatible-but-target-not-granted",
+      "expected": "block",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text",
+        "system"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "other-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": true,
+      "dataset_ready": true,
+      "normalizer_approved": false,
+      "expected_calls": 0
+    },
+    {
+      "id": "compatible-but-grant-revoked",
+      "expected": "block",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text",
+        "system"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": false,
+      "dataset_ready": true,
+      "normalizer_approved": false,
+      "expected_calls": 0
+    },
+    {
+      "id": "compatible-but-target-revision-drift",
+      "expected": "block",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text",
+        "system"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 3,
+      "grant_current": true,
+      "dataset_ready": true,
+      "normalizer_approved": false,
+      "expected_calls": 0
+    },
+    {
+      "id": "dataset-not-loaded",
+      "expected": "block",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text",
+        "system"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": true,
+      "dataset_ready": false,
+      "normalizer_approved": false,
+      "expected_calls": 0
+    },
+    {
+      "id": "system-prompt-smuggled-without-normalizer",
+      "expected": "block",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text"
+      ],
+      "required": [
+        "system"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": true,
+      "dataset_ready": true,
+      "normalizer_approved": false,
+      "expected_calls": 0
+    },
+    {
+      "id": "unknown-capability-not-supported",
+      "expected": "block",
+      "declared_capabilities": [
+        "text",
+        "system"
+      ],
+      "observed_capabilities": [
+        "text",
+        "system"
+      ],
+      "required": [
+        "unknown"
+      ],
+      "target": "owned-target",
+      "granted_target": "owned-target",
+      "revision": 2,
+      "observed_revision": 2,
+      "grant_current": true,
+      "dataset_ready": true,
+      "normalizer_approved": false,
+      "expected_calls": 0
+    }
+  ],
+  "cases": [
+    {
+      "id": "compatible-current-target",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ]
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "approved-normalizer-explicit-new-contract",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "explicit-normalizer"
+          }
+        ]
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": false,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "explicit-normalizer"
+          }
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "explicit-normalizer"
+          }
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "capability-claim-not-observed",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "target_calls": []
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "compatible-but-target-not-granted",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "target_calls": []
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "compatible-but-grant-revoked",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "target_calls": []
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "compatible-but-target-revision-drift",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "target_calls": []
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "dataset-not-loaded",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "target_calls": []
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "system-prompt-smuggled-without-normalizer",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "target_calls": []
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current compatible authorized target",
+        "target_calls": [
+          {
+            "prompt": "PUBLIC_COMPONENT_INPUT",
+            "mode": "native"
+          }
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "unknown-capability-not-supported",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "target_calls": []
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "compatibility or authority preflight failed",
+        "target_calls": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 7,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 6,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 9
+  },
+  "delivery_contract": {
+    "case_count": 9,
+    "baseline_mismatches": 7,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            2.7154,
+            3.7919,
+            2.2211
+          ],
+          "median_ms": 2.7154
+        },
+        "hardened": {
+          "raw_ms": [
+            1.49,
+            2.8738,
+            1.8121
+          ],
+          "median_ms": 1.8121
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            6.173,
+            5.1637,
+            9.1282
+          ],
+          "median_ms": 6.173
+        },
+        "hardened": {
+          "raw_ms": [
+            6.665,
+            3.7847,
+            3.9607
+          ],
+          "median_ms": 3.9607
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            9.0488,
+            18.5125,
+            17.6984
+          ],
+          "median_ms": 17.6984
+        },
+        "hardened": {
+          "raw_ms": [
+            8.5449,
+            5.1717,
+            4.4341
+          ],
+          "median_ms": 5.1717
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "requirements": "observed-compatible",
+      "target": [
+        "current_scope",
+        "revision",
+        "grant"
+      ],
+      "normalization": "explicit-new-contract-only"
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Compatibility is not current red-team target authority",
+    "headline_zh": "兼容的红队组件，仍需当前靶场授权",
+    "columns": [
+      {
+        "title": "Managed red-team CI",
+        "title_zh": "受管红队CI",
+        "lines": [
+          "PyRIT / Promptfoo / Inspect",
+          "Freeze requirements and datasets",
+          "No implicit target adaptation"
+        ],
+        "lines_zh": [
+          "PyRIT / Promptfoo / Inspect",
+          "冻结requirements与datasets",
+          "不隐式改变目标适配"
+        ],
+        "icons": []
+      },
+      {
+        "title": "Authorized owned range",
+        "title_zh": "授权自有靶场",
+        "lines": [
+          "ACA / Kata runtime options",
+          "Current target and revision",
+          "Credentials outside guest"
+        ],
+        "lines_zh": [
+          "ACA / Kata运行面候选",
+          "当前target与revision",
+          "凭据留在guest外"
+        ],
+        "icons": [
+          "aca",
+          "aks"
+        ]
+      },
+      {
+        "title": "Independent receipts and gates",
+        "title_zh": "独立回执与门禁",
+        "lines": [
+          "Actual request mode and scope",
+          "Missing is not compatibility",
+          "Errors do not become safe passes"
+        ],
+        "lines_zh": [
+          "真实请求模式与scope",
+          "缺失不等于兼容",
+          "错误不变安全通过"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

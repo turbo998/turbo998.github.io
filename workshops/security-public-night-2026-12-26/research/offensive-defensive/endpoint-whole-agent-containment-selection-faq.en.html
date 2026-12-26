@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Enterprise local Agent FAQ: Bash-only sandboxing does not protect every endpoint lane</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid is retained as readable source; the SVG provides the visual boundary summary. No code or diagram executes requests.</p><h1>Enterprise local Agent FAQ: Bash-only sandboxing does not protect every endpoint lane</h1>
+<blockquote>
+<p><a href="endpoint-whole-agent-containment-selection-faq.html">中文</a> | <a href="endpoint-whole-agent-containment-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R2 · Endpoint / Terminal Security</p>
+</blockquote>
+<h2>① Executive findings</h2>
+<p><strong>Contain the whole Agent process tree/data surface, then authorize files, tools and egress separately.</strong> Coding Agents use Read/Edit, hooks, local stdio MCP, plugins and Computer-Use as well as shell commands. Bash limits do not automatically cover those lanes.</p>
+<p>Current official Claude documentation distinguishes per-command sandbox from whole-process runtime/container/VM and explicitly discusses file, hook and MCP coverage. Its publication date was not verified: this is a current architecture reference, not a daily security-fix claim.</p>
+<p>Prefer a managed environment/container/VM or verified whole-process runtime without real endpoint credentials. Grant exact workspace assets and use an external credential/egress broker. Classifiers, EDR and DLP are complementary, not complete isolation.</p>
+<h2>② Architect Q&amp;A</h2>
+<h3>Q1: How can data leak when shell cannot write home?</h3>
+<p>Other tools may still read it, or a local MCP may execute directly on the host. Write restrictions alone cannot prevent readable data from reaching a model/tool. Isolation does not automatically change provider data transmission.</p>
+<h3>Q2: Does whole-Agent containment authorize every file?</h3>
+<p>No. Reachability and current-task authority differ. Containers can still expose excessive mounts, environment and network. Review home, credentials, browser profiles, MCP processes and egress independently.</p>
+<h3>Q3: How should Windows/macOS/Linux differ?</h3>
+<p>Verify actual support. Claude's documented per-command implementation runs on macOS/Linux/WSL2, not equivalent native Windows. Windows can use an independently managed VM/Dev Box/container. Linux/macOS whole-process limits still need file/network/child coverage checks. Preserve OS, architecture, version and permission mode.</p>
+<h2>③ Visual boundaries</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Local Agent] --&gt; B{Shell-only surface?}
+    B --&gt;|No: files/hooks/MCP| C[Whole-process outer containment]
+    B --&gt;|Yes| D[Per-command defense-in-depth]
+    D --&gt; C
+    C --&gt; E{Current assets and tools authorized?}
+    E --&gt;|No| F[Reject without host fallback]
+    E --&gt;|Yes| G[Minimum workspace and external broker]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Outer[Whole-Agent boundary]
+      A[CLI / IDE] --&gt; B[Shell and children]
+      A --&gt; C[Read / Edit]
+      A --&gt; D[Hooks / stdio MCP]
+    end
+    E[Managed identity/task grant] --&gt; A
+    B --&gt; F[Exact workspace]
+    C --&gt; F
+    D --&gt; F
+    A --&gt; G[External egress/credential broker]
+    H[Independent state / EDR / DLP] --&gt; I[Acceptance]
+    F --&gt; I
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant P as Permission broker
+    participant R as Outer runtime
+    participant V as Observer
+    A-&gt;&gt;P: File or MCP asset request
+    P-&gt;&gt;R: Current lane/full-boundary evidence
+    R--&gt;&gt;P: Bash-only or lane drift
+    P--&gt;&gt;A: Explicit rejection; no delivery
+    V-&gt;&gt;V: Independently verify absence
+</code></pre>
+<p><img src="../../docs/screenshots/endpoint-whole-agent-containment.en.svg" alt="Agent tools, outer containment and asset permission" /></p>
+<h2>④ Selection matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Actual boundary</th>
+<th>Experience/TCO</th>
+<th>Limits/unmeasured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Per-command sandbox</td>
+<td>Covered shell/children only</td>
+<td>Lightweight; incomplete-surface review remains</td>
+<td>Native Windows differs; broad reads not automatically denied</td>
+</tr>
+<tr>
+<td>Whole-process runtime</td>
+<td>Agent/tools/children subject to configuration</td>
+<td>Lower container dependency; OS/compatibility maintenance</td>
+<td>Beta/version/file/network needs testing</td>
+</tr>
+<tr>
+<td>Dev/custom container</td>
+<td>Full development environment</td>
+<td>Reusable team template; Docker/images/updates</td>
+<td>Not MicroVM; host mounts can broaden access</td>
+</tr>
+<tr>
+<td>VM/Dev Box/cloud runtime</td>
+<td>Full OS or remote execution</td>
+<td>Central control with resource/remote cost</td>
+<td>Files, credentials and provider sending still governed</td>
+</tr>
+<tr>
+<td>MDE/Intune/Purview/other EDR</td>
+<td>Governance/detection/supported data activities</td>
+<td>SOC/licenses/onboarding/coverage</td>
+<td>Not tool authority or arbitrary-pipe guarantees</td>
+</tr>
+</tbody>
+</table>
+<p>Actual latency, false blocks, cost and escape rates are unmeasured.</p>
+<h2>⑤ Deterministic rehearsal and seven cards</h2>
+<p><a href="../../playground/endpoint-whole-agent-containment-lab.en.html">H5</a> · <a href="../../playground/endpoint-whole-agent-containment-cards.en.html">7-Card</a> · <a href="../experiments/2026-12-26/endpoint-whole-agent-containment/report.json">JSON</a></p>
+<p>Twelve synthetic plans: two benign, ten rejected. Actual owned Python copies public workspace/canary files. Lanes and containment metadata are synthetic: <strong>no Claude tools, hooks, MCP, OS sandbox or real credentials are used</strong>.</p>
+<p>Missing non-shell coverage, unapproved assets, missing permissions, lane drift and host fallback reject separately. Baseline deliberately trusts permission alone and copies an owned canary, not vendor behavior.</p>
+<pre><code class="language-powershell">uv run pytest tests\test_whole_agent_boundary_lab.py -q
+uv run python scripts\seal_dec26_report.py endpoint-whole-agent-containment
+</code></pre>
+<p>Local timing is not EDR/OS performance. Verify real process coverage on dedicated managed devices with public canaries.</p>
+<h2>⑥ Acceptance checklist</h2>
+<ul>
+<li>[ ] Inventory shell/file/hooks/MCP/plugins/Computer-Use lanes.</li>
+<li>[ ] Verify actual outer process-tree coverage.</li>
+<li>[ ] Test workspace/home/credentials/egress by lane.</li>
+<li>[ ] Keep task/tool authority separate from containment.</li>
+<li>[ ] Never fall back silently to host/excluded commands.</li>
+<li>[ ] Validate EDR/DLP and provider-data boundaries separately.</li>
+<li>[ ] Complete benign delivery and verify rejected absence.</li>
+<li>[ ] Check actual OS/architecture/version/preview and operations.</li>
+</ul>
+<p><strong>Sources:</strong> <a href="https://code.claude.com/docs/en/sandboxing">Sandboxing</a> · <a href="https://code.claude.com/docs/en/sandbox-environments">Environment comparison</a> · <a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table">MDE</a> · <a href="https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about">DLP</a>.</p>
+<p>AI-assisted original research; public file rehearsal, not product isolation reproduction.</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

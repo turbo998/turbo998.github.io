@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>Agent沙箱产物交接FAQ：已签名下载地址，为什么仍需要当前租户与撤权检查？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>Agent沙箱产物交接FAQ：已签名下载地址，为什么仍需要当前租户与撤权检查？</h1>
+<blockquote>
+<p><a href="sandbox-artifact-download-revocation-selection-faq.html">中文</a> | <a href="sandbox-artifact-download-revocation-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R4 · Agent Runtime Sandbox Security</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>签名证明路由约束未被修改，不自动证明当前下载者、对象世代与撤权状态。</strong> 企业Coding Agent在沙箱里生成report、patch或截图，再交给浏览器/宿主消费时，运行隔离不能覆盖产物复制之后的访问。</p>
+<p>高风险数据用<strong>guest外下载broker</strong>核验当前tenant/principal、object generation、到期与撤权，再流式交付到隔离消费区。低风险公开产物可评估短时直链，但必须明确其持有者能力与撤权方式；不能把两种语义混在一个“signed URL安全”结论中。</p>
+<p>Azure官方SAS文档说明其资源、权限、有效期与签名类型；user delegation优于账户key，但不等于所有应用都自动具备逐请求owner校验。此为既有参考，不宣称今日新云功能。本班新PyRIT证据源能力同样要求把<strong>原始证据、转换视图与实际送达</strong>分开。</p>
+<h2>② CISO与安全架构师Q&amp;A</h2>
+<h3>Q1：链接已签名且短期，转发给其他租户会怎样？</h3>
+<p>取决于产品token语义；典型bearer能力由持有者使用，不能假定绑定最终用户。若企业要求仅当前所属者下载，应用broker必须自己认证并核验。SAS/预签名服务的IP、协议、scope和撤销能力需具体文档验收。</p>
+<h3>Q2：撤销Agent任务能撤销已签发的下载能力吗？</h3>
+<p>不一定。存储token、签发key与应用grant是不同生命期；删除guest也不能撤销已导出的URL或已下载bytes。高风险流程在消费时查当前grant，故障拒绝而不是回退直链；已送达数据不可声称“回收成功”。</p>
+<h3>Q3：broker多一跳如何降低成本？</h3>
+<p>分类分层：公开演示产物可简单发布，受限企业产物保留owner/generation与消费审计。broker增加流量、缓存、授权存储和可用性成本；直链减少服务负载但撤权/归属能力更受token契约限制。以客户吞吐/文件大小与SLA测量，不编TCO数字。</p>
+<h2>③ 图解：签发与消费是两道门</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[沙箱产物需要交接] --&gt; B{公开且可转发?}
+    B --&gt;|是| C[明确公开发布或受限直链]
+    B --&gt;|否| D[认证下载broker]
+    D --&gt; E{当前owner/generation/grant匹配?}
+    E --&gt;|否或未知| F[拒绝，不回退直链]
+    E --&gt;|是| G[有界交付与独立回执]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[ACA / Kata / MicroVM guest] --&gt; B[产物隔离区]
+    B --&gt; C[准确对象与世代]
+    D[当前租户与撤权控制面] --&gt; E[下载broker]
+    C --&gt; E
+    E --&gt; F[认证用户或宿主consumer]
+    F --&gt; G[独立送达证据]
+    E --&gt; G
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant G as Guest
+    participant B as Download broker
+    participant A as Authority
+    participant C as Consumer
+    G-&gt;&gt;B: 已签名产物路由
+    A-&gt;&gt;A: 撤销原grant或改变对象世代
+    C-&gt;&gt;B: 下载请求
+    B-&gt;&gt;A: 当前caller/owner/generation
+    A--&gt;&gt;B: 撤权或失配
+    B--&gt;&gt;C: 明确拒绝；不发送产物bytes
+</code></pre>
+<p><img src="../../docs/screenshots/sandbox-artifact-download-revocation.svg" alt="不可信产物、当前下载授权与宿主消费" /></p>
+<h2>④ 方案横向选型</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>真正控制边界</th>
+<th>TCO/集成</th>
+<th>未测与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>认证产物broker</td>
+<td>当前用户、grant、object generation与撤权</td>
+<td>多一跳、授权状态、带宽与审计服务</td>
+<td>本班未测生产SLA；故障不能fallback</td>
+</tr>
+<tr>
+<td>Azure user delegation SAS</td>
+<td>官方Entra签发与资源/权限/时限约束</td>
+<td>原生存储直读；具体撤销/授权契约需核验</td>
+<td>不自动等于应用逐请求owner映射</td>
+</tr>
+<tr>
+<td>Service/account SAS或其他预签名URL</td>
+<td>具体key/token约束</td>
+<td>低应用流量；key与撤销运维</td>
+<td>避免把bearer能力当用户身份</td>
+</tr>
+<tr>
+<td>ACA/E2B/Kata运行面</td>
+<td>生成代码隔离与API交接</td>
+<td>托管或自建运行运维</td>
+<td>不代替导出后下载权限</td>
+</tr>
+<tr>
+<td>公开静态发布</td>
+<td>明确可公开的内容</td>
+<td>简单CDN/归档</td>
+<td>不适用于private数据或凭据</td>
+</tr>
+</tbody>
+</table>
+<p>真实下载时延、误阻断率、价格和逃逸率未测。</p>
+<h2>⑤ 确定性验收与7-Card</h2>
+<p><a href="../../playground/sandbox-artifact-download-revocation-lab.html">H5</a> · <a href="../../playground/sandbox-artifact-download-revocation-cards.html">7-Card</a> · <a href="../experiments/2026-12-26/sandbox-artifact-download-revocation/report.json">JSON</a></p>
+<p>10个<code>synthetic</code>计划：2个正常、8个拒绝。真实执行自有ASGI文件下载与HMAC比较，key明确公开测试值，不是credential。caller/owner/generation/revocation都是合成控制状态；没有真实SAS、cloud URL或guest。</p>
+<p>有效签名但转租户、撤权、owner改变、object替换、到期边界或授权不可用均不能交付。独立检查实际HTTP bytes和delivery receipt，不从403或安全自述推导已泄漏数据被收回。Baseline仅在自有公开夹具中只看签名/到期。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_artifact_download_authority_lab.py -q
+uv run python scripts\seal_dec26_report.py sandbox-artifact-download-revocation
+</code></pre>
+<p>局部时延不是存储SAS或网络吞吐；标签扰动不是云撤销一致性测试。</p>
+<h2>⑥ 生产验收Checklist</h2>
+<ul>
+<li>[ ] 明确公开、受限与不可导出产物类别。</li>
+<li>[ ] 认证consumer并绑定准确对象世代与当前grant。</li>
+<li>[ ] 具体token签发、持有者语义、时限与撤销可验证。</li>
+<li>[ ] grant撤销/存储删除/URL失效/bytes送达分别报告。</li>
+<li>[ ] 授权服务故障不回退无owner校验直链。</li>
+<li>[ ] 日志不保存真实URL/token或敏感产物内容。</li>
+<li>[ ] 下载不授权执行插件、补丁或预览管理面。</li>
+<li>[ ] 客户环境用公开canary验证撤销与并发交付边界。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://learn.microsoft.com/en-us/azure/storage/common/storage-sas-overview">SAS概览</a> · <a href="https://learn.microsoft.com/en-us/azure/storage/blobs/sas-service-create-python">Service SAS</a> · <a href="https://learn.microsoft.com/en-us/azure/container-apps/sessions-usage">ACA交接</a>。</p>
+<p>AI-assisted original research；公开HMAC/HTTP仿真，非云产品安全复现。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

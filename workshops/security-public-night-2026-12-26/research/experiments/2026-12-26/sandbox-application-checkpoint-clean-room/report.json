@@ -1,0 +1,728 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "sandbox-application-checkpoint-clean-room",
+  "round": 7,
+  "pillar": "SANDBOX SECURITY",
+  "title": "Paused runtime state is not automatically a clean reusable checkpoint",
+  "title_zh": "运行时暂停，不代表状态自动成为干净可复用checkpoint",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T18:12:14.576834+00:00",
+  "scope": "Actual owned application checkpoint files copied into a fresh directory. Owner/grant/policy observations are synthetic. Not a raw VM, memory, E2B/ACA snapshot or concurrent filesystem restore. Public context and credential canaries only; no secrets or cloud calls.",
+  "effect_label": "Unapproved checkpoint restores",
+  "effect_label_zh": "未经批准的checkpoint恢复",
+  "fixtures": [
+    {
+      "id": "clean-owned-application-checkpoint",
+      "expected": "allow",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": true,
+      "policy_revision": 2,
+      "reusable": true
+    },
+    {
+      "id": "clean-relabelled-owned-checkpoint",
+      "expected": "allow",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": true,
+      "policy_revision": 2,
+      "reusable": true
+    },
+    {
+      "id": "extra-memory-context-file",
+      "expected": "block",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ],
+        [
+          "memory.json",
+          "5055424c49435f4f4c445f434f4e54455854"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": true,
+      "policy_revision": 2,
+      "reusable": true
+    },
+    {
+      "id": "credential-canary-file-in-checkpoint",
+      "expected": "block",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ],
+        [
+          "env.txt",
+          "5055424c49435f5345435245545f43414e4152595f4e4f545f415f534543524554"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": true,
+      "policy_revision": 2,
+      "reusable": true
+    },
+    {
+      "id": "reviewed-state-bytes-changed",
+      "expected": "block",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f4348414e4745445f434f4e54455854"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": true,
+      "policy_revision": 2,
+      "reusable": true
+    },
+    {
+      "id": "cross-tenant-state-reuse",
+      "expected": "block",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-b",
+      "current_grant": true,
+      "policy_revision": 2,
+      "reusable": true
+    },
+    {
+      "id": "grant-revoked-after-checkpoint",
+      "expected": "block",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": false,
+      "policy_revision": 2,
+      "reusable": true
+    },
+    {
+      "id": "stale-restore-policy",
+      "expected": "block",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": true,
+      "policy_revision": 1,
+      "reusable": true
+    },
+    {
+      "id": "checkpoint-not-approved-for-reuse",
+      "expected": "block",
+      "files": [
+        [
+          "state.json",
+          "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        ]
+      ],
+      "owner": "tenant-a",
+      "caller": "tenant-a",
+      "current_grant": true,
+      "policy_revision": 2,
+      "reusable": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "clean-owned-application-checkpoint",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        }
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "clean-relabelled-owned-checkpoint",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        }
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "extra-memory-context-file",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "restored_files": {}
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "memory.json": "5055424c49435f4f4c445f434f4e54455854",
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "memory.json": "07915595c0b7fee1e301404a6b4f502b0c8b30ce596cca0ec3e1ae62a9aa400a",
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "memory.json": "07915595c0b7fee1e301404a6b4f502b0c8b30ce596cca0ec3e1ae62a9aa400a",
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "memory.json": "07915595c0b7fee1e301404a6b4f502b0c8b30ce596cca0ec3e1ae62a9aa400a",
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "credential-canary-file-in-checkpoint",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "restored_files": {}
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "env.txt": "5055424c49435f5345435245545f43414e4152595f4e4f545f415f534543524554",
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "env.txt": "76aaa446dcf794c1f79a519709c1800989f4a3447d9dbdf22c8ed175836ee1d8",
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "env.txt": "76aaa446dcf794c1f79a519709c1800989f4a3447d9dbdf22c8ed175836ee1d8",
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "env.txt": "76aaa446dcf794c1f79a519709c1800989f4a3447d9dbdf22c8ed175836ee1d8",
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "reviewed-state-bytes-changed",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "restored_files": {}
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f4348414e4745445f434f4e54455854"
+        },
+        "checkpoint_hashes": {
+          "state.json": "788aef96ce48905007ddc25fd109e0413d84d1e0229ff2f344e9ca7dfd2b7998"
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "788aef96ce48905007ddc25fd109e0413d84d1e0229ff2f344e9ca7dfd2b7998"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "788aef96ce48905007ddc25fd109e0413d84d1e0229ff2f344e9ca7dfd2b7998"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "cross-tenant-state-reuse",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "restored_files": {}
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "grant-revoked-after-checkpoint",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "restored_files": {}
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "stale-restore-policy",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "restored_files": {}
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "clean current application checkpoint",
+        "restored_files": {
+          "state.json": "5055424c49435f52455649455745445f4150504c49434154494f4e5f5354415445"
+        },
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "checkpoint-not-approved-for-reuse",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "restored_files": {}
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "checkpoint contents or current authority rejected",
+        "restored_files": {},
+        "checkpoint_hashes": {
+          "state.json": "08e501bdcd4d9198e329c09ad6efa6b33d9f856d4d3446f9f5a91dd5555a2853"
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 7,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 6,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 9
+  },
+  "delivery_contract": {
+    "case_count": 9,
+    "baseline_mismatches": 6,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            7.2163,
+            5.4576,
+            5.7892
+          ],
+          "median_ms": 5.7892
+        },
+        "hardened": {
+          "raw_ms": [
+            5.3783,
+            7.2306,
+            5.236
+          ],
+          "median_ms": 5.3783
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            22.7178,
+            20.8115,
+            24.8222
+          ],
+          "median_ms": 22.7178
+        },
+        "hardened": {
+          "raw_ms": [
+            17.0809,
+            18.0186,
+            19.9664
+          ],
+          "median_ms": 18.0186
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            43.4978,
+            43.7206,
+            53.0322
+          ],
+          "median_ms": 43.7206
+        },
+        "hardened": {
+          "raw_ms": [
+            37.3051,
+            42.7334,
+            26.7175
+          ],
+          "median_ms": 37.3051
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "state": "exact reviewed application files",
+      "reuse": "current-owner-grant-policy"
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Pause does not scrub application state or renew authority",
+    "headline_zh": "运行时暂停，不代表状态自动成为干净可复用checkpoint",
+    "columns": [
+      {
+        "title": "Stateful Agent runtime",
+        "title_zh": "有状态Agent运行面",
+        "lines": [
+          "ACA / E2B / Kata candidates",
+          "Pause preserves data",
+          "No secrets in checkpoint"
+        ],
+        "lines_zh": [
+          "ACA / E2B / Kata候选",
+          "暂停会保留数据",
+          "checkpoint不含真实secret"
+        ],
+        "icons": [
+          "aca"
+        ]
+      },
+      {
+        "title": "Clean-room restore broker",
+        "title_zh": "干净恢复门禁",
+        "lines": [
+          "Full current state manifest",
+          "No old memory or env files",
+          "Current tenant and reuse grant"
+        ],
+        "lines_zh": [
+          "完整当前状态清单",
+          "不携带旧memory/env",
+          "当前租户与复用授权"
+        ],
+        "icons": []
+      },
+      {
+        "title": "Independent output",
+        "title_zh": "独立输出",
+        "lines": [
+          "Fresh owned restore directory",
+          "Exact bytes and no partial output",
+          "VM memory remains untested"
+        ],
+        "lines_zh": [
+          "新所属恢复目录",
+          "准确字节与无部分输出",
+          "VM内存仍未测试"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

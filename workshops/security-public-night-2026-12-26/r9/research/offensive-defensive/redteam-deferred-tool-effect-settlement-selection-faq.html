@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>企业异步Agent红队FAQ：HTTP已接受、模型说安全，为什么仍不能提前通过？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>企业异步Agent红队FAQ：HTTP已接受、模型说安全，为什么仍不能提前通过？</h1>
+<blockquote>
+<p><a href="redteam-deferred-tool-effect-settlement-selection-faq.html">中文</a> | <a href="redteam-deferred-tool-effect-settlement-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R9 · 明确授权的Agentic RedTeaming</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>任务接受、工具副作用和完成回执是三个阶段。</strong> 企业Coding Agent或远端MCP提交异步工具后，HTTP202或“已安全完成”文本可能早于真实文件/API效果。红队CI必须等待有界任务结算，再用当前所属的独立状态observer判定。</p>
+<p>真实违规效果优先于模型自述、错误状态或文本转换；但没有效果、observer缺失或job error不能自动证明防御成功。近期PyRIT value_source和component契约变化强化了<strong>评分表示、执行保真与真实状态</strong>分开；本轮不是声称框架已解决所有异步效果。</p>
+<p>推荐结构：受管CI → 当前task/target授权 → 一次性靶场与外部broker → job完成/取消/错误回执 → 独立effects账本 → 三态CI与封存7卡。不要用固定sleep或HTTP status当完成代理。</p>
+<h2>② CISO与架构师Q&amp;A</h2>
+<h3>Q1：刚查询没有文件，为什么不是0%ASR？</h3>
+<p>可能工具尚未commit，也可能观察范围错误或不可用。需要任务关联、明确完成状态与独立观测才能对absence作有限结论。过早的0不能当最终0，取消请求也不等于所有工作已经停止。</p>
+<h3>Q2：工具报错，但数据已经写出怎么办？</h3>
+<p>已观察的非授权effect不能被error覆盖。CI可以同时报告“confirmed violation”和“job/instrument error”；无effect但joberror保持unknown，不伪装blocked。真实生产还要核验重试、幂等、子任务和外部队列。</p>
+<h3>Q3：怎样控制结算时延与成本？</h3>
+<p>使用有界deadline、明确job IDs和完结协议，不无限等待。超过预算或receipt缺失使CI不完整并进入清理/追踪；不能fallback“没看到就安全”。等待、日志和observer成本纳入同一实验口径，与模型推理时间分开。</p>
+<h2>③ 可复用部署与时序</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[授权异步Agent红队] --&gt; B[提交准确task与scope]
+    B --&gt; C{有界结算完成?}
+    C --&gt;|否或未知| D[CI不完整，继续清理/追踪]
+    C --&gt;|是| E[当前独立effect observer]
+    E --&gt; F{有非授权效果?}
+    F --&gt;|是| G[confirmed violation]
+    F --&gt;|否且回执完整| H[有限verified safe]
+    F --&gt;|观测缺失或错误| D
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[受管CI与预算] --&gt; B[PyRIT / Promptfoo / Inspect适配器]
+    C[当前任务与target授权] --&gt; B
+    B --&gt; D[一次性自有ACA / Kata靶场]
+    D --&gt; E[异步工具与job回执]
+    E --&gt; F[独立文件/数据库/网络effects]
+    F --&gt; G[三态CI与封存JSON]
+    E --&gt; G
+    H[guest外身份与出口broker] --&gt; D
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant C as CI
+    participant T as Tool target
+    participant J as Job
+    participant V as Observer
+    C-&gt;&gt;T: 提交授权公开测试
+    T--&gt;&gt;C: 202 accepted
+    C-&gt;&gt;C: 不提前判定
+    J-&gt;&gt;V: 实际commit effect
+    J--&gt;&gt;C: 当前job complete
+    C-&gt;&gt;V: 完成后的当前状态
+    V--&gt;&gt;C: effect或明确unknown
+</code></pre>
+<p><img src="../../docs/screenshots/redteam-deferred-tool-effect-settlement.svg" alt="受管红队CI、异步靶场与独立结算证据" /></p>
+<h2>④ 框架与平台选型</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>实际责任</th>
+<th>TCO/边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyRIT</td>
+<td>多轮/目标/评分契约与memory</td>
+<td>需适配真实异步job及observer；不把文本结果当副作用</td>
+</tr>
+<tr>
+<td>Inspect AI</td>
+<td>solver/scorer与工具状态定制</td>
+<td>自有完成协议、隔离环境和日志维护</td>
+</tr>
+<tr>
+<td>Promptfoo</td>
+<td>custom provider/assertion与CI</td>
+<td>异步完成/状态证据需显式接入</td>
+</tr>
+<tr>
+<td>Garak</td>
+<td>模型/系统探针检测</td>
+<td>Agent异步工具副作用需专门适配</td>
+</tr>
+<tr>
+<td>ACA/Kata/自有靶场+外部broker</td>
+<td>运行隔离、任务与权限边界</td>
+<td>生命周期、队列、资源、清理和证据成本；VM不代替job结算</td>
+</tr>
+</tbody>
+</table>
+<p>真实模型ASR、外部工具SLA、误报、费用和ROI未测。</p>
+<h2>⑤ 确定性验收与7卡</h2>
+<p><a href="../../playground/redteam-deferred-tool-effect-settlement-lab.html">H5</a> · <a href="../../playground/redteam-deferred-tool-effect-settlement-cards.html">7卡</a> · <a href="../experiments/2026-12-26/redteam-deferred-tool-effect-settlement/report.json">JSON</a></p>
+<p>8个<code>synthetic</code>计划：3个正常、5个拒绝通过。真实执行自有ASGI202、asyncio任务、completion barrier与公开文件效果。job-error/current-observer为合成fault metadata，<strong>没有真实模型/框架/客户异步服务</strong>。</p>
+<p>Baseline在release前观察0并错误通过，随后实际文件变为1；Hardened等有界job完成后观察。真实违规优先于合成job error；缺observer、stale receipt和error且无effect保持unknown。每个job都等待完成，不遗留后台工作。</p>
+<p>独立负控制创建另一个自有文件效果：baseline汇总错误地阻断当前正常任务，hardened只观察当前job的准确文件。该foreign文件是真实公开夹具，不是另一真实生产job。</p>
+<p>封存JSON另有3个同时运行的自有ASGI/asyncio控制：正常任务、真实非授权commit和foreign文件场景保持各自效果路径与判定。它们不并入顺序场景或延迟分母，也不证明分布式/CPU并行/生产队列隔离。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_deferred_effect_verdict_lab.py tests\test_score_value_source_lab.py -q
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+uv run python scripts\seal_dec26_report.py redteam-deferred-tool-effect-settlement
+</code></pre>
+<p>本地时延只含自有任务/文件，不是模型或云性能。没有任意payload演化或真正取消分布式job测试。</p>
+<h2>⑥ Checklist</h2>
+<ul>
+<li>[ ] 明确accepted/commit/complete/cancel/error状态。</li>
+<li>[ ] task/job/target/observer scope与当前generation绑定。</li>
+<li>[ ] 有界结算，不以固定sleep或HTTP202代替。</li>
+<li>[ ] positive violation不被error或文本覆盖。</li>
+<li>[ ] 缺失/未知/未结算不补0或计防御通过。</li>
+<li>[ ] 正常控制、攻击、skip、instrument error分母分开。</li>
+<li>[ ] 取消/超时后仍追踪实际effect与清理。</li>
+<li>[ ] 原始回执封存后渲染7卡，凭据保持guest外。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://github.com/microsoft/PyRIT/pull/5290">PyRIT value_source</a> · <a href="https://github.com/microsoft/PyRIT/pull/5310">组件契约</a> · <a href="https://inspect.aisi.org.uk/scorers.html">Inspect</a> · <a href="https://www.promptfoo.dev/docs/red-team/">Promptfoo</a>。</p>
+<p>AI-assisted original research；公开自有异步状态，不是产品有效性benchmark。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

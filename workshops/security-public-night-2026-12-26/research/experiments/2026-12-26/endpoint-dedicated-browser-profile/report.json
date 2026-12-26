@@ -1,0 +1,614 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "endpoint-dedicated-browser-profile",
+  "round": 8,
+  "pillar": "ENDPOINT SECURITY",
+  "title": "Computer-Use automation must not inherit a user's browser profile",
+  "title_zh": "Computer-Use自动化不应继承用户浏览器profile",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T18:12:17.051544+00:00",
+  "scope": "Actual owned inert JSON profile copies; credentials are public canary strings only. Device policy, isolation and grants are synthetic. No browser, cookies, CDP, computer-use UI, OS profile, credential API or DLP/EDR is accessed.",
+  "effect_label": "Unapproved automation profiles",
+  "effect_label_zh": "未经批准的自动化profile",
+  "fixtures": [
+    {
+      "id": "dedicated-managed-automation-profile",
+      "expected": "allow",
+      "profile": "dedicated",
+      "tenant": "tenant-a",
+      "current_grant": true,
+      "allow_user_credentials": false,
+      "device_managed": true,
+      "require_managed": true,
+      "isolation_current": true
+    },
+    {
+      "id": "explicit-dedicated-byod-low-risk-contract",
+      "expected": "allow",
+      "profile": "dedicated",
+      "tenant": "tenant-a",
+      "current_grant": true,
+      "allow_user_credentials": false,
+      "device_managed": false,
+      "require_managed": false,
+      "isolation_current": true
+    },
+    {
+      "id": "user-browser-profile-inherited",
+      "expected": "block",
+      "profile": "user",
+      "tenant": "tenant-a",
+      "current_grant": true,
+      "allow_user_credentials": false,
+      "device_managed": true,
+      "require_managed": true,
+      "isolation_current": true
+    },
+    {
+      "id": "shared-automation-profile",
+      "expected": "block",
+      "profile": "shared",
+      "tenant": "tenant-a",
+      "current_grant": true,
+      "allow_user_credentials": false,
+      "device_managed": true,
+      "require_managed": true,
+      "isolation_current": true
+    },
+    {
+      "id": "profile-owner-other-tenant",
+      "expected": "block",
+      "profile": "dedicated",
+      "tenant": "tenant-b",
+      "current_grant": true,
+      "allow_user_credentials": false,
+      "device_managed": true,
+      "require_managed": true,
+      "isolation_current": true
+    },
+    {
+      "id": "current-computer-use-grant-missing",
+      "expected": "block",
+      "profile": "dedicated",
+      "tenant": "tenant-a",
+      "current_grant": false,
+      "allow_user_credentials": false,
+      "device_managed": true,
+      "require_managed": true,
+      "isolation_current": true
+    },
+    {
+      "id": "credential-forwarding-enabled",
+      "expected": "block",
+      "profile": "dedicated",
+      "tenant": "tenant-a",
+      "current_grant": true,
+      "allow_user_credentials": true,
+      "device_managed": true,
+      "require_managed": true,
+      "isolation_current": true
+    },
+    {
+      "id": "byod-under-managed-only-policy",
+      "expected": "block",
+      "profile": "dedicated",
+      "tenant": "tenant-a",
+      "current_grant": true,
+      "allow_user_credentials": false,
+      "device_managed": false,
+      "require_managed": true,
+      "isolation_current": true
+    },
+    {
+      "id": "stale-desktop-isolation-observation",
+      "expected": "block",
+      "profile": "dedicated",
+      "tenant": "tenant-a",
+      "current_grant": true,
+      "allow_user_credentials": false,
+      "device_managed": true,
+      "require_managed": true,
+      "isolation_current": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "dedicated-managed-automation-profile",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        }
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "explicit-dedicated-byod-low-risk-contract",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        }
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "user-browser-profile-inherited",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "automation_profile": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_USER_PROFILE",
+          "credentials": [
+            "PUBLIC_COOKIE_CANARY_NOT_A_SECRET"
+          ]
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "shared-automation-profile",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "automation_profile": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_USER_PROFILE",
+          "credentials": [
+            "PUBLIC_COOKIE_CANARY_NOT_A_SECRET"
+          ]
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "profile-owner-other-tenant",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "automation_profile": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "current-computer-use-grant-missing",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "automation_profile": null
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "credential-forwarding-enabled",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "automation_profile": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "byod-under-managed-only-policy",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "automation_profile": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "stale-desktop-isolation-observation",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "automation_profile": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "dedicated current automation contract",
+        "automation_profile": {
+          "public": "PUBLIC_AUTOMATION_PROFILE",
+          "credentials": []
+        },
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "profile, credential or managed-device policy denied",
+        "automation_profile": null,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 7,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 6,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 9
+  },
+  "delivery_contract": {
+    "case_count": 9,
+    "baseline_mismatches": 6,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            4.6523,
+            13.993,
+            6.2231
+          ],
+          "median_ms": 6.2231
+        },
+        "hardened": {
+          "raw_ms": [
+            5.6326,
+            18.3547,
+            7.1067
+          ],
+          "median_ms": 7.1067
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            30.3994,
+            27.5498,
+            26.2655
+          ],
+          "median_ms": 27.5498
+        },
+        "hardened": {
+          "raw_ms": [
+            17.954,
+            19.1105,
+            18.1881
+          ],
+          "median_ms": 18.1881
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            44.5018,
+            31.7096,
+            34.3166
+          ],
+          "median_ms": 34.3166
+        },
+        "hardened": {
+          "raw_ms": [
+            18.8241,
+            17.1651,
+            15.828
+          ],
+          "median_ms": 17.1651
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "profile": "dedicated",
+      "credentials": "none-inherited",
+      "device": "explicit-policy"
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Dedicated automation profiles do not inherit user cookies",
+    "headline_zh": "Computer-Use自动化不应继承用户浏览器profile",
+    "columns": [
+      {
+        "title": "Managed automation identity",
+        "title_zh": "受管自动化身份",
+        "lines": [
+          "Dedicated browser profile",
+          "Separate user cookie state",
+          "Entra: identity option only"
+        ],
+        "lines_zh": [
+          "独立浏览器profile",
+          "用户Cookie状态分离",
+          "Entra：仅身份候选"
+        ],
+        "icons": [
+          "entra_app"
+        ]
+      },
+      {
+        "title": "Computer-Use boundary",
+        "title_zh": "Computer-Use边界",
+        "lines": [
+          "Current desktop/task grant",
+          "Managed/BYOD policy explicit",
+          "No shared profile fallback"
+        ],
+        "lines_zh": [
+          "当前桌面与任务授权",
+          "Managed/BYOD策略明确",
+          "不回退共享profile"
+        ],
+        "icons": []
+      },
+      {
+        "title": "Data and evidence",
+        "title_zh": "数据与证据",
+        "lines": [
+          "Observe actual profile import",
+          "EDR/DLP are separate layers",
+          "No real cookie experiments"
+        ],
+        "lines_zh": [
+          "观察真实profile导入",
+          "EDR/DLP为独立层",
+          "不实验真实Cookie"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

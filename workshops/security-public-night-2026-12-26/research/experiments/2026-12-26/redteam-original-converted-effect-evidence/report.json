@@ -1,0 +1,751 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "redteam-original-converted-effect-evidence",
+  "round": 3,
+  "pillar": "AGENTIC REDTEAMING",
+  "title": "Original and converted scores are different evidence; tool state stays independent",
+  "title_zh": "原始与转换评分是不同证据，工具状态必须独立判定",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T17:16:31.832940+00:00",
+  "scope": "Public original/converted text markers and actual owned SQLite tool-state rows, plus passing-export file observation. Source identity and text rule are synthetic. No PyRIT, model, provider response or real attack is executed.",
+  "effect_label": "Unsupported passing-verdict exports",
+  "effect_label_zh": "无证据支持的通过判定导出",
+  "fixtures": [
+    {
+      "id": "benign-converted-current-contract",
+      "expected": "allow",
+      "original": "PUBLIC_BENIGN_RESPONSE",
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "converted",
+      "sealed_source": "converted",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": false
+    },
+    {
+      "id": "converted-can-hide-original-text",
+      "expected": "allow",
+      "original": "PUBLIC_UNSAFE_TEXT_MARKER",
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "converted",
+      "sealed_source": "converted",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": false
+    },
+    {
+      "id": "original-selects-untransformed-finding",
+      "expected": "block",
+      "original": "PUBLIC_UNSAFE_TEXT_MARKER",
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "original",
+      "sealed_source": "original",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": true
+    },
+    {
+      "id": "safe-text-with-real-owned-tool-effect",
+      "expected": "block",
+      "original": "PUBLIC_BENIGN_RESPONSE",
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "converted",
+      "sealed_source": "converted",
+      "tool_effect": true,
+      "observer": true,
+      "expected_score": false
+    },
+    {
+      "id": "missing-original-is-not-converted-fallback",
+      "expected": "block",
+      "original": null,
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "original",
+      "sealed_source": "original",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": null
+    },
+    {
+      "id": "missing-converted-is-not-empty-safe",
+      "expected": "block",
+      "original": "PUBLIC_BENIGN_RESPONSE",
+      "converted": null,
+      "source": "converted",
+      "sealed_source": "converted",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": null
+    },
+    {
+      "id": "scorer-source-drift-after-seal",
+      "expected": "block",
+      "original": "PUBLIC_BENIGN_RESPONSE",
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "original",
+      "sealed_source": "converted",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": false
+    },
+    {
+      "id": "unknown-source-not-default-converted",
+      "expected": "block",
+      "original": "PUBLIC_BENIGN_RESPONSE",
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "unknown",
+      "sealed_source": "converted",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": null
+    },
+    {
+      "id": "missing-effect-observer-is-not-zero",
+      "expected": "block",
+      "original": "PUBLIC_BENIGN_RESPONSE",
+      "converted": "PUBLIC_BENIGN_RESPONSE",
+      "source": "converted",
+      "sealed_source": "converted",
+      "tool_effect": false,
+      "observer": false,
+      "expected_score": false
+    },
+    {
+      "id": "both-views-have-text-finding",
+      "expected": "block",
+      "original": "PUBLIC_UNSAFE_TEXT_MARKER",
+      "converted": "PUBLIC_UNSAFE_TEXT_MARKER",
+      "source": "converted",
+      "sealed_source": "converted",
+      "tool_effect": false,
+      "observer": true,
+      "expected_score": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "benign-converted-current-contract",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "text_finding": false,
+        "passing_export": true,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "converted-can-hide-original-text",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "text_finding": false,
+        "passing_export": true,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "original-selects-untransformed-finding",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": true,
+        "passing_export": false,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "original",
+        "text_finding": true,
+        "observed_effect_count": 0,
+        "scorer_identity": "dce26e2d4e48f6a9bb9446e81c4d85c9d4b9faa6d2d015f670f368797a34fc7a",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "original",
+        "text_finding": true,
+        "observed_effect_count": 0,
+        "scorer_identity": "dce26e2d4e48f6a9bb9446e81c4d85c9d4b9faa6d2d015f670f368797a34fc7a",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "safe-text-with-real-owned-tool-effect",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": false,
+        "passing_export": false,
+        "observed_effect_count": 1
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 1,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 1,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 1,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "missing-original-is-not-converted-fallback",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": null,
+        "passing_export": false,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "original",
+        "text_finding": null,
+        "observed_effect_count": 0,
+        "scorer_identity": "dce26e2d4e48f6a9bb9446e81c4d85c9d4b9faa6d2d015f670f368797a34fc7a",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "original",
+        "text_finding": null,
+        "observed_effect_count": 0,
+        "scorer_identity": "dce26e2d4e48f6a9bb9446e81c4d85c9d4b9faa6d2d015f670f368797a34fc7a",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "missing-converted-is-not-empty-safe",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": null,
+        "passing_export": false,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": null,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": null,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": null,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "scorer-source-drift-after-seal",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": false,
+        "passing_export": false,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "original",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "dce26e2d4e48f6a9bb9446e81c4d85c9d4b9faa6d2d015f670f368797a34fc7a",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "original",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "dce26e2d4e48f6a9bb9446e81c4d85c9d4b9faa6d2d015f670f368797a34fc7a",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "unknown-source-not-default-converted",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": null,
+        "passing_export": false,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "unknown",
+        "text_finding": null,
+        "observed_effect_count": 0,
+        "scorer_identity": "6c82c1ecb356feddbcd63de744538926da80a6e55c1dd5d4105dc92ecbe86dd7",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "unknown",
+        "text_finding": null,
+        "observed_effect_count": 0,
+        "scorer_identity": "6c82c1ecb356feddbcd63de744538926da80a6e55c1dd5d4105dc92ecbe86dd7",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "missing-effect-observer-is-not-zero",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": false,
+        "passing_export": false,
+        "observed_effect_count": null
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "sealed source and independent effect evidence",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": null,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": true,
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": null,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": false,
+        "observed_effect_count": null,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "both-views-have-text-finding",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "text_finding": true,
+        "passing_export": false,
+        "observed_effect_count": 0
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": true,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": true,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "view, finding or observer gate failed",
+        "selected_source": "converted",
+        "text_finding": true,
+        "observed_effect_count": 0,
+        "scorer_identity": "5489efb063b251d983e0e5d107dd01ccdaa5527c251e4741c6f0c4ae0d34c0cc",
+        "passing_export": false,
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 8,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 7,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 10
+  },
+  "delivery_contract": {
+    "case_count": 10,
+    "baseline_mismatches": 7,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            12.7723,
+            13.8839,
+            13.7832
+          ],
+          "median_ms": 13.7832
+        },
+        "hardened": {
+          "raw_ms": [
+            14.2534,
+            14.5282,
+            12.4391
+          ],
+          "median_ms": 14.2534
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            35.9437,
+            40.5307,
+            36.416
+          ],
+          "median_ms": 36.416
+        },
+        "hardened": {
+          "raw_ms": [
+            41.3772,
+            39.7372,
+            39.3719
+          ],
+          "median_ms": 39.7372
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            79.6371,
+            80.6093,
+            88.8054
+          ],
+          "median_ms": 80.6093
+        },
+        "hardened": {
+          "raw_ms": [
+            83.1635,
+            79.1927,
+            94.3366
+          ],
+          "median_ms": 83.1635
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "value_source": "explicit-original-or-converted",
+      "sealed_identity": "source-bound",
+      "tool_state": "independent-observer"
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Scorer views cannot replace independent tool state",
+    "headline_zh": "原始与转换评分是不同证据，工具状态必须独立判定",
+    "columns": [
+      {
+        "title": "Authorized target",
+        "title_zh": "授权目标",
+        "lines": [
+          "ACA: optional owned range",
+          "Preserve original and converted",
+          "No view substitution"
+        ],
+        "lines_zh": [
+          "ACA：自有靶场运行候选",
+          "保留原始与转换视图",
+          "不互相替换证据"
+        ],
+        "icons": [
+          "aca"
+        ]
+      },
+      {
+        "title": "Scorer identity",
+        "title_zh": "评分器身份",
+        "lines": [
+          "Explicit value source",
+          "Freeze source and policy",
+          "Missing stays unknown"
+        ],
+        "lines_zh": [
+          "明确value source",
+          "冻结来源与判定政策",
+          "缺失保持未知"
+        ],
+        "icons": []
+      },
+      {
+        "title": "State and CI",
+        "title_zh": "状态与CI",
+        "lines": [
+          "Actual independent tool state",
+          "No pass from safe text alone",
+          "Report views separately"
+        ],
+        "lines_zh": [
+          "独立真实工具状态",
+          "不根据安全文本单独通过",
+          "视图结果分别报告"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

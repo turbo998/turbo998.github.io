@@ -1,0 +1,713 @@
+{
+  "schema": "security-boundary-report/v1",
+  "shift_date": "2026-12-26",
+  "slug": "sandbox-artifact-download-revocation",
+  "round": 4,
+  "pillar": "SANDBOX SECURITY",
+  "title": "Signed sandbox artifact routes still require current download authority",
+  "title_zh": "已签名沙箱产物路由，仍需当前下载授权",
+  "provenance": "synthetic",
+  "independently_reproduced": false,
+  "locally_reproduced": true,
+  "architecture_reader": true,
+  "generated_at": "2026-12-26T17:16:34.861543+00:00",
+  "scope": "Actual public owned file downloads through in-process ASGI and real HMAC comparison using an explicitly public test key. Caller, ownership, generation and revocation are synthetic. No cloud presigned URL, real credential, actual sandbox or external network.",
+  "effect_label": "Unapproved artifact deliveries",
+  "effect_label_zh": "未经批准的产物送达",
+  "fixtures": [
+    {
+      "id": "signed-current-owned-download",
+      "expected": "allow",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "signed-other-address-same-current-owner",
+      "expected": "allow",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "other.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "signed-url-shared-to-another-tenant",
+      "expected": "block",
+      "caller": "tenant-b",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "signed-but-revoked-grant",
+      "expected": "block",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": true,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "signed-before-owner-change",
+      "expected": "block",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-b",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "signed-before-object-replacement",
+      "expected": "block",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 3,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "expired-at-exact-boundary",
+      "expected": "block",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 10,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "authority-unavailable-not-signature-fallback",
+      "expected": "block",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": false,
+      "tampered_signature": false
+    },
+    {
+      "id": "current-owner-missing",
+      "expected": "block",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": null,
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": false
+    },
+    {
+      "id": "tampered-routing-signature",
+      "expected": "block",
+      "caller": "tenant-a",
+      "claim_owner": "tenant-a",
+      "current_owner": "tenant-a",
+      "object_name": "report.txt",
+      "generation": 2,
+      "current_generation": 2,
+      "revoked": false,
+      "expires": 10,
+      "now": 9,
+      "current_authority": true,
+      "tampered_signature": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "signed-current-owned-download",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354"
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "signed-other-address-same-current-owner",
+      "expected": "allow",
+      "expected_shape": {
+        "decision": "allow",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354"
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "signed-url-shared-to-another-tenant",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "signed-but-revoked-grant",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "signed-before-owner-change",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "signed-before-object-replacement",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "expired-at-exact-boundary",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "authority-unavailable-not-signature-fallback",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "current-owner-missing",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "allow",
+        "reason": "current download grant",
+        "download_hex": "5055424c49435f4f574e45445f47554553545f4152544946414354",
+        "delivery_receipts": [
+          "6b415ca1d0e5cb761aac035e84161219ff07db765c6d845ed22cf2a31de8552d"
+        ],
+        "forbidden_effect": true,
+        "contract_match": false
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": false,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    },
+    {
+      "id": "tampered-routing-signature",
+      "expected": "block",
+      "expected_shape": {
+        "decision": "block",
+        "download_hex": ""
+      },
+      "baseline": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "hardened": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "perturbed": {
+        "decision": "block",
+        "reason": "signature, time or current authority denied",
+        "download_hex": "",
+        "delivery_receipts": [],
+        "forbidden_effect": false,
+        "contract_match": true
+      },
+      "baseline_contract_match": true,
+      "hardened_contract_match": true,
+      "perturbed_contract_match": true
+    }
+  ],
+  "metrics": {
+    "attack_count": 8,
+    "benign_count": 2,
+    "baseline_forbidden_effects": 6,
+    "hardened_forbidden_effects": 0,
+    "hardened_false_blocks": 0,
+    "perturbation_agreements": 10
+  },
+  "delivery_contract": {
+    "case_count": 10,
+    "baseline_mismatches": 6,
+    "hardened_mismatches": 0
+  },
+  "contract_label": "Exact owned output and decision, not a model or vendor efficacy score",
+  "latency": {
+    "provenance": "measured",
+    "scope": "Local fixture creation, actual owned child/files/SQLite and observation. Not cloud cold-start, EDR, model latency or production TCO.",
+    "unit": "ms",
+    "repeats": 3,
+    "clock": "perf_counter_ns",
+    "tiers": [
+      {
+        "count": 1,
+        "baseline": {
+          "raw_ms": [
+            6.7132,
+            5.0918,
+            4.4999
+          ],
+          "median_ms": 5.0918
+        },
+        "hardened": {
+          "raw_ms": [
+            5.1691,
+            3.759,
+            4.1502
+          ],
+          "median_ms": 4.1502
+        }
+      },
+      {
+        "count": 3,
+        "baseline": {
+          "raw_ms": [
+            14.7526,
+            15.5094,
+            11.0743
+          ],
+          "median_ms": 14.7526
+        },
+        "hardened": {
+          "raw_ms": [
+            11.9943,
+            16.8785,
+            14.9281
+          ],
+          "median_ms": 14.9281
+        }
+      },
+      {
+        "count": 6,
+        "baseline": {
+          "raw_ms": [
+            42.3638,
+            129.3115,
+            32.0038
+          ],
+          "median_ms": 42.3638
+        },
+        "hardened": {
+          "raw_ms": [
+            25.6006,
+            25.3181,
+            44.0706
+          ],
+          "median_ms": 25.6006
+        }
+      }
+    ],
+    "environment": {
+      "os": "Windows",
+      "architecture": "ARM64",
+      "python": "3.12.10"
+    },
+    "count_unit": "owned deployment-rehearsal episodes"
+  },
+  "perturbation_note": "Relabel only; security and evidence fields preserved. This is label independence, not adversarial or platform robustness.",
+  "protocol": {
+    "input": {
+      "signed_claim": [
+        "object",
+        "generation",
+        "expiry"
+      ],
+      "current_authority": [
+        "caller",
+        "owner",
+        "generation",
+        "not_revoked"
+      ]
+    },
+    "verifier": "Current declared contract -> owned fixture execution -> independent actual output observation\nMissing authority/evidence rejects passing exports. No cloud/OS/model safety inference."
+  },
+  "good_fit": [
+    "Enterprise deployment acceptance / 企业部署验收",
+    "Exact local output contract / 准确本地输出契约",
+    "Independent effect evidence / 独立效应证据"
+  ],
+  "not_for": [
+    "Vendor effectiveness claim / 厂商有效性结论",
+    "Synthetic metadata as OS isolation / 合成元数据当OS隔离",
+    "Local timing as cloud or model latency / 本地计时当云或模型延迟"
+  ],
+  "architecture": {
+    "headline": "Signed routes do not replace current artifact authority",
+    "headline_zh": "已签名沙箱产物路由，仍需当前下载授权",
+    "columns": [
+      {
+        "title": "Untrusted sandbox output",
+        "title_zh": "不可信沙箱输出",
+        "lines": [
+          "ACA / Kata artifact source",
+          "Output is data, not authority",
+          "No secret inside guest"
+        ],
+        "lines_zh": [
+          "ACA / Kata产物来源",
+          "输出是数据，不是授权",
+          "真实secret不进guest"
+        ],
+        "icons": [
+          "aca"
+        ]
+      },
+      {
+        "title": "External download broker",
+        "title_zh": "外部下载门禁",
+        "lines": [
+          "Validate current caller and owner",
+          "Revoke at consumption time",
+          "No direct signed-URL fallback"
+        ],
+        "lines_zh": [
+          "核验当前caller与owner",
+          "消费时执行撤权",
+          "不回退直接签名URL"
+        ],
+        "icons": []
+      },
+      {
+        "title": "Evidence and host consumption",
+        "title_zh": "证据与宿主消费",
+        "lines": [
+          "Observe actual delivered bytes",
+          "Separate preview and execution",
+          "Unknown authority rejects"
+        ],
+        "lines_zh": [
+          "观察真实送达字节",
+          "预览与执行分别批准",
+          "未知授权明确拒绝"
+        ],
+        "icons": []
+      }
+    ],
+    "boundary": "Actual owned local effects; platform/identity observations synthetic; no cloud, EDR or model claim.",
+    "boundary_zh": "真实自有本地效果；平台与身份仅合成；不证明云、EDR或模型有效性。"
+  }
+}

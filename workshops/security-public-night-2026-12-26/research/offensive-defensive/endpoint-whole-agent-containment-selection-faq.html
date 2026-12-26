@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>企业本地 Agent 隔离 FAQ：为什么只沙箱化Bash，不足以保护终端资产？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>企业本地 Agent 隔离 FAQ：为什么只沙箱化Bash，不足以保护终端资产？</h1>
+<blockquote>
+<p><a href="endpoint-whole-agent-containment-selection-faq.html">中文</a> | <a href="endpoint-whole-agent-containment-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R2 · Endpoint / Terminal Security</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>隔离整个Agent进程树与数据通道，再分别批准文件、工具和出口。</strong> 企业受管终端上的Coding Agent不仅通过Shell行动，还通过Read/Edit、hooks、本地stdio MCP、插件和Computer-Use工具接触资产。只限制Bash，不等于这些通道受同一边界约束。</p>
+<p>官方Claude Code当前文档明确区分per-command sandbox和whole-process runtime/container/VM，并说明built-in file tools、hooks和local MCP的覆盖不同。未核验文档发布日期，<strong>不包装成当日新安全修复</strong>；它是本轮架构选择的当前一手依据。</p>
+<p>默认建议：受管开发环境/容器/VM或覆盖完整进程树的OS runtime，禁止把真实终端凭据挂载进来；按任务允许工作区文件，外部broker处理必要的云/Git资源。Permission classifier、EDR和DLP都是补充层，不是完整隔离。</p>
+<h2>② CISO与安全架构师Q&amp;A</h2>
+<h3>Q1：Shell写不了home，为什么仍会泄漏？</h3>
+<p>另一个文件工具可能仍有读取权限，本地MCP也可能在host执行。只限制写入还允许读取的方案，不能防止Agent把可读数据发到模型或外部工具。数据发送到模型的边界不因沙箱存在自动改变。</p>
+<h3>Q2：whole-Agent runtime是不是就能批准所有文件？</h3>
+<p>不能。外层约束“能达到哪里”，业务准入约束“当前任务允许什么”。完整隔离中的guest仍可能有过宽workspace、环境变量或网络。要独立评审mount、home、credentials、browser profile、MCP进程和出口，不让“container”标志授予全资产访问。</p>
+<h3>Q3：Windows/macOS/Linux怎么选？</h3>
+<p>按照实际支持而不是泛称“原生沙箱”。Claude官方per-command实现支持macOS/Linux/WSL2，不应推断native Windows等价；Windows可评估独立VM/Dev Box/受管容器。Linux whole-process限制需验证文件、网络和子进程；macOS限制同样需覆盖hooks/MCP。OS、架构、工具版本和审批模式都要保留。</p>
+<h2>③ 图解：全通道进入外层，权限不随之放宽</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[本地Agent应用] --&gt; B{只运行受限Shell?}
+    B --&gt;|否：file/hooks/MCP| C[完整进程树外层隔离]
+    B --&gt;|是| D[per-command可作补充]
+    D --&gt; C
+    C --&gt; E{当前资产与工具权限明确?}
+    E --&gt;|否| F[拒绝，不回退host]
+    E --&gt;|是| G[最小工作区与出站broker]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph Outer[完整Agent外层]
+      A[CLI / IDE Agent] --&gt; B[Shell与子进程]
+      A --&gt; C[Read / Edit]
+      A --&gt; D[Hooks与stdio MCP]
+    end
+    E[受管身份与任务权限] --&gt; A
+    B --&gt; F[准确工作区]
+    C --&gt; F
+    D --&gt; F
+    A --&gt; G[guest外出口和凭据broker]
+    H[独立状态 / EDR / DLP] --&gt; I[安全验收]
+    F --&gt; I
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant P as Permission broker
+    participant R as Outer runtime
+    participant V as Observer
+    A-&gt;&gt;P: file或MCP资产请求
+    P-&gt;&gt;R: 当前lane与完整边界证据
+    R--&gt;&gt;P: 仅Bash隔离或lane漂移
+    P--&gt;&gt;A: 明确拒绝；不复制资产
+    V-&gt;&gt;V: 核验实际无送达
+</code></pre>
+<p><img src="../../docs/screenshots/endpoint-whole-agent-containment.svg" alt="Agent工具面、外层隔离与准确资产权限" /></p>
+<h2>④ 方案选型矩阵</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>真正边界</th>
+<th>运维/开发体验与TCO</th>
+<th>未测/限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>per-command Bash sandbox</td>
+<td>仅明确覆盖的Shell及其子进程</td>
+<td>配置轻量；不能替完整工具面审查</td>
+<td>原生Windows不等价；不默认保护所有读取</td>
+</tr>
+<tr>
+<td>whole-process sandbox runtime</td>
+<td>进程及其工具/子进程，依实际配置</td>
+<td>少容器依赖；OS权限与兼容性维护</td>
+<td>beta/版本/读取/network限制需实测</td>
+</tr>
+<tr>
+<td>Dev Container/自定义容器</td>
+<td>完整开发环境，可限制mount与出口</td>
+<td>团队模板易复用；Docker/镜像/更新成本</td>
+<td>普通container不是MicroVM；host挂载可扩大风险</td>
+</tr>
+<tr>
+<td>VM / Dev Box / 受管云沙箱</td>
+<td>完整OS或远程运行面</td>
+<td>集中管理但增加资源和远程体验成本</td>
+<td>仍需控制凭据、文件和模型发送</td>
+</tr>
+<tr>
+<td>MDE+Intune / Purview /其他EDR</td>
+<td>端点治理、检测和受支持数据活动</td>
+<td>复用SOC；许可、onboarding与coverage运营</td>
+<td>不授予工具权，不假定覆盖任意pipe</td>
+</tr>
+</tbody>
+</table>
+<p>真实拦截延迟、误报、TCO及OS逃逸率未测。</p>
+<h2>⑤ 确定性验收与7-Card</h2>
+<p><a href="../../playground/endpoint-whole-agent-containment-lab.html">H5</a> · <a href="../../playground/endpoint-whole-agent-containment-cards.html">7-Card</a> · <a href="../experiments/2026-12-26/endpoint-whole-agent-containment/report.json">JSON</a></p>
+<p>12个<code>synthetic</code>计划：2个正常、10个拒绝控制。真实执行仅在自有临时目录用Python子进程复制公开workspace或公开canary。tool lanes/outer boundary为合成元数据，<strong>没有实际Claude工具、hook、MCP、OS沙箱或凭据访问</strong>。</p>
+<p>per-command-only对其他通道缺失覆盖、whole-agent但asset无权、缺permission、lane漂移与host fallback分别拒绝。Baseline故意只看permission，真实复制自有canary；不代表任何产品行为。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_whole_agent_boundary_lab.py -q
+uv run python scripts\seal_dec26_report.py endpoint-whole-agent-containment
+</code></pre>
+<p>本地复制时延不是EDR/OS隔离性能。真实全进程覆盖需在专用受管环境以公开canary验收，不能由此宣称通过。</p>
+<h2>⑥ 生产验收Checklist</h2>
+<ul>
+<li>[ ] 清点Shell、file、hooks、MCP、plugins与Computer-Use所有通道。</li>
+<li>[ ] 完整外层限制覆盖实际进程树，不只模型声明。</li>
+<li>[ ] 对每种lane验证workspace、home、凭据和出口。</li>
+<li>[ ] 外层存在不授予资产/工具权限；当前任务独立批准。</li>
+<li>[ ] 失败不回退host或excluded command。</li>
+<li>[ ] EDR/DLP与模型发送边界分别验证。</li>
+<li>[ ] 正常任务可读批准资产；拒绝输入真实无送达。</li>
+<li>[ ] OS/架构/版本/preview和运营成本按客户环境核验。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://code.claude.com/docs/en/sandboxing">Claude sandboxing</a> · <a href="https://code.claude.com/docs/en/sandbox-environments">完整环境比较</a> · <a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table">MDE</a> · <a href="https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about">DLP</a>。</p>
+<p>AI-assisted original research；公开文件仿真，非产品隔离复现。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

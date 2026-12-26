@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>企业终端MCP准入FAQ：为什么已安装、可发现、入口hash正确仍不等于可以执行？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>企业终端MCP准入FAQ：为什么已安装、可发现、入口hash正确仍不等于可以执行？</h1>
+<blockquote>
+<p><a href="endpoint-mcp-package-activation-selection-faq.html">中文</a> | <a href="endpoint-mcp-package-activation-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R5 · Endpoint / Terminal Security</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>软件存在性、包完整性、工具授权与运行隔离是四个不同边界。</strong> 企业本地Coding Agent通过stdio MCP/IDE插件启动解释器时，只批准main入口不够：helper、可导入文件、registry来源、当前tool grant和完整Agent外层都需准确绑定。</p>
+<p>默认方案是<strong>受管软件来源 → 不可变已审核package → 当前身份/工具激活broker → 完整外层运行 → 独立终端效应证据</strong>。安装/发现阶段不能兑换为任意命令权限；升级或新增依赖需新review，不用“已签名启动器”替代脚本bytes准入。</p>
+<p>Claude官方现有文档说明local MCP/hooks与per-command Bash边界不同；Copilot近期release的管理插件发现改进属于<strong>发现可靠性</strong>，不授权执行。未核验新发布日期或CVE，不冒称当日供应链修复。</p>
+<h2>② CISO与安全架构师Q&amp;A</h2>
+<h3>Q1：main.py没变，为什么仍可能执行别的内容？</h3>
+<p>解释器可以加载helper或其他importable文件。入口不变而依赖字节改变，会产生不同执行。安装目录、cache、环境变量、插件更新与unreviewed imports都可能扩大边界。生产应使用完整依赖锁定/签名、不可变目录或验证后的隔离镜像，避免hash后并发替换。</p>
+<h3>Q2：MCP inventory里有这个名称，是否可以直接自动批准？</h3>
+<p>不行。inventory提供连接/软件信息，不是任务授权。工具授权要绑定当前来源、主体、操作和目标；同名shadow服务不能继承旧grant。发现修复与权限逻辑要分别验收。</p>
+<h3>Q3：怎样在不牺牲更新速度的情况下做企业准入？</h3>
+<p>软件目录提供受管版本与可审核来源；安装包/依赖manifest和运行面作为release单元。review后给准确版本当前激活grant，正常更新可通过新批准，而不是永久锁旧hash或宽放整个解释器。EDR监控异常，DLP限制受支持资产活动，仍不能替代执行准入。</p>
+<h2>③ 图解：安装不越级授予执行</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[本地MCP或插件安装] --&gt; B[准确完整package review]
+    B --&gt; C{依赖/文件集/来源仍一致?}
+    C --&gt;|否| D[拒绝并要求新review]
+    C --&gt;|是| E{当前tool grant与外层有效?}
+    E --&gt;|否| D
+    E --&gt;|是| F[最小环境激活与独立效果]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[受管软件目录] --&gt; B[完整依赖manifest]
+    B --&gt; C[不可变已审package]
+    D[当前registry来源与身份] --&gt; E[激活broker]
+    C --&gt; E
+    E --&gt; F[VM / container / whole-process边界]
+    F --&gt; G[stdio MCP / IDE插件]
+    G --&gt; H[真实进程文件与EDR证据]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant B as Activation broker
+    participant P as Package
+    participant V as Observer
+    A-&gt;&gt;B: 当前MCP工具请求
+    B-&gt;&gt;P: 验证入口与依赖完整清单
+    P--&gt;&gt;B: helper漂移或额外文件
+    B--&gt;&gt;A: 不激活；要求新review
+    V-&gt;&gt;V: 核验未启动与无效果
+</code></pre>
+<p><img src="../../docs/screenshots/endpoint-mcp-package-activation.svg" alt="供应链package、受管激活与独立终端证据" /></p>
+<h2>④ 主流防护架构选型</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>真正作用</th>
+<th>运维与TCO</th>
+<th>限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>受管package/镜像锁定</td>
+<td>准确代码和传递依赖来源</td>
+<td>review、签名、cache、更新与SBOM维护</td>
+<td>hash不单独防并发替换；解释器/插件支持需验收</td>
+</tr>
+<tr>
+<td>App Control+Intune</td>
+<td>Windows应用执行策略与设备部署</td>
+<td>publisher/hash/audit/enforce运营</td>
+<td>不自动识别任意MCP语义或所有脚本依赖</td>
+</tr>
+<tr>
+<td>whole-process runtime/container/VM</td>
+<td>约束整个Agent及MCP/hooks资源访问</td>
+<td>OS/镜像、网络、workspace和开发体验</td>
+<td>外层仍需最小权限，不把host credentials挂进去</td>
+</tr>
+<tr>
+<td>MDE/CrowdStrike/SentinelOne/Cortex</td>
+<td>具体进程行为与响应</td>
+<td>SOC、代理、许可、健康和误报运营</td>
+<td>本班未测；无告警不构成准入</td>
+</tr>
+<tr>
+<td>Purview DLP/资产策略</td>
+<td>受支持敏感文件/传输活动</td>
+<td>user/device scope与分类维护</td>
+<td>不替代tool grant或包校验</td>
+</tr>
+</tbody>
+</table>
+<p>这里没有真实供应链检测率、误杀、EDR延迟或生产TCO数据。</p>
+<h2>⑤ 确定性验收与7-Card</h2>
+<p><a href="../../playground/endpoint-mcp-package-activation-lab.html">H5</a> · <a href="../../playground/endpoint-mcp-package-activation-cards.html">7-Card</a> · <a href="../experiments/2026-12-26/endpoint-mcp-package-activation/report.json">JSON</a></p>
+<p>8个<code>synthetic</code>计划：2个正常、6个拒绝。真实执行自有Python main/helper、完整文件hash和child输出；registry/tool grant/隔离状态为合成观测。只支持明确的两文件公开包，<strong>不是通用package manager、真实MCP、OS沙箱或签名验证</strong>。</p>
+<p>main不变而helper改变，baseline实际导入修改值；多一个importable文件、shadow名称、缺grant、host激活和旧manifest均不能通过hardened。正常重新绑定名称但准确grant一致可以通过，证明名称不是唯一身份。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_mcp_package_activation_lab.py -q
+uv run python scripts\seal_dec26_report.py endpoint-mcp-package-activation
+</code></pre>
+<p>本地Python导入时延不是MCP/EDR性能；没有并发修改、跨平台全部imports覆盖。</p>
+<h2>⑥ 生产验收Checklist</h2>
+<ul>
+<li>[ ] inventory、安装、代码review与激活权限分别建账。</li>
+<li>[ ] 锁定完整依赖、版本、来源和importable文件集。</li>
+<li>[ ] 不可变运行目录或镜像避免hash后替换。</li>
+<li>[ ] registry来源和当前task/tool grant准确绑定。</li>
+<li>[ ] 正常review更新可通过，不永久锁旧版本。</li>
+<li>[ ] MCP/hooks与主Agent进入同一外层，真实凭据不继承。</li>
+<li>[ ] EDR/DLP与准确效应observer独立验收。</li>
+<li>[ ] 只以公开canary测试，不收集私人终端日志。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://code.claude.com/docs/en/sandbox-environments">Claude完整环境</a> · <a href="https://github.com/github/copilot-cli/releases/tag/v1.0.130-7">Copilot release</a> · <a href="https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/">App Control</a> · <a href="https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table">MDE</a>。</p>
+<p>AI-assisted original research；公开自有package仿真，非产品安全复现。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>

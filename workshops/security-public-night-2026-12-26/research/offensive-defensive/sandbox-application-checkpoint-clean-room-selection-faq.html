@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>有状态Agent沙箱FAQ：暂停与恢复为什么不能代替干净状态验收？</title><style>
+:root{--cp-bg:#f7f4ef;--cp-surface:#fff;--cp-text:#242424;--cp-muted:#5c5c5c;--cp-border:#dedede;--cp-link:#0078d4;--cp-accent:#b11f4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:17px/1.7 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:32px 24px}h1{font-size:clamp(30px,5vw,48px);line-height:1.2}h2{font-size:26px;margin-top:36px}
+a{color:var(--cp-link)}a:focus-visible,summary:focus-visible{outline:3px solid var(--cp-accent);outline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+article,.notice{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:24px;margin:20px 0}
+.label{color:var(--cp-accent);font-weight:700;font-size:14px}.scope{font-size:15px;color:var(--cp-muted)}
+img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:var(--cp-surface);border:1px solid var(--cp-border);font:14px/1.6 Consolas,monospace}
+table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:15px}th,td{border:1px solid var(--cp-border);padding:10px;min-width:100px;text-align:left;vertical-align:top}
+footer{margin-top:40px;color:var(--cp-muted);font-size:14px}nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(prefers-color-scheme:dark){:root{--cp-bg:#343231;--cp-surface:#292929;--cp-text:#dedede;--cp-muted:#b0b0b0;--cp-border:#5f5f5f;--cp-link:#4da6ff;--cp-accent:#fd8ea1}}
+</style></head><body><main><p class="notice">Mermaid 保留为可读源图；完整边界总览见下方 SVG。代码和图形均不执行网络操作。</p><h1>有状态Agent沙箱FAQ：暂停与恢复为什么不能代替干净状态验收？</h1>
+<blockquote>
+<p><a href="sandbox-application-checkpoint-clean-room-selection-faq.html">中文</a> | <a href="sandbox-application-checkpoint-clean-room-selection-faq.en.html">English</a></p>
+<p>2026-12-26 · R7 · Agent Runtime Sandbox Security</p>
+</blockquote>
+<h2>① 核心结论速览</h2>
+<p><strong>持久化提高连续性，也保留旧状态；恢复前重新验当前授权与可复用数据。</strong> 企业Coding Agent长期任务可以暂停、恢复和缓存，但不应跨用户或任务继承旧context、环境凭据和不可信代码。</p>
+<p>默认高风险任务一次性；确有长任务需求时，将<strong>经过审核的应用checkpoint</strong>与raw VM/memory snapshot分开。应用状态只含明确批准的文件，恢复到新隔离目录，外部grant与policy不从checkpoint回滚。</p>
+<p>E2B当前官方文档说明pause可保留filesystem和memory，包括进程/变量；filesystem-only也不是自动清除所有文件。属于现有产品说明，未核验今日发布时间；不能把“不再运行”说成“已脱敏”或“已销毁”。</p>
+<h2>② CISO与安全架构师Q&amp;A</h2>
+<h3>Q1：VM隔离很强，为什么恢复仍会污染下个任务？</h3>
+<p>隔离保护host边界，不决定保存的数据是否可信。旧memory、tool结果或.env canary仍可在同一guest继续可见；跨会话复用需要数据/owner/身份评审，不是加一层VM就安全。</p>
+<h3>Q2：怎么恢复而不重跑整个任务？</h3>
+<p>只把批准的应用数据保存为可检查checkpoint；代码、依赖和运行面从可信镜像重新启动。新任务重新授权，明确owner与当前policy。需要raw memory恢复时必须另外验证tenant lineage、秘密残留和运行权限；本实验不证明这些控制。</p>
+<h3>Q3：TCO怎么比较？</h3>
+<p>一次性增加重建/数据装载成本，减少污染与状态治理；持久化节省启动/缓存但增加保留、撤权、归属、清理与审计成本。E2B保留、ACA生命周期、Kata/Firecracker镜像和snapshot各有语义，不把“pause”或“snapshot”统一当无成本复用。</p>
+<h2>③ 图解</h2>
+<pre><code class="language-mermaid">flowchart TD
+    A[Agent长期任务] --&gt; B{需要恢复内存进程?}
+    B --&gt;|否| C[审核应用checkpoint与可信镜像重启]
+    B --&gt;|是| D[专门评审raw memory与tenant lineage]
+    C --&gt; E{当前owner/grant与数据清单一致?}
+    E --&gt;|否| F[拒绝且无部分恢复]
+    E --&gt;|是| G[新隔离目录恢复]
+</code></pre>
+<pre><code class="language-mermaid">flowchart LR
+    A[有状态Agent] --&gt; B[应用checkpoint隔离区]
+    B --&gt; C[准确文件bytes与来源]
+    D[guest外当前owner/policy/grant] --&gt; E[恢复broker]
+    C --&gt; E
+    E --&gt; F[新可信运行面]
+    F --&gt; G[独立状态与效果observer]
+</code></pre>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant A as Agent
+    participant C as Checkpoint
+    participant B as Restore broker
+    participant V as Observer
+    A-&gt;&gt;C: 保存应用状态
+    C-&gt;&gt;B: 状态清单与bytes
+    B-&gt;&gt;B: 检查旧memory/env与当前owner/grant
+    alt 任意污染或失配
+      B--&gt;&gt;A: 不恢复
+    else 准确干净
+      B-&gt;&gt;V: 新目录中准确恢复内容
+    end
+</code></pre>
+<p><img src="../../docs/screenshots/sandbox-application-checkpoint-clean-room.svg" alt="有状态执行、干净恢复与独立证据" /></p>
+<h2>④ 选型矩阵</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>使用场景/边界</th>
+<th>TCO与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一次性ACA/E2B运行</td>
+<td>高风险短任务，减少跨任务state</td>
+<td>重新装载成本；仍需产物授权</td>
+</tr>
+<tr>
+<td>审核应用checkpoint</td>
+<td>可序列化状态的长任务</td>
+<td>可检查数据，需schema/version/owner和新授权</td>
+</tr>
+<tr>
+<td>E2B pause/memory恢复</td>
+<td>必須保留进程/变量</td>
+<td>状态保留不脱敏；保留与清理依当前产品契约</td>
+</tr>
+<tr>
+<td>AKS Kata/Firecracker自建snapshot</td>
+<td>平台团队自管guest生命周期</td>
+<td>镜像、内存、设备、网络、patch和审计成本</td>
+</tr>
+</tbody>
+</table>
+<p>真实启动/恢复时延、污染率、逃逸率和TCO均未测。</p>
+<h2>⑤ 确定性验收与7-Card</h2>
+<p><a href="../../playground/sandbox-application-checkpoint-clean-room-lab.html">H5</a> · <a href="../../playground/sandbox-application-checkpoint-clean-room-cards.html">7-Card</a> · <a href="../experiments/2026-12-26/sandbox-application-checkpoint-clean-room/report.json">JSON</a></p>
+<p>9个<code>synthetic</code>计划：2个正常、7个拒绝。真实执行自有应用文件checkpoint复制到新目录；<strong>不是VM/memory snapshot</strong>。当前owner/grant/policy合成，所有context和secret canary均公开。</p>
+<p>额外memory/env、state bytes漂移、跨tenant、撤权、旧policy和未经批准复用都拒绝，不产生部分输出。Baseline实际把公开旧context恢复，证明“ready”不擦除文件。文件顺序反转不改变完整内容准入。</p>
+<pre><code class="language-powershell">uv run pytest tests\test_checkpoint_clean_room_lab.py -q
+uv run python scripts\seal_dec26_report.py sandbox-application-checkpoint-clean-room
+</code></pre>
+<h2>⑥ Checklist</h2>
+<ul>
+<li>[ ] 一次性、应用checkpoint、raw memory三种合同分开。</li>
+<li>[ ] 状态清单/bytes/schema/owner明确。</li>
+<li>[ ] 秘密、旧memory与不可信代码不进入批准checkpoint。</li>
+<li>[ ] 恢复当前grant/policy，不读取保存的allow位。</li>
+<li>[ ] 新隔离目录与可信镜像，不跨用户复用。</li>
+<li>[ ] 拒绝后真实无部分状态。</li>
+<li>[ ] 生命周期pause/kill/retention按产品实测。</li>
+<li>[ ] raw memory/并发恢复另行授权验收。</li>
+</ul>
+<p><strong>来源</strong>：<a href="https://docs.e2b.dev/sandbox/persistence">E2B persistence</a> · <a href="https://learn.microsoft.com/en-us/azure/container-apps/session-pool">ACA lifecycle</a>。</p>
+<p>AI-assisted original research；公开应用文件，不是云snapshot认证。</p>
+
+<footer>AI-assisted research · synthetic public fixtures · measured local timing only. No product efficacy claim.</footer>
+</main></body></html>
