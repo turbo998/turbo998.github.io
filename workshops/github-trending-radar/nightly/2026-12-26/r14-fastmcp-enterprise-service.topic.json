@@ -1,0 +1,56 @@
+{
+  "shift_date":"2026-12-26","round":14,"slug":"r14-fastmcp-enterprise-service","repo":"PrefectHQ/fastmcp",
+  "title":{"zh":"FastMCP企业工具服务：Schema、身份授权、stdio与托管网关选型 FAQ","en":"FastMCP enterprise tools: schemas, authorization, stdio and managed gateways FAQ"},
+  "card_headline":{"zh":"HTTP授权检查不自动约束stdio本机执行边界","en":"HTTP authorization checks do not automatically constrain stdio execution"},
+  "conclusion":{"zh":"企业已有Python业务函数，需要跨Agent工具契约、客户端和交互应用时可评估FastMCP；底层协议定制比较官方SDK，少量固定应用先用普通API，跨团队治理比较托管MCP网关。框架生成Schema与协议接线，不自动提供业务资源权限。尤其stdio的本机信任与HTTP的OAuth授权是不同入口，必须分别设计。","en":"Evaluate FastMCP for Python functions/shared agent contracts/clients/apps, official SDKs for protocol customization, APIs for few fixed apps and managed gateways for cross-team governance. Schemas/wiring do not provide business access. Stdio host trust and HTTP OAuth are separate boundaries."},
+  "business":{"zh":"场景是企业把知识查询、工单读取或计算服务包装成可复用工具，让不同Agent保持同一业务校验与审计。收益是减少重复协议适配，缩短受控工具引入时间；不是装更多工具或声称默认安全。业务函数继续检查真实用户、资源与用途，敏感写动作独立批准，简单确定任务无需Agent规划。","en":"Enterprises share knowledge/ticket/calculation tools across agents with consistent validation/audit. Reduce protocol duplication and controlled onboarding time, not tool counts/default safety. Functions retain caller/resource/purpose checks and independent sensitive-write approval; deterministic tasks need no planning."},
+  "qa":[
+    {"question":{"zh":"FastMCP、官方MCP SDK、普通API与托管网关怎么选？","en":"How should I choose FastMCP, official SDKs, APIs and managed gateways?"},"answer":{"zh":"FastMCP把函数、数据资源和提示模板变成MCP组件，并提供客户端/交互应用能力，适合快速组合企业工具服务。官方SDK适合需要更明确协议控制或不同语言生态的团队；只给少量应用提供确定服务，普通API可能最少维护。FastMCP Gateway是独立企业治理产品，README描述私有注册、SSO、工具RBAC与部署审计，不能当成开源库自动具备的服务。它的Prefect Horizon品牌与Thysrael/Horizon新闻项目不是同一产品。比较实际入口、身份、运行和费用，不采用下载量/市场占比宣传作质量证据。","en":"FastMCP composes functions/resources/prompts plus clients/apps; SDKs fit protocol/language control and APIs minimal fixed services. Gateway is a distinct governed product, not automatic library SSO/RBAC/deployment. Prefect Horizon differs from the news project. Compare entry/identity/runtime/cost, not adoption claims as quality."}},
+    {"question":{"zh":"身份、组件授权和真实资源权限如何端到端集成？","en":"How should identity, component authorization and resource access integrate end-to-end?"},"answer":{"zh":"企业用户通过批准入口进入，远程HTTP先配置身份验证，再用所需Scope/Role/租户规则过滤组件和执行请求；多个检查按实际规则共同通过。原业务API仍按用户、记录、版本和目的执行权限与事务，不因工具可见就允许读写全部资料。stdio没有OAuth通道，官方文档说相关组件授权检查会跳过，因此本机进程、环境、文件根和凭据必须独立限制，不能把HTTP装饰检查当本机沙箱。敏感动作由独立人批准，参数/输出Schema、超时、预算、幂等、失败和Trace去敏形成完整工具契约。","en":"Remote HTTP authenticates then scopes/roles/tenant rules filter components/execution. Domain APIs still enforce caller/record/version/purpose, not visibility as full access. Docs say OAuth-based checks are skipped on stdio, so govern process/environment/roots/keys independently, not HTTP checks as local sandbox. Add independent approval/schemas/timeouts/budgets/dedupe/failure/redacted traces."}},
+    {"question":{"zh":"Claims、传输、框架版本和平台许可有哪些边界？","en":"What claims, transports, versions and platform-license limits matter?"},"answer":{"zh":"官方授权文档区分认证与授权，Role/Group claim位置随IdP/应用配置变化，必须用自己租户验证，不直接复制示例。正常HTTP身份配置与stdio本机信任、旧SSE和Streamable HTTP各有运行边界，不能由一个客户端测试推断全兼容。FastMCP 1.0进入官方Python SDK的历史不代表当前独立FastMCP与SDK接口完全相同，Source main能力和安装包也需固定版本。源码Apache-2.0不包含Gateway、模型、数据与云服务全部许可；README宣传为来源报告。本文未部署或运行FastMCP，没有产品性能、安全认证、报价或ROI实测。","en":"Authentication differs from authorization, and role/group claims depend on IdP/app configuration—verify tenants, not copy examples. HTTP/stdio/legacy SSE/Streamable boundaries and compatibility differ. Historical SDK incorporation does not imply current interface parity; pin source/packages. Apache code excludes gateway/model/data/cloud terms; claims source-reported. No deployment/runtime/performance/safety/pricing/ROI measurements."}}
+  ],
+  "flow":[
+    {"zh":"企业工具需求 / 用户、资源与业务目的","en":"Enterprise tools / User, resources, purpose"},
+    {"zh":"入口/传输 / 远程HTTP或本机stdio","en":"Entry/transport / Remote HTTP or local stdio"},
+    {"zh":"身份策略 / HTTP认证、Scope/Role与租户","en":"Identity policy / HTTP auth, scopes, roles, tenant"},
+    {"zh":"本机运行边界 / 进程、环境、根目录与凭据","en":"Local boundary / Process, environment, roots, keys"},
+    {"zh":"FastMCP组件 / 工具、资源、Schema与中间件","en":"Components / Tools, resources, schemas, middleware"},
+    {"zh":"业务API / 真实资源权限、版本、并发与幂等","en":"Business APIs / Access, version, concurrency, dedupe"},
+    {"zh":"独立批准 / 敏感动作、人员与事务回执","en":"Independent approval / Sensitive actions, reviewers, receipts"},
+    {"zh":"观测/治理 / 限额、错误、注册、留存与TCO","en":"Observation/governance / Limits, errors, registry, retention, TCO"}
+  ],
+  "matrix":[
+    ["FastMCP",{"zh":"MCP服务/客户端/交互应用框架","en":"MCP server/client/app framework"},{"zh":"函数、身份、业务与部署，中","en":"Functions/identity/business/deployment, medium"},{"zh":"包、传输、Claims和业务权限维护","en":"Maintain packages/transports/claims/access"},{"zh":"Apache-2.0代码；Gateway/服务另审","en":"Apache code; gateway/service terms separate"},{"zh":"少协议适配，不免本机与资源治理","en":"Less protocol work, retained host/resource governance"}],
+    ["Official MCP SDK",{"zh":"协议与语言级开发构建块","en":"Protocol/language building blocks"},{"zh":"组件、生命周期与业务层，中至高","en":"Components/lifecycle/business, medium–high"},{"zh":"明确协议控制，更多工程责任","en":"Explicit control/more engineering"},{"zh":"各SDK/业务/模型许可","en":"SDK/business/model terms"},{"zh":"适合真实协议缺口，不为常规工具加复杂度","en":"Real protocol gaps, not complexity for routine tools"}],
+    ["Managed MCP gateway",{"zh":"跨团队发现、部署、身份和审计","en":"Cross-team discovery/deployment/identity/audit"},{"zh":"用户、服务器、工具和许可，中","en":"Users/servers/tools/licenses, medium"},{"zh":"少底座维护；业务权限仍负责","en":"Less runtime, retained business access"},{"zh":"具体商业服务/工具和数据条款","en":"Commercial/tool/data terms"},{"zh":"平台治理与调用/支持费用一起算","en":"Count governance/calls/support"}],
+    ["Direct APIs",{"zh":"少量固定应用/业务任务","en":"Few fixed apps/business tasks"},{"zh":"现有服务与身份，低至中","en":"Existing services/identity, low–medium"},{"zh":"常规API、客户端和日志","en":"Regular APIs/clients/logs"},{"zh":"企业API与用户/数据政策","en":"API/user/data policies"},{"zh":"最少抽象，资源权限与审批仍保留","en":"Minimal abstractions, retained access/approval"}]
+  ],
+  "tradeoff":{"zh":"框架便利性要和真实执行边界一起评估，HTTP的组件授权不能替stdio主机权限，平台网关也不替业务资源规则。先让少量工具可拒绝、可审计，再增加注册与交互复杂度。","en":"Evaluate convenience with execution boundaries: HTTP component auth is not stdio host control, gateways not domain rules. Start with few auditable/refusable tools before registries/apps."},
+  "tco":{
+    "volume":1000,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：1000项同用户/资源/结果验收的工具业务查询每月，人工基线0.08h/项；人工保留参数、权限、失败与审批。USD为假设，不是FastMCP/Gateway/云报价，按完整业务任务比较。","en":"Synthetic teaching scenario: 1000 equally accepted user/resource/result tool queries/month, manual baseline 0.08h/item retaining parameters/access/failure/approval. USD assumptions, not FastMCP/gateway/cloud quotes; full-task comparison."},
+    "caveat":{"zh":"需补实际协议适配、身份/Claims、进程隔离、Token、日志、注册和支持；未运行框架或测质量、吞吐与ROI。","en":"Add protocols/claims/process isolation/tokens/logs/registry/support; no framework/quality/throughput/ROI measurements."},
+    "paths":[
+      {"label":{"zh":"人工业务查询基线","en":"Manual query baseline"},"human_hours_per_task":0.08,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"FastMCP自管情景","en":"Owned FastMCP scenario"},"human_hours_per_task":0.035,"ops_hours":10,"runtime_usd":150,"model_usd":300,"license_usd":0,"setup_hours":50},
+      {"label":{"zh":"SDK自写服务情景","en":"Custom SDK service scenario"},"human_hours_per_task":0.035,"ops_hours":14,"runtime_usd":150,"model_usd":300,"license_usd":0,"setup_hours":90},
+      {"label":{"zh":"托管MCP网关情景","en":"Managed gateway scenario"},"human_hours_per_task":0.035,"ops_hours":5,"runtime_usd":200,"model_usd":300,"license_usd":400,"setup_hours":32}
+    ]
+  },
+  "checklist":[
+    {"zh":"先区分开源框架、官方SDK和商业网关职责。","en":"Separate open frameworks/SDKs/commercial gateways."},
+    {"zh":"HTTP身份验证与组件Scope/Role/租户规则明确配置。","en":"Configure HTTP auth/component scopes/roles/tenant rules."},
+    {"zh":"真实Claim用自己IdP/应用验证，不盲抄示例。","en":"Verify actual IdP/app claims, not copied examples."},
+    {"zh":"stdio授权跳过按真实主机/进程/凭据边界治理。","en":"Govern stdio with real host/process/key boundaries."},
+    {"zh":"业务API重新检查资源、版本、并发与幂等。","en":"Domain APIs recheck resources/version/concurrency/dedupe."},
+    {"zh":"敏感动作独立批准，超时、限额和失败回执明确。","en":"Independently approve actions; specify time/limits/failure receipts."},
+    {"zh":"包/协议/传输版本和数据/日志留存固定验收。","en":"Pin/test packages/protocols/transports/data-log retention."},
+    {"zh":"同质量比较适配、身份治理、平台和完整TCO。","en":"Compare adaptation/identity/platform/full TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned FastMCP README · 8d21fa37b8e0e3b05e2dae8e7728e7afe836dae7","url":"https://github.com/PrefectHQ/fastmcp/blob/8d21fa37b8e0e3b05e2dae8e7728e7afe836dae7/README.md"},
+    {"label":"Pinned HTTP authorization, stdio bypass and Claims boundaries","url":"https://github.com/PrefectHQ/fastmcp/blob/8d21fa37b8e0e3b05e2dae8e7728e7afe836dae7/docs/servers/authorization.mdx"},
+    {"label":"Pinned server/components/transport responsibilities","url":"https://github.com/PrefectHQ/fastmcp/blob/8d21fa37b8e0e3b05e2dae8e7728e7afe836dae7/docs/servers/server.mdx"},
+    {"label":"Separate managed gateway, not the news Horizon project","url":"https://www.prefect.io/horizon"}
+  ]
+}

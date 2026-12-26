@@ -1,0 +1,370 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 11,
+  "slug": "r11-document-conversion",
+  "repo": "microsoft/markitdown",
+  "title": {
+    "zh": "MarkItDown与MinerU企业文档：结构转换、OCR、字段与云解析选型 FAQ",
+    "en": "Enterprise documents with MarkItDown and MinerU: conversion, OCR, fields and cloud parsing FAQ"
+  },
+  "card_headline": {
+    "zh": "Markdown中间格式不是原始Word/PPT版式或业务事实",
+    "en": "Markdown intermediates are not original Office layout or business facts"
+  },
+  "conclusion": {
+    "zh": "需要把已授权文件转成LLM/RAG可读中间格式，先评估轻量MarkItDown；复杂PDF、扫描、表格和页/块引用比较MinerU；结构字段或多模态分析再比较Azure Document Intelligence/Content Understanding。它们不是本地Office编辑器，也不自动证明OCR、字段或资料权限正确。按文件/交付物和外发政策选，别把全部格式都送云端。",
+    "en": "Start with lightweight MarkItDown for authorized LLM/RAG intermediates, compare MinerU for complex PDFs/scans/tables/page-block provenance, and Azure extraction for fields/multimodality. These are not local Office editors or proof of OCR/field/access correctness. Select formats/deliverables/egress, not all files to cloud."
+  },
+  "business": {
+    "zh": "场景是企业把手册、合同、会议资料与扫描件整理到知识问答或业务审核入口，保留可复核的页/段依据。收益是减少人工转录和格式清洗，降低错字段、漏表格与重复摄取返工；不是以转出的Markdown长度证明质量。客户资料与受保护文件保持原权限，不可因为解析方便生成未授权的公开副本。",
+    "en": "Enterprises prepare manuals/contracts/meeting/scanned content for knowledge or review with page/segment evidence. Reduce transcription/cleaning and field/table/re-ingestion errors, not Markdown length as quality. Preserve customer/protected-file access, not unauthorized public derivatives for convenience."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "轻量转换、复杂解析与云字段提取怎么分层选？",
+        "en": "How should lightweight conversion, complex parsing and cloud fields be selected?"
+      },
+      "answer": {
+        "zh": "MarkItDown是面向文本分析的Markdown转换工具，保留标题、表格和链接等结构，但不是高保真人工阅读/Office版式编辑。MinerU侧重复杂PDF/图像和结构化结果、页/块依据，应以代表文件核解析质量。Azure Document Intelligence适合文档布局/字段任务，Content Understanding面向更复杂或多模态分析，选择依据是实际交付物而非“同一OCR”。官方MarkItDown集成文档区分后端：内置离线转换不提供领域字段，Doc Intelligence集成未暴露其全部字段能力，Content Understanding可返回分析器字段；不能把集成缺口等同云产品没有功能。",
+        "en": "MarkItDown targets analysis-oriented Markdown, not faithful Office layout/editing. MinerU targets complex PDFs/images/structured/page-block results, validated on real document shapes. Document Intelligence and Content Understanding differ by document fields versus varied multimodality. Official integration distinguishes offline/no domain fields, DI integration not exposing full fields, CU analyzer fields; integration gaps are not product absence."
+      }
+    },
+    {
+      "question": {
+        "zh": "原始文件、派生文本、模型与企业知识底座如何集成？",
+        "en": "How should originals, derivatives, models and enterprise knowledge integrate?"
+      },
+      "answer": {
+        "zh": "文件入口核用户/团队/用途和资料权利，保留原始文件版本与访问政策。按类型选择批准转换后端，页/段/表格ID、模型/解析版本与失败状态随派生Markdown/JSON保留；检索、预览、缓存和字段输出也继承资料范围。可选OCR、图像描述、音频转写或云后端可能发送内容到模型/服务，须逐路线批准而非把Python工具叫“全本地”。业务字段经Schema、原文与领域规则复核，写系统独立审批。受加密/敏感保护而不能安全读取的文件应显式阻塞并保持原样，不复制到未保护替代格式。",
+        "en": "Authorize users/teams/purpose/rights and preserve original versions/access. Route approved formats/backends and retain page/segment/table IDs/parser-model versions/failure with Markdown/JSON; scope retrieval/previews/caches/fields too. Optional OCR/caption/transcription/cloud can send content out, requiring route approval, not Python as all-local. Check fields against sources/domain rules before independent writes. Protected unreadable files remain intact and blocked, not unprotected substitutes."
+      }
+    },
+    {
+      "question": {
+        "zh": "质量、异步任务、许可与完整成本有哪些边界？",
+        "en": "What quality, asynchronous-task, license and full-cost boundaries matter?"
+      },
+      "answer": {
+        "zh": "异步解析返回任务不等于完成，应查状态、失败与产物校验，保留扫描/跨页表格/公式/Office隐藏内容等代表验收。MinerU宣传benchmark为项目自报，本班不复制分数或生成性能坐标。当前MinerU许可基于Apache增加规模与在线服务标识条件：公司及关联方合并MAU超过1亿或月总收入超过2000万美元需另许可，对外在线服务要明确使用MinerU；与MarkItDown MIT不等同。云调用按真实路线计费，官方集成允许限制送Cloud的文件类型；价格、资源、重试与字段人工复核一起算。本班未运行解析、上传文件或测模型，不报告准确率、时延、报价或ROI。",
+        "en": "Async task creation is not completion; check states/errors/artifacts and representative scans/tables/formulas/hidden Office content. MinerU benchmarks are source-reported, not copied as local coordinates. Its modified Apache adds consolidated MAU/revenue thresholds and online attribution, unlike MIT. Cloud costs follow routed calls and permitted types; count retries/resources/field review. No parsing/uploads/models measured, so accuracy/latency/prices/ROI unknown."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业文件 / 用户、版本、权利与原始保护",
+      "en": "Enterprise files / User, versions, rights, protection"
+    },
+    {
+      "zh": "路线策略 / 文件类型、最小依赖和外发批准",
+      "en": "Routing policy / Formats, minimal dependencies, egress approval"
+    },
+    {
+      "zh": "转换/解析 / 本地结构、OCR或批准云服务",
+      "en": "Conversion/parsing / Local structure, OCR, approved cloud"
+    },
+    {
+      "zh": "任务回执 / 进行中、失败、重试和产物校验",
+      "en": "Task receipts / Pending, failure, retry, artifact checks"
+    },
+    {
+      "zh": "派生知识 / 页段表格、来源和访问范围",
+      "en": "Derived knowledge / Pages, segments, tables, source/access"
+    },
+    {
+      "zh": "字段/检索核查 / 原文、Schema与领域规则",
+      "en": "Field/retrieval review / Sources, schema, domain rules"
+    },
+    {
+      "zh": "独立业务批准 / 写入、发布与资料分发",
+      "en": "Independent approval / Writes, publication, distribution"
+    },
+    {
+      "zh": "观测/治理 / 留存、权限、质量与全TCO",
+      "en": "Observation/governance / Retention, access, quality, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "MarkItDown",
+      {
+        "zh": "轻量文件到分析用Markdown",
+        "en": "Lightweight files to analysis Markdown"
+      },
+      {
+        "zh": "文件类型、依赖和派生策略，低至中",
+        "en": "Formats/dependencies/derivative policy, low–medium"
+      },
+      {
+        "zh": "可选后端/OCR/模型路线需治理",
+        "en": "Govern optional backends/OCR/model routes"
+      },
+      {
+        "zh": "MIT代码；模型/云/资料条款另审",
+        "en": "MIT code; model/cloud/document terms separate"
+      },
+      {
+        "zh": "低转换工程，不等于高保真或字段正确",
+        "en": "Low conversion work, not fidelity/field correctness"
+      }
+    ],
+    [
+      "MinerU",
+      {
+        "zh": "复杂PDF/扫描/表格结构解析",
+        "en": "Complex PDF/scanned/table parsing"
+      },
+      {
+        "zh": "模型、格式、来源与任务状态，中至高",
+        "en": "Models/formats/provenance/task state, medium–high"
+      },
+      {
+        "zh": "资源、模型、版本与质量维护",
+        "en": "Own resources/models/versions/quality"
+      },
+      {
+        "zh": "Modified Apache；规模和在线服务标识条件",
+        "en": "Modified Apache; scale/online attribution conditions"
+      },
+      {
+        "zh": "解析收益按同文档/引用验收证明",
+        "en": "Prove parsing value on equal docs/citations"
+      }
+    ],
+    [
+      "Azure Document Intelligence",
+      {
+        "zh": "文档布局与结构字段服务",
+        "en": "Document layout/structured-field service"
+      },
+      {
+        "zh": "身份、文档、模型与业务规则，中",
+        "en": "Identity/docs/models/domain rules, medium"
+      },
+      {
+        "zh": "托管解析；调用路线与字段审核自负",
+        "en": "Managed parsing; own routes/field review"
+      },
+      {
+        "zh": "商业API；集成功能不等于完整产品",
+        "en": "Commercial API; integration not full product"
+      },
+      {
+        "zh": "调用、字段复核、传输和支持一起算",
+        "en": "Count calls/review/transfer/support"
+      }
+    ],
+    [
+      "Azure Content Understanding",
+      {
+        "zh": "文档/图像/音视频与分析器字段",
+        "en": "Documents/images/audio-video/analyzer fields"
+      },
+      {
+        "zh": "模态、分析器、身份与外发，中",
+        "en": "Modalities/analyzers/identity/egress, medium"
+      },
+      {
+        "zh": "托管服务；模式/推断字段仍要验收",
+        "en": "Managed service; review inferred fields"
+      },
+      {
+        "zh": "商业API；类型路由/功能/区域现查",
+        "en": "Commercial; check types/features/regions"
+      },
+      {
+        "zh": "仅批准类型上云，消费与人工不省略",
+        "en": "Cloud only approved types, retained usage/review"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "转换、OCR、领域字段和高保真Office是不同交付物。最少后端满足业务质量即可，复杂解析和云推断要用代表文档、保护政策和全成本证明价值，不以文件数或模型宣传得分替代。",
+    "en": "Conversion/OCR/domain fields/faithful Office are different deliverables. Use minimal approved backends and justify complexity/cloud inference with representative docs/protection/full cost, not file counts/advertised scores."
+  },
+  "tco": {
+    "volume": 200,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：200份同内容/权限/结构与引用验收的文件每月，人工转录基线0.25h/份；人工保留来源、字段、隐私、失败和格式复核。USD是假设，不是Microsoft/MinerU/云报价；不比较不等价的Office高保真编辑。",
+      "en": "Synthetic teaching scenario: 200 equally accepted document-content/access/structure/citation outputs/month, manual baseline 0.25h/file with sources/fields/privacy/failure/formats. USD assumptions, not Microsoft/MinerU/cloud quotes; faithful Office editing excluded."
+    },
+    "caveat": {
+      "zh": "需补实际错表格/OCR、重复解析、模型Token、附件/派生存储、许可与支持；按批准文档类型比较，未运行软件或测ROI。",
+      "en": "Add table/OCR errors/reprocessing/tokens/derivative storage/licenses/support. Compare approved formats; no software/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工转录/清洗基线",
+          "en": "Manual transcription/cleaning baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "MarkItDown受控情景",
+          "en": "Controlled MarkItDown scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 6,
+        "runtime_usd": 100,
+        "model_usd": 100,
+        "license_usd": 0,
+        "setup_hours": 32
+      },
+      {
+        "label": {
+          "zh": "MinerU受控情景",
+          "en": "Controlled MinerU scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 10,
+        "runtime_usd": 250,
+        "model_usd": 100,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "批准云解析情景",
+          "en": "Approved cloud-parsing scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 4,
+        "runtime_usd": 500,
+        "model_usd": 100,
+        "license_usd": 100,
+        "setup_hours": 24
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "区分Markdown、OCR、字段和Office高保真交付物。",
+      "en": "Separate Markdown/OCR/fields/faithful Office deliverables."
+    },
+    {
+      "zh": "原文件使用权、版本、加密/敏感保护保持不变。",
+      "en": "Preserve rights/versions/encryption/sensitivity protection."
+    },
+    {
+      "zh": "依赖、模型和云路线按文档类型最小批准。",
+      "en": "Minimally approve dependencies/models/cloud by format."
+    },
+    {
+      "zh": "派生页段表格、引用、权限与留存可追溯。",
+      "en": "Trace derivative pages/segments/tables/citations/access/retention."
+    },
+    {
+      "zh": "异步状态、失败与产物校验明确，不以任务创建报完成。",
+      "en": "Check async states/errors/artifacts, not creation as completion."
+    },
+    {
+      "zh": "代表扫描/表格/公式/隐藏内容与字段回源验收。",
+      "en": "Verify scans/tables/formulas/hidden content/fields against sources."
+    },
+    {
+      "zh": "MIT、MinerU额外条件、云服务和资料权利分别核查。",
+      "en": "Review MIT/MinerU conditions/cloud/document terms separately."
+    },
+    {
+      "zh": "同质量比较重试、人工、外发与完整TCO。",
+      "en": "Compare retries/human/egress/full TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned MarkItDown README · 3ad018d01cdd2227f8e0942c18b199df547503b5",
+      "url": "https://github.com/microsoft/markitdown/blob/3ad018d01cdd2227f8e0942c18b199df547503b5/README.md"
+    },
+    {
+      "label": "Pinned MinerU README · 92a50636ee289d19e1403264b267628c5357d3ce",
+      "url": "https://github.com/opendatalab/MinerU/blob/92a50636ee289d19e1403264b267628c5357d3ce/README.md"
+    },
+    {
+      "label": "Pinned MinerU additional license conditions",
+      "url": "https://github.com/opendatalab/MinerU/blob/92a50636ee289d19e1403264b267628c5357d3ce/LICENSE.md"
+    },
+    {
+      "label": "Official MarkItDown backend/integration/egress and cost distinctions",
+      "url": "https://learn.microsoft.com/azure/ai-services/content-understanding/integrations/markitdown"
+    },
+    {
+      "label": "Current document versus multimodal service positioning",
+      "url": "https://learn.microsoft.com/azure/ai-services/document-intelligence/concept/choose-model-feature?view=doc-intel-4.0.0"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工转录/清洗基线",
+        "en": "Manual transcription/cleaning baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 50,
+      "monthly_total_usd": 4000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "MarkItDown受控情景",
+        "en": "Controlled MarkItDown scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 6,
+      "runtime_usd": 100,
+      "model_usd": 100,
+      "license_usd": 0,
+      "setup_hours": 32,
+      "retained_human_hours": 24,
+      "monthly_total_usd": 2813.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "MinerU受控情景",
+        "en": "Controlled MinerU scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 10,
+      "runtime_usd": 250,
+      "model_usd": 100,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 20,
+      "monthly_total_usd": 3150,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "批准云解析情景",
+        "en": "Approved cloud-parsing scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 4,
+      "runtime_usd": 500,
+      "model_usd": 100,
+      "license_usd": 100,
+      "setup_hours": 24,
+      "retained_human_hours": 20,
+      "monthly_total_usd": 2780,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

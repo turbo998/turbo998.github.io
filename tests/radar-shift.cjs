@@ -108,7 +108,8 @@ for (const name of fs.readdirSync(dir).filter(x => /\.topic\.json$/.test(x))) {
       'Selection tree must use the actual primary product layer');
     assert.equal((faq.match(/^- \[ \]/gm) || []).length, 8);
     const deck = fs.readFileSync(path.join(dir, `${topic.slug}.cards${suffix}.html`), 'utf8');
-    assert.equal(deck, cards(topic, report, en));
+    const cardReport = topic.card_source_file ? json(path.join(dir, topic.card_source_file)) : report;
+    assert.equal(deck, cards(topic, cardReport, en));
     assert.equal((deck.match(/<article class="card"/g) || []).length, 7);
     assert.match(deck, /width:900px;height:1125px/);
     assert.match(deck, /default-src 'none'; style-src 'unsafe-inline'/);

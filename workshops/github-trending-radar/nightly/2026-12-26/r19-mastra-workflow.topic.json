@@ -1,0 +1,57 @@
+{
+  "shift_date":"2026-12-26","round":19,"slug":"r19-mastra-workflow","repo":"mastra-ai/mastra",
+  "title":{"zh":"Mastra企业TypeScript流程：持久暂停、业务审批与托管Runner选型 FAQ","en":"Mastra enterprise TypeScript workflows: durable pauses, approval and managed runners FAQ"},
+  "card_headline":{"zh":"恢复Workflow快照，不等于恢复仍有效的业务批准","en":"Resuming a workflow snapshot does not revive a valid business approval"},
+  "conclusion":{"zh":"已有TypeScript/Node产品，需要明确步骤、Agent工具、暂停恢复和应用集成时，可评估Mastra；模型/流式接线可用AI SDK，跨服务长期业务可靠性比较Temporal，标准连接器流程先用n8n/托管。框架快照保存执行状态，不替代用户身份、业务版本、批准有效期和幂等事务。","en":"Evaluate Mastra for TypeScript/Node explicit steps/tools/pause-resume/app integration; AI SDK for model/stream wiring, Temporal long-running business reliability and n8n/managed standard connectors. Snapshots preserve state, not identity/versions/approval expiry/idempotent transactions."},
+  "business":{"zh":"场景是B2B业务服务接收资料、查企业记录、生成建议、等待负责人审核并更新状态，减少跨页面/服务手工搬运与丢失上下文。价值是同质量处理周转、显式失败和可审阅结果；固定规则用函数更简单，不把每一步都交给模型。业务系统继续负责真实资源与事务。","en":"B2B services intake data/check records/propose actions/wait for review/update state, reducing manual transfer/context loss. Measure equal-quality turnaround/failure/review, use functions for rules and retain domain transactions."},
+  "qa":[
+    {"question":{"zh":"Mastra、AI SDK、Temporal与n8n怎么比较？","en":"How should I compare Mastra, AI SDK, Temporal and n8n?"},"answer":{"zh":"Mastra把Agent、Workflow、记忆与观测组合到TypeScript应用，适合愿意维护显式步骤与存储的开发团队。AI SDK侧重模型/工具/流式集成，复杂业务状态仍需另设计；Temporal侧重跨服务持久执行，n8n侧重连接器固定流程，不能按同层特性数量排名。Mastra默认运行引擎和托管Workflow Runner是不同选择，托管能减少部分底座维护但不免授权/验收。先选择确定函数、明确Workflow或开放Agent，再看现有代码与运维能力。","en":"Mastra composes agents/workflows/memory/observation for teams owning steps/storage. AI SDK integrates models/tools/streams, Temporal service durability, n8n connectors—different layers. Built-in and managed runners differ in ownership, not access/acceptance exemption. Choose functions/workflows/open agents before stack/operations."}},
+    {"question":{"zh":"企业状态、Storage、回调和业务写入怎样端到端集成？","en":"How should state, storage, callbacks and writes integrate end-to-end?"},"answer":{"zh":"用户从企业身份/API进入，Workflow的步骤输入/输出和恢复数据按本地Schema与领域规则验证；真实资源权限在服务端重验。持久Storage保存Run/Step快照、记忆、Trace和任务，每类数据有用户/租户范围、版本、留存与备份。外部回调/人工批准绑定具体运行、动作摘要、资源版本、审批人和有效期，恢复仍核条件，不把approved布尔值当权限。业务API执行并发/幂等与事务回执，暂停、失败、重试和取消不默认为完成；前端只呈现授权状态，日志/模型上下文去敏。","en":"Identity/APIs locally validate step/input/output/resume data and domain access. Durable stores keep runs/steps/memory/traces/tasks with scope/version/retention/backup. Bind callbacks/approvals to runs/actions/versions/reviewers/expiry and revalidate, not approved booleans as rights. APIs enforce concurrency/dedupe/receipts, separating pause/failure/retry/cancel/completion with authorized UI/redacted context."}},
+    {"question":{"zh":"内存Storage、快照兼容、EE与生产运维有哪些边界？","en":"What memory stores, snapshot compatibility, EE and operations boundaries matter?"},"answer":{"zh":"官方文档说默认内存Store适合测试，退出会丢数据；跨重启/进程持久性要配置适配器，适配器支持的记忆、Workflow、观测等数据域也可能不同。快照恢复需要明确Run/Step和版本兼容，不能由一个本地示例推断多实例/长期SLA。源码核心Apache-2.0，EE目录有Enterprise许可，生产使用与开发测试权利分开；模型、Runner和第三方工具也各有条款。当前固定源e6a699d3…，本班未运行Mastra/Runner、创建业务任务或测模型，不报告延迟、可靠性、报价或ROI。","en":"Docs: memory defaults lose data on exit; configure persistent adapters and check supported domains. Runs/steps/snapshot versions need compatibility, not examples as distributed/long-term SLA. Core Apache/EE production terms differ from development/testing, with model/runner/tool terms. No Mastra/runner/business/model runtime measurements."}}
+  ],
+  "flow":[
+    {"zh":"企业应用 / 用户、资料、任务与用途","en":"Enterprise app / User, data, task, purpose"},
+    {"zh":"身份/API策略 / 租户、资源与预算","en":"Identity/API policy / Tenant, resources, budget"},
+    {"zh":"Mastra Workflow / 明确步骤、函数与受控Agent","en":"Workflow / Explicit steps, functions, controlled agents"},
+    {"zh":"Storage状态 / Run/Step、记忆、Trace与留存","en":"Storage / Runs, steps, memory, traces, retention"},
+    {"zh":"回调/批准 / 人员、动作、版本与有效期","en":"Callbacks/approval / Reviewer, action, version, expiry"},
+    {"zh":"业务API / 真实权限、并发、幂等与事务","en":"Business APIs / Access, concurrency, dedupe, transactions"},
+    {"zh":"前端结果 / 授权状态、失败、暂停与恢复","en":"Frontend / Authorized state, failure, pause, resume"},
+    {"zh":"运营验收 / 备份、版本、模型消费与全TCO","en":"Operations / Backups, versions, model usage, TCO"}
+  ],
+  "matrix":[
+    ["Mastra",{"zh":"TypeScript Agent/Workflow/状态整合","en":"TypeScript agents/workflows/state"},{"zh":"步骤、存储、工具与API，中至高","en":"Steps/storage/tools/APIs, medium–high"},{"zh":"版本、Storage、运行与领域规则","en":"Own versions/storage/runtime/rules"},{"zh":"核心Apache；EE/Runner/模型另审","en":"Core Apache; EE/runner/models separate"},{"zh":"应用复用收益须覆盖状态/运营成本","en":"Value must cover state/operations"}],
+    ["AI SDK",{"zh":"模型/工具/流式应用接线","en":"Model/tool/stream application wiring"},{"zh":"Provider、工具、UI与API，中","en":"Providers/tools/UI/APIs, medium"},{"zh":"本地验证、版本和业务状态另负责","en":"Own validation/versions/business state"},{"zh":"Apache代码；Gateway/模型另审","en":"Apache code; gateway/models separate"},{"zh":"不自动替代持久业务流程","en":"Not automatic durable business workflows"}],
+    ["Temporal",{"zh":"跨服务长期业务持久执行","en":"Long-running durable service execution"},{"zh":"Workflow、Activity与Worker，高","en":"Workflows/activities/workers, high"},{"zh":"运行/Cloud与确定性/版本治理","en":"Runtime/cloud and determinism/versions"},{"zh":"框架/Cloud/业务服务条款","en":"Framework/cloud/business terms"},{"zh":"可靠性工程与业务事务责任一起算","en":"Count reliability engineering/domain transactions"}],
+    ["n8n / managed business workflow",{"zh":"标准连接器、步骤与人工流程","en":"Standard connectors/steps/human flows"},{"zh":"现有连接器、身份与许可，中","en":"Connectors/identity/licenses, medium"},{"zh":"自管/托管，领域授权仍负责","en":"Owned/managed, retain domain access"},{"zh":"具体平台/连接器/模型条款","en":"Platform/connector/model terms"},{"zh":"标准任务少代码，消费和人工不免","en":"Less standard-task code, retained usage/review"}]
+  ],
+  "tradeoff":{"zh":"应用框架让步骤和状态更一致，但快照不是业务授权或事务保证。选最少必要组件，明确Storage、回调、批准与真实业务API的责任，长期价值要用同任务质量和运营成本证明。","en":"Frameworks align state/steps, not authority/transactions. Use minimal components and assign storage/callback/approval/domain API duties, justified by equal-task quality/operations."},
+  "tco":{
+    "volume":500,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：500项同资料/权限/状态与审批验收的B2B流程每月，人工基线0.2h/项；人工保留字段、恢复、失败与业务复核。费用是假设，不是Mastra/Runner/云报价。","en":"Synthetic teaching scenario: 500 B2B flows/month at equal data/access/state/approval acceptance, baseline 0.2h/item with fields/recovery/failure/review. Costs assumptions, not Mastra/runner/cloud quotes."},
+    "caveat":{"zh":"需补实际错状态、存储/快照、回调、Token、EE/Runner、备份和支持；不计所有恢复为成功，未运行框架或测ROI。","en":"Add wrong state/stores-snapshots/callbacks/tokens/EE-runners/backups/support. Resumes not all success; no framework/ROI measurements."},
+    "paths":[
+      {"label":{"zh":"人工业务流程基线","en":"Manual business-flow baseline"},"human_hours_per_task":0.2,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"Mastra受控流程情景","en":"Controlled Mastra workflow scenario"},"human_hours_per_task":0.09,"ops_hours":12,"runtime_usd":200,"model_usd":400,"license_usd":0,"setup_hours":80},
+      {"label":{"zh":"自写持久流程情景","en":"Custom durable-flow scenario"},"human_hours_per_task":0.09,"ops_hours":16,"runtime_usd":200,"model_usd":400,"license_usd":0,"setup_hours":120},
+      {"label":{"zh":"标准托管流程情景","en":"Standard managed-flow scenario"},"human_hours_per_task":0.09,"ops_hours":5,"runtime_usd":300,"model_usd":400,"license_usd":400,"setup_hours":40}
+    ]
+  },
+  "checklist":[
+    {"zh":"先区分确定函数、明确Workflow与开放Agent任务。","en":"Separate functions/explicit workflows/open agents."},
+    {"zh":"持久Storage适配器、数据域、用户/租户与留存核查。","en":"Verify adapters/domains/users-tenants/retention."},
+    {"zh":"Run/Step、输入/输出/恢复Schema和版本兼容明确。","en":"Define runs/steps/schemas/version compatibility."},
+    {"zh":"回调/批准绑定人员、动作、资源版本与有效期。","en":"Bind callback/approval people/actions/versions/expiry."},
+    {"zh":"恢复后重验授权，业务API执行并发/幂等与回执。","en":"Revalidate access; APIs enforce concurrency/dedupe/receipts."},
+    {"zh":"内存测试、分布运行、快照备份与长期SLA分开验收。","en":"Separate memory tests/distributed runtime/backups/long SLA."},
+    {"zh":"Apache/EE、Runner、模型与第三方许可各自核查。","en":"Review Apache/EE/runner/model/third-party terms."},
+    {"zh":"同质量比较恢复、失败、消费、人工与完整TCO。","en":"Compare recovery/failure/usage/human/full TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned Mastra README · e6a699d373f680dbc07f0c46c717f721b1517555","url":"https://github.com/mastra-ai/mastra/blob/e6a699d373f680dbc07f0c46c717f721b1517555/README.md"},
+    {"label":"Official workflow/built-in-versus-managed runner boundaries","url":"https://mastra.ai/docs/workflows/overview"},
+    {"label":"Official suspend/resume/snapshot semantics","url":"https://mastra.ai/docs/workflows/suspend-and-resume"},
+    {"label":"Official memory-versus-persistent/domain storage","url":"https://mastra.ai/docs/storage"},
+    {"label":"Pinned core/enterprise license mapping","url":"https://github.com/mastra-ai/mastra/blob/e6a699d373f680dbc07f0c46c717f721b1517555/LICENSE.md"}
+  ]
+}

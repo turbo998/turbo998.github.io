@@ -176,6 +176,7 @@ function cards(topic, report, en) {
     '产品延迟未测；TCO为合成情景',
     '先受控试点，不声明生产认证'
   ];
+  if (topic.use_card_headline) titles[0] = term(topic.card_headline, en);
   if (topic.card_headline) titles[0] = term(topic.card_headline, en);
   const bodies = [
     `<div class="cols"><div><h3>${en ? 'Business' : '业务场景'}</h3><p>${esc(term(topic.business, en))}</p></div><div><h3>Contract</h3><pre>{ "scope": "approved",\n  "tools": "allowlist",\n  "write": "human-approved" }</pre></div><div><h3>Evidence</h3><p>15 candidates / 8 risers</p><p>model latency: not_measured<br>tokens: not_measured<br>confidence: not_measured</p></div></div><div class="callout">GitHub capture: measured. Product capabilities: anonymized_reported. No upstream agent or model executed.</div>`,
@@ -283,7 +284,9 @@ function briefing(report, topics, en, observed, publications = [], holds = []) {
     'huizhi-ai/AI-IAM': {zh: '既有IdP优先，新仓Agent权限不能替代企业身份底座。', en: 'Reuse the IdP; new agent authorization does not replace enterprise identity.'},
     'TencentCloud/Octop': {zh: '小团队多渠道助理可试点；本地状态不等于模型数据本地。', en: 'Pilot small-team multichannel assistance; local state does not mean local model data.'}
   };
-  const picks = topics.slice(0, 6).map(({round, repo, slug, card_headline, title}) =>
+  const leader = topics.find(topic => topic.repo === report.top15[0]?.repo);
+  const preferred = leader ? [leader, ...topics.filter(topic => topic !== leader)] : topics;
+  const picks = preferred.slice(0, 6).map(({round, repo, slug, card_headline, title}) =>
     ({round, repo, slug, card_headline: card_headline || headlines[repo] || title}));
   const body = `<nav><a href="briefing${en ? '' : '.en'}.html">${en ? '中文' : 'English'}</a><a href="workbench${suffix}.html">${en ? 'Full workbench' : '完整工作台'}</a><a href="report.json">${en ? 'Source evidence' : '来源证据'}</a></nav><p class="tag">${report.shift_date} · ${en ? 'THREE-MINUTE NIGHT BRIEFING' : '三分钟夜班简报'}</p><h1>${topics.length}${en ? ' application FAQs; select on business and architecture' : '个应用FAQ：按业务与架构选型'}</h1><p>${en ? 'Independent bilingual studies, not model benchmarks. ' : '独立双语专题，不是模型benchmark。'}${report.top15.length}${en ? ' selected application candidates · ' : '个筛选应用候选 · '}${report.fastest_rising.length}${en ? ' daily-badge risers.' : '个日徽标飙升项。'}</p><div class="notice">${en ? 'Use cases → identity and data → tools and approval → operations and TCO. Managed services first for standard workflows; owned components when customization is worth their operating cost.' : '应用场景 → 身份与数据 → 工具与审批 → 运维与TCO。标准流程先比较托管服务；定制收益能覆盖运维投入再自建。'}</div><section><h2>${en ? 'Six useful architecture entries' : '六个优先学习入口'}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">${picks.map(topic => `<article style="border:1px solid var(--cp-border);border-radius:16px;padding:16px;background:var(--cp-surface)"><h3>R${topic.round} · ${esc(topic.repo)}</h3><p>${esc(term(topic.card_headline, en))}</p><a class="card-link" href="${topic.slug}${suffix}.html">${en ? 'Use case, architecture and TCO' : '场景、架构与TCO'}</a> <a href="${topic.slug}.cards${suffix}.html">7-Card</a></article>`).join('')}</div></section><section><h2>${en ? 'Daily badges: the top three of our selected pool' : '日徽标：本观察池前三'}</h2>${table([en ? 'Repository' : '仓库', '+Stars today', en ? 'Business value' : '业务价值'], report.top15.slice(0, 3).map(row => [esc(row.repo), '+' + row.stars_today_displayed, esc(term(row.business, en))]))}<p>${en ? 'Captured 23:10:23–23:10:29 BJT. Not global AI rank or exact 24h growth.' : '23:10:23–23:10:29 BJT采集，不是全网AI排名或精确24h增幅。'} <a href="workbench${suffix}.html#fastest-rising">${en ? 'Full Top 8 and Top 15' : '完整Top8与Top15'}</a></p></section><section><h2>${en ? 'Measured new-repository Top 5 window' : '新仓实测窗口 Top5'}</h2>${observed?.velocity_ranking_eligible === true ? table([en ? 'Repository' : '仓库', en ? 'Net stars' : '净增Star', en ? 'Exact interval / h' : '实际间隔/h', 'Stars/h'], observed.rows.map(row => [esc(row.repo), row.observed_net_stars, row.interval_hours.toFixed(6), row.observed_stars_per_hour.toFixed(3)])) : `<p>${en ? 'Same-endpoint paired observations are not yet available; velocity is unknown.' : '同端点双观测尚不可用，增速未知。'}</p>`}<p>${en ? 'Net star difference / actual timestamp interval. Same repository REST endpoint, not a global or rolling-24h ranking. Formal-verification projects are observed but not deep-dived.' : '净增Star/实际时间间隔，同仓同REST端点，不是全球或滚动24h榜；形式证明项目仅观察、不深挖。'} <a href="observed-velocity.json">${en ? 'Exact endpoints and denominators' : '精确端点与分母'}</a> · <a href="observed-velocity${suffix}.svg">SVG</a></p></section><section><h2>${en ? 'SA P0: five adoption decisions' : 'SA P0：五项引入决策'}</h2>${report.p0_actions.map(item => `<details><summary>${esc(item.id)} · ${esc(term(item, en))}</summary><p><a href="workbench${suffix}.html#topics">${en ? 'Related application and selection evidence' : '相关应用与选型证据'}</a></p></details>`).join('')}</section><section><h2>${en ? 'Verified capability news for this shift date' : '本班日期的已核能力动态'}</h2>${report.capability_breakthroughs.slice(0, 2).map(item => `<p><a href="${esc(item.url)}">${esc(item.repo)} · ${esc(item.tag)}</a><br>${esc(term(item.finding, en))}</p>`).join('')}</section><section><h2>${en ? 'Accepted cross-domain learning packages' : '已验收跨域学习包'}</h2>${publications.length ? publications.map(item => `<article><p>${esc(en ? item.summary_en : item.summary_zh)}</p><a class="card-link" href="../../../../${esc(item.entry_path)}">${en ? 'Open the study package' : '打开学习包'}</a></article>`).join('') : `<p>${en ? 'Source-pending packages have no published entry here; Playbook remains excluded.' : '源发布依赖未闭合的包不在此挂入口；Playbook保持隔离。'}</p>`}</section><footer><p>${en ? 'GitHub captures: measured. Product capabilities: source-reported, independently_reproduced=false. All TCO: synthetic, not quotes. Model quality/latency and exact 24h growth: not_measured.' : 'GitHub采集：measured；产品能力：来源报告、independently_reproduced=false；全部TCO：synthetic、不是报价；模型质量/延迟与精确24h增长：not_measured。'}</p><a href="workbench${suffix}.html#topics">${en ? 'All independent FAQs and visual assets' : '全部独立FAQ与视觉资产'}</a></footer>`;
   const gates = `<section><h2>${en ? 'Publication gates, not missing-data success' : '发布门禁，不把缺失当成功'}</h2><p>${en ? 'Playbook remains excluded until quality and authorization HOLD is lifted. Source-pending or unaccepted packages have no live entry.' : 'Playbook质量/授权HOLD未解除，保持隔离；源依赖未闭合或未验收的包不挂在线入口。'}</p>${holds.map(item => `<p><strong>${esc(item.domain)}</strong> · ${esc(term(item, en))}</p>`).join('')}</section>`;
@@ -392,10 +395,14 @@ function build(shift) {
       write(path.join(dir, `${topic.slug}${suffix}.md`), topicMarkdown(topic, en));
       write(path.join(dir, `${topic.slug}${suffix}.html`), topicHtml(topic, en));
       write(path.join(dir, `${topic.slug}${suffix}.svg`), architecture(topic, en));
-      write(path.join(dir, `${topic.slug}.cards${suffix}.html`), cards(topic, report, en));
+      if (topic.card_source_file) assert.equal(topic.card_source_file, 'day-badge-report.json',
+        'A topic may reference only this shift sealed daily-badge supplement');
+      const cardReport = topic.card_source_file ? read(path.join(dir, topic.card_source_file)) : report;
+      write(path.join(dir, `${topic.slug}.cards${suffix}.html`), cards(topic, cardReport, en));
     }
   }
   assert.ok(topics.length, 'At least one independent topic required');
+  const canonicalTopic = topics.find(topic => topic.repo === displayReport.top15[0]?.repo) || topics[0];
   for (const en of [false, true]) {
     const suffix = en ? '.en' : '';
     write(path.join(dir, `workbench${suffix}.html`), workbench(displayReport, topics, en, observed));
@@ -410,11 +417,11 @@ function build(shift) {
         measured_velocity: null, growth_24h_pct: null, no_old_shift_samples: true}, null, 2) + '\n');
     }
     const canonical = path.join(base, `cards${suffix}.html`);
-    write(canonical, cards(topics[0], displayReport, en));
+    write(canonical, cards(canonicalTopic, displayReport, en));
     updateHomepage(displayReport, topics, en, observed);
     write(path.join(base, 'daily', `${shift}${suffix}.md`), `# ${shift} · ${en ? 'Enterprise GitHub AI radar' : '企业GitHub AI雷达'}\n\n${term(displayReport.scope, en)}\n\n${mdTable([displayReport.ranking_mode === 'api-observation-fallback' ? 'Editorial order' : 'Rank', 'Repository', '+Stars today', '24h', en ? 'Application' : '业务场景', en ? 'Selection' : '选型'], displayReport.top15.map((x, i) => [i + 1, x.repo, x.stars_today_displayed ?? 'unknown', 'not_measured', term(x.business, en), term(x.selection, en)]))}\n\n${topics.map(x => `- [Round ${x.round}: ${term(x.title, en)}](../nightly/${shift}/${x.slug}${suffix}.md)`).join('\n')}\n\n[${en ? 'Current workbench, full sources, velocity and P0 actions' : '完整来源、飙升榜与P0行动'}](../nightly/${shift}/workbench${suffix}.html)\n`);
   }
-  write(path.join(base, 'cards.zh-CN.html'), cards(topics[0], displayReport, false));
+  write(path.join(base, 'cards.zh-CN.html'), cards(canonicalTopic, displayReport, false));
   for (const en of [false, true]) {
     const suffix = en ? '.en' : '', file = path.join(dir, `README${suffix}.md`);
     if (!fs.existsSync(file)) continue;

@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 10,
+  "slug": "r10-graphrag-global-knowledge",
+  "repo": "microsoft/graphrag",
+  "title": {
+    "zh": "GraphRAG企业跨文档知识：全局主题、关系证据与RAG选型 FAQ",
+    "en": "GraphRAG enterprise cross-document knowledge: global themes, relationship evidence and RAG FAQ"
+  },
+  "card_headline": {
+    "zh": "AI生成的关系图与主题摘要，也要保留原始资料权限",
+    "en": "AI-generated graphs and topic summaries still require original-source authorization"
+  },
+  "conclusion": {
+    "zh": "企业要回答跨大量文档的共同主题、关系和趋势时，可评估GraphRAG；精确查一条手册事实或字段先用普通检索/RAG。它是LLM驱动的知识提取/变换方法与演示代码，不是官方支持的Microsoft托管服务。只有全局问题收益覆盖索引、模型消费与派生数据治理成本，才值得引入。",
+    "en": "Evaluate GraphRAG for themes/relations/trends across documents; use ordinary retrieval/RAG for precise facts/fields. It is an LLM transformation methodology/demo, not an officially supported managed Microsoft service. Adopt only when global-question value covers indexing/model/derived-data governance."
+  },
+  "business": {
+    "zh": "场景是产品/售后团队从批准的工单、调查报告与手册中整理反复出现的问题主题，帮助架构师分析系统改进方向。收益是减少跨资料人工关联和重复阅读，形成能追溯到来源的综述；不把自动关系或摘要当真实因果、审批资格或客户事实。发现主题后仍要回到具体记录核查。",
+    "en": "Product/support teams synthesize recurring themes across approved tickets/reports/manuals for architecture improvements. Reduce manual cross-source correlation/reading with traceable summaries, not generated relations as causality/access/customer facts. Verify themes against concrete records."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "GraphRAG与普通RAG、关系数据库和托管检索怎么选？",
+        "en": "How should I select GraphRAG, ordinary RAG, relational graphs and managed retrieval?"
+      },
+      "answer": {
+        "zh": "先分问题：问某个具体实体或原文事实，用局部检索；问整批资料的共同主题，才考虑全局摘要。官方文档的Local Search结合实体图与原始片段，Global Search汇总AI生成主题组报告，代价更高；DRIFT扩展关联调查，Basic Search提供基本向量RAG比较。它不是所有问题都优于普通RAG，也不是替代有明确业务实体/关系的现有数据库。已有托管知识检索可先复用，只有代表全局任务证明额外价值再加图索引，避免为了“Graph”重建所有资料管线。",
+        "en": "Separate entity/fact questions from corpus-wide themes. Docs describe local graph/chunk retrieval, more resource-intensive global reports, DRIFT investigation and basic-vector comparisons. Not universal superiority or a replacement for established business relations. Reuse managed knowledge first and justify extra graphs on representative global tasks."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业摄取、派生图、查询与事实权限如何分层？",
+        "en": "How should ingestion, derived graphs, queries and fact/access validation be separated?"
+      },
+      "answer": {
+        "zh": "资料摄取保留原始文档ID、版本、引用与ACL，模型提取实体/关系和主题摘要只是派生证据。按批准资料范围建立图/主题报告，混合权限的摘要不能因为引用某个公开片段就发给所有用户；要分离生成范围、查询授权与输出证据。原文更新、删除和撤权传播到图、向量、主题报告与缓存，并明确延迟与失败。查询入口核真实用户、租户和问题类型，模型只拿可见资料，输出关系/综述回源核验；业务建议、写入和发布独立批准，Trace去敏与留存。",
+        "en": "Preserve source IDs/versions/citations/ACLs; extracted entities/relations/reports are derived evidence. Build by authorized scopes; mixed-access summaries are not public because one citation is public. Separate generation/query/output scopes and propagate update/delete/revoke to graphs/vectors/reports/caches with explicit delay/failure. Authorize caller/tenant/question type, use visible sources, verify outputs and independently approve writes/publication with redacted traces."
+      }
+    },
+    {
+      "question": {
+        "zh": "支持边界、质量、索引费用与版本升级要注意什么？",
+        "en": "What support, quality, indexing-cost and upgrade boundaries matter?"
+      },
+      "answer": {
+        "zh": "README明确这是演示方法代码，不是官方支持Microsoft服务，MIT也不提供客户SLA。默认配置/提示词不保证你的资料质量，实体关系和主题分组需要代表问题、引用、错误关系与拒绝用户验收。索引和全局查询有额外模型与资源成本，不能只比单次回答Token。版本升级可能要求配置/提示词迁移或重索引，源码提示某些初始化会覆盖配置，必须先备份而不是在生产照抄命令。当前固定源9f837908…，v3.3.0为近期旧发布非今日突破。本班未索引客户资料、运行GraphRAG或测benchmark，质量、吞吐、价格和ROI未知。",
+        "en": "README calls it methodology/demo, not official Microsoft service, and MIT is not SLA. Defaults/prompts do not guarantee corpus quality; test citations/wrong relations/denied users. Count indexing/global-query models/resources, not answer tokens alone. Upgrades can migrate prompts/config/reindex and initialization may overwrite settings, so back up rather than copy production commands. Source pinned, v3.3.0 is not today's advance. No corpus indexing/GraphRAG/benchmark execution; quality/throughput/prices/ROI unknown."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业资料 / 使用权、文档ID、版本与ACL",
+      "en": "Enterprise sources / Rights, IDs, versions, ACLs"
+    },
+    {
+      "zh": "受控索引 / 提取实体、关系与原文依据",
+      "en": "Controlled indexing / Entities, relations, source evidence"
+    },
+    {
+      "zh": "派生知识 / 主题组报告、向量与权限范围",
+      "en": "Derived knowledge / Topic reports, vectors, access scopes"
+    },
+    {
+      "zh": "更新治理 / 删除、撤权、缓存与新鲜度",
+      "en": "Update governance / Delete, revoke, caches, freshness"
+    },
+    {
+      "zh": "身份/问题路由 / 局部事实或全局主题",
+      "en": "Identity/query routing / Local facts or global themes"
+    },
+    {
+      "zh": "授权检索 / 图/报告/原文与最小上下文",
+      "en": "Authorized retrieval / Graphs, reports, sources, minimal context"
+    },
+    {
+      "zh": "事实/业务核查 / 引用、关系、人工与批准",
+      "en": "Fact/business review / Citations, relations, human approval"
+    },
+    {
+      "zh": "观测验收 / 索引成本、错误、留存与TCO",
+      "en": "Observation/acceptance / Index cost, errors, retention, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "GraphRAG",
+      {
+        "zh": "跨资料关系和全局主题方法",
+        "en": "Cross-source relationships/global-theme methodology"
+      },
+      {
+        "zh": "摄取、模型、派生索引和应用，高",
+        "en": "Ingestion/models/derived indexes/apps, high"
+      },
+      {
+        "zh": "索引、配置、模型、权限和版本自管",
+        "en": "Own indexes/config/models/access/versions"
+      },
+      {
+        "zh": "MIT演示代码；非官方托管支持承诺",
+        "en": "MIT demo, not official hosted support"
+      },
+      {
+        "zh": "全局收益需覆盖索引/治理，不只算回答",
+        "en": "Global value must cover indexing/governance"
+      }
+    ],
+    [
+      "Basic/vector RAG",
+      {
+        "zh": "具体原文/实体事实检索",
+        "en": "Specific source/entity facts"
+      },
+      {
+        "zh": "摄取、索引、模型与权限，中",
+        "en": "Ingestion/index/models/access, medium"
+      },
+      {
+        "zh": "已有检索可复用，更新/质量仍负责",
+        "en": "Reuse retrieval, retain updates/quality"
+      },
+      {
+        "zh": "具体框架、数据和模型条款",
+        "en": "Framework/data/model terms"
+      },
+      {
+        "zh": "简单任务优先，跨资料问题加人工兜底",
+        "en": "Simple tasks first, human fallback for global questions"
+      }
+    ],
+    [
+      "Existing business graph/data APIs",
+      {
+        "zh": "已有业务实体与真实关系",
+        "en": "Existing business entities/actual relationships"
+      },
+      {
+        "zh": "身份、领域数据与查询，中",
+        "en": "Identity/domain data/queries, medium"
+      },
+      {
+        "zh": "数据模型与业务规则维护",
+        "en": "Maintain domain models/rules"
+      },
+      {
+        "zh": "企业数据库/服务/数据权限",
+        "en": "Database/service/data rights"
+      },
+      {
+        "zh": "不必由LLM重新猜真实业务关系",
+        "en": "No need for LLM-inferred existing business relations"
+      }
+    ],
+    [
+      "Managed knowledge retrieval",
+      {
+        "zh": "托管索引/检索与知识连接",
+        "en": "Managed indexing/retrieval/knowledge connections"
+      },
+      {
+        "zh": "资料、身份、ACL和应用，中",
+        "en": "Sources/identity/ACLs/apps, medium"
+      },
+      {
+        "zh": "少底座维护；派生/事实仍核验",
+        "en": "Less runtime, retain derived/fact review"
+      },
+      {
+        "zh": "商业服务；功能/地域/支持现查",
+        "en": "Commercial; check features/regions/support"
+      },
+      {
+        "zh": "不是等价GraphRAG，按实际任务比较",
+        "en": "Not equivalent GraphRAG; compare actual tasks"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "图和主题组能扩展关联分析，也会放大索引、权限和错误关系责任。先验证问题确实需要全局视角，局部RAG/已有业务关系能解决就不增加图；派生摘要必须像原始资料一样受控。",
+    "en": "Graphs/reports extend analysis with index/access/wrong-relation duties. Verify real global needs and avoid graphs when local RAG/existing relations suffice. Govern derivatives like original sources."
+  },
+  "tco": {
+    "volume": 1000,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：1000次同资料/权限/综述质量的跨文档查询每月，人工基线0.15h/问；人工包含引用、关系、更新和错误复核。普通RAG情景保留人工补全全局答案。运行/模型输入含假设索引与查询费用，不是Microsoft或GraphRAG报价。",
+      "en": "Synthetic teaching scenario: 1000 cross-document queries/month at equal sources/access/summary quality, baseline 0.15h/question including citation/relation/update/error review. Basic RAG retains human global completion. Runtime/models include assumed indexing/query costs, not Microsoft/GraphRAG quotes."
+    },
+    "caveat": {
+      "zh": "需补实际错关系、重索引、ACL传播、Token、存储、支持和拒答；局部任务不应付全局复杂度，未运行产品或测ROI。",
+      "en": "Add wrong relations/reindexing/ACL propagation/tokens/storage/support/refusals. Local tasks should not pay global complexity; no product/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工跨文档综述基线",
+          "en": "Manual cross-document summary baseline"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "GraphRAG受控情景",
+          "en": "Controlled GraphRAG scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 18,
+        "runtime_usd": 400,
+        "model_usd": 1000,
+        "license_usd": 0,
+        "setup_hours": 120
+      },
+      {
+        "label": {
+          "zh": "普通RAG加人工情景",
+          "en": "Basic RAG/human scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 10,
+        "runtime_usd": 200,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "托管检索加人工情景",
+          "en": "Managed retrieval/human scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 5,
+        "runtime_usd": 500,
+        "model_usd": 400,
+        "license_usd": 200,
+        "setup_hours": 32
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "先分局部事实与全局主题，不为所有问答建图。",
+      "en": "Separate local facts/global themes; not graphs for every question."
+    },
+    {
+      "zh": "原文ID、版本、引用和ACL贯穿所有派生知识。",
+      "en": "Carry IDs/versions/citations/ACLs through derivatives."
+    },
+    {
+      "zh": "混合权限摘要按生成/查询/输出范围隔离。",
+      "en": "Isolate mixed-access summaries across generation/query/output."
+    },
+    {
+      "zh": "更新、删除、撤权和缓存传播时间/失败明确。",
+      "en": "Define update/delete/revoke/cache propagation/failure."
+    },
+    {
+      "zh": "关系与主题回源核查，不当真实因果或审批权限。",
+      "en": "Verify relations/themes against sources, not causality/approval rights."
+    },
+    {
+      "zh": "配置/提示词升级和重索引先备份与验证。",
+      "en": "Back up/test prompt-config upgrades/reindexing."
+    },
+    {
+      "zh": "演示代码与官方托管SLA/支持分开核查。",
+      "en": "Distinguish demo code from official hosted SLA/support."
+    },
+    {
+      "zh": "同质量比较索引、查询、人工兜底与完整TCO。",
+      "en": "Compare indexing/queries/human fallback/full TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned GraphRAG methodology/support README · 9f837908c0cac04e3673f52db5f64800ac1cadb9",
+      "url": "https://github.com/microsoft/graphrag/blob/9f837908c0cac04e3673f52db5f64800ac1cadb9/README.md"
+    },
+    {
+      "label": "Official local/global/DRIFT/basic question types",
+      "url": "https://microsoft.github.io/graphrag/query/overview/"
+    },
+    {
+      "label": "Official indexing and derived artifacts",
+      "url": "https://microsoft.github.io/graphrag/index/overview/"
+    },
+    {
+      "label": "Recent v3.3.0 source release, not today's advance",
+      "url": "https://github.com/microsoft/graphrag/releases/tag/v3.3.0"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工跨文档综述基线",
+        "en": "Manual cross-document summary baseline"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 150,
+      "monthly_total_usd": 12000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "GraphRAG受控情景",
+        "en": "Controlled GraphRAG scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 18,
+      "runtime_usd": 400,
+      "model_usd": 1000,
+      "license_usd": 0,
+      "setup_hours": 120,
+      "retained_human_hours": 70,
+      "monthly_total_usd": 9240,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "普通RAG加人工情景",
+        "en": "Basic RAG/human scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 10,
+      "runtime_usd": 200,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 9800,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管检索加人工情景",
+        "en": "Managed retrieval/human scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 5,
+      "runtime_usd": 500,
+      "model_usd": 400,
+      "license_usd": 200,
+      "setup_hours": 32,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 9713.333333333334,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

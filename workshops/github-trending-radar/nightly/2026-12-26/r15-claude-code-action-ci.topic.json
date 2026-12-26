@@ -1,0 +1,56 @@
+{
+  "shift_date":"2026-12-26","round":15,"slug":"r15-claude-code-action-ci","repo":"anthropics/claude-code-action",
+  "title":{"zh":"Claude Code Action企业CI：触发者、代码信任、令牌与托管Agent选型 FAQ","en":"Claude Code Action enterprise CI: actors, code trust, tokens and managed-agent FAQ"},
+  "card_headline":{"zh":"可信事件触发，不等于PR正文、日志和代码都可信","en":"Trusted event triggers do not make PR bodies, logs or code trusted"},
+  "conclusion":{"zh":"企业想在GitHub固定任务/审阅流程中引入Claude Code，可评估该Action；标准任务委派比较托管Coding Agent，固定Diff审阅比较专用审阅工具，确定CI检查保留普通流水线。它会带着运行凭据读取仓库与事件资料，触发准入、输入信任、工具权限和合并批准是不同门，不能以一句@mention开放高权限自动化。","en":"Evaluate for Claude Code in fixed GitHub tasks/review, managed coding agents for standard delegation, specialized tools for diffs and deterministic CI for checks. Actor admission/input trust/tool access/merge approval are separate gates, not mentions as privileged automation."},
+  "business":{"zh":"场景是研发团队让Action解释CI失败、提出代码/文档变更或辅助审阅，减少排查和重复整理。价值是合格修复、可审阅证据与人工返工下降；不是自动评论数或PR数量。外部贡献代码、日志和讨论可能由不同人控制，任何写入/合并仍要企业仓库政策和独立评审。","en":"Teams explain CI failures/propose code-doc changes/assist review, reducing diagnosis/rework with evidence. Measure qualified fixes/review, not comments/PR counts. Different actors control contributions/logs/discussions; writes/merges retain repository policy/independent review."},
+  "qa":[
+    {"question":{"zh":"Action、托管Coding Agent、Diff审阅与普通CI怎么选？","en":"How should I select the action, managed coding agents, diff review and ordinary CI?"},"answer":{"zh":"Claude Code Action适合已有GitHub工作流，需要明确Prompt、Provider、工具和执行环境的团队；托管Agent适合标准委派且少维护Runner，专用代码审阅适合固定Diff检查。确定性构建/测试不要用LLM替代，AI只做解释/建议/受控变更。Action支持多认证/Provider并不意味模型、数据地域或使用成本等价；源码MIT和云模型/订阅许可分开。选择先看任务、仓库信任与审批责任，不看自动化数量。","en":"The action fits explicit prompts/providers/tools/runners, managed agents less-runner standard delegation, specialized tools fixed diffs. Keep deterministic builds/tests, AI explains/proposes/controls changes. Auth/provider support does not unify models/regions/cost; MIT differs from cloud terms. Select task/trust/approval, not automation counts."}},
+    {"question":{"zh":"事件、Runner、代码、工具令牌与人工评审怎样分层？","en":"How should events, runners, code, tool tokens and review be separated?"},"answer":{"zh":"GitHub事件入口核请求者/上游Actor与允许事件，工作流限定仓库、工具、数据和预算；非可信PR正文、评论和CI日志仍是数据。特权事件可能带base仓库Secrets，不能先把不可信PR ref放进执行根目录再运行Agent；保留可信执行配置与可审阅的PR资料边界。尽量用短期仓库范围Token，云模型身份单独管理，MCP/子进程最小工具与环境。外部写入、评论、推送与合并明确任务授权，独立人核查结果、测试与差异；以实际回执记完成，失败和超时显式。","en":"Admit actors/upstream actors/events, scope repo/tools/data/budgets, while bodies/comments/logs remain data. Privileged events can carry base secrets: don't run agents from untrusted root checkouts; separate trusted config/review materials. Prefer short-lived repo tokens, separate model identity, minimize MCP/subprocess tools/env. Authorize comments/push/merge and independently review results/tests/diffs, completing on receipts with explicit failures."}},
+    {"question":{"zh":"允许Bot/非写用户、Fork与默认工具有什么边界？","en":"What allowed-bot/non-write/fork/default-tool boundaries matter?"},"answer":{"zh":"官方安全文档说明普通事件检查写权限，但allowed_bots与allowed_non_write_users可改变准入，广泛通配不能当生产默认；允许Bot不一定有安装/仓库写权限，且不会担保PR内容。workflow_run等上游Actor与Fork检查另有规则，事件可信仍不让日志/代码可信。提供自定义Token可能有不同范围，不能把短期GitHub App说明外推到所有凭据；环境去敏是best effort而非完全隔离。自动工具模式、显式允许列表和自定义MCP配置也要核真实执行能力，不靠Prompt收权。本班固定源a1c1ca95…，未运行Action、接入模型或测试漏洞，不报告修复率、性能、报价或ROI。","en":"Docs describe ordinary write checks with configurable bot/non-write admission; broad wildcards are not production defaults, bot eligibility does not vouch for installation/write rights/PR content. Upstream/fork checks differ; logs/code stay untrusted. Custom tokens can differ from app scopes, best-effort environment scrubbing is not isolation. Review default modes/allowlists/custom MCP, not prompt-based revocation. No action/model/vulnerability execution, so fix rate/performance/pricing/ROI unmeasured."}}
+  ],
+  "flow":[
+    {"zh":"研发任务 / 仓库、事件、请求者与预算","en":"Development task / Repo, events, requester, budget"},
+    {"zh":"触发准入 / Actor、Bot、上游与Fork政策","en":"Admission / Actors, bots, upstream, fork policy"},
+    {"zh":"可信Runner / 配置、代码来源与Secrets边界","en":"Trusted runner / Config, code provenance, secrets"},
+    {"zh":"Agent/模型 / 最小资料与独立Provider身份","en":"Agent/model / Minimal data, provider identity"},
+    {"zh":"工具/MCP / 仓库Token、环境与明确允许列表","en":"Tools/MCP / Repo tokens, env, explicit allowlists"},
+    {"zh":"待评审产物 / Diff、日志依据和失败回执","en":"Review artifacts / Diffs, log evidence, failure receipts"},
+    {"zh":"独立批准 / 评论、写入、推送与合并","en":"Independent approval / Comments, writes, push, merge"},
+    {"zh":"企业验收 / 测试、审计、消费和全TCO","en":"Acceptance / Tests, audit, usage, full TCO"}
+  ],
+  "matrix":[
+    ["Claude Code Action",{"zh":"GitHub内可配置Agent任务","en":"Configurable GitHub agent tasks"},{"zh":"工作流、Provider、工具与信任，中至高","en":"Workflows/providers/tools/trust, medium–high"},{"zh":"Runner、凭据、准入与结果维护","en":"Own runners/keys/admission/results"},{"zh":"MIT Action；模型/云与仓库条款","en":"MIT action; model/cloud/repository terms"},{"zh":"任务灵活性换执行/安全工程责任","en":"Flexibility with execution/security ownership"}],
+    ["Managed coding agent",{"zh":"标准任务委派与评审","en":"Standard delegation/review"},{"zh":"身份、仓库、任务与数据，中","en":"Identity/repos/tasks/data, medium"},{"zh":"少Runner维护，评审/合并仍自负","en":"Less runner work, retained review/merge"},{"zh":"商业服务；账户/额度/功能现查","en":"Commercial; check accounts/usage/features"},{"zh":"少底座但消费、数据与人工不免","en":"Less runtime, retained usage/data/human work"}],
+    ["Specialized AI diff review",{"zh":"固定变更审查与规则辅助","en":"Fixed diff/rule assistance"},{"zh":"Diff、模型与CI权限，中","en":"Diffs/models/CI access, medium"},{"zh":"审阅配置、数据与质量维护","en":"Maintain review config/data/quality"},{"zh":"具体工具/模型/代码许可","en":"Tool/model/code terms"},{"zh":"不替代测试或自动批准合并","en":"Not testing/automatic merge approval"}],
+    ["Deterministic CI",{"zh":"明确构建、测试与检查","en":"Deterministic builds/tests/checks"},{"zh":"已有流水线/代码，低至中","en":"Existing pipelines/code, low–medium"},{"zh":"常规Runner、依赖和报告","en":"Regular runners/dependencies/reports"},{"zh":"CI/代码/仓库政策","en":"CI/code/repository policies"},{"zh":"固定规则任务优先，不付模型推理成本","en":"Fixed rules first, no model planning cost"}]
+  ],
+  "tradeoff":{"zh":"事件自动化可以减少研发排查时间，但可信触发、可信执行代码、权限和独立批准不能混为一谈。保留确定CI与最小Token，只有受控Agent任务的收益覆盖运维/数据责任才引入。","en":"Automation reduces diagnosis while triggers/code/access/approval remain distinct. Retain deterministic CI/minimal tokens and justify controlled agents against operations/data duties."},
+  "tco":{
+    "volume":400,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：400个同仓库/测试/评审标准的CI调查每月，人工基线0.25h/项；人工保留代码、日志、权限、失败与变更复核。USD为假设，不是Claude/Action/GitHub报价，不以PR数算收益。","en":"Synthetic teaching scenario: 400 CI investigations/month at equal repo/test/review, baseline 0.25h/item with code/log/access/failure/change review. USD assumptions, not Claude/action/GitHub quotes; PR counts not benefits."},
+    "caveat":{"zh":"需补实际退回、Runner时长、模型Token、凭据/安全审查、依赖与支持；不把所有自动修复计合格，未运行工作流或测ROI。","en":"Add rejections/runner time/tokens/key-security review/dependencies/support. Not all automated fixes qualified; no workflows/ROI measured."},
+    "paths":[
+      {"label":{"zh":"人工CI调查基线","en":"Manual CI investigation baseline"},"human_hours_per_task":0.25,"ops_hours":0,"runtime_usd":100,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"Action受控情景","en":"Controlled action scenario"},"human_hours_per_task":0.12,"ops_hours":10,"runtime_usd":250,"model_usd":700,"license_usd":0,"setup_hours":60},
+      {"label":{"zh":"专用AI审阅情景","en":"Specialized AI-review scenario"},"human_hours_per_task":0.14,"ops_hours":6,"runtime_usd":200,"model_usd":700,"license_usd":100,"setup_hours":40},
+      {"label":{"zh":"标准托管Agent情景","en":"Standard managed-agent scenario"},"human_hours_per_task":0.12,"ops_hours":4,"runtime_usd":100,"model_usd":700,"license_usd":400,"setup_hours":32}
+    ]
+  },
+  "checklist":[
+    {"zh":"明确固定CI与Agent任务边界，确定检查不交LLM替代。","en":"Separate deterministic CI/agent tasks, not LLM replacement of checks."},
+    {"zh":"Actor/Bot/非写用户/Fork准入显式最小化。","en":"Explicitly minimize actor/bot/non-write/fork admission."},
+    {"zh":"特权运行根目录保持可信，PR正文/日志/代码仍不可信。","en":"Keep privileged roots trusted; PR bodies/logs/code untrusted."},
+    {"zh":"短期仓库Token与云模型凭据分开，避免过宽长期权限。","en":"Separate short-lived repo/model keys, avoid broad lasting rights."},
+    {"zh":"工具/MCP/子进程环境和允许列表检查真实能力。","en":"Verify actual tools/MCP/subprocess env/allowlists."},
+    {"zh":"评论、推送、合并和外部写入独立任务授权/审批。","en":"Independently authorize comments/push/merge/external writes."},
+    {"zh":"Diff、确定测试、失败和实际回执形成验收证据。","en":"Accept on diffs/deterministic tests/failures/real receipts."},
+    {"zh":"同质量比较返工、Runner、模型、安全工程与全TCO。","en":"Compare rework/runners/models/security/full TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned Action README · a1c1ca95b1c7d4bc259239f197fef687e3c00ebf","url":"https://github.com/anthropics/claude-code-action/blob/a1c1ca95b1c7d4bc259239f197fef687e3c00ebf/README.md"},
+    {"label":"Pinned actor/fork/code/token security boundaries","url":"https://github.com/anthropics/claude-code-action/blob/a1c1ca95b1c7d4bc259239f197fef687e3c00ebf/docs/security.md"},
+    {"label":"Pinned tools, MCP and permission configuration","url":"https://github.com/anthropics/claude-code-action/blob/a1c1ca95b1c7d4bc259239f197fef687e3c00ebf/docs/configuration.md"},
+    {"label":"Pinned workflow solutions; not executed","url":"https://github.com/anthropics/claude-code-action/blob/a1c1ca95b1c7d4bc259239f197fef687e3c00ebf/docs/solutions.md"}
+  ]
+}
