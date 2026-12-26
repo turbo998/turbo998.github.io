@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 21,
+  "slug": "r21-haystack-pipelines",
+  "repo": "deepset-ai/haystack",
+  "title": {
+    "zh": "Haystack企业检索流水线：透明分支、数据权限与托管检索选型 FAQ",
+    "en": "Haystack enterprise retrieval pipelines: explicit branches, access and managed retrieval FAQ"
+  },
+  "card_headline": {
+    "zh": "并行检索与纠错循环，不自动保证答案正确或数据授权",
+    "en": "Parallel retrieval and correction loops do not guarantee answers or access"
+  },
+  "conclusion": {
+    "zh": "企业需要可组合的清洗、索引、检索、排序、生成与验证流水线，可评估Haystack；一体应用先比较Dify/RAGFlow，托管检索可配自有应用，复杂Agent状态另选框架。显式组件便于控制路径，但数据权限、来源版本、循环上限和结果验收仍由企业端到端设计。",
+    "en": "Evaluate Haystack for composable cleaning/indexing/retrieval/ranking/generation/validation; Dify/RAGFlow for packaged apps, managed retrieval with owned apps, other frameworks for complex agent state. Explicit components expose paths, not domain access/source versions/loop limits/acceptance."
+  },
+  "business": {
+    "zh": "场景是企业产品/支持知识库，对不同资料走独立解析和索引路径，查询按权限过滤、混合/重排、生成带来源答案并把证据不足交人工。价值是少查资料与返工、可追溯故障，不以更多组件或无限自纠错当质量。先做同权限/新鲜度/拒答标准的最小链路。",
+    "en": "Product/support knowledge uses per-file parsing/index paths, authorized retrieval/ranking/cited answers and evidence-gap review. Reduce lookup/rework with traceable failures, not component counts/infinite correction as quality. Start minimal paths at equal access/freshness/refusal."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Haystack、Dify/RAGFlow和托管检索服务怎么选？",
+        "en": "How should I choose Haystack, Dify/RAGFlow and managed retrieval?"
+      },
+      "answer": {
+        "zh": "Haystack是组件与Pipeline框架，显式组合索引、查询、路由、工具、记忆与Agent，更适合Python工程团队控制数据流。一体应用平台减少UI/工作流初建，但部署、版本、许可与知识权限仍需评审；托管检索减少索引底座维护，不自动提供业务入口与全部编排。Haystack Enterprise Starter/Platform、开源框架和Hayhooks API/MCP包装是不同交付，不把托管治理/支持能力归给免费核心。先按数据路径与团队运营能力选，再看模型接线。",
+        "en": "Haystack composes pipeline/index/query/routing/tools/memory/agents for Python teams owning dataflow. Packaged apps reduce setup but retain deployment/version/license/access review; managed retrieval reduces index operations, not all app/orchestration. Enterprise products/core/Hayhooks wrappers differ; hosted governance isn't free-core support. Select dataflow/operations before model wiring."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业解析、索引、查询、权限与API怎样形成完整架构？",
+        "en": "How do parsing, indexing, querying, access and APIs form an architecture?"
+      },
+      "answer": {
+        "zh": "入库链路核资料来源、版本、ACL、解析/Chunk质量与保留周期；查询从企业身份/API进入，在服务端按用户/租户/资源权限过滤，检索缓存和派生内容也保留同范围。Pipeline明确检索、重排、生成、验证与拒答分支，模型输出只是候选，答案引用必须对应授权原资料。工具写业务系统需独立批准、幂等和回执，Hayhooks可作为HTTP/MCP包装但不替代网关身份。Trace、索引、数据库、对象与备份明确去敏/留存，更新/删除能追溯到所有派生数据。",
+        "en": "Ingestion validates source/version/ACL/parser-chunks/retention; identity/APIs enforce user/tenant/resource filters, scoped caches/derivatives. Define retrieval/ranking/generation/validation/refusal, outputs remain candidates with authorized citations. Independently approve/receipt tool writes; wrappers don't replace gateway identity. Govern traces/indexes/objects/backups and propagate updates/deletes to derivatives."
+      }
+    },
+    {
+      "question": {
+        "zh": "同步/并行、循环、遥测和开源/Enterprise边界是什么？",
+        "en": "What sync/parallel, loops, telemetry and core/enterprise boundaries matter?"
+      },
+      "answer": {
+        "zh": "当前Pipeline文档说同步run顺序执行，异步在依赖允许时并行，可设concurrency_limit；不是所有图都更快，更不是企业吞吐承诺。纠错循环需最大次数、预算、验收规则与显式失败，验证器通过不证明事实正确。官方遥测文档描述组件初始化/教程事件，含环境和Agent模型/工具类型名称，虽称匿名仍按企业外发政策审查；可用HAYSTACK_TELEMETRY_ENABLED=False关闭该遥测，但这不关闭模型/其他Exporter出站。核心Apache-2.0，Enterprise另交付。固定源码604d2963…，未运行Haystack/检索/云服务或测质量、延迟、价格与ROI。",
+        "en": "Docs: sync sequential, async dependency-permitted parallel with concurrency limits—not every graph faster or SLA. Bound correction/budget/acceptance/failure, validators don't prove facts. Reported telemetry includes environment/agent model/tool names; review egress and disable its telemetry if required, not all model/exporter egress. Core Apache/Enterprise separate. No runtime/quality/latency/price/ROI measurements."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业资料 / 版本、ACL、格式与更新删除",
+      "en": "Enterprise data / Versions, ACL, formats, updates-deletes"
+    },
+    {
+      "zh": "入库Pipeline / 解析、Chunk、质量与索引",
+      "en": "Ingestion / Parsing, chunks, quality, indexes"
+    },
+    {
+      "zh": "用户/API策略 / 身份、资源过滤与预算",
+      "en": "User/API policy / Identity, filters, budget"
+    },
+    {
+      "zh": "检索Pipeline / 授权检索、重排与来源",
+      "en": "Retrieval / Authorized search, ranking, sources"
+    },
+    {
+      "zh": "模型/验证 / 生成、循环上限与拒答",
+      "en": "Model/validation / Generation, bounded loops, refusal"
+    },
+    {
+      "zh": "工具/批准 / 真实业务权限、幂等与回执",
+      "en": "Tools/approval / Domain access, dedupe, receipts"
+    },
+    {
+      "zh": "应用结果 / 引用、证据不足与人工处理",
+      "en": "App result / Citations, evidence gaps, human handling"
+    },
+    {
+      "zh": "运行验收 / 留存、遥测、支持与全TCO",
+      "en": "Operations / Retention, telemetry, support, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Haystack",
+      {
+        "zh": "显式组件/检索/Agent流水线",
+        "en": "Explicit components/retrieval/agent pipelines"
+      },
+      {
+        "zh": "Python、数据、API和组件，中至高",
+        "en": "Python/data/APIs/components, medium–high"
+      },
+      {
+        "zh": "索引、运行、循环与数据权限自管",
+        "en": "Own indexes/runtime/loops/access"
+      },
+      {
+        "zh": "Apache核心；Enterprise/组件另审",
+        "en": "Apache core; enterprise/components separate"
+      },
+      {
+        "zh": "路径可控换工程和运营投入",
+        "en": "Controlled paths with engineering/operations"
+      }
+    ],
+    [
+      "Dify / RAGFlow",
+      {
+        "zh": "知识应用与工作流整合",
+        "en": "Knowledge apps/workflows"
+      },
+      {
+        "zh": "资料、连接器、版本和部署，中",
+        "en": "Data/connectors/versions/deployment, medium"
+      },
+      {
+        "zh": "一体功能，自管/托管责任不同",
+        "en": "Packaged features, owned/hosted duties differ"
+      },
+      {
+        "zh": "各平台修改许可/商业条款",
+        "en": "Platform modified licenses/commercial terms"
+      },
+      {
+        "zh": "少初建，权限/解析/模型成本不免",
+        "en": "Less setup, retained access/parser/model costs"
+      }
+    ],
+    [
+      "Managed search + application",
+      {
+        "zh": "托管索引/检索与自有应用",
+        "en": "Managed index/retrieval with owned apps"
+      },
+      {
+        "zh": "索引Schema、身份与应用，中",
+        "en": "Index schema/identity/apps, medium"
+      },
+      {
+        "zh": "少搜索底座，编排与权限仍负责",
+        "en": "Less search runtime, retain app/access"
+      },
+      {
+        "zh": "商业服务；功能/地域/容量现查",
+        "en": "Commercial; check capabilities/regions/capacity"
+      },
+      {
+        "zh": "搜索消费、模型、支持与人工全算",
+        "en": "Count search/models/support/review"
+      }
+    ],
+    [
+      "Haystack Enterprise Platform",
+      {
+        "zh": "Pipeline构建、测试、部署与治理",
+        "en": "Pipeline build/test/deploy/governance"
+      },
+      {
+        "zh": "平台、数据与企业接入，中",
+        "en": "Platform/data/enterprise integration, medium"
+      },
+      {
+        "zh": "托管或自托管服务按合同验收",
+        "en": "Managed/self-hosted per contract"
+      },
+      {
+        "zh": "商业交付，不是开源核心许可",
+        "en": "Commercial, not open-core license"
+      },
+      {
+        "zh": "支持/平台费用换运行职责",
+        "en": "Support/platform fees versus duties"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "透明组件帮助发现路径故障，但权限、答案质量和派生资料生命周期不是“用了RAG框架”就解决。先做最少受控链路，按同证据质量和全运营成本选择一体、框架或托管检索。",
+    "en": "Explicit components expose path faults, not access/answer quality/derivative lifecycle. Use minimal controlled paths and compare packaged/framework/managed retrieval at equal evidence/full operations."
+  },
+  "tco": {
+    "volume": 800,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：800项同资料/权限/新鲜度/引用与拒答验收的知识查询每月，人工基线0.15h/项；人工保留解析、事实、检索遗漏和拒答复核。USD是假设，不是框架/Enterprise/搜索报价。",
+      "en": "Synthetic teaching scenario: 800 queries/month at equal data/access/freshness/citation/refusal acceptance, baseline 0.15h/item with parser/facts/misses/refusal review. USD assumptions, not framework/enterprise/search quotes."
+    },
+    "caveat": {
+      "zh": "需补实际错答、更新删除、索引/Embedding、Token、遥测与支持；不计所有生成合格，未运行Pipeline或测ROI。",
+      "en": "Add wrong answers/updates-deletes/indexes-embeddings/tokens/telemetry/support. Not all generations qualify; no pipeline/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工知识查询基线",
+          "en": "Manual knowledge-query baseline"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "Haystack受控Pipeline情景",
+          "en": "Controlled Haystack pipeline scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 14,
+        "runtime_usd": 300,
+        "model_usd": 500,
+        "license_usd": 0,
+        "setup_hours": 80
+      },
+      {
+        "label": {
+          "zh": "一体知识应用情景",
+          "en": "Packaged knowledge-app scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 10,
+        "runtime_usd": 300,
+        "model_usd": 500,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "托管搜索与应用情景",
+          "en": "Managed-search/app scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 5,
+        "runtime_usd": 400,
+        "model_usd": 500,
+        "license_usd": 400,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "资料来源/版本/ACL与更新删除路径可追溯。",
+      "en": "Trace source/version/ACL/update-delete paths."
+    },
+    {
+      "zh": "解析/Chunk质量与查询/索引范围分开验收。",
+      "en": "Accept parsing/chunk quality and query/index scopes."
+    },
+    {
+      "zh": "后端权限过滤覆盖缓存、派生内容与引用。",
+      "en": "Backend access covers caches/derivatives/citations."
+    },
+    {
+      "zh": "同步、依赖并行与concurrency_limit按真负载验收。",
+      "en": "Accept sync/dependency parallel/concurrency on real loads."
+    },
+    {
+      "zh": "循环/Token/时间上限、拒答和失败不静默。",
+      "en": "Bound loops/tokens/time with explicit refusal/failure."
+    },
+    {
+      "zh": "遥测与模型/Exporter各外发路径分别审查。",
+      "en": "Review telemetry/model/exporter egress separately."
+    },
+    {
+      "zh": "开源核心、Hayhooks和Enterprise交付/许可分开。",
+      "en": "Separate core/Hayhooks/enterprise delivery/licenses."
+    },
+    {
+      "zh": "同质量比较错答、人工、搜索运行与完整TCO。",
+      "en": "Compare errors/review/search/runtime/full TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Haystack README · 604d2963c9cbb635af8f9d08dd5cb7aeb965c596",
+      "url": "https://github.com/deepset-ai/haystack/blob/604d2963c9cbb635af8f9d08dd5cb7aeb965c596/README.md"
+    },
+    {
+      "label": "Current pipeline sync/async/dependencies/concurrency",
+      "url": "https://docs.haystack.deepset.ai/docs/pipelines"
+    },
+    {
+      "label": "Current telemetry fields and scoped opt-out",
+      "url": "https://docs.haystack.deepset.ai/docs/telemetry"
+    },
+    {
+      "label": "Pinned Apache source license",
+      "url": "https://github.com/deepset-ai/haystack/blob/604d2963c9cbb635af8f9d08dd5cb7aeb965c596/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工知识查询基线",
+        "en": "Manual knowledge-query baseline"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 9600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Haystack受控Pipeline情景",
+        "en": "Controlled Haystack pipeline scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 14,
+      "runtime_usd": 300,
+      "model_usd": 500,
+      "license_usd": 0,
+      "setup_hours": 80,
+      "retained_human_hours": 56.00000000000001,
+      "monthly_total_usd": 6933.333333333334,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "一体知识应用情景",
+        "en": "Packaged knowledge-app scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 10,
+      "runtime_usd": 300,
+      "model_usd": 500,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 56.00000000000001,
+      "monthly_total_usd": 6480,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管搜索与应用情景",
+        "en": "Managed-search/app scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 5,
+      "runtime_usd": 400,
+      "model_usd": 500,
+      "license_usd": 400,
+      "setup_hours": 40,
+      "retained_human_hours": 56.00000000000001,
+      "monthly_total_usd": 6446.666666666668,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -121,6 +121,9 @@ for (const name of fs.readdirSync(dir).filter(x => /\.topic\.json$/.test(x))) {
 const firstName = fs.readdirSync(dir).find(name => /^r1-[\w-]+\.topic\.json$/.test(name));
 assert.ok(firstName, 'Current shift requires a completed first study');
 const first = json(path.join(dir, firstName));
+const missingBadgesDeck = cards(first, {...report, ranking_mode: 'api-observation-fallback', fastest_rising: []}, false);
+assert.match(missingBadgesDeck, /unknown \(capture gap\) risers/);
+assert.doesNotMatch(missingBadgesDeck, /8 risers|0 risers/);
 const dayFile = path.join(dir, 'day-badge-report.json');
 const visibleReport = fs.existsSync(dayFile) ? json(dayFile) : report;
 if (first.card_headline) {
@@ -128,6 +131,8 @@ if (first.card_headline) {
     'Briefing findings must come from the current topic, not a previous shift round number');
 }
 if (fs.existsSync(dayFile)) {
+  assert.match(cards(first, {...visibleReport, fastest_rising: visibleReport.fastest_rising.slice(0, 3)}, true),
+    /3 risers/, 'Card evidence must use its actual source, not a hard-coded eight-riser denominator');
   const source = json(path.join(dir, 'day-badge-editorial.json'));
   const snapshot = json(path.join(base, 'evidence', shift, source.snapshot));
   assert.equal(visibleReport.fastest_rising.length, 8);

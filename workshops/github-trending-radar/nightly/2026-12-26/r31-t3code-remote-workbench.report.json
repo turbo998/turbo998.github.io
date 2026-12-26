@@ -1,0 +1,367 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 31,
+  "slug": "r31-t3code-remote-workbench",
+  "repo": "pingdotgg/t3code",
+  "card_source_file": "day-badge-report.json",
+  "title": {
+    "zh": "T3 Code企业研发工作台：远程身份、MCP与Agent选型 FAQ",
+    "en": "T3 Code enterprise workbenches: remote identity, MCP and agent selection FAQ"
+  },
+  "card_headline": {
+    "zh": "远程路由不授新权限；同账号新设备默认可连接",
+    "en": "Remote routes grant no new rights; same-account devices can connect by default"
+  },
+  "conclusion": {
+    "zh": "企业开发团队需要复用已授权Agent CLI、统一线程/工作树与跨设备审阅，可评估T3 Code；团队托管/审批比较Orca或托管Coding Agent，固定自动化直接CLI/CI。Host、远程传输、外部MCP、Provider与Git操作各有身份/权限责任，MIT代码不等于品牌许可，订阅复用不等于无限免费推理。",
+    "en": "Evaluate T3 Code for authorized CLIs/shared threads-worktrees/cross-device review; Orca/managed coding for hosted team workflows, CLI-CI for fixed automation. Hosts/transports/MCP/providers/Git have separate authority; MIT isn't branding and subscriptions aren't unlimited inference."
+  },
+  "business": {
+    "zh": "场景是研发人员在受控主机运行代码Agent，通过手机/浏览器查看进展、回答问题和审阅diff，减少切换机器与失去执行上下文。价值是同代码权限/审阅/回执下更顺畅接续，不是让远程客户端或外部Agent直接获得宽权限主机控制；主机必须可用且任务可追踪。",
+    "en": "Developers run agents on controlled hosts and use mobile/web for progress/questions/diff review, reducing machine/context switching. Improve continuity at equal code rights/review/receipts, not broad host control for remote clients/agents. Hosts must remain available and work traceable."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "T3 Code、Orca、原生CLI与托管Coding Agent怎么选？",
+        "en": "How should I choose T3 Code, Orca, native CLI and managed coding agents?"
+      },
+      "answer": {
+        "zh": "T3 Code复用已登录Provider，给线程、工作树、Git审阅与多端接续统一界面，适合愿意维护Host/CLI/设备权限的团队。Orca可比较团队远程工作台和审批，托管Coding Agent减少部分运行底座，但源码、Secrets与任务权限仍负责；原生CLI/CI适合明确自动化。不要将工作台、模型订阅和企业治理混为一层，也不按“支持所有Agent”宣传假定Provider/模型能力相同。优先现有身份、代码隔离、审阅和Host运维能力。",
+        "en": "T3 unifies authorized providers/threads/worktrees/Git/multi-device for teams owning hosts/CLIs/devices. Compare Orca team workflows/approval, managed less runtime with code/secret/task duties, CLI-CI fixed automation. Workbench/model subscriptions/governance differ; validate provider parity and existing identity/isolation/review/operations."
+      }
+    },
+    {
+      "question": {
+        "zh": "远程设备、Host、Provider、工作树与外部MCP如何集成？",
+        "en": "How do devices, hosts, providers, worktrees and external MCP integrate?"
+      },
+      "answer": {
+        "zh": "企业设备通过批准的传输/配对进入Host，账户、设备批准和撤销与网络可达分开；Host上的Provider CLI持有真实代码/工具权限，工作树隔离文件不隔离全部凭据/共享服务。线程绑定项目、仓库、base/head、工具范围和预算，Git提交/推送/PR按独立批准与实际回执。外部MCP以OAuth/允许模式核身份，Read only只读，启动/停止任务按明确权限；跨Host链接不能当权限转授或无限链式委托。浏览器预览/端口转发、附件、终端和秘密逐入口治理，失败/中断先查原线程与版本，不重发副作用。",
+        "en": "Approve transport/pairing with separate accounts/devices/revocation/reachability. Host CLIs hold real code/tool access; worktrees aren't credential/service isolation. Bind threads to projects/repos/revisions/tools/budget, approve Git mutations/receipts. MCP OAuth/modes scope reads/launch-stop, links don't transfer authority. Govern previews/tunnels/attachments/terminals/secrets, inspect originals on failure before side-effect retries."
+      }
+    },
+    {
+      "question": {
+        "zh": "设备默认、路由依赖、Host寿命与商标有哪些边界？",
+        "en": "What device defaults, route dependencies, host lifetime and trademarks matter?"
+      },
+      "answer": {
+        "zh": "当前远程文档说同T3 Connect账号设备默认可连接，可打开新设备审批；LAN/Tailscale路由若由Connect发现仍可能依赖其认证，真正独立配对要另做，不能把链路切换当身份灾备。Host睡眠/关闭最后窗口会影响运行，托盘/后台服务与通知应按版本明确。外部MCP有只读/监督/完整权限，部分内部线程工具外部不能用；模型切换也不等于旧授权自动延续。MIT只覆盖代码，公开Fork须替换T3名称/Logo等品牌。日徽标+1263为封存口径，24h unknown；固定源e2183789…，未安装/配对/联网Agent或测SLA/费用/ROI。",
+        "en": "Docs: same-account devices connect by default, enable approval. Connect-discovered LAN/Tailscale routes can retain auth dependency; independent pairing differs from failover. Govern host sleep/window/tray/service/notifications. External modes/internal-only tools/model changes retain authority boundaries. MIT code excludes trademarks/fork branding. Sealed +1263, 24h unknown; no install/pair/agents/SLA-cost-ROI tests."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业设备 / 账户、配对、新设备批准与撤销",
+      "en": "Devices / Accounts, pairing, approval, revocation"
+    },
+    {
+      "zh": "传输边界 / LAN、私网、Connect与独立身份",
+      "en": "Transport / LAN, private network, Connect, identity"
+    },
+    {
+      "zh": "Host运行 / 生命周期、CLI、工具与凭据",
+      "en": "Host / Lifetime, CLIs, tools, credentials"
+    },
+    {
+      "zh": "线程/工作树 / 项目、仓库、版本与任务范围",
+      "en": "Threads/worktrees / Projects, repos, versions, task scope"
+    },
+    {
+      "zh": "Provider/模型 / 原订阅、预算与执行权限",
+      "en": "Providers/models / Subscriptions, budget, execution rights"
+    },
+    {
+      "zh": "外部MCP/预览 / OAuth、允许模式与端口",
+      "en": "MCP/previews / OAuth, permission modes, ports"
+    },
+    {
+      "zh": "独立Git审阅 / diff、批准、推送与PR回执",
+      "en": "Git review / Diffs, approval, push-PR receipts"
+    },
+    {
+      "zh": "运营验收 / 中断、数据、品牌与全TCO",
+      "en": "Operations / Interruptions, data, branding, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "T3 Code",
+      {
+        "zh": "本机/远程多Provider研发工作台",
+        "en": "Local/remote multiprovider workbench"
+      },
+      {
+        "zh": "Host、CLI、身份、设备与项目，中",
+        "en": "Hosts/CLIs/identity/devices/projects, medium"
+      },
+      {
+        "zh": "运行、凭据、MCP/预览与Git权限",
+        "en": "Own runtime/keys/MCP-previews/Git access"
+      },
+      {
+        "zh": "MIT代码；品牌/Provider另审",
+        "en": "MIT code; branding/providers separate"
+      },
+      {
+        "zh": "接续收益换Host/设备运维",
+        "en": "Continuity versus host/device operations"
+      }
+    ],
+    [
+      "Orca workbench",
+      {
+        "zh": "研发任务、远程接续与团队审阅",
+        "en": "Coding tasks/remote continuity/team review"
+      },
+      {
+        "zh": "团队、来源、模型与权限，中",
+        "en": "Teams/sources/models/access, medium"
+      },
+      {
+        "zh": "审批者、Host/Cloud与会话边界",
+        "en": "Reviewers/host-cloud/session boundaries"
+      },
+      {
+        "zh": "代码/服务/模型条款分开",
+        "en": "Code/service/model terms separate"
+      },
+      {
+        "zh": "托管便利与留存/真实权限一起算",
+        "en": "Count hosted convenience/retention/access"
+      }
+    ],
+    [
+      "Native CLI / CI automation",
+      {
+        "zh": "明确研发任务和确定自动化",
+        "en": "Explicit coding tasks/deterministic automation"
+      },
+      {
+        "zh": "现有CLI、Runner、代码与Secrets，低至中",
+        "en": "CLIs/runners/code/secrets, low–medium"
+      },
+      {
+        "zh": "运行、权限、输出与任务回执",
+        "en": "Runtime/access/output/task receipts"
+      },
+      {
+        "zh": "工具/订阅/模型/代码条款",
+        "en": "Tool/subscription/model/code terms"
+      },
+      {
+        "zh": "少工作台，接续/审阅另做",
+        "en": "Less workbench, separate continuity/review"
+      }
+    ],
+    [
+      "Managed coding agent",
+      {
+        "zh": "托管任务与代码平台集成",
+        "en": "Hosted tasks/code-platform integration"
+      },
+      {
+        "zh": "仓库、任务、身份与模型，中",
+        "en": "Repos/tasks/identity/models, medium"
+      },
+      {
+        "zh": "少底座维护，源码/Secrets与准入保留",
+        "en": "Less runtime, retain code-secrets/admission"
+      },
+      {
+        "zh": "商业服务；权限/数据/额度现查",
+        "en": "Commercial; check access/data/quotas"
+      },
+      {
+        "zh": "消费、审阅、支持与人工全算",
+        "en": "Count usage/review/support/human"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "统一工作台能改善接续，但也集中Host、代码、凭据与外部入口。设备/网络/Provider权限分别治理，关键Git副作用独立审阅，不能用私网、工作树或模型切换当自动隔离。",
+    "en": "Unified workbenches improve continuity but concentrate hosts/code/keys/entry points. Govern devices/networks/providers, independently review Git effects, not private networks/worktrees/model changes as isolation."
+  },
+  "tco": {
+    "volume": 300,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：300项同代码/设备/任务范围/审阅回执验收的研发接续每月，人工基线0.2h/项；人工保留diff、Host、权限和失败复核。USD是假设，不是T3/订阅/Cloud报价。",
+      "en": "Synthetic teaching scenario: 300 coding continuities/month at equal code/devices/task scope/review receipts, baseline 0.2h/item with diffs/hosts/access/failure review. USD assumptions, not T3/subscription/cloud quotes."
+    },
+    "caveat": {
+      "zh": "需补实际断连/重复任务、Host、Provider消费、设备/预览与支持；不计所有接续合格，未运行工作台或测ROI。",
+      "en": "Add disconnects/duplicate tasks/hosts/provider usage/devices-previews/support. Continuities aren't all accepted; no runtime/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工研发接续基线",
+          "en": "Manual coding-continuity baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "T3受控工作台情景",
+          "en": "Controlled T3 workbench scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 8,
+        "runtime_usd": 200,
+        "model_usd": 350,
+        "license_usd": 0,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "原生CLI/CI情景",
+          "en": "Native CLI/CI scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 6,
+        "runtime_usd": 150,
+        "model_usd": 350,
+        "license_usd": 0,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "托管研发任务情景",
+          "en": "Managed coding-task scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 4,
+        "runtime_usd": 300,
+        "model_usd": 350,
+        "license_usd": 300,
+        "setup_hours": 30
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "Host账户、设备批准、配对与撤销独立核查。",
+      "en": "Verify host accounts/device approval/pairing/revocation."
+    },
+    {
+      "zh": "网络可达/路由与Connect身份依赖分开。",
+      "en": "Separate reachability/routes/Connect identity."
+    },
+    {
+      "zh": "工作树不当凭据隔离，项目/线程/仓库范围明确。",
+      "en": "Worktrees not key isolation; scope projects/threads/repos."
+    },
+    {
+      "zh": "Provider、模型切换、订阅与实际执行权限核验。",
+      "en": "Verify providers/model switches/subscriptions/execution rights."
+    },
+    {
+      "zh": "外部MCP模式、链接、预览/端口转发逐入口治理。",
+      "en": "Govern MCP modes/links/previews/forwarding by entry."
+    },
+    {
+      "zh": "Host寿命、中断、原任务查询和副作用回执明确。",
+      "en": "Define host lifetime/interruptions/original tasks/receipts."
+    },
+    {
+      "zh": "Git提交/推送/PR与公开Fork品牌独立审阅。",
+      "en": "Review Git mutations/public fork branding independently."
+    },
+    {
+      "zh": "同质量比较重复任务、模型、Host、人工与全TCO。",
+      "en": "Compare duplicates/models/hosts/review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned T3 Code README · e2183789b2eafa3c66846655a812b8b095c10996",
+      "url": "https://github.com/pingdotgg/t3code/blob/e2183789b2eafa3c66846655a812b8b095c10996/README.md"
+    },
+    {
+      "label": "Pinned remote routes, device approval and host lifetime",
+      "url": "https://github.com/pingdotgg/t3code/blob/e2183789b2eafa3c66846655a812b8b095c10996/docs/user/remote-access.md"
+    },
+    {
+      "label": "Pinned outside-agent OAuth/modes and tool limits",
+      "url": "https://github.com/pingdotgg/t3code/blob/e2183789b2eafa3c66846655a812b8b095c10996/docs/user/outside-agents.md"
+    },
+    {
+      "label": "Pinned MIT source license; trademarks separately governed",
+      "url": "https://github.com/pingdotgg/t3code/blob/e2183789b2eafa3c66846655a812b8b095c10996/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工研发接续基线",
+        "en": "Manual coding-continuity baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 60,
+      "monthly_total_usd": 4800,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "T3受控工作台情景",
+        "en": "Controlled T3 workbench scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 8,
+      "runtime_usd": 200,
+      "model_usd": 350,
+      "license_usd": 0,
+      "setup_hours": 40,
+      "retained_human_hours": 30,
+      "monthly_total_usd": 3856.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "原生CLI/CI情景",
+        "en": "Native CLI/CI scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 6,
+      "runtime_usd": 150,
+      "model_usd": 350,
+      "license_usd": 0,
+      "setup_hours": 40,
+      "retained_human_hours": 30,
+      "monthly_total_usd": 3646.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管研发任务情景",
+        "en": "Managed coding-task scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 4,
+      "runtime_usd": 300,
+      "model_usd": 350,
+      "license_usd": 300,
+      "setup_hours": 30,
+      "retained_human_hours": 30,
+      "monthly_total_usd": 3870,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

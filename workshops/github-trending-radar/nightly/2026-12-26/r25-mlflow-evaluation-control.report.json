@@ -1,0 +1,371 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 25,
+  "slug": "r25-mlflow-evaluation-control",
+  "repo": "mlflow/mlflow",
+  "card_source_file": "day-badge-report.json",
+  "title": {
+    "zh": "MLflow企业AI工程：评测准入、Trace与托管平台选型 FAQ",
+    "en": "MLflow enterprise AI engineering: evaluation gates, traces and managed-platform FAQ"
+  },
+  "card_headline": {
+    "zh": "记录Judge分数不是生产准入；本地SQLite也不是企业高可用",
+    "en": "Recorded judge scores are not release approval; local SQLite is not enterprise HA"
+  },
+  "conclusion": {
+    "zh": "企业需要关联数据集、Prompt/模型版本、Trace与评测结果，可评估MLflow；轻量Agent观测比较Langfuse/Phoenix，既有数据平台比较Managed MLflow，应用网关治理另按真实层选择。开源可以自管完整平台，但数据、身份、存储、裁判可信度和发布审批不能由统一UI代替。",
+    "en": "Evaluate MLflow to link datasets/prompt-model versions/traces/evals; Langfuse/Phoenix for lighter observation and managed MLflow with existing platforms. Gateway governance is a separate layer. Unified open platforms don't replace data/identity/storage/judge validation/release approval."
+  },
+  "business": {
+    "zh": "场景是企业客服/知识Copilot迭代前，把固定任务/预期、模型和Prompt变更、实际输出与Trace、人工反馈形成可回溯发布证据。价值是少查日志、少重复验证和更清楚的失败定位，不把评测数量或高Judge分数算业务成功。准入标准由业务/架构负责人签定。",
+    "en": "Support/knowledge copilots link fixed tasks/expectations/model-prompt changes/outputs/traces/human feedback as release evidence. Reduce log search/rework and clarify failures, not evaluation counts/high judge scores as success. Domain/architecture owners define admission."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "MLflow、Langfuse/Phoenix与Managed MLflow怎么选？",
+        "en": "How should I choose MLflow, Langfuse/Phoenix and managed MLflow?"
+      },
+      "answer": {
+        "zh": "MLflow覆盖Trace、数据集/评测、Prompt、实验/注册和AI Gateway，适合需要跨模型/应用关联证据的AI工程团队。Langfuse/Phoenix可先解决Agent观测和实验需求，完整训练/注册平台未必必要；Managed MLflow可复用现有数据/身份平台，具体功能与开源版本不可假定完全相同。托管网关减少部分运行维护，但应用权限与发布准入另负责。以真实证据路径、团队技能、平台接入和全TCO选，避免为功能多而同时部署多个重叠系统。",
+        "en": "MLflow links traces/datasets-evals/prompts/experiments-registry/gateway for cross-app evidence. Lighter observation may suffice; managed reuse needs exact version/features, not open parity. Gateways reduce runtime, not domain access/admission. Select evidence paths/skills/integration/TCO, avoid overlapping platforms."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业Trace、数据集、Judge、网关与发布架构怎样搭？",
+        "en": "How should traces, datasets, judges, gateways and releases integrate?"
+      },
+      "answer": {
+        "zh": "应用入口先校用户/资源权限，网关限定模型/预算/Provider路径，Trace按最少内容与去敏策略入库。数据集固定来源、版本、允许用途和预期，评测绑定实际代码/模型/Prompt/工具版本及完整分母；Judge不是事实真值，确定验收、人工样本与关键失败优先。身份分别保护Tracking API/UI、Artifact/对象存储、数据库、评测数据和模型密钥；统一Run ID不继承所有资料权限。准入由独立审批签署，部署、回滚与业务结果有回执，观测采样/留存不能隐去失败。",
+        "en": "Apps authorize resources, gateways scope models/budgets/providers and minimized traces. Pin datasets/provenance/purpose/expectations and actual code/model/prompt/tool versions/denominators; prioritize deterministic checks/review/critical failures over judges. Protect API/UI/artifacts/DB/eval data/keys separately. Run IDs don't grant access; independently approve/receipt deploy-rollbacks/domain results and preserve failure visibility."
+      }
+    },
+    {
+      "question": {
+        "zh": "默认Storage、认证、模型Judge与托管有哪些边界？",
+        "en": "What default storage, authentication, judges and managed boundaries matter?"
+      },
+      "answer": {
+        "zh": "当前自托管文档注明3.7起新Tracking默认SQLite，既有mlruns仍被检测使用；这不是多实例或高可用证明，迁移需明确DB/Artifact版本、备份与恢复。Basic HTTP认证需显式启用并管用户/权限，不能把实验访问控制当对象存储或业务系统授权。LLM Judge/外部模型可能发送Trace/数据集，评分要校准且保留缺值/失败，不自动声明生产质量。开源Apache-2.0与Managed MLflow/云服务功能、支持和消费分开。日徽标+362是封存来源口径，24h增速unknown；固定源4869075e…，未运行MLflow、Judge或云部署，不报告准确率/延迟/ROI。",
+        "en": "Docs: new 3.7 tracking defaults SQLite, old mlruns detected—not multi-instance/HA; govern DB/artifact migration/backups/recovery. Enable/configure basic auth separately from object/domain access. Judge/model egress/calibration/missing failures need controls, not production quality. Apache/managed capabilities/support/usage differ. Sealed badge +362, 24h unknown; no MLflow/judge/cloud/quality-latency-ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业应用 / 用户、资源、模型与工具版本",
+      "en": "App / Users, resources, model/tool versions"
+    },
+    {
+      "zh": "网关/身份 / Provider、预算与API权限",
+      "en": "Gateway/identity / Providers, budgets, API rights"
+    },
+    {
+      "zh": "Trace采集 / 最少内容、去敏、采样与关联",
+      "en": "Trace collection / Minimum data, redaction, sampling, links"
+    },
+    {
+      "zh": "数据集/预期 / 来源、版本、用途与分母",
+      "en": "Datasets/expectations / Provenance, versions, purpose, denominator"
+    },
+    {
+      "zh": "评测/Judge / 确定规则、人工与失败",
+      "en": "Evaluation/judges / Rules, review, failures"
+    },
+    {
+      "zh": "证据存储 / Tracking、Artifact、DB与留存",
+      "en": "Evidence stores / Tracking, artifacts, DB, retention"
+    },
+    {
+      "zh": "独立准入 / 负责人、阈值、部署与回滚回执",
+      "en": "Independent admission / Owners, thresholds, deploy/rollback receipts"
+    },
+    {
+      "zh": "运营验收 / 业务结果、备份、支持与全TCO",
+      "en": "Operations / Domain results, backups, support, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "MLflow self-hosted",
+      {
+        "zh": "跨实验/模型/Agent的工程证据平台",
+        "en": "Cross-experiment/model/agent evidence platform"
+      },
+      {
+        "zh": "客户端、服务、DB/Artifact与权限，中至高",
+        "en": "Clients/services/DB-artifacts/access, medium–high"
+      },
+      {
+        "zh": "升级、数据、Judge与准入自管",
+        "en": "Own upgrades/data/judges/admission"
+      },
+      {
+        "zh": "Apache代码；模型/组件另审",
+        "en": "Apache code; models/components separate"
+      },
+      {
+        "zh": "关联能力换平台与数据运营成本",
+        "en": "Evidence links versus platform/data operations"
+      }
+    ],
+    [
+      "Langfuse / Phoenix",
+      {
+        "zh": "Agent Trace、反馈与实验",
+        "en": "Agent traces/feedback/experiments"
+      },
+      {
+        "zh": "SDK/OTel、存储与项目，中",
+        "en": "SDK-OTel/stores/projects, medium"
+      },
+      {
+        "zh": "数据去敏、留存、评分与运行",
+        "en": "Redaction/retention/scoring/runtime"
+      },
+      {
+        "zh": "核心/EE或ELv2，各自另审",
+        "en": "Core-EE/ELv2 reviewed separately"
+      },
+      {
+        "zh": "少组件起步，重叠平台不要重复建",
+        "en": "Start lighter, avoid duplicate platforms"
+      }
+    ],
+    [
+      "Managed MLflow",
+      {
+        "zh": "现有数据/AI平台的托管工程服务",
+        "en": "Managed engineering on existing data/AI platforms"
+      },
+      {
+        "zh": "身份、数据、版本与服务，中",
+        "en": "Identity/data/versions/services, medium"
+      },
+      {
+        "zh": "少底座维护，业务/数据准入保留",
+        "en": "Less runtime, retain domain/data admission"
+      },
+      {
+        "zh": "具体云/平台功能与商业条款",
+        "en": "Cloud/platform capabilities/commercial terms"
+      },
+      {
+        "zh": "平台消费、接入、Judge与支持全算",
+        "en": "Count platform/integration/judges/support"
+      }
+    ],
+    [
+      "Managed AI gateway / evaluation service",
+      {
+        "zh": "模型入口治理或托管应用评测",
+        "en": "Model entry governance/managed app evaluation"
+      },
+      {
+        "zh": "API、数据、身份与模型，中",
+        "en": "APIs/data/identity/models, medium"
+      },
+      {
+        "zh": "不能替代完整训练/注册或发布审批",
+        "en": "Not all registry/training/release duties"
+      },
+      {
+        "zh": "商业服务；功能/地域/留存现查",
+        "en": "Commercial; verify features/regions/retention"
+      },
+      {
+        "zh": "消费与工程责任按实际层对比",
+        "en": "Compare usage/duties at actual layer"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "统一工程平台能关联更多证据，也增加数据/身份/存储/升级责任。先固定业务预期和关键失败，保留确定规则与独立审批，不用Judge分数、完整Trace或平台热度替代生产准入。",
+    "en": "Unified platforms link evidence but add data/identity/storage/upgrades. Define domain expectations/critical failures with rules/independent approval, not judge scores/full traces/popularity as admission."
+  },
+  "tco": {
+    "volume": 300,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：300项同数据/版本/预期/失败验收的AI变更评审每月，人工基线0.25h/项；人工保留Judge校准、关键失败和发布批准。USD是假设，不是MLflow/Managed/云报价。",
+      "en": "Synthetic teaching scenario: 300 AI-change reviews/month at equal data/versions/expectations/failure acceptance, baseline 0.25h/item with judge calibration/critical failures/release approval. USD assumptions, not product/managed/cloud quotes."
+    },
+    "caveat": {
+      "zh": "需补实际漏报/误报、Trace/Artifact、Token、DB/备份、升级与支持；不计所有高分合格，未运行平台或测ROI。",
+      "en": "Add missed-false alarms/traces-artifacts/tokens/DB-backups/upgrades/support. High scores aren't acceptance; no platform/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工AI变更评审基线",
+          "en": "Manual AI-change review baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "自托管MLflow情景",
+          "en": "Self-hosted MLflow scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 14,
+        "runtime_usd": 300,
+        "model_usd": 350,
+        "license_usd": 0,
+        "setup_hours": 80
+      },
+      {
+        "label": {
+          "zh": "轻量观测平台情景",
+          "en": "Lightweight observation-platform scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 10,
+        "runtime_usd": 200,
+        "model_usd": 350,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "托管工程平台情景",
+          "en": "Managed engineering-platform scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 5,
+        "runtime_usd": 400,
+        "model_usd": 350,
+        "license_usd": 400,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "数据集来源、版本、用途、预期与分母固定。",
+      "en": "Pin provenance/versions/purpose/expectations/denominators."
+    },
+    {
+      "zh": "代码/模型/Prompt/工具与实际输出/Trace关联。",
+      "en": "Link code/models/prompts/tools/outputs/traces."
+    },
+    {
+      "zh": "Judge校准、确定规则、人工与关键失败独立。",
+      "en": "Separate judge calibration/rules/review/critical failures."
+    },
+    {
+      "zh": "Tracking、DB、Artifact与模型密钥权限逐层核验。",
+      "en": "Verify tracking/DB/artifact/model-key rights by layer."
+    },
+    {
+      "zh": "Trace/评测模型出站、采样与留存不得隐去失败。",
+      "en": "Govern egress/sampling/retention without hiding failures."
+    },
+    {
+      "zh": "SQLite/旧mlruns迁移、备份和多实例另验收。",
+      "en": "Accept SQLite-old-store migration/backups/multi-instance separately."
+    },
+    {
+      "zh": "准入、部署、回滚与业务结果有独立负责人/回执。",
+      "en": "Independently own/receipt admission/deploy/rollback/results."
+    },
+    {
+      "zh": "同质量比较误报、Token、存储、人工与完整TCO。",
+      "en": "Compare alarms/tokens/stores/review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned MLflow README · 4869075eac1316f3124d915c622077bd592adffd",
+      "url": "https://github.com/mlflow/mlflow/blob/4869075eac1316f3124d915c622077bd592adffd/README.md"
+    },
+    {
+      "label": "Current evaluation datasets, expectations, scorers and predict function",
+      "url": "https://mlflow.org/docs/latest/genai/eval-monitor/"
+    },
+    {
+      "label": "Current self-hosting/default-storage/managed delivery boundaries",
+      "url": "https://mlflow.org/docs/latest/self-hosting/"
+    },
+    {
+      "label": "Current basic HTTP authentication responsibilities",
+      "url": "https://mlflow.org/docs/latest/self-hosting/security/basic-http-auth/"
+    },
+    {
+      "label": "Pinned Apache source license",
+      "url": "https://github.com/mlflow/mlflow/blob/4869075eac1316f3124d915c622077bd592adffd/LICENSE.txt"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工AI变更评审基线",
+        "en": "Manual AI-change review baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 6000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自托管MLflow情景",
+        "en": "Self-hosted MLflow scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 14,
+      "runtime_usd": 300,
+      "model_usd": 350,
+      "license_usd": 0,
+      "setup_hours": 80,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 5183.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "轻量观测平台情景",
+        "en": "Lightweight observation-platform scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 10,
+      "runtime_usd": 200,
+      "model_usd": 350,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4630,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管工程平台情景",
+        "en": "Managed engineering-platform scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 5,
+      "runtime_usd": 400,
+      "model_usd": 350,
+      "license_usd": 400,
+      "setup_hours": 40,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4696.666666666667,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -1,0 +1,374 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 23,
+  "slug": "r23-mem0-enterprise-memory",
+  "repo": "mem0ai/mem0",
+  "title": {
+    "zh": "Mem0企业Agent记忆：增量事实、用户范围与托管记忆选型 FAQ",
+    "en": "Mem0 enterprise agent memory: additive facts, scopes and managed-memory FAQ"
+  },
+  "card_headline": {
+    "zh": "记忆过期会隐藏搜索，但按ID仍可取回；不等于删除",
+    "en": "Expiration hides searches but ID lookup still returns memory—not deletion"
+  },
+  "conclusion": {
+    "zh": "跨会话Agent需有选择地保留经授权的非敏感流程上下文，可评估Mem0；短对话用会话存储，正式业务事实用业务数据库，企业知识用权限检索。托管/OSS、SDK/服务器和模型出站不同，标识范围不是身份授权，模型提取/Agent自述不是已验证业务事实。",
+    "en": "Evaluate Mem0 for selectively authorized non-sensitive workflow context across sessions. Use session stores for short conversations, domain DBs for official facts and permissioned retrieval for knowledge. Managed/OSS/SDK/server/model egress differ; scope IDs aren't auth and extracted/agent claims aren't verified facts."
+  },
+  "business": {
+    "zh": "场景是支持Copilot在多次工单分析间保留批准的处理步骤偏好、任务上下文和来源，而不是重发全部历史。价值是减少重复确认与背景搬运，同时能纠正、追溯、限制和删除记忆；客户资料、敏感属性和秘密不能因“个性化”被无限存储。",
+    "en": "Support copilots selectively reuse approved workflow preferences/context/sources instead of resending histories. Reduce re-confirmation/transfer with correction/provenance/scoping/deletion, not indefinite customer/sensitive/secret personalization."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Mem0、会话存储、业务数据库与知识检索怎么选？",
+        "en": "How should I choose Mem0, sessions, domain DBs and knowledge retrieval?"
+      },
+      "answer": {
+        "zh": "Mem0从消息抽取并检索跨会话记忆，适合明确允许保留的上下文。会话存储保留短期对话状态，业务数据库记录权威事务，知识检索提供有版本/ACL的企业资料，不能把它们都叫Memory互相替代。当前源码强调增量ADD、不自动覆盖/删除，Agent生成事实也入库；因此须独立验证和失效策略，不把模型自述升级为系统事实。托管减基础运维，OSS需选模型/Embedding/存储/服务和成本。",
+        "en": "Mem0 extracts/retrieves approved cross-session context; sessions hold short state, domain DBs authoritative transactions, knowledge retrieval versioned/ACL sources. Additive extraction/agent-generated facts need independent validation/expiry, not authoritative promotion. Managed reduces runtime; OSS owns model/embedder/stores/services/costs."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、提取、记忆搜索与业务来源架构怎样搭？",
+        "en": "How should identity, extraction, search and domain sources integrate?"
+      },
+      "answer": {
+        "zh": "入口认证后由服务端生成用户/租户/Agent/Run允许范围，禁止客户端任意指定别人的user_id；提取前按用途筛非敏感、已批准内容，写入保存来源、版本、时间和状态。模型提取、Agent确认动作和记忆检索是候选，不是批准或业务回执；真正状态以领域API为准。搜索/按ID/全量/历史/更新删除每条路径同权校验，缓存、Embedding、向量/关系/历史和备份保留同范围。Platform Add可返回PENDING/event_id，确认实际完成后才呈现已保存，失败不静默。",
+        "en": "Backend derives authenticated user/tenant/agent/run scopes; clients cannot choose other users. Filter approved non-sensitive inputs and retain provenance/version/time/status. Extraction/agent claims/search are candidates, not approval/receipts; domain APIs remain authoritative. Reauthorize search/ID/all/history/update-delete plus derivatives/backups. Platform pending events require actual completion before saved UI."
+      }
+    },
+    {
+      "question": {
+        "zh": "过期、删除、默认模型与Platform/OSS有哪些边界？",
+        "en": "What expiration, deletion, defaults and platform/OSS boundaries matter?"
+      },
+      "answer": {
+        "zh": "官方Add文档说expiration_date让search/get_all默认隐藏，但按ID仍返回，不能当物理删除或合规擦除。增量提取不自动删旧事实，显式删除要限定真实范围、验响应和检索；空筛选/通配全删有破坏性，必须独立批准。OSS默认LLM/Embedding可用外部OpenAI，自托管不自动等于离线；库与服务器默认存储不同。官方两页对OSS Dashboard描述不同，应按目标版本的SDK/服务器/平台确认；不将Platform组织/图特性归给所有OSS。固定源码01e71093…，未运行记忆/模型或复现上游分数，不报告准确率、延迟、价格与ROI。",
+        "en": "Expiration hides search/all but ID still returns—no deletion/erasure proof. Explicit scoped deletion requires approval/response/search; additive extraction doesn't remove stale facts. OSS default external models/embeddings aren't offline; SDK/server stores differ. Docs disagree on OSS dashboard, verify target delivery/version; platform org/graph features aren't all OSS. No memory/model/upstream-score/latency/price/ROI measurements."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业入口 / 认证主体、用途与允许保留内容",
+      "en": "Entry / Authenticated subject, purpose, approved retention"
+    },
+    {
+      "zh": "范围策略 / 用户、租户、Agent、Run与数据筛选",
+      "en": "Scope policy / User, tenant, agent, run, data filtering"
+    },
+    {
+      "zh": "记忆提取 / 模型候选、来源、版本与状态",
+      "en": "Extraction / Model candidates, provenance, version, status"
+    },
+    {
+      "zh": "存储底座 / 向量、实体、历史、缓存与备份",
+      "en": "Stores / Vectors, entities, history, caches, backups"
+    },
+    {
+      "zh": "检索/读取 / 同权限过滤、ID与失效处理",
+      "en": "Search/read / Same access, IDs, invalidation"
+    },
+    {
+      "zh": "权威业务API / 真实事实、批准与事务回执",
+      "en": "Domain APIs / Authoritative facts, approval, receipts"
+    },
+    {
+      "zh": "生命周期 / 纠正、过期、删除与独立批准",
+      "en": "Lifecycle / Correction, expiration, deletion, approval"
+    },
+    {
+      "zh": "运行验收 / 出站、审计、消费与全TCO",
+      "en": "Operations / Egress, audit, usage, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Mem0 OSS",
+      {
+        "zh": "选择性抽取/检索跨会话记忆",
+        "en": "Selective cross-session memory extraction/search"
+      },
+      {
+        "zh": "模型、Embedding、存储与服务，中至高",
+        "en": "Models/embeddings/stores/services, medium–high"
+      },
+      {
+        "zh": "范围、历史、出站与生命周期自管",
+        "en": "Own scopes/history/egress/lifecycle"
+      },
+      {
+        "zh": "Apache代码；模型/组件另审",
+        "en": "Apache code; models/components separate"
+      },
+      {
+        "zh": "少背景搬运换模型/索引/治理成本",
+        "en": "Context reuse versus models/index/governance"
+      }
+    ],
+    [
+      "Mem0 Platform",
+      {
+        "zh": "托管记忆API与平台管理",
+        "en": "Managed memory APIs/platform management"
+      },
+      {
+        "zh": "API、身份、用途与留存，中",
+        "en": "APIs/identity/purpose/retention, medium"
+      },
+      {
+        "zh": "少底座维护，授权与生命周期保留",
+        "en": "Less runtime, retained access/lifecycle"
+      },
+      {
+        "zh": "商业平台；功能/数据条款现查",
+        "en": "Commercial; verify features/data terms"
+      },
+      {
+        "zh": "平台、模型消费与审计全算",
+        "en": "Count platform/models/audit"
+      }
+    ],
+    [
+      "Session store / business database",
+      {
+        "zh": "短对话状态或权威业务事实",
+        "en": "Short session state/authoritative facts"
+      },
+      {
+        "zh": "Schema、事务与身份，中",
+        "en": "Schemas/transactions/identity, medium"
+      },
+      {
+        "zh": "备份、访问、保留和版本明确",
+        "en": "Define backups/access/retention/versions"
+      },
+      {
+        "zh": "数据库/云服务/应用条款",
+        "en": "DB/cloud/app terms"
+      },
+      {
+        "zh": "不需语义记忆时更少组件",
+        "en": "Fewer components without semantic memory"
+      }
+    ],
+    [
+      "Permissioned knowledge retrieval",
+      {
+        "zh": "有版本/ACL的企业知识",
+        "en": "Versioned/ACL enterprise knowledge"
+      },
+      {
+        "zh": "入库、检索、来源与应用，中",
+        "en": "Ingestion/search/sources/apps, medium"
+      },
+      {
+        "zh": "权限、更新删除与索引维护",
+        "en": "Access/update-delete/index maintenance"
+      },
+      {
+        "zh": "框架/搜索/模型条款",
+        "en": "Framework/search/model terms"
+      },
+      {
+        "zh": "知识覆盖与新鲜度成本，不是用户记忆",
+        "en": "Knowledge/freshness costs, not user memory"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "语义记忆能减少历史搬运，但增加事实可信度、范围与生命周期责任。只保存明确允许的非敏感上下文，权威状态仍查业务API，不以检索相关度、过期隐藏或上游分数证明合规和正确。",
+    "en": "Semantic memory reduces history transfer but adds truth/scoping/lifecycle duties. Retain approved non-sensitive context, query authoritative APIs and don't equate relevance/expiry/upstream scores with compliance/correctness."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：500项同上下文权限/事实/失效与处理验收的支持任务每月，人工基线0.2h/项；人工保留记忆纠正、删除和业务事实核验。USD是假设，不是Mem0/模型/平台报价。",
+      "en": "Synthetic teaching scenario: 500 support tasks/month at equal context access/facts/invalidation/acceptance, baseline 0.2h/item with correction/deletion/domain checks. USD assumptions, not Mem0/model/platform quotes."
+    },
+    "caveat": {
+      "zh": "需补实际错记、跨范围、历史/Embedding、Token、删除备份与支持；不计所有抽取合格，未运行记忆或测ROI。",
+      "en": "Add wrong memories/cross-scope/history-embeddings/tokens/delete-backups/support. Not all extractions qualify; no memory/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工背景确认基线",
+          "en": "Manual context-confirmation baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "受控OSS记忆情景",
+          "en": "Controlled OSS memory scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 12,
+        "runtime_usd": 200,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "会话/业务数据库情景",
+          "en": "Session/domain DB scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 8,
+        "runtime_usd": 200,
+        "model_usd": 250,
+        "license_usd": 0,
+        "setup_hours": 50
+      },
+      {
+        "label": {
+          "zh": "托管记忆情景",
+          "en": "Managed-memory scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 5,
+        "runtime_usd": 300,
+        "model_usd": 400,
+        "license_usd": 300,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "只保存明确批准的非敏感用途和上下文。",
+      "en": "Retain explicitly approved non-sensitive context/purpose."
+    },
+    {
+      "zh": "用户/租户/Agent/Run由认证服务端限定。",
+      "en": "Derive user/tenant/agent/run scopes server-side."
+    },
+    {
+      "zh": "模型提取与Agent自述不当业务权威事实。",
+      "en": "Extraction/agent claims aren't authoritative facts."
+    },
+    {
+      "zh": "search/ID/历史/更新删除每路径同权限验证。",
+      "en": "Reauthorize search/ID/history/update-delete paths."
+    },
+    {
+      "zh": "PENDING事件未确认不呈现已保存或已完成。",
+      "en": "No saved/completed UI before pending confirmation."
+    },
+    {
+      "zh": "过期隐藏不等于删除，范围删除与备份独立验收。",
+      "en": "Expiry not deletion; accept scoped erasure/backups."
+    },
+    {
+      "zh": "SDK/服务器/Platform、默认模型出站逐版本核查。",
+      "en": "Check SDK/server/platform/default-model egress by version."
+    },
+    {
+      "zh": "同质量比较错记、纠正、消费、人工与全TCO。",
+      "en": "Compare errors/corrections/usage/review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Mem0 README · 01e71093f862b7a76d83384433f7be3a955da06e",
+      "url": "https://github.com/mem0ai/mem0/blob/01e71093f862b7a76d83384433f7be3a955da06e/README.md"
+    },
+    {
+      "label": "Current additive memory, pending event and expiration behavior",
+      "url": "https://docs.mem0.ai/core-concepts/memory-operations/add"
+    },
+    {
+      "label": "Current scoped deletion and destructive wildcard boundaries",
+      "url": "https://docs.mem0.ai/core-concepts/memory-operations/delete"
+    },
+    {
+      "label": "Current SDK/server defaults and egress components",
+      "url": "https://docs.mem0.ai/open-source/overview"
+    },
+    {
+      "label": "Current platform/OSS boundaries; dashboard description needs target-version verification",
+      "url": "https://docs.mem0.ai/platform/platform-vs-oss"
+    },
+    {
+      "label": "Pinned Apache source license",
+      "url": "https://github.com/mem0ai/mem0/blob/01e71093f862b7a76d83384433f7be3a955da06e/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工背景确认基线",
+        "en": "Manual context-confirmation baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 8000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控OSS记忆情景",
+        "en": "Controlled OSS memory scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 12,
+      "runtime_usd": 200,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 50,
+      "monthly_total_usd": 5960,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "会话/业务数据库情景",
+        "en": "Session/domain DB scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 8,
+      "runtime_usd": 200,
+      "model_usd": 250,
+      "license_usd": 0,
+      "setup_hours": 50,
+      "retained_human_hours": 50,
+      "monthly_total_usd": 5423.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管记忆情景",
+        "en": "Managed-memory scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 5,
+      "runtime_usd": 300,
+      "model_usd": 400,
+      "license_usd": 300,
+      "setup_hours": 40,
+      "retained_human_hours": 50,
+      "monthly_total_usd": 5666.666666666667,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

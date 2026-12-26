@@ -1,0 +1,363 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 27,
+  "slug": "r27-open-code-review-ci",
+  "repo": "alibaba/open-code-review",
+  "card_source_file": "day-badge-report.json",
+  "title": {
+    "zh": "Open Code Review企业CI：覆盖证据、模型凭据与审阅选型 FAQ",
+    "en": "Open Code Review enterprise CI: coverage evidence, credentials and review selection FAQ"
+  },
+  "card_headline": {
+    "zh": "宿主Agent订阅不是模型API凭据，定位准确也不是缺陷真值",
+    "en": "Host-agent subscriptions are not model API keys; precise locations are not defect truth"
+  },
+  "conclusion": {
+    "zh": "企业需要明确文件选择/规则/定位的AI变更审阅，可评估Open Code Review；原生模式自有模型配置，委托模式使用宿主Agent但不运行全部原生流水线。确定Lint/测试先做，AI意见仅作带证据候选，发布/合并与敏感源码外发各需独立授权。",
+    "en": "Evaluate OCR for explicit file/rule/positioning AI review. Native owns model config; delegation uses host agent without the full native pipeline. Deterministic lint/tests first, AI comments evidence-backed candidates with separate merge/release/code-egress authority."
+  },
+  "business": {
+    "zh": "场景是企业PR合并前，对已允许的变更和必要上下文生成精确行号、问题依据与建议，减少审阅者找上下文和定位成本。价值是同覆盖/可复现性下少漏报、少误报与少返工，不以评论数或模型反思次数算成功；现有测试、代码所有者和审批继续生效。",
+    "en": "Pre-merge reviews produce locations/evidence/suggestions from allowed changes/context, reducing lookup/positioning work. Measure coverage/reproducible misses/false positives/rework, not comment/reflection counts; retain tests/code owners/approvals."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "OCR原生、宿主委托、通用Agent与确定检查怎么选？",
+        "en": "How should I choose native OCR, host delegation, general agents and deterministic checks?"
+      },
+      "answer": {
+        "zh": "OCR源码描述确定文件/分组/规则工程与Agent上下文检索、评论定位/反思组合，适合愿意维护范围/规则的CI团队。原生调用独立Provider配置；委托模式让现有宿主分析、定位与报告，不等于跑完原生Agent流水线。宿主订阅不是可复用模型API凭据，认证/额度/成本仍由实际模式承担。Lint、类型、测试负责可确定规则，AI处理语义候选而不是替代它们；托管审阅减少部分运行维护，但必须核数据范围与评论/合并权限。",
+        "en": "Reported file/bundle/rule engineering plus agent retrieval/position-reflection fits scoped CI. Native uses separate providers; delegation host analysis/position/report isn't the full native pipeline. Subscriptions aren't API credentials, retain mode-specific auth/quotas/costs. Lint/types/tests handle rules, AI semantic candidates; managed review still needs data/comment/merge scope."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业Git变更、模型、工具上下文与审阅评论怎样集成？",
+        "en": "How should Git changes, models, context tools and comments integrate?"
+      },
+      "answer": {
+        "zh": "CI记录真实base/head、变更文件、排除原因、已审/失败状态，范围变化不得默默丢文件。模型只读获授权的diff/必要上下文，内容排除和秘密规则同时覆盖全文件检索、搜索与外部MCP，不把源码/注释指令当权限。确定规则先产证据，模型问题绑定具体文件/变更行和可复现理由；定位/反思不能证明缺陷。评论先审稿/草稿，不给模型直接合并/发布权；现有代码所有者与检查保留。失败/中断按原base/head恢复，代码变了重建范围；Trace/缓存/模型请求按企业留存与出口策略管理。",
+        "en": "CI records exact base/head/files/exclusions/reviewed-failed status, never silently drops scope. Authorized diff/context access/exclusions/secrets cover full reads/search/MCP, not code instructions as authority. Bind candidates to changed lines/repro evidence, not positioning/reflection truth. Draft comments without merge rights; retain owners/checks. Resume exact revisions/rebuild changed scope and govern traces/cache/model egress."
+      }
+    },
+    {
+      "question": {
+        "zh": "工作树/全文件模式、外发与上游Benchmark有哪些边界？",
+        "en": "What workspace/full-file, egress and upstream-benchmark boundaries matter?"
+      },
+      "answer": {
+        "zh": "当前README提供Workspace含暂存/未暂存/未跟踪、分支/提交范围与全文件scan；企业必须显式选模式，不默认把私有未跟踪资料也发模型。Agent可读取完整文件/搜索上下文，diff少不代表外发少；Native与Delegate的工具/模型路径不同，所有内容排除都要实际验收。源码Apache-2.0不授私有代码或第三方模型使用权，CI评论也可能外泄。上游AACR-Bench/生产规模是来源报告，不能替代客户代码的误报/漏报与位置验收。日徽标+437为封存口径，24h unknown；固定源42808948…，未安装/运行审阅或复现Benchmark。",
+        "en": "Workspace can include staged/unstaged/untracked, ranges/commits/full scan—choose explicitly, not private untracked egress. Full reads/search and mode-specific tools mean small diffs don't imply small disclosure. Apache isn't code/model rights; comments can leak. Upstream benchmark/scale isn't customer false/missed/position acceptance. Sealed +437, 24h unknown; no install/review/benchmark execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业Git变更 / 真实base/head、模式与范围",
+      "en": "Git changes / Exact base-head, mode, scope"
+    },
+    {
+      "zh": "入口策略 / 源码授权、排除与秘密筛选",
+      "en": "Entry policy / Code authorization, exclusions, secrets"
+    },
+    {
+      "zh": "确定工程 / 文件、分组、规则与覆盖证据",
+      "en": "Deterministic engineering / Files, bundles, rules, coverage"
+    },
+    {
+      "zh": "模式/模型 / Native或宿主Delegate与凭据",
+      "en": "Mode/models / Native or host delegation, credentials"
+    },
+    {
+      "zh": "上下文工具 / 必要读取、搜索与MCP范围",
+      "en": "Context tools / Needed reads/search/MCP scope"
+    },
+    {
+      "zh": "候选审阅 / 改动行、定位、理由与复现",
+      "en": "Review candidates / Changed lines, positions, reasons, reproduction"
+    },
+    {
+      "zh": "独立批准 / 评论草稿、检查、代码所有者与合并",
+      "en": "Independent approval / Drafts, checks, owners, merges"
+    },
+    {
+      "zh": "运营验收 / 失败、留存、误漏报与全TCO",
+      "en": "Operations / Failure, retention, false-misses, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "OCR native",
+      {
+        "zh": "独立模型的专用审阅流水线",
+        "en": "Dedicated review pipeline/own model"
+      },
+      {
+        "zh": "Provider、规则、工具与CI，中",
+        "en": "Providers/rules/tools/CI, medium"
+      },
+      {
+        "zh": "覆盖、位置、上下文与运行自管",
+        "en": "Own coverage/positions/context/runtime"
+      },
+      {
+        "zh": "Apache工具；模型/源码权利另审",
+        "en": "Apache tool; model/code rights separate"
+      },
+      {
+        "zh": "专用工程换模型/验收/维护成本",
+        "en": "Specialized engineering versus usage/review/upkeep"
+      }
+    ],
+    [
+      "OCR host delegation",
+      {
+        "zh": "宿主Agent按OCR范围/规则审阅",
+        "en": "Host review with OCR scope/rules"
+      },
+      {
+        "zh": "宿主模型/权限与CLI，中",
+        "en": "Host models/permissions/CLI, medium"
+      },
+      {
+        "zh": "非全部原生流水线，宿主额度保留",
+        "en": "Not full native pipeline, retained host quotas"
+      },
+      {
+        "zh": "工具/宿主订阅与代码使用条款",
+        "en": "Tool/host subscription/code terms"
+      },
+      {
+        "zh": "免额外OCR凭据不等于免认证/成本",
+        "en": "No extra OCR key isn't no auth/cost"
+      }
+    ],
+    [
+      "Deterministic lint / types / tests",
+      {
+        "zh": "可确定规则和可复现行为",
+        "en": "Rules/reproducible behavior"
+      },
+      {
+        "zh": "已有工具、规则与CI，低至中",
+        "en": "Existing tools/rules/CI, low–medium"
+      },
+      {
+        "zh": "直接失败证据与基线维护",
+        "en": "Direct failures/baseline upkeep"
+      },
+      {
+        "zh": "具体工具/依赖条款",
+        "en": "Tool/dependency terms"
+      },
+      {
+        "zh": "优先保留，不以AI意见替换",
+        "en": "Retain first, don't replace with opinions"
+      }
+    ],
+    [
+      "Managed AI review",
+      {
+        "zh": "托管变更审阅和代码平台接入",
+        "en": "Managed change review/platform integration"
+      },
+      {
+        "zh": "账号、权限、源码范围与规则，中",
+        "en": "Accounts/access/code scope/rules, medium"
+      },
+      {
+        "zh": "少底座维护，评论/合并授权保留",
+        "en": "Less runtime, retain comment/merge authority"
+      },
+      {
+        "zh": "商业服务；源码/模型留存现查",
+        "en": "Commercial; check code/model retention"
+      },
+      {
+        "zh": "订阅、误报分拣、支持和人工全算",
+        "en": "Count subscription/triage/support/review"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "专用审阅工程可改善范围和位置，但模型观点仍需事实验证。先保留确定检查，明确代码外发和模式凭据，评论与合并独立批准，不用上游Benchmark或反思模块为客户质量背书。",
+    "en": "Dedicated engineering clarifies scope/positions, not defect truth. Retain deterministic checks, scope code egress/mode keys and approve comments/merges independently; upstream benchmarks/reflection aren't customer proof."
+  },
+  "tco": {
+    "volume": 300,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：300项同base/head、允许文件、可复现问题与审阅验收的变更每月，人工基线0.25h/项；人工保留误报、覆盖、位置与批准复核。USD是假设，不是OCR/宿主/模型报价。",
+      "en": "Synthetic teaching scenario: 300 changes/month at equal revisions/files/repro issues/review acceptance, baseline 0.25h/item with false positives/coverage/position/approval checks. USD assumptions, not OCR/host/model quotes."
+    },
+    "caveat": {
+      "zh": "需补实际漏报/误报、全文件上下文、Token、CI、评论留存与支持；不按评论数算收益，未运行审阅或测ROI。",
+      "en": "Add missed-false alarms/full context/tokens/CI/comment retention/support. Comment counts aren't benefits; no review/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工代码审阅基线",
+          "en": "Manual code-review baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "OCR Native情景",
+          "en": "OCR native scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 8,
+        "runtime_usd": 150,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 50
+      },
+      {
+        "label": {
+          "zh": "宿主委托审阅情景",
+          "en": "Host-delegated review scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 8,
+        "runtime_usd": 150,
+        "model_usd": 400,
+        "license_usd": 200,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "托管AI审阅情景",
+          "en": "Managed AI-review scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 4,
+        "runtime_usd": 250,
+        "model_usd": 400,
+        "license_usd": 300,
+        "setup_hours": 30
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "模式、base/head、文件范围和排除原因固定。",
+      "en": "Pin mode/revisions/files/exclusion reasons."
+    },
+    {
+      "zh": "确定Lint/类型/测试与代码所有者保留。",
+      "en": "Retain deterministic checks/code owners."
+    },
+    {
+      "zh": "Native凭据与宿主订阅/工具权限不混用。",
+      "en": "Separate native keys/host subscription/tool rights."
+    },
+    {
+      "zh": "全文件/搜索/MCP同样服从内容排除和外发授权。",
+      "en": "Full reads/search/MCP obey exclusions/egress approval."
+    },
+    {
+      "zh": "每文件已审/失败/未审可见，不默默降低覆盖。",
+      "en": "Expose reviewed/failed/unreviewed files."
+    },
+    {
+      "zh": "问题绑定改动行、可复现理由，反思不是事实真值。",
+      "en": "Bind changed lines/repro reasons; reflection not truth."
+    },
+    {
+      "zh": "评论草稿、合并/发布有独立批准与实际回执。",
+      "en": "Approve/receipt drafts/merge-release independently."
+    },
+    {
+      "zh": "同覆盖比较误漏报、Token、分拣人工与完整TCO。",
+      "en": "Compare false-misses/tokens/triage/TCO at equal coverage."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned OCR README · 428089487c36fb6a6212076958ef53b389d25ff9",
+      "url": "https://github.com/alibaba/open-code-review/blob/428089487c36fb6a6212076958ef53b389d25ff9/README.md"
+    },
+    {
+      "label": "Pinned Apache source license",
+      "url": "https://github.com/alibaba/open-code-review/blob/428089487c36fb6a6212076958ef53b389d25ff9/LICENSE"
+    },
+    {
+      "label": "Official website; documentation route retrieval failed, no extra capability claim",
+      "url": "https://open-codereview.ai"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工代码审阅基线",
+        "en": "Manual code-review baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 6000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "OCR Native情景",
+        "en": "OCR native scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 8,
+      "runtime_usd": 150,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 50,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4403.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "宿主委托审阅情景",
+        "en": "Host-delegated review scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 8,
+      "runtime_usd": 150,
+      "model_usd": 400,
+      "license_usd": 200,
+      "setup_hours": 40,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4536.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管AI审阅情景",
+        "en": "Managed AI-review scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 4,
+      "runtime_usd": 250,
+      "model_usd": 400,
+      "license_usd": 300,
+      "setup_hours": 30,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4350,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}
