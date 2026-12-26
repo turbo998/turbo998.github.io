@@ -1,0 +1,374 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 43,
+  "slug": "r43-langsmith-trace-privacy",
+  "repo": "langchain-ai/langsmith-sdk",
+  "title": {
+    "zh": "LangSmith企业Trace：数据去敏、SDK/Server与观测选型 FAQ",
+    "en": "LangSmith enterprise traces: redaction, SDK/server and observation FAQ"
+  },
+  "card_headline": {
+    "zh": "隐藏输入输出不隐藏metadata，SDK MIT不是托管平台许可",
+    "en": "Hiding inputs/outputs leaves metadata; MIT SDKs are not hosted-platform licenses"
+  },
+  "conclusion": {
+    "zh": "企业需要关联Agent步骤、Prompt/工具/输出与人工分析，可评估LangSmith SDK/平台；轻量自管比较Langfuse/Phoenix，工程数据集比较MLflow，已有Azure观测可用Application Insights OTel。Trace、Agent Server、Studio、SDK、模型与企业API不同，去敏/采样/留存不能由一次环境开关自动覆盖。",
+    "en": "Evaluate linked agent steps/prompts-tools/outputs/review; compare lighter self-hosting, MLflow evidence and existing Application Insights OTel. Traces/servers/Studio/SDK/models/domain APIs differ; one toggle doesn't govern redaction/sampling/retention."
+  },
+  "business": {
+    "zh": "场景是企业客服/知识Copilot出现错答、超时或工具失败，开发与业务人从允许的Trace定位问题、回到版本/资料/实际回执并形成改进案例。价值是少查日志与返工，不是收集全部用户内容或给每个Trace打高分；观测只保留必要证据。",
+    "en": "Teams diagnose answer/time/tool failures from approved traces/versions/data/receipts into improvements. Reduce log search/rework, not collect all user data/high scores. Retain necessary evidence only."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "LangSmith、Langfuse/Phoenix、MLflow与Azure OTel怎么选？",
+        "en": "How should I choose LangSmith, Langfuse/Phoenix, MLflow and Azure OTel?"
+      },
+      "answer": {
+        "zh": "LangSmith SDK与平台适合Agent步骤/环境关联和应用分析，LangChain/LangGraph集成少接线，但平台账户/Key/数据区域仍评审。Langfuse/Phoenix可自管观测/反馈，MLflow关联更多工程数据集/版本，Application Insights OTel复用Azure APM与日志/告警；这些层不完全相同，别为“全链路”重复部署多个Trace存储。先定允许证据、操作流程、租户/项目权限与留存，再选SDK/平台/后端，不用仪表盘齐全当质量保证。",
+        "en": "SDK/platform link agent steps/environments with integration but account/key/region review. Self-host feedback, engineering datasets/versions and Azure APM/log-alert reuse differ. Avoid duplicate trace stores; define evidence/workflows/access/retention before backend, not dashboards as quality."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业采集、去敏、Trace权限与业务案例架构怎样搭？",
+        "en": "How should collection, redaction, access and business cases integrate?"
+      },
+      "answer": {
+        "zh": "应用入口先校真实数据/工具权限，SDK/OTel在发送前限定输入/输出、metadata、异常、标签、媒体/附件与模型路径，严格请求可直接不Trace。Trace关联实际代码/模型/资料/工具版本与回执，后台项目/租户/人群/对象权限和留存独立配置，不把Run ID当资料授权。采样、过滤、Exporter重试/丢弃和失败分母可见，人工案例只从批准脱敏证据抽取，Judge不当事实真值。Agent Server的Checkpoint/记忆、Studio、CLI分析与平台Trace分别有数据/许可责任，发布批准仍在业务控制面。",
+        "en": "Apps authorize data/tools, pre-export SDK-OTel scopes all fields/media/model paths, disable strict requests. Link real versions/receipts with independent project-tenant/object access/retention, IDs not authorization. Expose sampling/filter/retry-drops/failure denominators, build approved redacted cases with judges not truth. Server state/Studio/CLI/platform data-licenses differ; retain domain release control."
+      }
+    },
+    {
+      "question": {
+        "zh": "Hide开关、Client覆盖、Agent Server与SDK语言有哪些边界？",
+        "en": "What hide switches, client overrides, server and language boundaries matter?"
+      },
+      "answer": {
+        "zh": "当前官方去敏页说Hide inputs/outputs仍保留metadata，Client级/请求级配置可覆盖，调用未传该Client就可能不隐藏；不能把环境变量当所有路径保障。LANGSMITH_TRACING与LANGGRAPH_CLI_NO_ANALYTICS分别管Trace/CLI分析，Server本地状态/数据库/许可通信不是同开关。官方Quickstart说Java wrapper仅OpenAI，不能从Python/TS示例外推所有语言/Provider自动插桩。SDK MIT与平台、Agent Server许可/托管、模型与第三方条款分开。固定源290f06a6…，未接SDK/上传Trace/调用模型或测丢弃率/延迟/ROI。",
+        "en": "Docs: hide leaves metadata; client/request overrides matter, missing client can unhide. Tracing/CLI analytics/server state-license paths differ. Java quickstart OpenAI wrapper isn't all-provider-language instrumentation. SDK MIT/platform-server-hosting/models differ. No integration/trace upload/model/drop-latency-ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业应用 / 用户、数据、工具与版本",
+      "en": "App / User, data, tools, versions"
+    },
+    {
+      "zh": "采集策略 / SDK/OTel、条件Trace与最少字段",
+      "en": "Collection / SDK-OTel, conditional traces, minimum fields"
+    },
+    {
+      "zh": "去敏边界 / 输入输出、metadata、异常与媒体",
+      "en": "Redaction / Inputs-outputs, metadata, errors, media"
+    },
+    {
+      "zh": "Exporter/传输 / Key、区域、重试与丢弃",
+      "en": "Export / Keys, regions, retries, drops"
+    },
+    {
+      "zh": "Trace后端 / 项目、租户、对象权限与留存",
+      "en": "Backend / Projects, tenants, object access, retention"
+    },
+    {
+      "zh": "分析案例 / 实际回执、失败分母与人工证据",
+      "en": "Analysis / Receipts, failure denominator, human evidence"
+    },
+    {
+      "zh": "Server/Studio / 状态、CLI分析与独立许可",
+      "en": "Server-Studio / State, CLI analytics, separate licenses"
+    },
+    {
+      "zh": "发布/运营 / 业务批准、支持与全TCO",
+      "en": "Release-operations / Domain approval, support, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "LangSmith SDK / platform",
+      {
+        "zh": "Agent Trace/环境与平台分析",
+        "en": "Agent trace-environment/platform analysis"
+      },
+      {
+        "zh": "SDK、项目、数据与Provider，中",
+        "en": "SDK/projects/data/providers, medium"
+      },
+      {
+        "zh": "客户端覆盖、去敏、留存与权限",
+        "en": "Client overrides/redaction/retention/access"
+      },
+      {
+        "zh": "MIT SDK；平台/Server另审",
+        "en": "MIT SDK; platform/server separate"
+      },
+      {
+        "zh": "集成便利换平台/数据消费",
+        "en": "Integration convenience versus platform/data costs"
+      }
+    ],
+    [
+      "Langfuse / Phoenix",
+      {
+        "zh": "Agent Trace、反馈与实验",
+        "en": "Agent traces/feedback/experiments"
+      },
+      {
+        "zh": "SDK/OTel、Store与项目，中",
+        "en": "SDK-OTel/stores/projects, medium"
+      },
+      {
+        "zh": "自管/托管、字段与数据责任",
+        "en": "Owned-hosted/fields/data duties"
+      },
+      {
+        "zh": "核心/EE或ELv2，各自另审",
+        "en": "Core-EE/ELv2 separately reviewed"
+      },
+      {
+        "zh": "少组件起步，采样/质量仍负责",
+        "en": "Start lighter, retained sampling-quality"
+      }
+    ],
+    [
+      "MLflow",
+      {
+        "zh": "Trace/版本/数据集/工程评测",
+        "en": "Traces/versions/datasets/engineering eval"
+      },
+      {
+        "zh": "客户端、DB/Artifact与身份，中至高",
+        "en": "Clients/DB-artifacts/identity, medium–high"
+      },
+      {
+        "zh": "数据/Judge、升级、准入与运行",
+        "en": "Data-judges/upgrades/admission/runtime"
+      },
+      {
+        "zh": "Apache代码；Managed/模型另审",
+        "en": "Apache code; managed/models separate"
+      },
+      {
+        "zh": "多证据关联换平台与运营",
+        "en": "More evidence links versus platform/ops"
+      }
+    ],
+    [
+      "Application Insights OTel",
+      {
+        "zh": "托管APM、日志/告警与Agent观测",
+        "en": "Managed APM/logs-alerts/agent observation"
+      },
+      {
+        "zh": "现有Azure、SDK与采集政策，中",
+        "en": "Existing Azure/SDKs/collection policy, medium"
+      },
+      {
+        "zh": "少底座维护，数据权限/采样保留",
+        "en": "Less runtime, retain data access/sampling"
+      },
+      {
+        "zh": "商业服务；字段/地域/支持现查",
+        "en": "Commercial; check fields/regions/support"
+      },
+      {
+        "zh": "摄取/存储/查询、支持与人工全算",
+        "en": "Count ingestion/stores/queries/support/review"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "Trace能缩短诊断，但也复制用户/工具/模型数据。去敏覆盖每字段/Client/Exporter，保留真实失败分母和独立案例批准，不用完整Trace或隐藏开关证明隐私/模型质量。",
+    "en": "Traces aid diagnosis but replicate data. Govern fields/clients/exporters, retain failure denominators/review, not full traces/hide switches as privacy-quality proof."
+  },
+  "tco": {
+    "volume": 300,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：300项同版本/允许证据/失败/隐私验收的AI问题诊断每月，人工基线0.25h/项；人工保留Trace去敏、丢弃、事实和案例复核。USD是假设，不是SDK/平台/Azure报价。",
+      "en": "Synthetic teaching scenario: 300 diagnoses/month at equal versions/evidence/failure/privacy acceptance, baseline 0.25h/item with redaction/drops/facts/case review. USD assumptions, not SDK/platform/Azure quotes."
+    },
+    "caveat": {
+      "zh": "需补实际漏报/丢Trace、字段、摄取/存储、Token、Client覆盖、支持与人工；完整记录不计问题解决，未运行观测或测ROI。",
+      "en": "Add missing traces/fields/ingestion-stores/tokens/client overrides/support/review. Complete records not resolution; no observation/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工AI诊断基线",
+          "en": "Manual AI-diagnosis baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "SDK/平台观测情景",
+          "en": "SDK-platform observation scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 8,
+        "runtime_usd": 250,
+        "model_usd": 200,
+        "license_usd": 200,
+        "setup_hours": 50
+      },
+      {
+        "label": {
+          "zh": "自管Trace情景",
+          "en": "Owned-trace scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 12,
+        "runtime_usd": 250,
+        "model_usd": 200,
+        "license_usd": 0,
+        "setup_hours": 70
+      },
+      {
+        "label": {
+          "zh": "托管APM情景",
+          "en": "Managed APM scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 5,
+        "runtime_usd": 350,
+        "model_usd": 200,
+        "license_usd": 200,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "输入输出/metadata/异常/媒体与模型路径逐项批准。",
+      "en": "Approve fields/errors/media/model paths."
+    },
+    {
+      "zh": "严格请求条件禁Trace，非只靠Hide开关。",
+      "en": "Disable strict traces, not only hide toggles."
+    },
+    {
+      "zh": "Client/请求覆盖、Exporter/其他SDK真实验收。",
+      "en": "Accept client-request overrides/exporters/other SDKs."
+    },
+    {
+      "zh": "项目/租户/对象权限、区域和留存分开。",
+      "en": "Separate projects/tenants/objects/regions/retention."
+    },
+    {
+      "zh": "采样/重试/丢弃/失败分母和实际回执可见。",
+      "en": "Expose sampling/retries/drops/failure denominator/receipts."
+    },
+    {
+      "zh": "Trace/CLI分析/Server状态/Studio与许可分开。",
+      "en": "Separate tracing/CLI/server-state/Studio/licenses."
+    },
+    {
+      "zh": "SDK语言/Provider支持不从单个示例外推。",
+      "en": "Don't extrapolate language/provider support."
+    },
+    {
+      "zh": "同隐私/质量比较漏报、存储、人工与全TCO。",
+      "en": "Compare missing evidence/stores/review/TCO at equal privacy-quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned LangSmith SDK README · 290f06a628dffb2ca690e389dc48b629f5623312",
+      "url": "https://github.com/langchain-ai/langsmith-sdk/blob/290f06a628dffb2ca690e389dc48b629f5623312/README.md"
+    },
+    {
+      "label": "Current tracing/account/client language boundaries",
+      "url": "https://docs.langchain.com/langsmith/observability-quickstart"
+    },
+    {
+      "label": "Current hide fields, metadata and Client override behavior",
+      "url": "https://docs.langchain.com/langsmith/mask-inputs-outputs"
+    },
+    {
+      "label": "Current separate CLI/Server/Studio telemetry and local data",
+      "url": "https://docs.langchain.com/langsmith/telemetry-and-local-data"
+    },
+    {
+      "label": "Official Application Insights OTel/APM/Agent observation",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"
+    },
+    {
+      "label": "Pinned MIT SDK license",
+      "url": "https://github.com/langchain-ai/langsmith-sdk/blob/290f06a628dffb2ca690e389dc48b629f5623312/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工AI诊断基线",
+        "en": "Manual AI-diagnosis baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 6000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "SDK/平台观测情景",
+        "en": "SDK-platform observation scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 8,
+      "runtime_usd": 250,
+      "model_usd": 200,
+      "license_usd": 200,
+      "setup_hours": 50,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4503.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自管Trace情景",
+        "en": "Owned-trace scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 12,
+      "runtime_usd": 250,
+      "model_usd": 200,
+      "license_usd": 0,
+      "setup_hours": 70,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4756.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管APM情景",
+        "en": "Managed APM scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 5,
+      "runtime_usd": 350,
+      "model_usd": 200,
+      "license_usd": 200,
+      "setup_hours": 40,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4296.666666666667,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

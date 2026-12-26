@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 36,
+  "slug": "r36-openai-agent-approval",
+  "repo": "openai/openai-agents-python",
+  "title": {
+    "zh": "OpenAI Agents SDK企业工具：HITL、会话恢复与服务选型 FAQ",
+    "en": "OpenAI Agents SDK enterprise tools: HITL, session recovery and service selection FAQ"
+  },
+  "card_headline": {
+    "zh": "审批回调不自动启用本地编辑批准，新Tool ID不是旧事务ID",
+    "en": "Callbacks don't enable local-edit approval; new tool IDs aren't old transaction IDs"
+  },
+  "conclusion": {
+    "zh": "企业需要Python Agent、工具/Handoff和明确人工暂停，可评估OpenAI Agents SDK；明确状态图比较LangGraph，微软栈比较Agent Framework，托管服务减少底座维护。工具批准、RunState、会话历史、Computer安全检查和业务事务是不同契约，调用者身份/资源权限与幂等不能交给SDK状态保存。",
+    "en": "Evaluate SDK tools/handoffs/manual pauses; LangGraph explicit state, MAF Microsoft stack, managed fewer runtime duties. Tool approval/run state/history/computer checks/domain transactions differ; identity/resource access/dedupe remain domain controls."
+  },
+  "business": {
+    "zh": "场景是企业支持Copilot查资料/工单、生成候选动作，敏感工具在明确批准前暂停，恢复后执行真实业务API并验回执。价值是减少重复确认和任务丢失，不是所有工具默认有人工控制；本地Shell/编辑、外部MCP和托管工具逐项限定权限。",
+    "en": "Support copilots retrieve data/tickets/propose actions, pause sensitive tools, resume approved API writes and receipt results. Reduce reconfirmation/lost tasks, not all tools as default HITL; scope shell/edits/local-hosted MCP/tools separately."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Agents SDK、LangGraph、Agent Framework与托管运行怎么选？",
+        "en": "How should I choose SDK, LangGraph, MAF and managed runtime?"
+      },
+      "answer": {
+        "zh": "SDK提供Agent、工具、Handoff、会话与HITL，适合Python服务团队保留应用/运行责任。LangGraph偏显式状态图，Agent Framework偏Python/.NET集成，托管运行减少底座维护但权限/数据/批准仍负责。SDK与Responses托管工具、运行Host、数据库和网关不是一层，不能用统一模型API推断工具能力/批准一致。先确定哪些动作需要暂停、谁批准、哪里存状态和如何验事务，再比较开发栈与运营。",
+        "en": "SDK agents/tools/handoffs/sessions/HITL suit Python teams owning runtime. State graphs/Microsoft integration/managed runtime differ with retained access/data/approval. SDK/hosted tools/hosts/DB/gateways aren't one layer; define pauses/reviewers/state/receipts before stack/ops."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、工具、RunState、会话与业务写入怎样集成？",
+        "en": "How should identity, tools, run state, sessions and writes integrate?"
+      },
+      "answer": {
+        "zh": "入口认证用户/用途，工具在服务端核真实资源权限，批准绑定具体调用/动作/版本/审批人/有效期，嵌套Agent与Handoff不能扩大范围。暂停保存完整RunState和同会话/后端，状态校完整性/版本/最少留存，批准后恢复原顶层运行；会话只保留对话，不能当运行进度。执行API用业务幂等键、并发与回执，取消/超时后先查真实副作用再重试，新Tool ID不标识旧事务。Trace/MCP/模型/本地Shell/编辑各路径独立授权和去敏，不把结果缺失当动作未发生。",
+        "en": "Authenticate purpose/users, backend resource access and approvals tied to calls/actions/versions/reviewers/expiry, not broader nested/handoff scope. Secure paused state/same session-backend and original run; histories aren't progress. Domain dedupe/concurrency/receipts, inspect effects after cancel-timeout before retry; new tool IDs aren't old transaction IDs. Authorize/redact all trace/MCP/model/shell-edit paths."
+      }
+    },
+    {
+      "question": {
+        "zh": "本地工具默认、Computer检查、坏参数与会话兼容有哪些边界？",
+        "en": "What local-tool defaults, computer checks, bad arguments and session compatibility matter?"
+      },
+      "answer": {
+        "zh": "当前官方HITL页说本地Shell/ApplyPatch批准为opt-in且默认False，on_approval回调本身不启用批准；Computer on_safety_check只处理返回的安全检查，不是同暂停流程。Callable工具规则遇不能安全读取的参数会人工批准而不调用规则，但Schema有效不证明业务值/身份有效。Session不能同run的conversation_id/previous_response_id等续接并用；批准暂停期间同Session另开run可能损坏工具历史，应先完成或独立Session。SDK MIT不覆盖模型/托管工具/Host。固定源eb04526e…，未运行SDK/工具/事务或测成功率/延迟/ROI。",
+        "en": "Docs: local shell/apply-patch approval opt-in/False, callback alone doesn't enable; computer safety callbacks aren't pauses. Unsafe args fail closed, valid schema isn't domain truth. Sessions conflict with run continuations; concurrent paused-session runs can corrupt tool history. MIT not model-hosted-tool-host rights. No SDK/tools/transactions/success-latency-ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业入口 / 真实身份、用途与资源范围",
+      "en": "Entry / Identity, purpose, resource scope"
+    },
+    {
+      "zh": "Agent/工具 / Handoff、MCP与允许动作",
+      "en": "Agent/tools / Handoffs, MCP, allowed actions"
+    },
+    {
+      "zh": "批准规则 / 请求、版本、人员与有效期",
+      "en": "Approval / Calls, versions, reviewers, expiry"
+    },
+    {
+      "zh": "状态存储 / 完整RunState、会话与后端",
+      "en": "State / Complete run state, session, backend"
+    },
+    {
+      "zh": "恢复控制 / 原运行、坏参数、拒绝与暂停",
+      "en": "Resume / Original run, bad args, refusal, pause"
+    },
+    {
+      "zh": "业务API / 幂等键、并发与事务回执",
+      "en": "Domain APIs / Dedupe keys, concurrency, receipts"
+    },
+    {
+      "zh": "副作用对账 / 取消、超时、缺输出与原动作",
+      "en": "Reconciliation / Cancel, timeout, missing output, effects"
+    },
+    {
+      "zh": "运营验收 / Trace、密钥、留存与全TCO",
+      "en": "Operations / Traces, keys, retention, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "OpenAI Agents SDK",
+      {
+        "zh": "Python Agent/工具/Handoff与HITL",
+        "en": "Python agents/tools/handoffs/HITL"
+      },
+      {
+        "zh": "应用、工具、状态与模型，中至高",
+        "en": "Apps/tools/state/models, medium–high"
+      },
+      {
+        "zh": "Host、批准、会话兼容与事务",
+        "en": "Own hosts/approval/sessions/transactions"
+      },
+      {
+        "zh": "MIT SDK；模型/工具另审",
+        "en": "MIT SDK; models/tools separate"
+      },
+      {
+        "zh": "少手工接线，运行/数据责任保留",
+        "en": "Less wiring, retained runtime/data"
+      }
+    ],
+    [
+      "LangGraph",
+      {
+        "zh": "显式状态图、工具和人工暂停",
+        "en": "Explicit state/tools/human pauses"
+      },
+      {
+        "zh": "图、存储、API与部署，高",
+        "en": "Graphs/stores/APIs/deployment, high"
+      },
+      {
+        "zh": "Checkpoint、节点副作用和权限",
+        "en": "Checkpoints/node effects/access"
+      },
+      {
+        "zh": "MIT框架；模型/平台另审",
+        "en": "MIT framework; models/platform separate"
+      },
+      {
+        "zh": "状态控制换工程投入",
+        "en": "State control versus engineering"
+      }
+    ],
+    [
+      "Microsoft Agent Framework",
+      {
+        "zh": "Python/.NET企业Agent/Workflow",
+        "en": "Python/.NET enterprise agents/workflows"
+      },
+      {
+        "zh": "语言、模型、状态与企业服务，中至高",
+        "en": "Languages/models/state/services, medium–high"
+      },
+      {
+        "zh": "自管或托管配套，业务审批保留",
+        "en": "Owned-hosted options, retain approval"
+      },
+      {
+        "zh": "MIT/语言/模型/云服务条款",
+        "en": "MIT/language/model/cloud terms"
+      },
+      {
+        "zh": "现有技能与真实运行责任一起算",
+        "en": "Count skills/real runtime duties"
+      }
+    ],
+    [
+      "Managed agent runtime",
+      {
+        "zh": "标准Agent运行与托管工具",
+        "en": "Standard agents/hosted tools"
+      },
+      {
+        "zh": "身份、数据、模型与工具，中",
+        "en": "Identity/data/models/tools, medium"
+      },
+      {
+        "zh": "少底座维护，业务/副作用仍负责",
+        "en": "Less runtime, retain domain/effects"
+      },
+      {
+        "zh": "商业服务；工具/地区/留存现查",
+        "en": "Commercial; check tools/regions/retention"
+      },
+      {
+        "zh": "消费、支持、审阅和人工全算",
+        "en": "Count usage/support/review/human"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "SDK简化Agent工具和暂停，但状态/历史/回调不是企业授权或事务原子性。敏感本地/托管工具明确启用批准，缺输出先对账，按同权限/质量选择运行底座。",
+    "en": "SDK simplifies tools/pauses, not authority/atomicity from state/history/callbacks. Enable sensitive-tool approval, reconcile missing outputs and compare runtimes at equal access/quality."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：500项同数据/工具/批准/恢复/事务验收的支持任务每月，人工基线0.2h/项；人工保留状态、坏参数、缺结果和副作用复核。USD是假设，不是SDK/模型/平台报价。",
+      "en": "Synthetic teaching scenario: 500 tasks/month at equal data/tools/approval/recovery/transactions, baseline 0.2h/item with state/bad args/missing effects review. USD assumptions, not SDK/model/platform quotes."
+    },
+    "caveat": {
+      "zh": "需补实际错动作、会话兼容、Token、状态/Trace、取消对账和支持；暂停不计成功，未运行SDK或测ROI。",
+      "en": "Add wrong actions/session compatibility/tokens/state-traces/cancel reconciliation/support. Pauses not success; no SDK/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工支持任务基线",
+          "en": "Manual support-task baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "SDK受控工具情景",
+          "en": "Controlled SDK-tool scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 12,
+        "runtime_usd": 250,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 70
+      },
+      {
+        "label": {
+          "zh": "状态图框架情景",
+          "en": "State-graph framework scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 14,
+        "runtime_usd": 250,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 90
+      },
+      {
+        "label": {
+          "zh": "托管运行工具情景",
+          "en": "Managed runtime/tool scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 5,
+        "runtime_usd": 350,
+        "model_usd": 400,
+        "license_usd": 300,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "真实主体/资源权限与工具允许范围服务端核验。",
+      "en": "Backend verifies subjects/resources/tool scope."
+    },
+    {
+      "zh": "Shell/编辑/MCP/托管工具逐项配置批准。",
+      "en": "Configure approval per shell/edit/MCP/hosted tool."
+    },
+    {
+      "zh": "回调、Computer检查与暂停HITL不同责任。",
+      "en": "Separate callbacks/computer checks/pause HITL."
+    },
+    {
+      "zh": "批准绑定调用、动作、版本、人员和有效期。",
+      "en": "Bind calls/actions/versions/reviewers/expiry."
+    },
+    {
+      "zh": "RunState完整性、同Session/后端与续接兼容明确。",
+      "en": "Define state integrity/session-backend/continuation compatibility."
+    },
+    {
+      "zh": "暂停Session不并发插新运行破坏工具历史。",
+      "en": "No concurrent paused-session runs corrupting history."
+    },
+    {
+      "zh": "取消缺输出先查副作用，业务幂等键和回执保留。",
+      "en": "Reconcile cancellation/missing outputs with domain keys/receipts."
+    },
+    {
+      "zh": "同质量比较误动作、对账、Token、人工与全TCO。",
+      "en": "Compare errors/reconciliation/tokens/review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Agents SDK README · eb04526e37a33840685cdb8e5ff51c5a16574e43",
+      "url": "https://github.com/openai/openai-agents-python/blob/eb04526e37a33840685cdb8e5ff51c5a16574e43/README.md"
+    },
+    {
+      "label": "Current nested/local/computer approval and bad-argument behavior",
+      "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+    },
+    {
+      "label": "Current session/continuation, paused-run and side-effect recovery",
+      "url": "https://openai.github.io/openai-agents-python/sessions/"
+    },
+    {
+      "label": "Pinned MIT SDK license",
+      "url": "https://github.com/openai/openai-agents-python/blob/eb04526e37a33840685cdb8e5ff51c5a16574e43/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工支持任务基线",
+        "en": "Manual support-task baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 8000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "SDK受控工具情景",
+        "en": "Controlled SDK-tool scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 12,
+      "runtime_usd": 250,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 70,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5676.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "状态图框架情景",
+        "en": "State-graph framework scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 14,
+      "runtime_usd": 250,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 90,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5970,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管运行工具情景",
+        "en": "Managed runtime/tool scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 5,
+      "runtime_usd": 350,
+      "model_usd": 400,
+      "license_usd": 300,
+      "setup_hours": 40,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5316.666666666667,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

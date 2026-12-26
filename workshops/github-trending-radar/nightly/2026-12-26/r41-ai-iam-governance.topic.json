@@ -1,0 +1,57 @@
+{
+  "shift_date":"2026-12-26","round":41,"slug":"r41-ai-iam-governance","repo":"huizhi-ai/AI-IAM",
+  "title":{"zh":"AI-IAM企业Agent治理：Audience、MCP与Entra/Keycloak选型 FAQ","en":"AI-IAM enterprise agent governance: audiences, MCP and Entra/Keycloak FAQ"},
+  "card_headline":{"zh":"Portal令牌不能直接授MCP权限，Scope过滤不是业务资源批准","en":"Portal tokens don't grant MCP access; scope filtering isn't domain-resource approval"},
+  "conclusion":{"zh":"企业需要自建Agent主体、Audience隔离与MCP审计，可在隔离试点评估AI-IAM；现有SSO/RBAC不必重建，Keycloak/Entra负责身份基础，APIM/APISIX负责入口，业务API仍核资源/动作。开源PoC的角色/演示Scope/组织同步不能当企业权威权限，生产Profile、密钥轮换和连接器能力逐项验收。","en":"Evaluate owned agent principals/audience isolation/MCP audit, retaining existing SSO-RBAC, identity foundations/gateway entries/domain access. PoC roles/demo scopes/org sync aren't authoritative enterprise rights; accept production profiles/key rotation/connectors."},
+  "business":{"zh":"场景是企业把人、后台Agent与工具调用分开归因，限制可用模型/工具并追溯实际业务动作，减少共享Key和菜单/API分散策略。价值是同主体/资源/用途验收下更清楚的责任与最少权限，不是通过IAM界面创建Agent就可替人写业务系统。","en":"Attribute people/agents/tools separately, restrict models/tools and trace domain actions, reducing shared keys/scattered policy. Clarify responsibility/least access at equal subjects/resources/purpose, not agent creation as permission to act for users."},
+  "qa":[
+    {"question":{"zh":"AI-IAM、Keycloak、Entra Agent ID与网关怎么选？","en":"How should I choose AI-IAM, Keycloak, Entra Agent ID and gateways?"},"answer":{"zh":"AI-IAM源码关注Agent主体、portal/ai/mcp Audience、Token Exchange与MCP工具审计，可补现有企业IAM执行面。Keycloak有身份管理/授权服务，Entra Agent ID提供专门Agent身份，不能照搬README把所有传统IAM都描述成只做人登录。APIM/APISIX是入口政策，不是完整企业目录或业务授权。已有SSO/组织/权限权威应复用，AI-IAM当前README把Entra等OIDC social login列Roadmap，不能当现成连接器。按身份源、范围、治理/运维能力与许可选，不默认另建重复目录。","en":"AI-IAM agent/audience/exchange/MCP complements identity. Keycloak auth services/Entra agent identities aren't merely human login; gateways aren't directories/domain authority. Reuse enterprise identity; Entra OIDC is roadmap in pinned README, not a ready connector. Select sources/scopes/governance/ops/rights, avoid duplicate directories."}},
+    {"question":{"zh":"企业身份、委托、Token、MCP与业务资源架构怎样搭？","en":"How do identity, delegation, tokens, MCP and domain resources integrate?"},"answer":{"zh":"企业目录/SSO确定真实用户、组织与生命周期，服务端校委托人/Agent/用途/资源并签允许Audience/Scope，portal会话不直接交模型或工具。Gateway核iss/aud/exp/签名与最少模型/工具权限，MCP tools/list过滤与tools/call审计还需后端资源/版本/动作授权。Agent optional userId只是归因字段，不能由客户端冒充委托者；PROPOSE与WRITE、独立审批和事务回执分开。组织同步、外部ID映射、Key撤销/轮换、缓存和审计各有范围/留存，拒绝/失败不fallback成宽权限成功。","en":"Directories establish users/org/lifecycle, backends validate delegator/agent/purpose/resource before audience-scopes. Verify issuer/audience/expiry/signatures and gateway scopes, retain domain versions/actions beyond tool lists/audit. Optional user IDs aren't delegation; separate propose/write/approval/receipts. Govern sync/external IDs/revocation/rotation/cache/audit and explicit refusal/failure."}},
+    {"question":{"zh":"Local/Prod、内部Key、组织连接器与成熟度有哪些边界？","en":"What local-prod, internal keys, org connectors and maturity boundaries matter?"},"answer":{"zh":"固定配置文档说默认local、prod需显式安全参数，Spring不自动读.env；生产签名、Cookie HTTPS/来源、数据库与内部Gateway/MCP/业务读写Key分别配置。旧单内部Key兼容不能当最少权限，应清理/验撤销和轮换；密钥Hash存储不证明调用合法。DingTalk/Fxiaoke同步opt-in、Entra等Roadmap需实际目标版本核验，演示Scope/多租户声明不替代跨租户/资源测试。MIT源码不免身份/数据库/网关运维和支持。本班同REST约2.973h观察净增0是实测，不是缺值/24h。固定源cb4b9cc5…，未部署/签Token/同步目录/调用工具或测ROI。","en":"Config: local default/prod explicit/no automatic dotenv; separately configure signing/cookie-HTTPS/origins/DB/internal gateway-MCP-domain keys. Legacy shared keys/hash storage aren't least access/valid calls. Opt-in connectors/roadmap/demo scopes need real tenant/resource tests. MIT retains ops/support. Actual ~2.973h net zero isn't missing/24h. No deploy/tokens/sync/tools/ROI execution."}}
+  ],
+  "flow":[
+    {"zh":"企业身份源 / 用户、组织、生命周期与权威权限","en":"Identity sources / Users, orgs, lifecycle, authority"},
+    {"zh":"委托控制 / Agent、主体、用途与资源范围","en":"Delegation / Agent, subject, purpose, resources"},
+    {"zh":"Token边界 / Audience、Scope、签名与有效期","en":"Tokens / Audiences, scopes, signatures, expiry"},
+    {"zh":"入口网关 / 模型/MCP政策、Key与失败","en":"Gateway / Model-MCP policy, keys, failure"},
+    {"zh":"MCP工具 / 允许列表、调用和审计","en":"MCP / Allowed lists, calls, audit"},
+    {"zh":"业务后端 / 真实资源、版本与READ/PROPOSE/WRITE","en":"Backend / Resources, versions, read-propose-write"},
+    {"zh":"独立批准 / 人员、动作、并发与事务回执","en":"Approval / Reviewer, action, concurrency, receipts"},
+    {"zh":"运营验收 / 同步、撤销、轮换、留存与全TCO","en":"Operations / Sync, revocation, rotation, retention, TCO"}
+  ],
+  "matrix":[
+    ["AI-IAM",{"zh":"自建Agent Audience/Scope与MCP治理","en":"Owned agent audience-scope/MCP governance"},{"zh":"目录、JWT、DB、网关与业务，高","en":"Directory/JWT/DB/gateway/domain, high"},{"zh":"Prod、同步、Key、权限与审计","en":"Own prod/sync/keys/access/audit"},{"zh":"MIT代码；身份/服务/组件另审","en":"MIT code; identity/services/components separate"},{"zh":"执行面灵活换运维/身份责任","en":"Flexible execution versus ops/identity duties"}],
+    ["Keycloak",{"zh":"自建身份与应用授权服务","en":"Owned identity/application authorization"},{"zh":"Realm、客户端、角色与API，高","en":"Realms/clients/roles/APIs, high"},{"zh":"目录、升级、委托/业务映射","en":"Directory/upgrades/delegation-domain mapping"},{"zh":"开源/组件与实际发行条款","en":"Open/component/distribution terms"},{"zh":"已有IAM可复用，Agent执行层另做","en":"Reuse IAM, integrate agent execution separately"}],
+    ["Microsoft Entra Agent ID",{"zh":"企业Agent身份与生命周期","en":"Enterprise agent identity/lifecycle"},{"zh":"既有租户、Agent、权限与应用，中","en":"Existing tenants/agents/access/apps, medium"},{"zh":"托管身份基础，业务/工具责任保留","en":"Managed identity, retain domain/tools"},{"zh":"商业身份服务；功能/许可现查","en":"Commercial identity; verify features/rights"},{"zh":"身份消费/接入/治理与人工全算","en":"Count identity/integration/governance/review"}],
+    ["APIM / APISIX + business authorization",{"zh":"企业入口政策与后端资源授权","en":"Entry policy/backend resource authorization"},{"zh":"网关、身份、模型/工具与API，中至高","en":"Gateway/identity/models-tools/APIs, medium–high"},{"zh":"入口与业务权限分别验收","en":"Accept gateway/domain rights separately"},{"zh":"网关/身份/模型/服务条款","en":"Gateway/identity/model/service terms"},{"zh":"复用平台，不能只做tools/list过滤","en":"Reuse platforms, not only list filtering"}]
+  ],
+  "tradeoff":{"zh":"Agent IAM可让执行面更明确，但身份、委托、工具Scope与资源批准不能合并。先复用企业权威目录与网关，隔离PoC验跨Audience/租户/资源，再选择自建或托管身份。","en":"Agent IAM clarifies execution, not combined identity/delegation/scopes/approval. Reuse directories/gateways, test cross-audience/tenant/resource isolation before owned/managed identity."},
+  "tco":{
+    "volume":500,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：500项同主体/委托/资源/工具与审计验收的Agent任务每月，人工基线0.2h/项；人工保留组织映射、Token/Key、失败和业务批准。USD是假设，不是AI-IAM/Entra/网关报价。","en":"Synthetic teaching scenario: 500 agent tasks/month at equal subject/delegation/resources/tools/audit, baseline 0.2h/item with org mapping/token-keys/failure/approval review. USD assumptions, not IAM/Entra/gateway quotes."},
+    "caveat":{"zh":"需补实际跨范围、目录/同步、签名/撤销、DB/网关、支持与人工；Scope过滤不计业务已授权，未运行IAM或测ROI。","en":"Add cross-scope/directory-sync/signing-revocation/DB-gateway/support/review. Scopes aren't domain authorization; no IAM/ROI measurements."},
+    "paths":[
+      {"label":{"zh":"人工Agent权限/任务基线","en":"Manual agent-access/task baseline"},"human_hours_per_task":0.2,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"自建Agent IAM情景","en":"Owned agent-IAM scenario"},"human_hours_per_task":0.1,"ops_hours":16,"runtime_usd":300,"model_usd":300,"license_usd":0,"setup_hours":90},
+      {"label":{"zh":"复用IAM/网关情景","en":"Existing IAM/gateway scenario"},"human_hours_per_task":0.1,"ops_hours":10,"runtime_usd":250,"model_usd":300,"license_usd":0,"setup_hours":70},
+      {"label":{"zh":"托管Agent身份情景","en":"Managed agent-identity scenario"},"human_hours_per_task":0.1,"ops_hours":6,"runtime_usd":350,"model_usd":300,"license_usd":300,"setup_hours":50}
+    ]
+  },
+  "checklist":[
+    {"zh":"复用真实目录/主体/组织与生命周期权威。","en":"Reuse authoritative directories/subjects/org/lifecycle."},
+    {"zh":"Agent委托由服务端核验，userId不是授权。","en":"Validate delegation server-side, user IDs not authority."},
+    {"zh":"Audience/Scope/iss/exp/签名/轮换分别验收。","en":"Accept audiences/scopes/issuer-expiry/signing-rotation."},
+    {"zh":"tools/list/call与真实资源/READ/PROPOSE/WRITE分开。","en":"Separate lists/calls/resources/read-propose-write."},
+    {"zh":"业务批准/版本/并发/幂等与回执保留。","en":"Retain approval/versions/concurrency/dedupe/receipts."},
+    {"zh":"Local/Prod、内部Key、Cookie/数据库不照搬默认。","en":"Don't copy local-prod/internal-key/cookie-DB defaults."},
+    {"zh":"同步连接器/Roadmap、跨租户与撤销真实测试。","en":"Test connectors/roadmap/cross-tenant/revocation."},
+    {"zh":"同质量比较跨范围错误、治理、人工与完整TCO。","en":"Compare scope errors/governance/review/TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned AI-IAM README · cb4b9cc50e9d075f9a340723aaa1e1c066ced373","url":"https://github.com/huizhi-ai/AI-IAM/blob/cb4b9cc50e9d075f9a340723aaa1e1c066ced373/README.md"},
+    {"label":"Pinned local/prod/internal-key/signing configuration","url":"https://github.com/huizhi-ai/AI-IAM/blob/cb4b9cc50e9d075f9a340723aaa1e1c066ced373/docs/configuration.md"},
+    {"label":"Official Microsoft Entra Agent ID identity constructs","url":"https://learn.microsoft.com/en-us/entra/agent-id/what-are-agent-identities"},
+    {"label":"Current Keycloak identity/authorization documentation","url":"https://www.keycloak.org/documentation"},
+    {"label":"Pinned MIT source license","url":"https://github.com/huizhi-ai/AI-IAM/blob/cb4b9cc50e9d075f9a340723aaa1e1c066ced373/LICENSE"}
+  ]
+}

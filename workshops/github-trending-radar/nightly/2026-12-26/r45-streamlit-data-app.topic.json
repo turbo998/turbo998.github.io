@@ -1,0 +1,57 @@
+{
+  "shift_date":"2026-12-26","round":45,"slug":"r45-streamlit-data-app","repo":"streamlit/streamlit",
+  "title":{"zh":"Streamlit企业Data+AI应用：OIDC、缓存、重跑与平台选型 FAQ","en":"Streamlit enterprise Data+AI apps: OIDC, cache, reruns and platform FAQ"},
+  "card_headline":{"zh":"OIDC只识别用户，默认缓存跨用户；重跑不是业务事务","en":"OIDC identifies users, default caches are shared; reruns aren't transactions"},
+  "conclusion":{"zh":"企业Python团队需快速形成数据表格/分析/AI建议和人工决策应用，可评估Streamlit；多模态模型原型比较Gradio，严格业务页面用确定UI/API，托管数据/应用平台减底座维护。身份、数据授权、全局缓存、Session State、脚本重跑与业务写入不同，不把登录/隐藏列/单Session当租户隔离。","en":"Evaluate Python data-analysis/AI-proposal/review apps; Gradio multimodal pilots, deterministic UI-APIs strict flows, hosted platforms fewer ops. Identity/data access/cache/session/reruns/writes differ, not logins/hidden columns/session labels as isolation."},
+  "business":{"zh":"场景是企业运营看授权指标、分析异常、编辑候选计划并人工批准，减少Excel/页面搬运与解释返工。价值是同数据准确性/权限/新鲜度/回执下更快决策，不是让任意用户查询全库或把模型生成Python/SQL直接执行；正式记录写入服务端控制。","en":"Operations review approved metrics/anomalies/edit plans/approve, reducing spreadsheet-page transfer/rework. Faster decisions at equal accuracy/access/freshness/receipts, not unrestricted DB/model code-SQL execution. Backend owns official writes."},
+  "qa":[
+    {"question":{"zh":"Streamlit、Gradio、生产UI和托管Data+AI平台怎么选？","en":"How should I choose Streamlit, Gradio, production UI and hosted Data+AI?"},"answer":{"zh":"Streamlit适合Python数据表格、图表、模拟与Workflow，复用DataFrame和现有分析逻辑；Gradio更偏模型多模态交互，确定UI/API适合复杂业务状态与权限。托管平台可省运行/数据底座，但数据出站、身份、许可与自定义能力仍核。当前框架支持AI/Agent交互不代表模型建议可自动审批或写入，已有数据服务先保留。按团队技能、资料范围、多用户状态、关键操作与运营选择，不用“Enterprise-ready/快速”宣传替代验收。","en":"Python tables/charts/scenarios/workflows reuse analysis, while multimodal/model UI and strict product states differ. Managed reduces runtime-data ops with egress/identity/rights/customization checks. Agent features aren't approval/write authority. Select skills/scopes/multiuser state/effects/ops, not readiness-speed claims."}},
+    {"question":{"zh":"企业身份、数据查询、缓存、重跑与AI计划如何集成？","en":"How do identity, queries, cache, reruns and AI plans integrate?"},"answer":{"zh":"OIDC确认主体，服务端再按租户/资源/用途查数据，数据库/连接器权限保留；模型只拿必要授权聚合，输出经事实/Schema核验。缓存Key与作用域包含真实权限/版本/新鲜度，敏感数据用Session范围或不缓存，全局资源不得混入用户凭据/状态。脚本/Fragment重跑能重复执行代码，业务副作用放在明确批准服务，绑定版本/幂等/回执，SessionState只是UI状态。数据表/导出/图表/聊天/API/Agent工具都核权限，失败、取消、过期数据和写入结果明确。","en":"OIDC establishes subjects, backend tenant-resource-purpose queries retain DB access; minimize model aggregates/validate proposals. Cache scopes/keys reflect access/version/freshness, no user keys-state in shared resources. Reruns can repeat code, place effects behind approved versioned/deduped receipts; session state UI only. Reauthorize displays/exports/chats/APIs/tools, expose failure/stale/write state."}},
+    {"question":{"zh":"OIDC/Token、共享Cache、Session与部署有哪些边界？","en":"What OIDC-tokens, shared caches, sessions and deployment boundaries matter?"},"answer":{"zh":"官方认证页明确OIDC不是代表用户调用API的授权，Token要显式暴露/按目标Scope核；身份Cookie可独立于ID Token有效期，logout当前Session不自动结束其他已登录Session。缓存文档说默认值跨用户可用，cache_data复制返回不等于权限隔离，cache_resource共享可变对象需线程/状态治理；scope=session与SessionState也不是持久数据库/事务。Community Cloud部署页本班404，不猜可见性/企业SLA。Apache框架不覆盖模型/数据/Cloud条款。固定源8726ddc0…，未部署/登录/查询数据/执行模型或测ROI。","en":"Docs: OIDC not API impersonation; explicit tokens/scopes, cookie versus ID expiry/current versus other sessions differ. Default shared caches/copies aren't access isolation, resource mutations need concurrency/state governance; session scope isn't DB/transactions. Cloud docs 404, no guessed visibility/SLA. Apache not models-data-cloud. No deploy/login/queries/models/ROI execution."}}
+  ],
+  "flow":[
+    {"zh":"企业用户 / OIDC主体、用途与会话","en":"User / OIDC subject, purpose, session"},
+    {"zh":"数据服务 / 租户/资源权限与允许查询","en":"Data services / Tenant-resource access, allowed queries"},
+    {"zh":"缓存边界 / 权限Key、Scope、版本与新鲜度","en":"Cache / Access keys, scopes, versions, freshness"},
+    {"zh":"Python/UI / 表格、图表、Session与重跑","en":"Python/UI / Tables, charts, sessions, reruns"},
+    {"zh":"AI建议 / 最少数据、事实、Schema与计划","en":"AI proposals / Minimum data, facts, schemas, plans"},
+    {"zh":"独立批准 / 当前人员、资源、动作与版本","en":"Approval / Reviewer, resource, action, version"},
+    {"zh":"业务写入 / 并发、幂等、对账与回执","en":"Domain writes / Concurrency, dedupe, reconciliation, receipts"},
+    {"zh":"运营验收 / 导出、留存、部署与全TCO","en":"Operations / Exports, retention, deployment, TCO"}
+  ],
+  "matrix":[
+    ["Streamlit",{"zh":"Python数据/分析/人工Workflow应用","en":"Python data-analysis/human workflows"},{"zh":"数据、缓存、状态、模型与身份，中","en":"Data/cache/state/models/identity, medium"},{"zh":"重跑、多用户、资源权限与部署","en":"Own reruns/multiuser/access/deployment"},{"zh":"Apache框架；模型/数据/Cloud另审","en":"Apache framework; model-data-cloud separate"},{"zh":"少分析UI，数据/事务责任保留","en":"Less analysis UI, retained data-transactions"}],
+    ["Gradio",{"zh":"模型多模态UI/API与试点","en":"Multimodal model UI-APIs/pilots"},{"zh":"函数、模型、文件与身份，中","en":"Functions/models/files/identity, medium"},{"zh":"缓存/分享/队列与Host","en":"Cache-sharing/queues/hosts"},{"zh":"Apache框架；素材/服务另审","en":"Apache framework; assets-services separate"},{"zh":"模型演示便利不免文件/权限","en":"Demos retain files/access duties"}],
+    ["Deterministic product UI / API",{"zh":"复杂关键业务状态与正式写入","en":"Complex domain state/official writes"},{"zh":"前端、API、数据与身份，中至高","en":"Frontend/APIs/data/identity, medium–high"},{"zh":"完整授权、事务和交互验收","en":"Access/transactions/interaction acceptance"},{"zh":"应用/组件/业务服务条款","en":"App/component/domain terms"},{"zh":"更多初建，明确业务责任","en":"More setup, explicit domain duties"}],
+    ["Managed Data+AI / app platform",{"zh":"托管数据/分析/应用运行","en":"Managed data-analysis/app runtime"},{"zh":"平台、数据、身份与模型，中","en":"Platforms/data/identity/models, medium"},{"zh":"少底座维护，数据权限与计划保留","en":"Less runtime, retain access/plans"},{"zh":"商业服务；地区/数据/许可现查","en":"Commercial; check regions/data/rights"},{"zh":"算力/数据/模型、支持和人工全算","en":"Count compute/data/models/support/review"}]
+  ],
+  "tradeoff":{"zh":"Python数据应用降低UI开发成本，但缓存、会话和重跑会放大权限/副作用问题。后端数据范围与确定写入先固定，OIDC/共享缓存分别验收，再决定自托管或平台运行。","en":"Data apps reduce UI work but cache/session/reruns broaden access/effect duties. Fix backend scopes/writes, accept OIDC/cache separately before runtime choice."},
+  "tco":{
+    "volume":300,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：300项同数据/权限/新鲜度/计划/回执验收的运营分析每月，人工基线0.25h/项；人工保留缓存、事实、编辑和业务批准。USD是假设，不是Streamlit/Cloud/模型报价。","en":"Synthetic teaching scenario: 300 analyses/month at equal data/access/freshness/plans/receipts, baseline 0.25h/item with cache/facts/edits/approval. USD assumptions, not product/cloud/model quotes."},
+    "caveat":{"zh":"需补实际错指标、缓存跨范围、重跑、DB/模型、导出/留存和支持；图表呈现不计计划正确，未运行应用或测ROI。","en":"Add wrong metrics/cache scope/reruns/DB-models/exports-retention/support. Charts not plan correctness; no app/ROI measurements."},
+    "paths":[
+      {"label":{"zh":"人工运营分析基线","en":"Manual operations-analysis baseline"},"human_hours_per_task":0.25,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"Streamlit受控数据应用情景","en":"Controlled Streamlit app scenario"},"human_hours_per_task":0.12,"ops_hours":8,"runtime_usd":200,"model_usd":300,"license_usd":0,"setup_hours":50},
+      {"label":{"zh":"确定生产UI情景","en":"Deterministic product-UI scenario"},"human_hours_per_task":0.12,"ops_hours":6,"runtime_usd":200,"model_usd":300,"license_usd":0,"setup_hours":80},
+      {"label":{"zh":"托管数据/应用情景","en":"Managed data-app scenario"},"human_hours_per_task":0.12,"ops_hours":4,"runtime_usd":350,"model_usd":300,"license_usd":250,"setup_hours":40}
+    ]
+  },
+  "checklist":[
+    {"zh":"OIDC身份、API代表授权与真实资料权限分开。","en":"Separate OIDC/API delegation/data access."},
+    {"zh":"租户/资源/用途后端查数据，不靠隐藏UI。","en":"Backend tenant-resource-purpose access, not hidden UI."},
+    {"zh":"Cache Key/Scope覆盖权限、版本与新鲜度。","en":"Cache keys-scopes cover access/versions/freshness."},
+    {"zh":"共享资源不混用户凭据/状态，复制不当隔离。","en":"No user keys-state in shared resources; copies not isolation."},
+    {"zh":"Session State不当DB/事务，重跑副作用独立处理。","en":"Sessions not DB-transactions, govern rerun effects."},
+    {"zh":"身份Cookie/Token/多Session退出按实际策略核验。","en":"Verify cookies/tokens/multisession logout."},
+    {"zh":"AI计划、导出、编辑写入有事实/批准/幂等回执。","en":"Validate plans-exports-edits with approval/dedupe/receipts."},
+    {"zh":"同质量比较错指标、缓存、模型、人工与全TCO。","en":"Compare metrics/cache/models/review/TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned Streamlit README · 8726ddc00515e26bd35f4aff904596747ac3f4be","url":"https://github.com/streamlit/streamlit/blob/8726ddc00515e26bd35f4aff904596747ac3f4be/README.md"},
+    {"label":"Current OIDC, token, cookie and multi-session boundaries","url":"https://docs.streamlit.io/develop/concepts/connections/authentication"},
+    {"label":"Current shared/session caches and mutable resources","url":"https://docs.streamlit.io/develop/concepts/architecture/caching"},
+    {"label":"Current UI sessions, state and rerun behavior","url":"https://docs.streamlit.io/develop/concepts/architecture/session-state"},
+    {"label":"Pinned Apache framework license","url":"https://github.com/streamlit/streamlit/blob/8726ddc00515e26bd35f4aff904596747ac3f4be/LICENSE"}
+  ]
+}

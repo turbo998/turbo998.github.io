@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 35,
+  "slug": "r35-crewai-flow-control",
+  "repo": "crewAIInc/crewAI",
+  "title": {
+    "zh": "CrewAI企业流程：Crews分工、Flow持久状态与审批 FAQ",
+    "en": "CrewAI enterprise flows: crew delegation, durable state and approval FAQ"
+  },
+  "card_headline": {
+    "zh": "Fork复用状态不复用批准；缺失快照可能静默回退",
+    "en": "Forked state does not carry approval; missing snapshots can silently fall back"
+  },
+  "conclusion": {
+    "zh": "企业需要明确事件/状态控制，并在部分步骤用专业Agent协作，可评估CrewAI Flows+Crews；固定规则先用函数/连接器，长期业务可靠性比较持久Workflow平台。Agent角色描述不是身份授权，Flow状态、Checkpoint、人工输入和业务事务各有边界，源码MIT不覆盖AMP商业治理与模型服务。",
+    "en": "Evaluate flows/crews for explicit events/state with specialist collaboration. Functions/connectors for rules, durable platforms for long-running reliability. Roles aren't authority; state/checkpoints/human input/transactions differ. MIT core isn't AMP governance/model-service rights."
+  },
+  "business": {
+    "zh": "场景是企业运营先核资料与状态，再让不同Agent整理证据/建议，经业务人审核后执行确定步骤。价值是少手工交接、可追溯重复任务和更清楚的失败，不是更多角色或模型互相确认就可信；业务写入和恢复仍要真实权限与回执。",
+    "en": "Operations validate data/state, specialists assemble evidence/proposals and reviewers approve deterministic steps. Reduce handoffs/duplicates/unclear failure, not more roles/circular confirmation as truth. Writes/recovery retain real access/receipts."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "CrewAI、LangGraph/Agent Framework与托管流程怎么选？",
+        "en": "How should I choose CrewAI, LangGraph/MAF and managed flows?"
+      },
+      "answer": {
+        "zh": "CrewAI用Flows明确事件/分支/状态，Crews用于允许范围内的开放协作，适合Python团队把确定控制与专业任务分开。LangGraph侧重状态图，Agent Framework侧重Python/.NET生态，托管流程减底座维护；固定连接器流程不必多Agent。AMP商业控制面/支持与MIT核心是不同产品，不将源码里的“Production-ready”当客户SLA。先明确步骤、停止条件、来源与负责人，再决定是否需要开放协作与哪种运行底座。",
+        "en": "Flows control events/branches/state, crews bounded open collaboration for Python teams. LangGraph state, MAF ecosystem, managed fewer runtime duties; connectors needn't multi-agent. AMP differs from MIT core, no SLA from readiness claims. Define steps/stops/provenance/owners before collaboration/runtime choice."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、Flow状态、Agent上下文与业务审批怎样集成？",
+        "en": "How do identity, flow state, agent context and approval integrate?"
+      },
+      "answer": {
+        "zh": "入口认证用户/用途，Flow携带任务/资源/版本/预算，Agent仅拿必要上下文与允许工具，role/backstory不是权限。存储把Flow UUID、快照记录ID、Checkpoint与事务回执区分，恢复/分叉都验证真实加载状态与业务资源版本。人工输入可补上下文/审阅输出，但不自动批准此前所有工具写入；批准绑定人员、动作、资源、有效期，API重验并发/幂等。事件重复、缺数据、超时、拒绝与暂停保持明确，模型输出只是候选，Trace/记忆/模型出站去敏留存。",
+        "en": "Authenticate user/purpose, carry task/resource/version/budget and minimal agent/tool scope—roles not rights. Distinguish flow UUID/snapshot row/checkpoint/transaction receipts and verify actual loads/versions. Human input isn't blanket tool approval; bind reviewers/actions/resources/expiry and backend concurrency/dedupe. Explicit duplicates/missing/timeouts/refusal/pauses, candidate outputs/redacted telemetry-memory-egress."
+      }
+    },
+    {
+      "question": {
+        "zh": "Persist、Resume/Fork、人工输入与AMP有哪些边界？",
+        "en": "What persist, resume/fork, human input and AMP boundaries matter?"
+      },
+      "answer": {
+        "zh": "当前官方Flow文档说默认SQLite持久状态，按旧UUID继续是Resume，restore_from_state_id载最新快照并新建状态ID是Fork；快照行ID不是Flow UUID。找不到恢复源可静默回退，调用者要验证状态与来源，不能当恢复成功；新ID也不延长旧批准。human_input是在最终回答前请求输入，不证明每个副作用前都有独立批准。AMP管理/部署/支持属商业产品，核心/模型/工具许可分开。固定源b41e71b0…，未运行Crew/Flow、恢复任务或测可靠性、延迟与ROI。",
+        "en": "Docs: default SQLite state, same-UUID resume versus fresh-ID fork from latest snapshot; row IDs aren't flow UUIDs. Missing loads can silently fall back—verify state/source, new IDs don't renew approvals. Final-answer human input isn't per-effect approval. Commercial AMP/core/models/tools differ. No crew/flow/recovery/reliability-latency-ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业请求 / 身份、用途、任务与资料范围",
+      "en": "Request / Identity, purpose, task, data scope"
+    },
+    {
+      "zh": "Flow控制 / 确定事件、分支、版本与预算",
+      "en": "Flow control / Events, branches, versions, budget"
+    },
+    {
+      "zh": "专业Crews / 最少上下文、工具与停止条件",
+      "en": "Specialists / Minimum context, tools, stop conditions"
+    },
+    {
+      "zh": "状态存储 / UUID、快照、Checkpoint与来源",
+      "en": "State / UUIDs, snapshots, checkpoints, provenance"
+    },
+    {
+      "zh": "恢复/分叉 / 真实加载、资源版本与失败",
+      "en": "Resume/fork / Actual loads, resource versions, failures"
+    },
+    {
+      "zh": "独立批准 / 人员、动作、有效期与输出候选",
+      "en": "Approval / Reviewer, action, expiry, candidates"
+    },
+    {
+      "zh": "业务API / 真实权限、并发、幂等与回执",
+      "en": "Domain APIs / Access, concurrency, dedupe, receipts"
+    },
+    {
+      "zh": "运营验收 / Trace、许可、支持与全TCO",
+      "en": "Operations / Traces, licenses, support, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "CrewAI Flows / Crews",
+      {
+        "zh": "事件控制与专业Agent协作",
+        "en": "Event control/specialist collaboration"
+      },
+      {
+        "zh": "Python、工具、状态与API，中至高",
+        "en": "Python/tools/state/APIs, medium–high"
+      },
+      {
+        "zh": "恢复、协作、上下文与事务自管",
+        "en": "Own recovery/collaboration/context/transactions"
+      },
+      {
+        "zh": "MIT核心；AMP/模型/工具另审",
+        "en": "MIT core; AMP/models/tools separate"
+      },
+      {
+        "zh": "分工收益须覆盖Token和运行",
+        "en": "Value must cover tokens/runtime"
+      }
+    ],
+    [
+      "LangGraph / Agent Framework",
+      {
+        "zh": "明确状态图或代码Agent/Workflow",
+        "en": "State graphs/coded agents-workflows"
+      },
+      {
+        "zh": "节点、存储、语言与API，高",
+        "en": "Nodes/stores/languages/APIs, high"
+      },
+      {
+        "zh": "状态、副作用、权限与部署",
+        "en": "State/effects/access/deployment"
+      },
+      {
+        "zh": "框架MIT；模型/平台另审",
+        "en": "MIT framework; model/platform separate"
+      },
+      {
+        "zh": "控制透明换工程投入",
+        "en": "Explicit control versus engineering"
+      }
+    ],
+    [
+      "Business connector / functions",
+      {
+        "zh": "固定规则和标准业务步骤",
+        "en": "Rules/standard domain steps"
+      },
+      {
+        "zh": "已有API、身份与连接器，低至中",
+        "en": "APIs/identity/connectors, low–medium"
+      },
+      {
+        "zh": "少开放Agent，事务/回执保留",
+        "en": "Less open agency, retain transactions/receipts"
+      },
+      {
+        "zh": "平台/连接器/服务条款",
+        "en": "Platform/connector/service terms"
+      },
+      {
+        "zh": "简单任务少组件与模型消费",
+        "en": "Fewer components/model usage for simple tasks"
+      }
+    ],
+    [
+      "Managed workflow / AMP platform",
+      {
+        "zh": "托管运行或商业Agent控制面",
+        "en": "Managed runtime/commercial agent control plane"
+      },
+      {
+        "zh": "平台、数据、身份和任务，中",
+        "en": "Platform/data/identity/tasks, medium"
+      },
+      {
+        "zh": "少底座维护，业务批准仍负责",
+        "en": "Less runtime, retained domain approval"
+      },
+      {
+        "zh": "商业服务；功能/数据/SLA现查",
+        "en": "Commercial; check features/data/SLA"
+      },
+      {
+        "zh": "平台、支持、审阅和消费全算",
+        "en": "Count platform/support/review/usage"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "Flows能让协作步骤更明确，但状态保存和角色叙述都不是业务事务。验证真实恢复/分叉来源、固定工具范围与独立批准，简单任务先用确定步骤，避免用多Agent制造更多失败面。",
+    "en": "Flows clarify steps, not transactions from state/roles. Verify loads/forks, bound tools/approve independently and keep simple work deterministic, avoiding excess failure surfaces."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：500项同来源/状态/权限/恢复/事务验收的运营任务每月，人工基线0.2h/项；人工保留协作、快照和批准复核。USD是假设，不是CrewAI/AMP/模型报价。",
+      "en": "Synthetic teaching scenario: 500 ops tasks/month at equal sources/state/access/recovery/transactions, baseline 0.2h/item with collaboration/snapshot/approval checks. USD assumptions, not product/AMP/model quotes."
+    },
+    "caveat": {
+      "zh": "需补实际错协作、恢复丢失、Token、DB/Trace、升级与支持；不按角色数算收益，未运行框架或测ROI。",
+      "en": "Add wrong collaboration/lost recovery/tokens/DB-traces/upgrades/support. Roles aren't benefits; no runtime/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工运营任务基线",
+          "en": "Manual operations-task baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "CrewAI受控Flow情景",
+          "en": "Controlled CrewAI flow scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 12,
+        "runtime_usd": 250,
+        "model_usd": 450,
+        "license_usd": 0,
+        "setup_hours": 70
+      },
+      {
+        "label": {
+          "zh": "确定函数/连接器情景",
+          "en": "Deterministic function/connector scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 8,
+        "runtime_usd": 200,
+        "model_usd": 250,
+        "license_usd": 0,
+        "setup_hours": 50
+      },
+      {
+        "label": {
+          "zh": "托管流程/控制面情景",
+          "en": "Managed flow/control-plane scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 5,
+        "runtime_usd": 350,
+        "model_usd": 450,
+        "license_usd": 300,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "确定步骤/开放协作范围与停止条件先明确。",
+      "en": "Define deterministic/open scope/stop conditions."
+    },
+    {
+      "zh": "角色描述不当权限，每Agent最少工具/资料。",
+      "en": "Roles not rights; minimize tools/context."
+    },
+    {
+      "zh": "Flow UUID、快照行ID和Checkpoint分开。",
+      "en": "Separate flow UUID/snapshot rows/checkpoints."
+    },
+    {
+      "zh": "Resume/Fork实际加载与缺失回退必须验证。",
+      "en": "Verify actual resume/fork loads/missing fallback."
+    },
+    {
+      "zh": "状态新ID不延长批准，业务版本/有效期重验。",
+      "en": "New IDs don't renew approval; recheck versions/expiry."
+    },
+    {
+      "zh": "人工输出审阅与每副作用前批准分开。",
+      "en": "Separate answer review/per-effect approval."
+    },
+    {
+      "zh": "核心/AMP、DB/模型/工具与出站留存逐项核查。",
+      "en": "Review core-AMP/DB-model-tools/egress-retention."
+    },
+    {
+      "zh": "同质量比较恢复失败、Token、人工与完整TCO。",
+      "en": "Compare recovery failures/tokens/review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned CrewAI README · b41e71b01df24d7efa013e1f876e454bd8d64a51",
+      "url": "https://github.com/crewAIInc/crewAI/blob/b41e71b01df24d7efa013e1f876e454bd8d64a51/README.md"
+    },
+    {
+      "label": "Current Flow state, persistence, resume/fork and missing-load behavior",
+      "url": "https://docs.crewai.com/en/concepts/flows"
+    },
+    {
+      "label": "Current final-answer human-input timing",
+      "url": "https://docs.crewai.com/en/learn/human-input-on-execution"
+    },
+    {
+      "label": "Pinned MIT core license; AMP commercial separate",
+      "url": "https://github.com/crewAIInc/crewAI/blob/b41e71b01df24d7efa013e1f876e454bd8d64a51/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工运营任务基线",
+        "en": "Manual operations-task baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 8000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "CrewAI受控Flow情景",
+        "en": "Controlled CrewAI flow scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 12,
+      "runtime_usd": 250,
+      "model_usd": 450,
+      "license_usd": 0,
+      "setup_hours": 70,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5726.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "确定函数/连接器情景",
+        "en": "Deterministic function/connector scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 8,
+      "runtime_usd": 200,
+      "model_usd": 250,
+      "license_usd": 0,
+      "setup_hours": 50,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5023.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管流程/控制面情景",
+        "en": "Managed flow/control-plane scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 5,
+      "runtime_usd": 350,
+      "model_usd": 450,
+      "license_usd": 300,
+      "setup_hours": 40,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5366.666666666667,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}
