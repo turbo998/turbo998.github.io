@@ -101,6 +101,7 @@ function seal(shift, editorial) {
   });
   return {schema_version: 'enterprise-radar-shift/1', shift_date: shift, sealed_at_bjt: bjt(),
     editorial_sha256: hash(JSON.stringify(editorial)), snapshot_sha256: hash(fs.readFileSync(snapshotFile)),
+    metadata_sha256: hash(fs.readFileSync(path.join(evidenceDir, editorial.metadata))),
     scope: editorial.scope, ranking_mode: editorial.ranking_mode || 'captured-trending-badges',
     top15: rows, fastest_rising: rows.filter(x => x.stars_today_displayed !== null).slice(0, 8),
     new_watch: discovery, p0_actions: editorial.p0_actions, capability_breakthroughs: editorial.capability_breakthroughs,
@@ -218,12 +219,39 @@ function workbench(report, topics, en, observed) {
   const velocityRows = report.fastest_rising.map((row, i) => [`#V${i + 1}`, `<a href="https://github.com/${esc(row.repo)}">${esc(row.repo)}</a>`,
     `+${row.stars_today_displayed}<br>24h: not_measured`, esc(term(row.business, en)), esc(term(row.attention, en)), esc(term(row.selection, en))]);
   const body = `<nav><a href="../../../../${en ? '' : 'zh-'}github-radar.html">Homepage radar</a><a href="workbench${en ? '' : '.en'}.html">${en ? '中文' : 'English'}</a><a href="report.json">${en ? 'Sealed source data' : '封存来源数据'}</a></nav><p class="tag">${report.shift_date} NIGHT SHIFT · ENTERPRISE APPLICATIONS</p><h1>${en ? '15 application candidates; evidence before adoption' : '15个企业应用候选：先验收证据，再决定引入'}</h1><div class="notice">${esc(term(report.scope, en))}<br>${en ? 'True 24h growth and upstream product latency: not_measured. Source review is not a benchmark.' : '精确24h增长和上游产品延迟：not_measured。来源核查不是benchmark。'}</div><section id="fastest-rising"><h2>${en ? '🚀 Fastest-rising / day-badge Top 8' : '🚀 当日热度提升最快榜单 Top 8'}</h2>${table(en ? ['RANK', 'REPOSITORY', 'TODAY / 24H', 'BUSINESS APPLICATION', 'WHY ARCHITECTS CARE', 'SELECTION'] : ['飙升排名', '仓库', '今日新增/24h增长率', '业务定位', '架构师为何关注', '选型建议'], velocityRows)}<p>${en ? 'Source-defined daily badge; no exact t−24h baseline. This is a selected-candidate ranking, not a global quality ranking.' : '来源定义的日徽标；没有精确t−24h基线。这是已筛选候选排名，不是全网质量排名。'}</p><a href="summary${suffix}.svg">HD SVG</a></section><section id="top15"><h2>Top 15</h2><label for="filter">${en ? 'Search repository / use case' : '搜索仓库/业务场景'}</label><br><input id="filter" type="search"><div id="candidates">${table(['#', 'Repository', '+Stars today', en ? 'Business' : '场景', en ? 'Selection' : '选型'], report.top15.map((x, i) => [`#${i + 1}`, `<a href="https://github.com/${esc(x.repo)}">${esc(x.repo)}</a>`, x.stars_today_displayed === null ? 'not_measured' : '+' + x.stars_today_displayed, esc(term(x.business, en)), esc(term(x.selection, en))]))}</div></section><section id="new-watch"><h2>${en ? 'New repositories: discovery proxy, not recent slope' : '新仓黑马：发现代理，不是近期斜率'}</h2>${table(['Repository', 'Stars', en ? 'Age / days' : '年龄/天', en ? 'Lifetime stars/day' : '生涯均值Star/天', '24h'], report.new_watch.map(x => [esc(x.repo), x.stars, x.age_days.toFixed(4), x.lifetime_average_stars_per_day.toFixed(2), 'not_measured']))}<p>${en ? 'Selected public repositories created within 14 days. Similar-name mirrors and unrelated commercial-software downloads are excluded. Discovery does not imply trust.' : '仅筛选采集时14天内新建的公开仓库；同名镜像、无关商用软件下载项排除。被发现不代表可信。'}</p></section>${observed ? `<section id="observed-velocity"><h2>${en ? 'Measured new-repository window velocity' : '新仓实测窗口热度增速'}</h2>${table(['Repository', 'Δ stars', 'Hours', 'Stars/h', '24h'], observed.rows.map(x => [esc(x.repo), x.observed_net_stars, x.interval_hours.toFixed(4), x.observed_stars_per_hour.toFixed(3), 'not_measured']))}<p>${en ? 'Exact per-row endpoints are in observed-velocity.json; no daily extrapolation.' : '逐行精确端点在observed-velocity.json；不外推全天。'}</p><a href="observed-velocity.json">Endpoints</a></section>` : ''}<section><h2>${en ? '🚨 SA P0 action items' : '🚨 架构师高优先级行动清单'}</h2>${report.p0_actions.map(x => `<p><b>${esc(x.id)}</b> ${esc(term(x, en))}</p>`).join('')}</section><section><h2>${en ? 'Today vs recent capability releases' : '当日与近期能力突破分开追踪'}</h2>${report.capability_breakthroughs.map(x => `<p><a href="${esc(x.url)}">${esc(x.repo)} · ${esc(x.tag)}</a> · ${esc(x.published_at_bjt)} · ${esc(term(x.finding, en))}</p>`).join('')}</section><section id="topics"><h2>${en ? 'Independent application / selection rounds' : '独立应用/架构选型专题'}</h2>${topics.map(x => `<p><b>Round ${x.round}</b> <a href="${x.slug}${suffix}.html">${esc(term(x.title, en))}</a> · <a href="${x.slug}${suffix}.md">FAQ</a> · <a href="${x.slug}.cards${suffix}.html">7-Card</a></p>`).join('')}</section><script>document.getElementById('filter').addEventListener('input',event=>{const query=event.target.value.toLocaleLowerCase();for(const row of document.querySelectorAll('#candidates tbody tr'))row.hidden=!row.textContent.toLocaleLowerCase().includes(query);});</script>`;
-  const page = scopeLabels(htmlShell(en ? 'Enterprise GitHub AI radar' : '企业GitHub AI雷达', body, en), report, en);
+  let page = scopeLabels(htmlShell(en ? 'Enterprise GitHub AI radar' : '企业GitHub AI雷达', body, en), report, en);
+  const notesFile = path.join(base, 'nightly', report.shift_date, 'watch-notes.json');
+  if (observed?.velocity_ranking_eligible === true && fs.existsSync(notesFile)) {
+    const notes = read(notesFile).notes;
+    assert.equal(notes.length, observed.rows.length, 'Growth commentary must match the actual cohort');
+    const rows = observed.rows.map((row, index) => {
+      const note = notes.find(item => item.repo === row.repo);
+      assert.ok(note, 'Missing source-reviewed growth commentary');
+      return [`#N${index + 1}`, `<a href="${esc(note.source_url)}">${esc(row.repo)}</a>`,
+        `${row.observed_net_stars} / ${row.interval_hours.toFixed(6)}h<br>${row.observed_stars_per_hour.toFixed(3)} Stars/h<br>24h: unknown`,
+        esc(term(note.business, en)), esc(term(note.attention, en)), esc(term(note.selection, en))];
+    });
+    const section = `<section id="observed-velocity"><h2>${en ? 'Fastest-rising Top5 · measured newcomer interval' : 'Fastest-Rising Top5 · 新仓实测区间'}</h2>${table(en ?
+      ['RANK','REPOSITORY','NET STARS / ACTUAL HOURS','APPLICATION','WHY ARCHITECTS CARE','SELECTION'] :
+      ['增速顺序','仓库','净增Star/实际小时','业务定位','架构师为何关注','选型建议'], rows)}<p>${esc(observed.scope)}</p><p>${en ?
+      'Exact timestamps and denominator per row are retained. Not a global or rolling-24h ranking; zero is an observed zero.' :
+      '逐行保留精确时间与分母；不是全网或滚动24h榜，零是实测零。'}</p><a href="observed-velocity.json">Endpoints</a> · <a href="observed-velocity${suffix}.svg">SVG</a></section>`;
+    page = page.replace(/<section id="observed-velocity">[\s\S]*?<\/section>/, section);
+  }
   return observed && observed.velocity_ranking_eligible !== true ? page.replace(/<section id="observed-velocity">[\s\S]*?<\/section>/,
     `<section id="observed-velocity"><h2>${en ? 'Comparable REST baseline required' : '需要可比较的REST基线'}</h2><p>${en ? 'The initial search-index to repository-REST difference is only a discovery proxy, not verified velocity. A subsequent same-endpoint pair is required. Original capture and correction remain auditable.' : '初始搜索索引到仓库REST的差额只是发现代理，不是核验增速；需要后续同端点双采样。原始采集与口径纠正保留可审计。'}</p><a href="observed-velocity.json">Source comparability</a></section>`) : page;
 }
 
 function scopeLabels(html, report, en) {
+  const times = report.top15.map(row => row.sampled_at_bjt).filter(Boolean).sort();
+  const capture = times.length ? `${times[0]} → ${times.at(-1)}` : 'unknown';
+  html = html.replaceAll(en ? 'Captured 23:10:23–23:10:29 BJT. Not global AI rank or exact 24h growth.' : '23:10:23–23:10:29 BJT采集，不是全网AI排名或精确24h增幅。',
+    en ? `Captured: ${capture}. Not a global or exact-24h ranking.` : `采集：${capture}；不是全网或精确24h榜。`);
+  if (report.source_file) {
+    assert.match(report.source_file, /^[\w.-]+\.json$/);
+    html = html.replace(/href="([^"]*\/)?report\.json"/g, (match, prefix = '') =>
+      /^https?:/i.test(prefix) ? match : `href="${prefix}${report.source_file}"`);
+  }
   if (report.ranking_mode !== 'api-observation-fallback') return html;
   return html.replaceAll(en ? '🚀 Fastest-rising / day-badge Top 8' : '🚀 当日热度提升最快榜单 Top 8',
     en ? 'Daily-badge ranking: unknown (source unavailable)' : '当日徽标榜：unknown（来源不可用）')
@@ -231,11 +259,11 @@ function scopeLabels(html, report, en) {
       en ? '15 enterprise candidates; daily badges unknown' : '15个企业候选；日徽标未知')
     .replaceAll(en ? 'Daily badges: the top three of our selected pool' : '日徽标：本观察池前三',
       en ? 'Three editorial examples; daily badges unknown' : '三个人工选型示例；日徽标未知')
-    .replaceAll(en ? 'Captured 23:10:23–23:10:29 BJT. Not global AI rank or exact 24h growth.' : '23:10:23–23:10:29 BJT采集，不是全网AI排名或精确24h增幅。',
-      esc(term(report.scope, en)))
     .replaceAll('+null', 'unknown')
     .replaceAll(en ? '0 daily-badge risers.' : '0个日徽标飙升项。',
-      en ? 'daily-badge risers unknown.' : '日徽标飙升项未知。');
+      en ? 'daily-badge risers unknown.' : '日徽标飙升项未知。')
+    .replaceAll(en ? 'Full Top 8 and Top 15' : '完整Top8与Top15',
+      en ? 'Full candidate set and source scope' : '完整候选与口径说明');
 }
 
 function briefing(report, topics, en, observed, publications = [], holds = []) {
@@ -248,15 +276,15 @@ function briefing(report, topics, en, observed, publications = [], holds = []) {
     assert.doesNotMatch(item.entry_path, /playbook/i, 'Playbook publication remains on HOLD');
   }
   const headlines = {
-    1: {zh: '自有执行环境选受控Orca试点；标准GitHub委派先比较托管Agent。', en: 'Pilot Orca for owned execution; compare managed agents for standard GitHub delegation.'},
-    3: {zh: '界面描述、用户交互与工具访问分层，先复用受控组件库。', en: 'Separate UI descriptions, interaction and tools; reuse governed components.'},
-    4: {zh: '模型适配与API治理分开选；叠加网关必须有明确分工。', en: 'Separate model adaptation from API governance; layered gateways need clear ownership.'},
-    5: {zh: '按追踪与协作需求选评测平台，不把Judge分数当审批。', en: 'Select evaluation by tracing/collaboration needs; judge scores are not approvals.'},
-    10: {zh: '既有IdP优先，新仓Agent权限不能替代企业身份底座。', en: 'Reuse the IdP; new agent authorization does not replace enterprise identity.'},
-    23: {zh: '小团队多渠道助理可试点；本地状态不等于模型数据本地。', en: 'Pilot small-team multichannel assistance; local state does not mean local model data.'}
+    'stablyai/orca': {zh: '自有执行环境选受控Orca试点；标准GitHub委派先比较托管Agent。', en: 'Pilot Orca for owned execution; compare managed agents for standard GitHub delegation.'},
+    'thesysdev/openui': {zh: '界面描述、用户交互与工具访问分层，先复用受控组件库。', en: 'Separate UI descriptions, interaction and tools; reuse governed components.'},
+    'BerriAI/litellm': {zh: '模型适配与API治理分开选；叠加网关必须有明确分工。', en: 'Separate model adaptation from API governance; layered gateways need clear ownership.'},
+    'mlflow/mlflow': {zh: '按追踪与协作需求选评测平台，不把Judge分数当审批。', en: 'Select evaluation by tracing/collaboration needs; judge scores are not approvals.'},
+    'huizhi-ai/AI-IAM': {zh: '既有IdP优先，新仓Agent权限不能替代企业身份底座。', en: 'Reuse the IdP; new agent authorization does not replace enterprise identity.'},
+    'TencentCloud/Octop': {zh: '小团队多渠道助理可试点；本地状态不等于模型数据本地。', en: 'Pilot small-team multichannel assistance; local state does not mean local model data.'}
   };
-  const picks = Object.keys(headlines).map(Number).map(round => topics.find(x => x.round === round)).filter(Boolean)
-    .map(({round, repo, slug}) => ({round, repo, slug, card_headline: headlines[round]}));
+  const picks = topics.slice(0, 6).map(({round, repo, slug, card_headline, title}) =>
+    ({round, repo, slug, card_headline: card_headline || headlines[repo] || title}));
   const body = `<nav><a href="briefing${en ? '' : '.en'}.html">${en ? '中文' : 'English'}</a><a href="workbench${suffix}.html">${en ? 'Full workbench' : '完整工作台'}</a><a href="report.json">${en ? 'Source evidence' : '来源证据'}</a></nav><p class="tag">${report.shift_date} · ${en ? 'THREE-MINUTE NIGHT BRIEFING' : '三分钟夜班简报'}</p><h1>${topics.length}${en ? ' application FAQs; select on business and architecture' : '个应用FAQ：按业务与架构选型'}</h1><p>${en ? 'Independent bilingual studies, not model benchmarks. ' : '独立双语专题，不是模型benchmark。'}${report.top15.length}${en ? ' selected application candidates · ' : '个筛选应用候选 · '}${report.fastest_rising.length}${en ? ' daily-badge risers.' : '个日徽标飙升项。'}</p><div class="notice">${en ? 'Use cases → identity and data → tools and approval → operations and TCO. Managed services first for standard workflows; owned components when customization is worth their operating cost.' : '应用场景 → 身份与数据 → 工具与审批 → 运维与TCO。标准流程先比较托管服务；定制收益能覆盖运维投入再自建。'}</div><section><h2>${en ? 'Six useful architecture entries' : '六个优先学习入口'}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">${picks.map(topic => `<article style="border:1px solid var(--cp-border);border-radius:16px;padding:16px;background:var(--cp-surface)"><h3>R${topic.round} · ${esc(topic.repo)}</h3><p>${esc(term(topic.card_headline, en))}</p><a class="card-link" href="${topic.slug}${suffix}.html">${en ? 'Use case, architecture and TCO' : '场景、架构与TCO'}</a> <a href="${topic.slug}.cards${suffix}.html">7-Card</a></article>`).join('')}</div></section><section><h2>${en ? 'Daily badges: the top three of our selected pool' : '日徽标：本观察池前三'}</h2>${table([en ? 'Repository' : '仓库', '+Stars today', en ? 'Business value' : '业务价值'], report.top15.slice(0, 3).map(row => [esc(row.repo), '+' + row.stars_today_displayed, esc(term(row.business, en))]))}<p>${en ? 'Captured 23:10:23–23:10:29 BJT. Not global AI rank or exact 24h growth.' : '23:10:23–23:10:29 BJT采集，不是全网AI排名或精确24h增幅。'} <a href="workbench${suffix}.html#fastest-rising">${en ? 'Full Top 8 and Top 15' : '完整Top8与Top15'}</a></p></section><section><h2>${en ? 'Measured new-repository Top 5 window' : '新仓实测窗口 Top5'}</h2>${observed?.velocity_ranking_eligible === true ? table([en ? 'Repository' : '仓库', en ? 'Net stars' : '净增Star', en ? 'Exact interval / h' : '实际间隔/h', 'Stars/h'], observed.rows.map(row => [esc(row.repo), row.observed_net_stars, row.interval_hours.toFixed(6), row.observed_stars_per_hour.toFixed(3)])) : `<p>${en ? 'Same-endpoint paired observations are not yet available; velocity is unknown.' : '同端点双观测尚不可用，增速未知。'}</p>`}<p>${en ? 'Net star difference / actual timestamp interval. Same repository REST endpoint, not a global or rolling-24h ranking. Formal-verification projects are observed but not deep-dived.' : '净增Star/实际时间间隔，同仓同REST端点，不是全球或滚动24h榜；形式证明项目仅观察、不深挖。'} <a href="observed-velocity.json">${en ? 'Exact endpoints and denominators' : '精确端点与分母'}</a> · <a href="observed-velocity${suffix}.svg">SVG</a></p></section><section><h2>${en ? 'SA P0: five adoption decisions' : 'SA P0：五项引入决策'}</h2>${report.p0_actions.map(item => `<details><summary>${esc(item.id)} · ${esc(term(item, en))}</summary><p><a href="workbench${suffix}.html#topics">${en ? 'Related application and selection evidence' : '相关应用与选型证据'}</a></p></details>`).join('')}</section><section><h2>${en ? 'Verified capability news for this shift date' : '本班日期的已核能力动态'}</h2>${report.capability_breakthroughs.slice(0, 2).map(item => `<p><a href="${esc(item.url)}">${esc(item.repo)} · ${esc(item.tag)}</a><br>${esc(term(item.finding, en))}</p>`).join('')}</section><section><h2>${en ? 'Accepted cross-domain learning packages' : '已验收跨域学习包'}</h2>${publications.length ? publications.map(item => `<article><p>${esc(en ? item.summary_en : item.summary_zh)}</p><a class="card-link" href="../../../../${esc(item.entry_path)}">${en ? 'Open the study package' : '打开学习包'}</a></article>`).join('') : `<p>${en ? 'Source-pending packages have no published entry here; Playbook remains excluded.' : '源发布依赖未闭合的包不在此挂入口；Playbook保持隔离。'}</p>`}</section><footer><p>${en ? 'GitHub captures: measured. Product capabilities: source-reported, independently_reproduced=false. All TCO: synthetic, not quotes. Model quality/latency and exact 24h growth: not_measured.' : 'GitHub采集：measured；产品能力：来源报告、independently_reproduced=false；全部TCO：synthetic、不是报价；模型质量/延迟与精确24h增长：not_measured。'}</p><a href="workbench${suffix}.html#topics">${en ? 'All independent FAQs and visual assets' : '全部独立FAQ与视觉资产'}</a></footer>`;
   const gates = `<section><h2>${en ? 'Publication gates, not missing-data success' : '发布门禁，不把缺失当成功'}</h2><p>${en ? 'Playbook remains excluded until quality and authorization HOLD is lifted. Source-pending or unaccepted packages have no live entry.' : 'Playbook质量/授权HOLD未解除，保持隔离；源依赖未闭合或未验收的包不挂在线入口。'}</p>${holds.map(item => `<p><strong>${esc(item.domain)}</strong> · ${esc(term(item, en))}</p>`).join('')}</section>`;
   const compact = body.replace(en ? 'Six useful architecture entries' : '六个优先学习入口',
@@ -308,8 +336,21 @@ function build(shift) {
   assert.ok(Array.isArray(publications), 'Publication links must be an explicit array');
   assert.ok(Array.isArray(publicationHolds), 'Publication holds must be an explicit array');
   const supplementFile = path.join(dir, 'release-supplement.json');
-  const displayReport = fs.existsSync(supplementFile) ? {...report,
+  let displayReport = fs.existsSync(supplementFile) ? {...report,
     capability_breakthroughs: [...read(supplementFile).capability_breakthroughs, ...report.capability_breakthroughs]} : report;
+  const dayEditorialFile = path.join(dir, 'day-badge-editorial.json');
+  if (fs.existsSync(dayEditorialFile)) {
+    const expected = seal(shift, read(dayEditorialFile)), dayFile = path.join(dir, 'day-badge-report.json');
+    if (fs.existsSync(dayFile)) {
+      const day = read(dayFile);
+      assert.deepEqual({...day, sealed_at_bjt: expected.sealed_at_bjt}, expected,
+        'Do not mutate sealed supplemental daily-badge sources or editorial inputs');
+      displayReport = {...day, source_file: 'day-badge-report.json'};
+    } else {
+      write(dayFile, JSON.stringify(expected, null, 2) + '\n');
+      displayReport = {...expected, source_file: 'day-badge-report.json'};
+    }
+  }
   const observed = fs.existsSync(path.join(dir, 'observed-velocity.json')) ? read(path.join(dir, 'observed-velocity.json')) : null;
   if (observed) {
     const observationFile = path.resolve(dir, observed.observation_file);
@@ -359,7 +400,8 @@ function build(shift) {
     const suffix = en ? '.en' : '';
     write(path.join(dir, `workbench${suffix}.html`), workbench(displayReport, topics, en, observed));
     write(path.join(dir, `briefing${suffix}.html`), briefing(displayReport, topics, en, observed, publications, publicationHolds));
-    write(path.join(dir, `summary${suffix}.svg`), leaderboardSvg(report, en));
+    write(path.join(dir, `summary${suffix}.svg`), leaderboardSvg(displayReport, en)
+      .replaceAll('report.json', displayReport.source_file || 'report.json'));
     if (observed) write(path.join(dir, `observed-velocity${suffix}.svg`), windowSvg(observed, en));
     else {
       write(path.join(dir, `observed-velocity${suffix}.svg`), windowSvg({status: 'awaiting-second-sample'}, en));
@@ -368,11 +410,11 @@ function build(shift) {
         measured_velocity: null, growth_24h_pct: null, no_old_shift_samples: true}, null, 2) + '\n');
     }
     const canonical = path.join(base, `cards${suffix}.html`);
-    write(canonical, cards(topics[0], report, en));
-    updateHomepage(report, topics, en, observed);
-    write(path.join(base, 'daily', `${shift}${suffix}.md`), `# ${shift} · ${en ? 'Enterprise GitHub AI radar' : '企业GitHub AI雷达'}\n\n${term(report.scope, en)}\n\n${mdTable([report.ranking_mode === 'api-observation-fallback' ? 'Editorial order' : 'Rank', 'Repository', '+Stars today', '24h', en ? 'Application' : '业务场景', en ? 'Selection' : '选型'], report.top15.map((x, i) => [i + 1, x.repo, x.stars_today_displayed ?? 'unknown', 'not_measured', term(x.business, en), term(x.selection, en)]))}\n\n${topics.map(x => `- [Round ${x.round}: ${term(x.title, en)}](../nightly/${shift}/${x.slug}${suffix}.md)`).join('\n')}\n\n[${en ? 'Current workbench, full sources, velocity and P0 actions' : '完整来源、飙升榜与P0行动'}](../nightly/${shift}/workbench${suffix}.html)\n`);
+    write(canonical, cards(topics[0], displayReport, en));
+    updateHomepage(displayReport, topics, en, observed);
+    write(path.join(base, 'daily', `${shift}${suffix}.md`), `# ${shift} · ${en ? 'Enterprise GitHub AI radar' : '企业GitHub AI雷达'}\n\n${term(displayReport.scope, en)}\n\n${mdTable([displayReport.ranking_mode === 'api-observation-fallback' ? 'Editorial order' : 'Rank', 'Repository', '+Stars today', '24h', en ? 'Application' : '业务场景', en ? 'Selection' : '选型'], displayReport.top15.map((x, i) => [i + 1, x.repo, x.stars_today_displayed ?? 'unknown', 'not_measured', term(x.business, en), term(x.selection, en)]))}\n\n${topics.map(x => `- [Round ${x.round}: ${term(x.title, en)}](../nightly/${shift}/${x.slug}${suffix}.md)`).join('\n')}\n\n[${en ? 'Current workbench, full sources, velocity and P0 actions' : '完整来源、飙升榜与P0行动'}](../nightly/${shift}/workbench${suffix}.html)\n`);
   }
-  write(path.join(base, 'cards.zh-CN.html'), cards(topics[0], report, false));
+  write(path.join(base, 'cards.zh-CN.html'), cards(topics[0], displayReport, false));
   for (const en of [false, true]) {
     const suffix = en ? '.en' : '', file = path.join(dir, `README${suffix}.md`);
     if (!fs.existsSync(file)) continue;
@@ -380,10 +422,10 @@ function build(shift) {
     const section = en ? 'Learning entries' : '学习入口';
     const end = en ? 'Reproduction and limitations' : '复现与边界';
     const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').replace(new RegExp(`(## ${section}\\n)[\\s\\S]*?(\\n## ${end})`),
-      `$1\n${links}\n- [${en ? 'Daily-badge HD SVG' : '日徽标高清SVG'}](summary${suffix}.svg) · [${en ? 'Measured new-window SVG' : '新仓实测窗口SVG'}](observed-velocity${suffix}.svg)\n- [7-Card](r1-orca.cards${suffix}.html)\n$2`);
+      `$1\n${links}\n- [${en ? 'Daily-badge HD SVG' : '日徽标高清SVG'}](summary${suffix}.svg) · [${en ? 'Measured new-window SVG' : '新仓实测窗口SVG'}](observed-velocity${suffix}.svg)\n- [7-Card](${topics[0].slug}.cards${suffix}.html)\n$2`);
     write(file, text);
   }
-  console.log(JSON.stringify({shift, topics: topics.map(x => ({round: x.round, repo: x.repo})), top15: report.top15.length, risers: report.fastest_rising.length, new_watch: report.new_watch.length, model_benchmark: false}, null, 2));
+  console.log(JSON.stringify({shift, topics: topics.map(x => ({round: x.round, repo: x.repo})), top15: displayReport.top15.length, risers: displayReport.fastest_rising.length, new_watch: displayReport.new_watch.length, model_benchmark: false}, null, 2));
 }
 
 if (require.main === module) {

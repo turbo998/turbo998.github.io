@@ -5,9 +5,16 @@
 ## 学习入口
 
 - [R1: LangGraph企业客服与工单：持久编排、人工审批与方案选型 FAQ](r1-langgraph-support.html)
+- [R2: n8n企业业务自动化：CRM写入、审批回调与托管流程选型 FAQ](r2-n8n-approval.html)
+- [R3: Dify企业知识助理：应用搭建、知识权限与托管RAG选型 FAQ](r3-dify-knowledge.html)
+- [R4: RAGFlow企业文档知识：解析、引用、权限与托管检索选型 FAQ](r4-ragflow-documents.html)
+- [R5: Microsoft Agent Framework企业Copilot：框架、业务函数与托管运行选型 FAQ](r5-microsoft-agent-framework.html)
+- [R6: CopilotKit企业Agent前端：生成式UI、工具契约与审批选型 FAQ](r6-copilotkit-contract.html)
+- [R7: Deep Agents企业长任务：规划、文件、子任务与运行选型 FAQ](r7-deepagents-workbench.html)
+- [R8: MCP参考服务企业引入：工具连接、资源授权与网关选型 FAQ](r8-mcp-enterprise-tools.html)
 - [日徽标高清SVG](summary.svg) · [新仓实测窗口SVG](observed-velocity.svg)
-- [7-Card](r1-orca.cards.html)
+- [7-Card](r1-langgraph-support.cards.html)
 
 ## 复现与边界
 
-日徽标来源暂不可用；观察候选不是日增量排名。新仓净增速使用同一REST端点和本班真实时间分母。应用能力为来源报告；TCO为合成规划输入，未运行模型benchmark。
+初始日徽标连接失败的API观察集保留在 `report.json`。来源恢复后，01:39:40–01:40:10 BJT采样封存为 `day-badge-report.json`，当前榜单与SVG使用此补充，不改写初始证据。日徽标是来源定义窗口，不是精确24h；新仓净增速另使用同一REST端点和本班真实分母。应用能力为来源报告，TCO为合成规划输入，未运行模型benchmark。

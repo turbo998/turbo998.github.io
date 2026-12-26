@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 6,
+  "slug": "r6-copilotkit-contract",
+  "repo": "CopilotKit/CopilotKit",
+  "title": {
+    "zh": "CopilotKit企业Agent前端：生成式UI、工具契约与审批选型 FAQ",
+    "en": "CopilotKit enterprise agent frontends: generative UI, tool contracts and approval FAQ"
+  },
+  "card_headline": {
+    "zh": "前端参数符合Schema，不等于业务操作已经获准",
+    "en": "Schema-valid frontend arguments do not authorize business operations"
+  },
+  "conclusion": {
+    "zh": "已有企业Agent后端，需要用户交互、流式状态、可控组件与中途审批时可评估CopilotKit/AG-UI；普通固定表单优先既有组件或托管低代码。AG-UI连接Agent与用户，A2UI描述界面，MCP连接工具，不能混成一种权限协议。今天v1.93.2的校验变更说明：业务规则必须留在工具Handler和服务端。",
+    "en": "Evaluate CopilotKit/AG-UI for existing backends needing interactions/streamed state/governed components/in-flow review; reuse components/managed low-code for fixed forms. AG-UI connects users, A2UI describes UI, MCP tools—not a unified access protocol. Today's v1.93.2 changes reinforce handler/server business validation."
+  },
+  "business": {
+    "zh": "场景是企业数据分析或服务工单助理，用户在聊天、表格、图表和批准界面中查看建议、修正参数、决定下一步。价值是减少上下文切换和不可见任务状态，提高有证据的用户完成率；不是让模型随意生成HTML或把按钮点击直接变生产写入。复杂动态UI有明确需求再上协议栈，简单流程先复用现有前端。",
+    "en": "Data/ticket assistants let users inspect recommendations in chat/tables/charts/approval UI, correct parameters and choose next steps. Reduce switching/invisible state and improve evidence-backed completion, not arbitrary HTML or clicks as production writes. Add protocol layers only for real dynamic-UI needs."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "CopilotKit、AG-UI、A2UI、MCP与低代码平台各管什么？",
+        "en": "What do CopilotKit, AG-UI, A2UI, MCP and low-code platforms govern?"
+      },
+      "answer": {
+        "zh": "CopilotKit提供把已有Agent带到用户面前的SDK/运行集成；AG-UI是用户与后端之间的事件/状态协议，A2UI等是生成组件描述，MCP是Agent访问工具与数据的协议。可以组合，但不是同层竞品或自动权限屏障。标准表单/审批流程可用现有组件/Power Apps等路径，避免引入Agent状态同步。SDK开源、Intelligence托管/自托管服务和OpenBot产品是不同层，不能用MIT源码替商业服务许可背书。按所需交互、现有后端和状态责任选择，不看支持框架数量。",
+        "en": "CopilotKit integrates existing agents into user-facing SDKs/runtime; AG-UI events/state, A2UI component descriptions, MCP tools/data. Combine distinct layers, not competitors/access barriers. Standard forms/approval may use existing components/low-code without agent sync. SDKs, Intelligence services and OpenBot products differ; MIT does not license all commercial services. Select interaction/backend/state ownership, not framework counts."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业前端、Agent状态与真实业务动作怎样分层？",
+        "en": "How should frontend, agent state and business actions be separated?"
+      },
+      "answer": {
+        "zh": "用户身份进入API策略层，前端只呈现授权数据和允许组件，模型输出需经过版本化契约与组件允许列表。Agent状态、事件与用户输入带会话/运行ID，断线与取消明确区分完成、失败、进行中，不能把旧事件覆盖新任务。前端工具可以执行UI行为，但业务参数、资源权限与并发必须由Handler/业务API重验；批准绑定人员、动作、数据版本和有效期。共享状态不是共享租户权限。工具结果、引用和业务事务回执决定完成，流式Token、界面渲染或模型自信不决定。日志/分析/记忆按用户目的和留存最小化，避免把客户正文默认发送到平台。",
+        "en": "Identity enters API policy; render authorized data/allowlisted components using versioned contracts. Tag state/events/input with session/run IDs and distinguish reconnect/cancel/pending/completion/failure, preventing stale overwrite. Frontend tools act on UI, while handlers/APIs recheck parameters/access/concurrency and bind approval to person/action/version/expiry. Shared state is not shared tenant authority. Results/citations/transaction receipts establish completion, not tokens/rendering/confidence. Minimize analytics/memory/log purpose/retention, not default customer-body uploads."
+      }
+    },
+    {
+      "question": {
+        "zh": "今天发布的Schema/事件变更对选型与验收意味着什么？",
+        "en": "What do today's schema and event changes mean for selection and acceptance?"
+      },
+      "answer": {
+        "zh": "v1.93.2来源报告前端工具参数校验有工作上限，服务端不再检查部分Schema关键字（例如pattern、format、uniqueItems、if），依赖这些规则要在Handler验证，不是“通过Schema就安全”。大Runner事件不能存储时现在显式RUN_ERROR，不再悄丢事件；客户端应显示失败/恢复路径，不当空白成功。固定SDK/后端/协议版本并测正常、非法参数、超大事件、旧事件和断线恢复；官方兼容清单不替客户任务验收。MCP Apps等界面沙箱不授权业务工具，平台服务与渠道还各有数据/许可责任。本班未运行CopilotKit或模型，发布变化为来源报告，不宣称性能或漏洞复现。",
+        "en": "Source v1.93.2 bounds argument-validation work and stops checking some schema keywords (pattern/format/uniqueItems/if); relied-on rules belong in handlers, not schema as safety. Oversized stored events now raise RUN_ERROR instead of silent loss; display failure/recovery, not blank success. Pin/test SDK/backend/protocol with valid/invalid/oversized/stale/reconnect cases. Compatibility lists do not replace customer acceptance. UI sandboxes do not authorize tools, services/channels own data/terms. No CopilotKit/model runtime or vulnerability reproduction here."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业用户 / 任务、身份与批准目的",
+      "en": "Enterprise user / Task, identity, approval purpose"
+    },
+    {
+      "zh": "API策略 / 租户、数据、会话与限额",
+      "en": "API policy / Tenant, data, sessions, limits"
+    },
+    {
+      "zh": "前端组件 / 契约、允许列表与可访问交互",
+      "en": "Frontend components / Contracts, allowlists, accessibility"
+    },
+    {
+      "zh": "AG-UI状态 / 运行ID、事件、取消与恢复",
+      "en": "AG-UI state / Run IDs, events, cancel, resume"
+    },
+    {
+      "zh": "Agent后端 / 模型、规划与最小上下文",
+      "en": "Agent backend / Models, planning, minimal context"
+    },
+    {
+      "zh": "工具Handler / Schema规则、资源权限与业务API",
+      "en": "Tool handlers / Schema rules, access, business APIs"
+    },
+    {
+      "zh": "独立批准 / 人员、版本、幂等与事务回执",
+      "en": "Independent approval / Reviewer, version, dedupe, receipts"
+    },
+    {
+      "zh": "观测验收 / 旧事件、失败、留存与TCO",
+      "en": "Observation/acceptance / Stale events, failure, retention, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "CopilotKit SDK",
+      {
+        "zh": "Agent前端、共享状态与交互",
+        "en": "Agent frontends/shared state/interactions"
+      },
+      {
+        "zh": "UI、后端、协议和工具，中至高",
+        "en": "UI/backends/protocols/tools, medium–high"
+      },
+      {
+        "zh": "前后端版本、状态与业务验证",
+        "en": "Own versions/state/business validation"
+      },
+      {
+        "zh": "MIT SDK；服务/渠道/模型另审",
+        "en": "MIT SDK; services/channels/models separate"
+      },
+      {
+        "zh": "减少交互接线，不免业务/数据责任",
+        "en": "Less interaction wiring, retained business/data ownership"
+      }
+    ],
+    [
+      "AG-UI / A2UI specifications",
+      {
+        "zh": "用户事件协议/界面描述",
+        "en": "User events/UI descriptions"
+      },
+      {
+        "zh": "实现、组件和状态，中至高",
+        "en": "Implementations/components/state, medium–high"
+      },
+      {
+        "zh": "客户端/后端兼容与事件语义",
+        "en": "Own client/backend/event compatibility"
+      },
+      {
+        "zh": "各规范/实现/组件条款",
+        "en": "Specification/implementation/component terms"
+      },
+      {
+        "zh": "协议不是完整产品或权限底座",
+        "en": "Protocols are not products/access foundations"
+      }
+    ],
+    [
+      "Existing UI components",
+      {
+        "zh": "固定业务表单和明确状态",
+        "en": "Fixed forms/explicit business state"
+      },
+      {
+        "zh": "已有组件、API与身份，低至中",
+        "en": "Existing components/APIs/identity, low–medium"
+      },
+      {
+        "zh": "常规前端/领域规则维护",
+        "en": "Regular UI/domain maintenance"
+      },
+      {
+        "zh": "具体组件和企业服务条款",
+        "en": "Component/enterprise-service terms"
+      },
+      {
+        "zh": "简单任务可能更少成本与状态复杂度",
+        "en": "Lower cost/state complexity for simple tasks"
+      }
+    ],
+    [
+      "Managed low-code / agent app",
+      {
+        "zh": "标准企业表单/Agent交互服务",
+        "en": "Standard enterprise forms/agent app services"
+      },
+      {
+        "zh": "身份、数据、连接器和许可，中",
+        "en": "Identity/data/connectors/licenses, medium"
+      },
+      {
+        "zh": "少底座维护；业务验收仍负责",
+        "en": "Less runtime, retained acceptance"
+      },
+      {
+        "zh": "商业服务；功能/渠道许可现查",
+        "en": "Commercial; check features/channel rights"
+      },
+      {
+        "zh": "消费、支持、数据与人工一起算",
+        "en": "Count usage/support/data/human review"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "前端协议改善交互可见性，不减少真实权限与事务责任。动态UI应由可控组件和Handler兜住，标准任务用最少层；升级带来的显式失败应成为验收信息，而不是被隐藏成成功。",
+    "en": "Protocols improve interaction visibility, not reduce access/transaction ownership. Govern dynamic UI with components/handlers and keep standard tasks minimal. Treat explicit upgrade failures as acceptance evidence, not hidden success."
+  },
+  "tco": {
+    "volume": 200,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：200个企业Agent界面交互变更每月，手工基线0.75h/项；人工含业务参数、权限、旧事件、可访问性和失败复核。USD是假设，不是SDK/Intelligence/低代码报价，同功能与同验收范围比较。",
+      "en": "Synthetic teaching scenario: 200 enterprise agent UI changes/month, baseline 0.75h/item with parameters/access/stale events/accessibility/failure review. USD assumptions, not SDK/Intelligence/low-code quotes; equal function/acceptance scope."
+    },
+    "caveat": {
+      "zh": "需补实际协议适配、事件存储/流量、模型Token、支持与渠道许可；未运行框架、测用户完成率、时延或ROI。",
+      "en": "Add protocol adaptation/event storage-traffic/tokens/support/channel rights. No framework/user-completion/latency/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "手工Agent UI基线",
+          "en": "Manual agent UI baseline"
+        },
+        "human_hours_per_task": 0.75,
+        "ops_hours": 0,
+        "runtime_usd": 100,
+        "model_usd": 300,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "CopilotKit受控UI情景",
+          "en": "Controlled CopilotKit UI scenario"
+        },
+        "human_hours_per_task": 0.45,
+        "ops_hours": 10,
+        "runtime_usd": 150,
+        "model_usd": 300,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "自写事件UI情景",
+          "en": "Custom event UI scenario"
+        },
+        "human_hours_per_task": 0.45,
+        "ops_hours": 14,
+        "runtime_usd": 150,
+        "model_usd": 300,
+        "license_usd": 0,
+        "setup_hours": 100
+      },
+      {
+        "label": {
+          "zh": "标准托管UI情景",
+          "en": "Standard managed UI scenario"
+        },
+        "human_hours_per_task": 0.45,
+        "ops_hours": 4,
+        "runtime_usd": 200,
+        "model_usd": 300,
+        "license_usd": 400,
+        "setup_hours": 32
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "先区分SDK、协议、界面描述、工具和托管产品层。",
+      "en": "Separate SDKs/protocols/UI descriptions/tools/hosted products."
+    },
+    {
+      "zh": "组件与动作允许列表，客户端不能决定真实资源权限。",
+      "en": "Allowlist components/actions; clients do not grant resource rights."
+    },
+    {
+      "zh": "Handler重验所需Schema关键字与领域参数规则。",
+      "en": "Handlers recheck required schema keywords/domain rules."
+    },
+    {
+      "zh": "会话/运行ID、旧事件、取消、断线和恢复语义明确。",
+      "en": "Define session/run IDs/stale events/cancel/reconnect/resume."
+    },
+    {
+      "zh": "超大事件显式错误/回执，不能默默丢事件后报完成。",
+      "en": "Receipt oversized events/errors, no silent-loss completion."
+    },
+    {
+      "zh": "审批绑定人员、动作与数据版本，业务API执行幂等。",
+      "en": "Bind reviewers/actions/versions; business APIs deduplicate."
+    },
+    {
+      "zh": "Trace、分析、渠道和记忆最小化去敏与留存。",
+      "en": "Minimize/redact/retain traces/analytics/channels/memory."
+    },
+    {
+      "zh": "固定版本，同任务比较交互质量、失败、维护与全TCO。",
+      "en": "Pin versions; compare interaction/failure/maintenance/full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned CopilotKit README · 922acb9a4d4d6708f43b92ede3b5a38c340d8671",
+      "url": "https://github.com/CopilotKit/CopilotKit/blob/922acb9a4d4d6708f43b92ede3b5a38c340d8671/README.md"
+    },
+    {
+      "label": "Today's v1.93.2 schema/event changes",
+      "url": "https://github.com/CopilotKit/CopilotKit/releases/tag/v1.93.2"
+    },
+    {
+      "label": "Official AG-UI/A2UI/MCP/A2A layer distinctions",
+      "url": "https://docs.ag-ui.com/introduction"
+    },
+    {
+      "label": "Official generative UI concepts",
+      "url": "https://docs.copilotkit.ai/concepts/generative-ui-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "手工Agent UI基线",
+        "en": "Manual agent UI baseline"
+      },
+      "human_hours_per_task": 0.75,
+      "ops_hours": 0,
+      "runtime_usd": 100,
+      "model_usd": 300,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 150,
+      "monthly_total_usd": 12400,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "CopilotKit受控UI情景",
+        "en": "Controlled CopilotKit UI scenario"
+      },
+      "human_hours_per_task": 0.45,
+      "ops_hours": 10,
+      "runtime_usd": 150,
+      "model_usd": 300,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 8850,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自写事件UI情景",
+        "en": "Custom event UI scenario"
+      },
+      "human_hours_per_task": 0.45,
+      "ops_hours": 14,
+      "runtime_usd": 150,
+      "model_usd": 300,
+      "license_usd": 0,
+      "setup_hours": 100,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 9436.666666666666,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "标准托管UI情景",
+        "en": "Standard managed UI scenario"
+      },
+      "human_hours_per_task": 0.45,
+      "ops_hours": 4,
+      "runtime_usd": 200,
+      "model_usd": 300,
+      "license_usd": 400,
+      "setup_hours": 32,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 8633.333333333334,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

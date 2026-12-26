@@ -1,0 +1,56 @@
+{
+  "shift_date":"2026-12-26","round":2,"slug":"r2-n8n-approval","repo":"n8n-io/n8n",
+  "title":{"zh":"n8n企业业务自动化：CRM写入、审批回调与托管流程选型 FAQ","en":"n8n enterprise automation: CRM writes, approval callbacks and managed-flow selection FAQ"},
+  "card_headline":{"zh":"Wait回调能恢复执行，不自动证明审批人有权批准","en":"A Wait callback resumes execution, not the authority of the approver"},
+  "conclusion":{"zh":"企业需要把表单、CRM、通知和AI分类连成固定流程时，n8n比自行写完整Agent编排更直接；已有Microsoft 365流程和治理先比较Power Automate。复杂AI状态用LangGraph，跨服务长期业务编排用Temporal。n8n的可视化节点、等待和队列解决流程运行问题，不替代用户授权、CRM幂等或客户面对面的商业许可审查。","en":"n8n fits fixed forms/CRM/notifications/AI classification more directly than full custom agents; compare Power Automate in Microsoft 365 estates. LangGraph fits complex AI state, Temporal long-running services. Nodes/waits/queues operate flows, not user authority, CRM idempotency or customer-facing license review."},
+  "business":{"zh":"例子是销售线索表单进入系统、AI提取字段、查重、生成CRM草稿，再由销售负责人批准写入和发通知。价值在于减少人工搬运和漏单、保留明确失败回执；错误写入或误通知的返工也要计入ROI。AI负责建议字段，确定客户身份、记录所有者和批准资格的规则留在业务服务。","en":"Example: intake leads, AI-extract fields, deduplicate, draft CRM records, obtain owner approval and notify. Reduce manual transfer/missed leads with explicit failure receipts, counting bad writes/notifications as rework. AI proposes fields; business services establish customer identity/record ownership/approver qualification."},
+  "qa":[
+    {"question":{"zh":"n8n、Power Automate、LangGraph与Temporal怎么选？","en":"How should I choose n8n, Power Automate, LangGraph and Temporal?"},"answer":{"zh":"如果主要复杂度是SaaS连接、字段映射、固定分支和人工等待，先选可视化工作流，不为每张表单维护自定义Agent图。n8n可自托管或使用云服务，适合跨工具流程和可编码节点；Power Automate适合复用微软身份、连接器和既有审批体系，具体许可/功能现查。LangGraph适合多轮AI状态与自定义控制，Temporal适合外部服务Activity和长期恢复。三者可能组合，但先明确谁持有业务状态、谁负责重试，避免双层调度把同一CRM操作重复执行。","en":"Choose visual workflows when complexity is SaaS connections/mapping/fixed branches/human waits, not custom agent graphs per form. n8n supports owned/cloud and coded nodes; Power Automate reuses Microsoft identity/connectors/approval estates with current license/feature checks. LangGraph handles AI state, Temporal service activities/long recovery. If combining, assign state/retry ownership to avoid duplicated CRM actions."}},
+    {"question":{"zh":"审批、Webhook和队列在企业架构中怎么分层？","en":"How do approval, webhooks and queues fit enterprise architecture?"},"answer":{"zh":"企业表单先通过身份/API校验，生成稳定业务事件ID，工作流以最小服务凭据读取CRM并查重。AI字段经过Schema与领域规则检查，再形成带摘要和版本的批准请求。Wait节点可把执行数据移到数据库并在回调后继续，但resume URL不是审批资格；明确配置回调认证，服务端绑定审批人、动作、有效期与记录版本，不能选无认证后把URL公开。Queue mode由主实例接触发器，Redis传执行ID，Worker从数据库取流程并写结果。主实例、Worker与Webhook处理器共享凭据加密密钥，这是运行信任边界，不是天然租户隔离。CRM写入用幂等/并发检查，失败/重试有预算和明确状态。","en":"Authenticate intake/APIs, issue stable business event IDs and use minimal service credentials for CRM reads/dedupe. Validate AI fields/schema/domain rules and create versioned approval requests. Wait offloads execution data and resumes, but URLs are not approval authority: configure callback auth and bind reviewer/action/expiry/version, never publish unauthenticated URLs. Queue mode: main receives triggers, Redis passes execution IDs, workers read DB flows/write results. Shared encryption keys across processors form runtime trust, not tenant isolation. CRM enforces idempotency/concurrency with bounded retries/explicit states."}},
+    {"question":{"zh":"自托管、二进制数据、版本与Fair-code有哪些边界？","en":"What self-hosting, binary-data, version and fair-code boundaries matter?"},"answer":{"zh":"队列扩容不是无运维：数据库、Redis、Worker、日志和凭据密钥要一起备份与监控，SQLite队列配置官方不推荐。附件与二进制数据的外部存储可能受许可限制；如果选文件系统，处理器需一致共享路径。Wait节点版本也有默认时长和HTML表达式行为差异，不能按旧教程复制配置。固定源9afb6e…的许可只允许规定的内部/非商业用途，企业专用文件需Enterprise许可，其他分支内容的许可还需核对；源码可见不等于可无条件托管转售。本班未部署n8n、调用CRM或运行AI流程，不保证吞吐、HA、报价或实际ROI。","en":"Scaling queues adds DB/Redis/workers/logs/key backup/monitoring; docs discourage SQLite queues. External binary storage may require licensed features; filesystem processors need consistent shared paths. Wait versions differ in default duration/HTML-expression behavior. Pinned source license limits internal/noncommercial use, enterprise files require Enterprise terms and other branches need review; source visibility is not unconditional hosted resale. No n8n/CRM/AI execution, so throughput/HA/price/ROI unmeasured."}}
+  ],
+  "flow":[
+    {"zh":"业务入口 / 表单、事件ID与用户身份","en":"Business intake / Forms, event IDs, user identity"},
+    {"zh":"API策略 / 租户、字段、用途与限额","en":"API policy / Tenant, fields, purpose, limits"},
+    {"zh":"n8n主流程 / 查重、AI建议与固定分支","en":"Main workflow / Dedupe, AI suggestions, branches"},
+    {"zh":"运行队列 / Redis、数据库与Worker","en":"Runtime queue / Redis, database, workers"},
+    {"zh":"审批服务 / 回调认证、动作摘要与有效期","en":"Approval service / Callback auth, digest, expiry"},
+    {"zh":"CRM事务 / 版本、所有者、幂等与回执","en":"CRM transactions / Version, owner, dedupe, receipts"},
+    {"zh":"通知/附件 / 批准内容、数据分发与留存","en":"Notifications/files / Approved content, distribution, retention"},
+    {"zh":"观测验收 / 失败、漏单、返工与TCO","en":"Observation/acceptance / Failure, missed leads, rework, TCO"}
+  ],
+  "matrix":[
+    ["n8n",{"zh":"跨SaaS固定流程与可编码节点","en":"Cross-SaaS fixed flows/coded nodes"},{"zh":"连接器、凭据、审批与运行，中","en":"Connectors/keys/approval/runtime, medium"},{"zh":"自管数据库/队列/Worker，或云服务","en":"Own DB/queues/workers or cloud service"},{"zh":"Sustainable Use/Enterprise；非无条件开源转售","en":"Sustainable Use/Enterprise, not unconditional resale"},{"zh":"连接复用换集群/许可责任，完整计入","en":"Connector reuse with cluster/license ownership"}],
+    ["Power Automate",{"zh":"微软业务流程、连接器与审批","en":"Microsoft workflows/connectors/approval"},{"zh":"现有身份、连接器与治理，低至中","en":"Existing identity/connectors/governance, low–medium"},{"zh":"托管运行；业务字段和权限仍自负","en":"Managed runtime; own fields/access"},{"zh":"商业服务；连接器和容量许可现查","en":"Commercial; check connector/capacity licenses"},{"zh":"少底座运维但消费/许可与人工不省略","en":"Less runtime ownership, retained usage/licenses/human cost"}],
+    ["LangGraph",{"zh":"自定义状态化AI编排","en":"Custom stateful AI orchestration"},{"zh":"图、存储、工具与API，中至高","en":"Graphs/storage/tools/APIs, medium–high"},{"zh":"代码、checkpoint和运行维护","en":"Own code/checkpoints/runtime"},{"zh":"MIT框架；模型/服务另审","en":"MIT framework; model/service terms separate"},{"zh":"适合AI状态缺口，简单表单可能过重","en":"Fits AI-state gaps, possibly excessive for forms"}],
+    ["Temporal",{"zh":"跨服务长时可靠业务编排","en":"Long-running reliable service orchestration"},{"zh":"Activity、Worker与服务状态，高","en":"Activities/workers/service state, high"},{"zh":"自管或Cloud，确定性与升级治理","en":"Owned/cloud, determinism/upgrades"},{"zh":"框架/Cloud和业务服务条款","en":"Framework/cloud/business-service terms"},{"zh":"可靠性工程换明确状态/重试责任","en":"Reliability engineering with explicit retry/state owners"}]
+  ],
+  "tradeoff":{"zh":"可视化连接器能降低流程开发成本，但不会减少审批、凭据和业务事务责任。自托管灵活性、企业许可和运行队列成本一起评估；简单自动化优先最少组件，不用多框架堆叠证明专业。","en":"Visual connectors reduce flow development, not approval/key/transaction ownership. Assess self-host flexibility/licensing/queues together; use minimal components for standard automation, not stacked frameworks as rigor."},
+  "tco":{
+    "volume":1000,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：每月1000条相同验收的销售线索，人工搬运/核查基线0.12h/条。人工包含字段、权限、查重、批准与失败复核；USD是可编辑假设，不是n8n/Power Automate报价，不把销售额增长直接算作已证实收益。","en":"Synthetic teaching scenario: 1000 equally accepted leads/month, manual transfer/check baseline 0.12h/lead. Includes fields/access/dedupe/approval/failure review. Editable USD assumptions, not n8n/Power Automate quotes or proven revenue gains."},
+    "caveat":{"zh":"需补实际错写/漏单、连接器调用、模型Token、附件存储、队列、支持与Enterprise功能；同质量和同人工审批范围下比较，未测产品吞吐或ROI。","en":"Add bad/missed writes/connector calls/model tokens/files/queues/support/enterprise features. Compare equal quality/review scope; product throughput/ROI unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工业务搬运基线","en":"Manual transfer baseline"},"human_hours_per_task":0.12,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"n8n受控工作流情景","en":"Controlled n8n workflow scenario"},"human_hours_per_task":0.05,"ops_hours":10,"runtime_usd":200,"model_usd":300,"license_usd":0,"setup_hours":60},
+      {"label":{"zh":"托管业务流程情景","en":"Managed business-flow scenario"},"human_hours_per_task":0.05,"ops_hours":4,"runtime_usd":100,"model_usd":300,"license_usd":500,"setup_hours":32},
+      {"label":{"zh":"自写Agent流程情景","en":"Custom agent-flow scenario"},"human_hours_per_task":0.05,"ops_hours":12,"runtime_usd":200,"model_usd":300,"license_usd":0,"setup_hours":90}
+    ]
+  },
+  "checklist":[
+    {"zh":"固定业务步骤、事件ID和验收标准，先复用连接器。","en":"Fix steps/event IDs/acceptance and reuse connectors."},
+    {"zh":"表单、Webhook和resume回调明确认证，不公开批准URL。","en":"Authenticate intake/webhooks/resume callbacks; don't publish approval URLs."},
+    {"zh":"审批绑定动作、人员、有效期与CRM记录版本。","en":"Bind approval to action/reviewer/expiry/CRM version."},
+    {"zh":"AI字段经服务端Schema/领域规则验证，不决定资源权限。","en":"Server-validate AI fields/domain rules; AI does not grant access."},
+    {"zh":"CRM与通知幂等、并发和失败回执明确，避免双层重试。","en":"Define CRM/notification dedupe/concurrency/failures; avoid doubled retries."},
+    {"zh":"数据库、Redis、Worker、密钥和二进制存储统一治理。","en":"Govern DB/Redis/workers/keys/binary storage together."},
+    {"zh":"版本、内部使用、客户托管和Enterprise条款分别核查。","en":"Review versions/internal use/customer hosting/enterprise terms separately."},
+    {"zh":"同质量比较人工返工、许可、连接器与全TCO。","en":"Compare rework/licenses/connectors/full TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned n8n README · 9afb6e50e2a942f10a6cd2a9fb1f402a9c0e50fd","url":"https://github.com/n8n-io/n8n/blob/9afb6e50e2a942f10a6cd2a9fb1f402a9c0e50fd/README.md"},
+    {"label":"Pinned Sustainable Use and enterprise-file license boundaries","url":"https://github.com/n8n-io/n8n/blob/9afb6e50e2a942f10a6cd2a9fb1f402a9c0e50fd/LICENSE.md"},
+    {"label":"Official queue/runtime/credential responsibilities","url":"https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/enable-queue-mode.md"},
+    {"label":"Official Wait versions, persistence and callback authentication","url":"https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.wait"}
+  ]
+}

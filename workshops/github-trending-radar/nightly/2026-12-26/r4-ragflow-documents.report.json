@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 4,
+  "slug": "r4-ragflow-documents",
+  "repo": "infiniflow/ragflow",
+  "title": {
+    "zh": "RAGFlow企业文档知识：解析、引用、权限与托管检索选型 FAQ",
+    "en": "RAGFlow enterprise documents: parsing, citations, access and managed retrieval FAQ"
+  },
+  "card_headline": {
+    "zh": "HTTP 200不证明知识任务业务成功",
+    "en": "HTTP 200 does not prove knowledge-task business success"
+  },
+  "conclusion": {
+    "zh": "企业知识问答的主要瓶颈若在扫描、复杂版式和引用追溯，可评估RAGFlow文档/检索管线；主要是应用工作流拼装则比较Dify，已有搜索与身份底座先复用Azure AI Search。文档解析、检索授权、模型答案和业务完成是不同验收层，不能用“能上传”“有引用”或HTTP200当生产合格。",
+    "en": "Evaluate RAGFlow for scans/layout/citation bottlenecks, Dify for application-flow composition and existing Azure AI Search for search/identity estates. Parsing, retrieval authorization, answers and business completion are separate acceptance layers, not uploads/citations/HTTP200 as production readiness."
+  },
+  "business": {
+    "zh": "场景是售后/维修人员查询含表格、扫描页和版本差异的产品手册，找到当前有效步骤并看到具体原文依据。收益是减少人工翻页与错误版本返工，提高合格答案和处理周转；不能以摄取文档量或LLM输出长度代替业务价值。高风险操作只提供经授权资料，真正设备或业务写入不由知识模型自动执行。",
+    "en": "Support/maintenance staff search table/scanned/versioned manuals for current instructions with original evidence. Reduce page search/wrong-version rework and improve qualified turnaround, not ingestion counts/output length. Provide authorized guidance; knowledge models do not automatically control devices/business writes."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "RAGFlow、Dify、托管搜索与自写RAG怎么选？",
+        "en": "How should I choose RAGFlow, Dify, managed search and custom RAG?"
+      },
+      "answer": {
+        "zh": "先用代表文档和问题定位瓶颈：解析把内容读错、分块丢表格关系、检索找不到证据、还是应用无法协作发布。RAGFlow公开源强调文档处理、分块、检索与引用，适合验证前面几层；Dify适合把知识和工具组成应用。已有托管搜索、ACL和运营体系优先比较复用，别为了框架重新复制企业知识源。自写RAG适合确有领域解析或状态控制缺口的团队，但要承担摄取、更新、索引和验收。按同一数据/权限/答案质量选，不按“支持所有文件”或无限Token宣传。",
+        "en": "Use representative docs/questions to locate parsing/chunk relationships/retrieval/application bottlenecks. RAGFlow emphasizes documents/chunks/retrieval/citations; Dify app composition. Reuse managed search/ACL/operations before copying knowledge estates. Custom RAG fits real domain/state gaps with ingestion/update/index/acceptance ownership. Compare equal data/access/answer quality, not all-file/unlimited-token claims."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业摄取、检索与回答如何形成可核架构？",
+        "en": "How should ingestion, retrieval and answers form an auditable architecture?"
+      },
+      "answer": {
+        "zh": "资料摄取先确认使用权、数据分类和ACL来源，保留文档/页/表格ID、版本与解析失败。分块与索引更新不能丢掉来源和可见范围，过期文档与删除/撤权要传播到索引、缓存和派生知识。用户经企业身份/API进入，后端以真实身份过滤检索；模型只拿最小批准片段。答案输出引用和版本，证据不足就显式拒答/转人工，不用引用外观证明正确。HTTP API来源明确HTTP200还需检查响应业务code；operation still running不是完成，客户端要识别进行中、权限错误、失败和真实结果。MCP/SDK服务凭据只是接口认证，不替代用户资料授权。",
+        "en": "Confirm rights/classification/ACL provenance and preserve document/page/table IDs/versions/parsing errors. Keep provenance/visibility through chunks/indexes and propagate expiry/delete/revocation to caches/derived artifacts. Enterprise identities/APIs authorize retrieval; models receive minimal approved chunks. Cite versions and explicitly decline/escalate insufficient evidence. API docs require business-code checks after HTTP200; still-running is not completion. Clients handle pending/access/error/results. MCP/SDK service auth is not user document authorization."
+      }
+    },
+    {
+      "question": {
+        "zh": "文档质量、API版本、存储与部署有什么边界？",
+        "en": "What document quality, API versions, storage and deployment boundaries matter?"
+      },
+      "answer": {
+        "zh": "Apache-2.0代码不涵盖所有模型和文档权利。当前源码默认部署有数据库和多类服务，依赖健康、容器常驻和HTTP就绪必须分开检查；主机资源指引不是所有文档规模的容量保证。API v1迁移改变解析配置、部分路径和业务/认证返回，旧SDK不能只靠OpenAI-compatible标签认定兼容。知识编译或引用会派生更多资料，仍要同步版本与权限。验收至少覆盖扫描页、跨页表格、错版、无证据和拒绝用户，不报空泛召回率。本班未运行RAGFlow/OCR/模型，不给厂商质量、时延、价格或ROI测量值。",
+        "en": "Apache code excludes model/document rights. Current deployment has DB/multiple services; dependency health/container liveness/HTTP readiness differ and resource guidance is not capacity assurance. API migration changes parsing/settings/paths/business-auth responses; compatible labels do not validate old SDKs. Derived knowledge/citations retain version/access duties. Test scans/cross-page tables/wrong versions/no evidence/denied users, not vague recall claims. No RAGFlow/OCR/models ran, so vendor quality/latency/prices/ROI are unmeasured."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业资料 / 使用权、版本、分类和ACL",
+      "en": "Enterprise documents / Rights, versions, classification, ACLs"
+    },
+    {
+      "zh": "文档摄取 / 页、表格、解析与显式失败",
+      "en": "Ingestion / Pages, tables, parsing, explicit failure"
+    },
+    {
+      "zh": "知识索引 / 分块、来源、派生和更新",
+      "en": "Knowledge index / Chunks, provenance, derivatives, updates"
+    },
+    {
+      "zh": "身份/API / 用户权限、查询用途与限额",
+      "en": "Identity/API / User access, purpose, limits"
+    },
+    {
+      "zh": "授权检索 / 缓存、撤权和证据片段",
+      "en": "Authorized retrieval / Caches, revocation, evidence"
+    },
+    {
+      "zh": "模型回答 / 最小上下文、引用与拒答",
+      "en": "Model answers / Minimal context, citations, refusal"
+    },
+    {
+      "zh": "业务验收 / 版本、来源、业务code与人工复核",
+      "en": "Acceptance / Versions, sources, business codes, review"
+    },
+    {
+      "zh": "运维观测 / 就绪、失败、留存、费用与TCO",
+      "en": "Operations / Readiness, failure, retention, cost, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "RAGFlow",
+      {
+        "zh": "文档处理、检索与引用管线",
+        "en": "Document/retrieval/citation pipelines"
+      },
+      {
+        "zh": "摄取、引擎、应用和权限，中至高",
+        "en": "Ingestion/engines/apps/access, medium–high"
+      },
+      {
+        "zh": "数据库、索引、资源与版本维护",
+        "en": "Own DB/index/resources/versions"
+      },
+      {
+        "zh": "Apache-2.0代码；模型/资料另审",
+        "en": "Apache code; model/document terms separate"
+      },
+      {
+        "zh": "解析收益需同文档证据证明，不能按上传量",
+        "en": "Prove parsing value on equal docs, not upload count"
+      }
+    ],
+    [
+      "Dify",
+      {
+        "zh": "知识应用与AI工作流协作",
+        "en": "Knowledge apps/AI workflow collaboration"
+      },
+      {
+        "zh": "模型、知识、插件和应用，中",
+        "en": "Models/knowledge/plugins/apps, medium"
+      },
+      {
+        "zh": "Cloud或自管多服务/版本",
+        "en": "Cloud or owned services/versions"
+      },
+      {
+        "zh": "修改Apache与租户/前端条件",
+        "en": "Modified Apache/tenant/frontend conditions"
+      },
+      {
+        "zh": "应用效率与数据/许可责任一起算",
+        "en": "App efficiency with data/license ownership"
+      }
+    ],
+    [
+      "Azure AI Search / managed parsing",
+      {
+        "zh": "托管索引、权限检索和文档服务",
+        "en": "Managed indexing/permission retrieval/document services"
+      },
+      {
+        "zh": "资料源、ACL同步、身份与应用，中",
+        "en": "Sources/ACL sync/identity/apps, medium"
+      },
+      {
+        "zh": "少底座维护；资料和授权仍自负",
+        "en": "Less runtime ownership; retain data/access"
+      },
+      {
+        "zh": "商业服务；来源/功能/区域现查",
+        "en": "Commercial; check sources/features/regions"
+      },
+      {
+        "zh": "解析、索引、存储和传输分别核算",
+        "en": "Separate parsing/index/storage/transfer costs"
+      }
+    ],
+    [
+      "Custom RAG pipeline",
+      {
+        "zh": "特定领域解析与流程控制",
+        "en": "Domain parsing/workflow control"
+      },
+      {
+        "zh": "摄取、索引、检索、UI和更新，高",
+        "en": "Ingestion/index/retrieval/UI/updates, high"
+      },
+      {
+        "zh": "全链代码、状态和观测自管",
+        "en": "Own whole-chain code/state/observation"
+      },
+      {
+        "zh": "具体库、模型和资料许可",
+        "en": "Specific library/model/document rights"
+      },
+      {
+        "zh": "更多工程换领域控制与可核行为",
+        "en": "More engineering for domain control/auditable behavior"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "解析能力可以改善证据，但完整RAG价值还受权限新鲜度、检索和回答验收限制。最简单的可复用平台优先，自建只有在代表任务证明收益时才值得；资料更新与失败不允许静默变成旧答案。",
+    "en": "Parsing improves evidence but RAG value depends on permission freshness/retrieval/answer acceptance. Reuse the simplest platform and justify custom work with representative tasks; updates/failures must not silently become stale answers."
+  },
+  "tco": {
+    "volume": 1000,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：1000次含复杂文档的检索问答每月，人工基线0.1h/问；人工包含页面/引用/权限/版本/失败复核。USD为假设，不是RAGFlow、Azure或模型报价；同数据和同合格答案标准才可比较。",
+      "en": "Synthetic teaching scenario: 1000 complex-document questions/month, manual baseline 0.1h/question with page/citation/access/version/failure checks. USD assumptions, not RAGFlow/Azure/model quotes; compare equal data/qualified answers."
+    },
+    "caveat": {
+      "zh": "需补实际OCR错误、重复摄取、索引更新、模型Token、ACL传播和支持；不把所有生成答案计合格，未测产品吞吐、召回或ROI。",
+      "en": "Add OCR errors/re-ingestion/index updates/tokens/ACL propagation/support. Generated answers are not all qualified; throughput/recall/ROI unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工文档查找基线",
+          "en": "Manual document search baseline"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "RAGFlow受控情景",
+          "en": "Controlled RAGFlow scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 14,
+        "runtime_usd": 300,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 90
+      },
+      {
+        "label": {
+          "zh": "托管检索/解析情景",
+          "en": "Managed retrieval/parsing scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 5,
+        "runtime_usd": 600,
+        "model_usd": 400,
+        "license_usd": 200,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "自写文档RAG情景",
+          "en": "Custom document RAG scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 18,
+        "runtime_usd": 300,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 140
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "代表文档定位解析/分块/检索/应用瓶颈，先明确业务质量。",
+      "en": "Locate parsing/chunk/retrieval/app gaps on representative docs."
+    },
+    {
+      "zh": "文档/页/表格ID、版本、引用与ACL来源保留。",
+      "en": "Preserve document/page/table IDs/versions/citations/ACL provenance."
+    },
+    {
+      "zh": "真实用户权限过滤检索和缓存，撤权/删除传播明确。",
+      "en": "Authorize retrieval/caches and define revoke/delete propagation."
+    },
+    {
+      "zh": "扫描、跨页表格、错版、无证据和拒绝用户同批验收。",
+      "en": "Test scans/cross-page tables/wrong versions/no evidence/denied users."
+    },
+    {
+      "zh": "HTTP、业务code、进行中与结果分开，不静默记成功。",
+      "en": "Separate HTTP/business codes/pending/results, never silent success."
+    },
+    {
+      "zh": "SDK/API/解析配置固定版本并核查迁移。",
+      "en": "Pin SDK/API/parsing settings and verify migration."
+    },
+    {
+      "zh": "依赖健康、容器运行、HTTP就绪和状态备份分别检查。",
+      "en": "Check dependency health/liveness/readiness/state backup separately."
+    },
+    {
+      "zh": "同质量比较返工、更新、权限同步与完整TCO。",
+      "en": "Compare rework/updates/access sync/full TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned RAGFlow README · 03efdff6e74dd460f9ddf7f9defcb1b4100a6167",
+      "url": "https://github.com/infiniflow/ragflow/blob/03efdff6e74dd460f9ddf7f9defcb1b4100a6167/README.md"
+    },
+    {
+      "label": "Pinned HTTP/business result and API migration semantics",
+      "url": "https://github.com/infiniflow/ragflow/blob/03efdff6e74dd460f9ddf7f9defcb1b4100a6167/docs/references/http_api_reference.md"
+    },
+    {
+      "label": "Pinned retrieval-testing guide",
+      "url": "https://github.com/infiniflow/ragflow/blob/03efdff6e74dd460f9ddf7f9defcb1b4100a6167/docs/guides/dataset/retrieval_testing.md"
+    },
+    {
+      "label": "Current managed document-level permission boundaries",
+      "url": "https://learn.microsoft.com/azure/search/search-document-level-access-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工文档查找基线",
+        "en": "Manual document search baseline"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 8000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "RAGFlow受控情景",
+        "en": "Controlled RAGFlow scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 14,
+      "runtime_usd": 300,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 90,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 5220,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管检索/解析情景",
+        "en": "Managed retrieval/parsing scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 5,
+      "runtime_usd": 600,
+      "model_usd": 400,
+      "license_usd": 200,
+      "setup_hours": 40,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 4666.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自写文档RAG情景",
+        "en": "Custom document RAG scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 18,
+      "runtime_usd": 300,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 140,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 5873.333333333334,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 8,
+  "slug": "r8-mcp-enterprise-tools",
+  "repo": "modelcontextprotocol/servers",
+  "title": {
+    "zh": "MCP参考服务企业引入：工具连接、资源授权与网关选型 FAQ",
+    "en": "Enterprise MCP reference servers: tool connections, resource authorization and gateways FAQ"
+  },
+  "card_headline": {
+    "zh": "MCP参考服务不是生产授权网关",
+    "en": "MCP reference servers are not production authorization gateways"
+  },
+  "conclusion": {
+    "zh": "企业想以统一工具接口连接Agent与已有文件、检索和业务API，可评估MCP；参考服务用来学习/验证协议，不应直接当完整生产授权系统。只有少量固定应用时现有API/连接器可能更简单。先明确真实用户、服务凭据、资源范围和审批，再选参考、自建或托管MCP服务。",
+    "en": "Evaluate MCP for shared agent tools over files/retrieval/business APIs. References teach/test protocols, not full production authorization. Few fixed apps may be simpler with APIs/connectors. Establish users/service keys/resources/approval before reference/owned/managed servers."
+  },
+  "business": {
+    "zh": "场景是企业知识/研发Copilot通过同一工具入口检索批准资料、读取工单或生成待评审变更，减少各Agent重复适配。价值是可复用接口、资源可审计和故障可见，不是工具数量。生产写入、外部通知与凭据访问保留业务授权，参考样例成功不代表客户系统合格。",
+    "en": "Knowledge/coding copilots share tools for authorized sources/tickets/reviewable changes, reducing per-agent adapters. Measure reusable interfaces/auditable resources/observable failure, not tool counts. Retain business authorization for writes/notifications/keys; reference success is not customer acceptance."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "MCP参考服务、自建API包装与云托管连接器怎样选？",
+        "en": "How should I select MCP references, custom API wrappers and managed connectors?"
+      },
+      "answer": {
+        "zh": "公开README明确这些是教育性的参考实现，不是production-ready方案。需要跨多Agent复用工具契约时可用MCP SDK包装企业API；只服务一个确定流程，普通API/托管连接器更少协议与运维复杂度。参考Filesystem/Git/Memory等展示协议能力，不自动提供企业租户、审批、预算和运维。托管服务可减少服务器生命周期维护，但用户权限、数据、业务规则和第三方许可仍负责。先按实际工具/运行需求选，不把Registry上架或官方SDK等于生产认证。",
+        "en": "README explicitly calls them educational references, not production-ready. Wrap APIs with MCP for cross-agent contracts; fixed single flows may need fewer layers with APIs/managed connectors. File/Git/memory references do not automatically supply tenants/approval/budgets/operations. Managed services reduce server lifecycle, not access/data/rules/licenses. Select real needs, not registry/official SDK as certification."
+      }
+    },
+    {
+      "question": {
+        "zh": "Agent、MCP客户端、服务、身份与资源怎样分层？",
+        "en": "How do agents, clients, servers, identity and resources form separate layers?"
+      },
+      "answer": {
+        "zh": "企业身份进入Agent/工具网关，按用户、租户、任务和资源形成允许的工具集合；模型提出参数而不是授权。MCP客户端负责连接与协议，MCP服务核调用身份、范围、参数和预算，再由原业务API执行资源权限和事务。stdio服务由客户端启动，运行权限/环境和文件根目录就是信任边界；远程HTTP服务要独立配置HTTPS、认证、会话和网络范围，不能把连接成功当批准。敏感动作由独立审批绑定人员、参数、资源版本和有效期；工具结果、进行中、失败与业务回执分开处理，日志先去敏。",
+        "en": "Identity-based gateways allowlist tools per caller/tenant/task/resource; models propose parameters, not rights. Clients connect protocols, servers validate identity/scope/parameters/budget and original APIs enforce access/transactions. Client-spawned stdio trusts process/environment/file roots; remote HTTP separately needs HTTPS/auth/sessions/network, not connections as approval. Bind sensitive approvals to people/parameters/versions/expiry and separate results/pending/failure/receipts, redacting logs."
+      }
+    },
+    {
+      "question": {
+        "zh": "今天补丁、版本、传输与许可有哪些边界？",
+        "en": "What today's patches, versions, transports and license boundaries matter?"
+      },
+      "answer": {
+        "zh": "v2.10.0是参考仓库发布，不是MCP协议版本；实际Python/TypeScript包版本和运行时要求应单独固定。来源说明Git错误去敏防止带敏感信息的远端URL进入模型，filesystem整文件读取上限4MiB，这不是所有MCP服务的通用性能/大小保证。Python最低版本变化可能让旧环境继续装旧包，应核安装结果而非只看命令成功。stdio不打开端口，直接在终端等待客户端输入是正常；HTTP服务和已弃用的旧HTTP+SSE不同。新贡献Apache、已有代码MIT按实际文件许可核查。本文没有安装/运行参考服务或复现漏洞，不报告安全认证、吞吐、延迟或ROI。",
+        "en": "v2.10.0 is the repository release, not protocol version; pin individual packages/runtimes. Source redacts credential-bearing Git errors and bounds filesystem reads at 4MiB, not universal MCP size/performance guarantees. Older Python may install older packages, so verify versions not command success. Stdio opens no port and waiting for clients is normal; HTTP differs from deprecated HTTP+SSE. New contributions Apache/existing MIT require file-specific review. No servers/vulnerability reproduction/runtime measurements here."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业请求 / 用户、任务与资料范围",
+      "en": "Enterprise request / User, task, sources"
+    },
+    {
+      "zh": "Agent策略 / 允许工具、预算与批准模型",
+      "en": "Agent policy / Allowed tools, budgets, models"
+    },
+    {
+      "zh": "MCP客户端 / 连接、协议和会话",
+      "en": "MCP client / Connections, protocol, sessions"
+    },
+    {
+      "zh": "MCP服务 / 身份、资源、参数与限额",
+      "en": "MCP server / Identity, resources, parameters, limits"
+    },
+    {
+      "zh": "运行边界 / stdio主机或远程HTTPS",
+      "en": "Runtime boundary / Stdio hosts or remote HTTPS"
+    },
+    {
+      "zh": "业务API / 数据权限、并发与幂等",
+      "en": "Business APIs / Access, concurrency, dedupe"
+    },
+    {
+      "zh": "独立审批 / 人员、动作、版本与事务",
+      "en": "Independent approval / Reviewer, action, version, transactions"
+    },
+    {
+      "zh": "结果观测 / 去敏、进行中、失败与TCO",
+      "en": "Outcome observation / Redaction, pending, failure, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Reference MCP servers",
+      {
+        "zh": "学习/验证协议与SDK能力",
+        "en": "Learning/testing protocol/SDK behavior"
+      },
+      {
+        "zh": "运行、客户端、根目录与权限，低至中",
+        "en": "Runtime/clients/roots/access, low–medium"
+      },
+      {
+        "zh": "样例、包、凭据与资源范围自行负责",
+        "en": "Own samples/packages/keys/resource scope"
+      },
+      {
+        "zh": "新贡献Apache、已有MIT；按组件核查",
+        "en": "New Apache/existing MIT; component review"
+      },
+      {
+        "zh": "低试点成本，不等于生产授权/运维",
+        "en": "Low pilot effort, not production access/operations"
+      }
+    ],
+    [
+      "Enterprise MCP wrappers",
+      {
+        "zh": "已有企业API的跨Agent工具契约",
+        "en": "Cross-agent contracts over enterprise APIs"
+      },
+      {
+        "zh": "SDK、身份、工具和业务API，中至高",
+        "en": "SDKs/identity/tools/APIs, medium–high"
+      },
+      {
+        "zh": "服务生命周期、版本、限额和审计",
+        "en": "Own lifecycle/versions/limits/audit"
+      },
+      {
+        "zh": "SDK、企业代码与数据/服务条款",
+        "en": "SDK/code/data/service terms"
+      },
+      {
+        "zh": "复用适配收益换协议与运行责任",
+        "en": "Adapter reuse with protocol/runtime ownership"
+      }
+    ],
+    [
+      "Managed connectors/MCP",
+      {
+        "zh": "标准企业工具连接与运行",
+        "en": "Standard enterprise connections/runtime"
+      },
+      {
+        "zh": "用户、数据、连接器和许可，中",
+        "en": "Users/data/connectors/licenses, medium"
+      },
+      {
+        "zh": "少服务器维护，业务授权仍负责",
+        "en": "Less server work, retained business access"
+      },
+      {
+        "zh": "商业服务；工具/身份/区域现查",
+        "en": "Commercial; check tools/identity/regions"
+      },
+      {
+        "zh": "调用、支持、数据外发与人工一起算",
+        "en": "Count calls/support/egress/human review"
+      }
+    ],
+    [
+      "Direct APIs",
+      {
+        "zh": "少量固定应用与业务流程",
+        "en": "Few fixed apps/business flows"
+      },
+      {
+        "zh": "身份、接口和领域规则，低至中",
+        "en": "Identity/interfaces/domain rules, low–medium"
+      },
+      {
+        "zh": "常规服务与客户端维护",
+        "en": "Regular services/clients"
+      },
+      {
+        "zh": "企业API与账户使用政策",
+        "en": "API/account policies"
+      },
+      {
+        "zh": "最少协议层，仍有权限和审阅责任",
+        "en": "Minimal layers with access/review ownership"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "MCP统一工具接口，不统一企业权限或安全责任。参考实现、SDK和托管连接器按实际层次选型；先让少量业务工具可核、可拒绝、可审计，再扩展工具目录。",
+    "en": "MCP unifies interfaces, not enterprise rights/safety ownership. Select references/SDKs/managed connectors at their layer; make few tools auditable/refusable before expanding catalogs."
+  },
+  "tco": {
+    "volume": 1000,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：1000项相同资料/权限/结果验收的业务查询每月，手工基线0.08h/项；人工保留字段、授权、失败与结果复核。USD是假设，不是MCP、连接器或云报价，按业务任务而不是原始工具调用数比较。",
+      "en": "Synthetic teaching scenario: 1000 business queries/month with equal data/access/result acceptance, baseline 0.08h/item retaining field/access/failure/result review. USD assumptions, not MCP/connector/cloud quotes; compare tasks, not raw tool calls."
+    },
+    "caveat": {
+      "zh": "需补协议/运行升级、连接器许可、凭据、模型Token、日志与支持；没有真实服务/模型执行，安全、吞吐与ROI未知。",
+      "en": "Add protocol/runtime upgrades/connector rights/keys/tokens/logs/support. No real servers/models; safety/throughput/ROI unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工业务查询基线",
+          "en": "Manual query baseline"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "自建企业MCP情景",
+          "en": "Owned enterprise MCP scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 10,
+        "runtime_usd": 150,
+        "model_usd": 300,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "直连API情景",
+          "en": "Direct API scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 8,
+        "runtime_usd": 100,
+        "model_usd": 300,
+        "license_usd": 0,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "托管连接器情景",
+          "en": "Managed connector scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 4,
+        "runtime_usd": 150,
+        "model_usd": 300,
+        "license_usd": 400,
+        "setup_hours": 24
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "参考服务仅作学习/试点，不当生产授权网关。",
+      "en": "References are learning/pilots, not production gateways."
+    },
+    {
+      "zh": "协议版本、包版本与运行时最低要求分别固定。",
+      "en": "Pin protocol/package/runtime requirements separately."
+    },
+    {
+      "zh": "真实用户、租户、资源和工具范围在服务端验证。",
+      "en": "Server-validate callers/tenants/resources/tool scopes."
+    },
+    {
+      "zh": "stdio主机权限与远程HTTPS/认证/会话边界分开。",
+      "en": "Separate stdio host and remote HTTPS/auth/session boundaries."
+    },
+    {
+      "zh": "参数/大小/超时/预算有界，模型不能授权新工具。",
+      "en": "Bound parameters/size/time/budget; models cannot authorize tools."
+    },
+    {
+      "zh": "敏感动作独立批准，业务API执行并发/幂等。",
+      "en": "Independently approve sensitive actions; APIs enforce concurrency/dedupe."
+    },
+    {
+      "zh": "错误去敏、进行中和实际业务回执不当空白成功。",
+      "en": "Redact errors and distinguish pending/receipts from blank success."
+    },
+    {
+      "zh": "同任务质量比较适配、许可、运行和完整TCO。",
+      "en": "Compare adapters/licenses/runtime/full TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned reference-server README · aeb33c4a7f9761f1428760579209344cbb7cb997",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/aeb33c4a7f9761f1428760579209344cbb7cb997/README.md"
+    },
+    {
+      "label": "Today's v2.10.0 packages, redaction and file limits",
+      "url": "https://github.com/modelcontextprotocol/servers/releases/tag/v2.10.0"
+    },
+    {
+      "label": "Pinned transport/stdio/HTTP responsibilities",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/aeb33c4a7f9761f1428760579209344cbb7cb997/README.md#transports-stdio-and-streamable-http"
+    },
+    {
+      "label": "Pinned component/license boundaries",
+      "url": "https://github.com/modelcontextprotocol/servers/blob/aeb33c4a7f9761f1428760579209344cbb7cb997/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工业务查询基线",
+        "en": "Manual query baseline"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 6400,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建企业MCP情景",
+        "en": "Owned enterprise MCP scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 10,
+      "runtime_usd": 150,
+      "model_usd": 300,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 4450,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "直连API情景",
+        "en": "Direct API scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 8,
+      "runtime_usd": 100,
+      "model_usd": 300,
+      "license_usd": 0,
+      "setup_hours": 40,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 4106.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管连接器情景",
+        "en": "Managed connector scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 4,
+      "runtime_usd": 150,
+      "model_usd": 300,
+      "license_usd": 400,
+      "setup_hours": 24,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 4130,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -17,21 +17,36 @@ function assertWindow(shift) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(shift) || Date.now() < start || Date.now() >= end) throw new Error(`Outside the permitted shift: ${now}`);
 }
 
-async function capture(shift, apiOnly = false) {
+async function capture(shift, apiOnly = false, githubRoute = null) {
   assertWindow(shift);
+  if (githubRoute) {
+    if (githubRoute !== '20.6.7.17' || !api('meta').git.includes('20.6.7.16/28')) {
+      throw new Error('Only the independently resolved and officially verified GitHub address is allowed');
+    }
+  }
   const dir = path.join(base, 'evidence', shift), stamp = bjt().slice(11, 19).replace(/:/g, '');
   const snapshots = [], searches = [];
   for (const language of apiOnly ? [] : ['', 'python', 'typescript']) {
     const url = `https://github.com/trending${language ? '/' + language : ''}?since=daily`;
-    const response = await fetch(url, {signal: AbortSignal.timeout(60000)});
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-    const text = await response.text(), rows = parseTrending(text);
+    let text, serverDate = null;
+    if (githubRoute) {
+      text = execFileSync('curl', ['--fail', '--http1.1', '--resolve', `github.com:443:${githubRoute}`,
+        '--connect-timeout', '10', '--max-time', '60', '--silent', '--show-error', url],
+        {encoding: 'utf8', timeout: 65000, maxBuffer: 16 * 1024 * 1024});
+    } else {
+      const response = await fetch(url, {signal: AbortSignal.timeout(60000)});
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+      text = await response.text();
+      serverDate = response.headers.get('date');
+    }
+    const rows = parseTrending(text);
     if (!rows.length) throw new Error(`${url}: no parseable Trending rows`);
     const collected = bjt(), file = `trending-${language || 'all'}-${stamp}.rows.json`;
     const facts = {schema_version: 'trending-facts/1', url, collected_at_bjt: collected,
       response_sha256: hash(text), rows};
     write(path.join(dir, file), facts);
-    snapshots.push({url, collected_at_bjt: collected, server_date: response.headers.get('date'),
+    snapshots.push({url, collected_at_bjt: collected, server_date: serverDate,
+      transport: githubRoute ? 'Bounded HTTP/1.1; official GitHub address; unchanged hostname/TLS; public pages without credentials' : 'Node HTTPS fetch',
       evidence_file: file, sha256: hash(JSON.stringify(facts, null, 2) + '\n'),
       response_sha256: hash(text), raw_response_retention: 'not redistributed; source digest and factual rows only', rows});
   }
@@ -181,7 +196,7 @@ function assertRestEndpoint(item) {
 
 async function main() {
   const [shift, action, ...args] = process.argv.slice(2);
-  if (action === '--capture') await capture(shift, args[0] === '--api-only');
+  if (action === '--capture') await capture(shift, args[0] === '--api-only', args[0] === '--github-route' ? args[1] : null);
   else if (action === '--metadata') metadata(shift, args);
   else if (action === '--sources') sources(shift, args);
   else if (action === '--observe') await observe(shift, args[0]);

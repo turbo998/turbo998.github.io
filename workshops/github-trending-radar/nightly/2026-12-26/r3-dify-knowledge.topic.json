@@ -1,0 +1,57 @@
+{
+  "shift_date":"2026-12-26","round":3,"slug":"r3-dify-knowledge","repo":"langgenius/dify",
+  "title":{"zh":"Dify企业知识助理：应用搭建、知识权限与托管RAG选型 FAQ","en":"Dify enterprise knowledge assistants: app building, knowledge access and managed RAG FAQ"},
+  "card_headline":{"zh":"工作区隔离、检索权限与模型数据外发是三道不同的门","en":"Workspace separation, retrieval authorization and model egress are three different gates"},
+  "conclusion":{"zh":"想由产品/业务团队协作搭建知识问答和AI工作流，可评估Dify；复杂文档处理比较RAGFlow，已有Azure AI Search/Foundry知识底座先复用托管检索。Dify是应用/工作流平台，不自动继承所有企业文档权限，也不是无条件Apache商业托管许可。先明确Cloud与自托管版本、知识来源和用户授权，再比较成本。","en":"Evaluate Dify for product/business teams building knowledge apps/workflows, RAGFlow for complex documents and existing Azure AI Search/Foundry for managed retrieval. Dify does not automatically inherit all document rights or provide unconditional Apache hosted-service licensing. Establish cloud/self-host versions, sources and user authorization before cost."},
+  "business":{"zh":"场景是员工搜索产品手册、支持政策和内部流程，应用返回可核引用并在证据不足时转人工。收益是减少查找与重复问答，提升合格答案周转；不是堆更多文档或生成更长答案。内部资料按用户/团队权限筛选，写业务系统与公开发布仍由独立审批流程处理。","en":"Employees search manuals/support policy/internal procedures with verifiable citations and human fallback on insufficient evidence. Reduce search/repeated questions and qualified turnaround, not more documents/longer answers. Trim internal data by user/team rights, independently approve business writes/publication."},
+  "qa":[
+    {"question":{"zh":"Dify、RAGFlow、自写LangGraph和托管知识平台怎样选？","en":"How should I select Dify, RAGFlow, custom LangGraph and managed knowledge platforms?"},"answer":{"zh":"主要工作是让产品团队连接模型、知识、工具和固定工作流，Dify的可视化应用与发布API比较直接。文档复杂度高、需要精细解析/分块/引用时先比较RAGFlow与现有文档服务；自写LangGraph适合明确的状态/工具控制缺口，不是所有知识库都要写图。已有企业检索、身份与治理底座可把Dify作为前端/工作流，或直接选托管Agent，避免重复维护两个知识源。官方Cloud文档区分Agent与Classic知识库，支持应用类型、更新和单向升级不同；Cloud特性不能直接当自托管Community Edition承诺。","en":"Dify suits visual model/knowledge/tool/fixed-workflow composition for product teams. Compare RAGFlow/document services for parsing/chunk/citation complexity, LangGraph for explicit state/tool gaps, not graphs for all knowledge. Reuse enterprise retrieval/identity/governance under Dify or managed agents, avoiding duplicate knowledge sources. Cloud docs distinguish agent/classic KB app support/refresh/one-way upgrades; cloud features are not automatic self-hosted CE promises."}},
+    {"question":{"zh":"企业知识数据、应用API、MCP与模型外发怎么控制？","en":"How should knowledge data, app APIs, MCP and model egress be governed?"},"answer":{"zh":"企业用户从身份/API网关进入应用，服务端校验用户、团队、资料范围与用途，不用客户端标签或模型说法当权限。知识摄取保留文档ID、版本、引用与ACL来源；检索和缓存都按真实调用者授权，并处理撤权/更新传播时间。Azure AI Search的索引权限过滤依赖已同步权限与调用身份，不等于实时重算完整SharePoint政策；高敏资料需要更强实时来源检查或明确新鲜度门禁。Dify模型/插件/MCP连接使用最小批准凭据，公开应用和导出另审；1.21.1来源说明MCP权限区分读/写且仍受用户权限限制，不把“全工作区”或服务API Key当无边界业务身份。日志/Trace去敏，错误和证据缺口显式返回。","en":"Enterprise identity/APIs validate caller/team/source/purpose, not client labels/model claims. Preserve document IDs/versions/citations/ACL provenance and authorize retrieval/caches, handling revocation propagation. Azure AI Search indexed permissions use synchronized metadata/caller identity, not live full SharePoint policy; sensitive sources need runtime checks or freshness gates. Minimize Dify model/plugin/MCP keys and separately approve apps/exports; source 1.21.1 describes read/write scope with user-right limits, not all-workspaces/API keys as unrestricted identity. Redact traces and surface errors/evidence gaps."}},
+    {"question":{"zh":"版本升级、暂停恢复、许可与生产运维有哪些硬边界？","en":"What upgrade, resume, license and operations boundaries matter?"},"answer":{"zh":"近期1.21.1来源明确新暂停状态格式旧Worker不能读，滚动升级必须先处理旧消费者、先升级恢复Worker，回滚最后才退恢复Worker；先备份并验证暂停/恢复，不能只看UI启动成功。Community Edition移除旧KnowledgeFS相关服务不等于所有标准知识库被移除，也不能把旧数据自动删掉。Dify许可基于Apache但增加多工作区/租户服务与前端标识限制，客户托管和去品牌需单独商业/法律核查。部署要计数据库、向量库、插件/Agent存储、密钥、模型消费与支持。本班未部署Dify、运行RAG或测模型效果，不报告真实召回、吞吐、价格或ROI。","en":"Recent 1.21.1 source says old workers cannot read new pause-state formats: drain old consumers/upgrade resume workers first, roll them back last, and test pause/resume after backup, not UI startup as success. CE legacy KnowledgeFS removal is not removal of standard KBs or permission to delete old data. Modified Apache terms add multiworkspace/tenant-service/frontend branding limits; review customer hosting/debranding commercially/legally. Count DB/vector/plugin-agent stores/keys/model usage/support. No Dify/RAG/model execution, recall/throughput/price/ROI unmeasured."}}
+  ],
+  "flow":[
+    {"zh":"企业问答 / 用户、团队与资料用途","en":"Enterprise Q&A / User, team, source purpose"},
+    {"zh":"身份/API策略 / 真实调用者和批准模型","en":"Identity/API policy / Real caller, approved models"},
+    {"zh":"Dify应用 / Chatflow、工作流和证据门","en":"Dify app / Chatflow, workflow, evidence gates"},
+    {"zh":"知识摄取 / 文档ID、版本、ACL与引用","en":"Knowledge ingestion / IDs, versions, ACLs, citations"},
+    {"zh":"检索权限 / 缓存、撤权传播与新鲜度","en":"Retrieval access / Caches, revocation, freshness"},
+    {"zh":"模型/工具 / 最小片段、MCP范围与外发","en":"Models/tools / Minimal chunks, MCP scope, egress"},
+    {"zh":"独立审批 / 导出、发布与业务写入","en":"Independent approval / Export, publication, writes"},
+    {"zh":"观测/运维 / 错答、暂停恢复、留存与TCO","en":"Observation/operations / Errors, pause-resume, retention, TCO"}
+  ],
+  "matrix":[
+    ["Dify",{"zh":"协作式知识应用与AI工作流","en":"Collaborative knowledge apps/AI workflows"},{"zh":"模型、知识、权限和插件，中","en":"Models/knowledge/access/plugins, medium"},{"zh":"自托管多服务或Cloud；版本匹配需负责","en":"Self-host services/cloud; own version alignment"},{"zh":"Modified Apache；多租户/前端额外条件","en":"Modified Apache; extra tenant/frontend conditions"},{"zh":"产品搭建收益与运行/许可一起计入","en":"Count app-building value with runtime/licenses"}],
+    ["RAGFlow / document services",{"zh":"文档解析、分块与可追溯检索","en":"Parsing/chunking/traceable retrieval"},{"zh":"摄取、检索和应用API，中至高","en":"Ingestion/retrieval/app APIs, medium–high"},{"zh":"数据引擎、资源、索引与升级","en":"Engines/resources/indexes/upgrades"},{"zh":"具体项目/服务、模型和文档权利","en":"Project/service/model/document rights"},{"zh":"先验证文档质量，不比平台功能数量","en":"Verify document quality, not feature counts"}],
+    ["Custom LangGraph RAG",{"zh":"明确状态和工具控制的自有应用","en":"Owned apps with explicit state/tool control"},{"zh":"检索、状态、UI和审批，高","en":"Retrieval/state/UI/approval, high"},{"zh":"代码、数据、状态和运行自管","en":"Own code/data/state/runtime"},{"zh":"框架MIT；模型/数据/服务另审","en":"MIT framework; other terms separate"},{"zh":"更大控制换开发/维护责任","en":"More control with development/maintenance"}],
+    ["Azure AI Search / managed knowledge",{"zh":"托管索引/权限检索与知识底座","en":"Managed indexing/permission retrieval/knowledge"},{"zh":"数据源、调用身份、ACL和应用，中","en":"Sources/caller identity/ACLs/apps, medium"},{"zh":"少检索底座运维，权限同步和业务仍负责","en":"Less search runtime, own permission sync/business"},{"zh":"商业服务；功能/来源权限/区域现查","en":"Commercial; check capabilities/source rights/regions"},{"zh":"服务消费、解析、存储与人工一起算","en":"Count service/parsing/storage/human work"}]
+  ],
+  "tradeoff":{"zh":"Dify降低应用拼装成本，RAG质量与授权仍取决于数据和服务边界。把Cloud/Community、自建/托管、索引权限/来源即时权限分开比较，不用“有引用”证明无幻觉或无越权。","en":"Dify reduces composition effort while RAG quality/access depend on data/services. Separate cloud/CE, owned/managed, indexed/runtime source permissions; citations do not prove no hallucination/access violations."},
+  "tco":{
+    "volume":1000,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：1000次同资料/同权限/同答案质量的内部知识问答每月，人工查找基线0.083h/问。人工包含引用、权限、证据不足与失败复核；USD是假设，不是Dify/Azure报价。","en":"Synthetic teaching scenario: 1000 internal questions/month with equal sources/access/answer quality, manual baseline 0.083h/question. Human work includes citations/access/insufficient evidence/failure. USD values are assumptions, not Dify/Azure quotes."},
+    "caveat":{"zh":"需补实际召回/错答、重试Token、解析/向量库、ACL同步、插件、支持和商业许可；不把所有自动回答视为合格，不报告实测ROI。","en":"Add actual recall/errors/retry tokens/parsing/vector stores/ACL sync/plugins/support/commercial rights. Automated answers are not all qualified; no measured ROI."},
+    "paths":[
+      {"label":{"zh":"人工知识查找基线","en":"Manual knowledge-search baseline"},"human_hours_per_task":0.083,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"Dify自托管情景","en":"Self-hosted Dify scenario"},"human_hours_per_task":0.03,"ops_hours":12,"runtime_usd":250,"model_usd":300,"license_usd":0,"setup_hours":80},
+      {"label":{"zh":"自写RAG情景","en":"Custom RAG scenario"},"human_hours_per_task":0.03,"ops_hours":16,"runtime_usd":250,"model_usd":300,"license_usd":0,"setup_hours":120},
+      {"label":{"zh":"托管知识服务情景","en":"Managed knowledge-service scenario"},"human_hours_per_task":0.03,"ops_hours":5,"runtime_usd":500,"model_usd":300,"license_usd":300,"setup_hours":40}
+    ]
+  },
+  "checklist":[
+    {"zh":"按应用协作、文档难度与既有检索底座选择，不重复知识源。","en":"Select by collaboration/docs/existing retrieval, avoiding duplicated sources."},
+    {"zh":"Cloud/自托管版本和知识类型逐项核对，不外推特性。","en":"Verify cloud/self-host versions/knowledge types without extrapolation."},
+    {"zh":"企业用户、文档ACL、缓存与撤权传播明确验收。","en":"Accept caller/document ACL/cache/revocation behavior explicitly."},
+    {"zh":"引用、版本、证据不足与转人工有同任务质量标准。","en":"Standardize citations/versions/evidence gaps/human fallback."},
+    {"zh":"MCP、模型和插件最小授权，导出/发布独立批准。","en":"Minimize MCP/model/plugin rights; approve export/publication separately."},
+    {"zh":"暂停状态格式、Worker升级/回滚和备份实际验证。","en":"Verify pause formats/worker upgrades/rollback/backups."},
+    {"zh":"多租户、客户托管、前端标识和文档权利单独核查。","en":"Review tenants/customer hosting/branding/document rights separately."},
+    {"zh":"同质量比较返工、权限同步、消费与完整TCO。","en":"Compare rework/permission sync/usage/full TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned Dify README · 7a81fbaba7b3b04d614dffb52c76acd551216add","url":"https://github.com/langgenius/dify/blob/7a81fbaba7b3b04d614dffb52c76acd551216add/README.md"},
+    {"label":"Pinned modified Apache license conditions","url":"https://github.com/langgenius/dify/blob/7a81fbaba7b3b04d614dffb52c76acd551216add/LICENSE"},
+    {"label":"Recent 1.21.1 release and upgrade/rollback boundaries","url":"https://github.com/langgenius/dify/releases/tag/1.21.1"},
+    {"label":"Official Cloud knowledge-type comparison; not CE feature guarantee","url":"https://docs.dify.ai/en/cloud/use-dify/knowledge/overview"},
+    {"label":"Current indexed permission filtering versus full source policy","url":"https://learn.microsoft.com/azure/search/search-indexer-sharepoint-access-control-lists"}
+  ]
+}

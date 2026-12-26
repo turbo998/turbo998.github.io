@@ -120,6 +120,27 @@ for (const name of fs.readdirSync(dir).filter(x => /\.topic\.json$/.test(x))) {
 const firstName = fs.readdirSync(dir).find(name => /^r1-[\w-]+\.topic\.json$/.test(name));
 assert.ok(firstName, 'Current shift requires a completed first study');
 const first = json(path.join(dir, firstName));
+const dayFile = path.join(dir, 'day-badge-report.json');
+const visibleReport = fs.existsSync(dayFile) ? json(dayFile) : report;
+if (first.card_headline) {
+  assert.ok(briefing(report, [first], false, null).includes(first.card_headline.zh),
+    'Briefing findings must come from the current topic, not a previous shift round number');
+}
+if (fs.existsSync(dayFile)) {
+  const source = json(path.join(dir, 'day-badge-editorial.json'));
+  const snapshot = json(path.join(base, 'evidence', shift, source.snapshot));
+  assert.equal(visibleReport.fastest_rising.length, 8);
+  assert.equal(visibleReport.editorial_sha256, hash(JSON.stringify(source)));
+  assert.equal(visibleReport.snapshot_sha256, hash(fs.readFileSync(path.join(base, 'evidence', shift, source.snapshot))));
+  assert.equal(visibleReport.metadata_sha256, hash(fs.readFileSync(path.join(base, 'evidence', shift, source.metadata))));
+  for (const row of visibleReport.top15) {
+    const page = snapshot.snapshots.find(item => item.url === row.source_url);
+    const item = page.rows.find(item => item.full_name === row.repo);
+    assert.equal(row.stars_today_displayed, item.stars_today_displayed);
+    assert.equal(row.stars_displayed, item.stars_displayed);
+    assert.equal(row.growth_24h_pct, null);
+  }
+}
 assert.throws(() => briefing(report, [first], false, null, [{source_publication_verified: false}]), /source-verified/);
 assert.throws(() => briefing(report, [first], false, null, [{source_publication_verified: true,
   entry_path: `workshops/${shift}/../index.html`}]), /Unsafe/);
@@ -142,7 +163,7 @@ for (const name of ['github-radar.html', 'zh-github-radar.html']) {
   const current = html.match(/<!-- nightly-radar-current:start -->([\s\S]*?)<!-- nightly-radar-current:end -->/)?.[1];
   assert.ok(current, 'Current homepage block must exist');
   if (current.includes(`<strong>${shift} ·`)) {
-    assert.match(current, editorial.ranking_mode === 'api-observation-fallback' ? /日徽标未知|daily badges unknown/ : /#V8/);
+    assert.match(current, visibleReport.ranking_mode === 'api-observation-fallback' ? /日徽标未知|daily badges unknown/ : /#V8/);
     assert.match(current, new RegExp(shift));
   }
 }
