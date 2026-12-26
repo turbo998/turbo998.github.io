@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 55,
+  "slug": "r55-unstructured-ingestion",
+  "repo": "unstructured-io/unstructured",
+  "title": {
+    "zh": "Unstructured企业摄取：Partition、字符Chunk与Transform选型 FAQ",
+    "en": "Unstructured enterprise ingestion: partitioning, character chunks and Transform FAQ"
+  },
+  "card_headline": {
+    "zh": "Chunk字符上限不是Token上限，DO_NOT_TRACK非空false也禁遥测",
+    "en": "Character chunk limits aren't token limits; nonempty false also opts out of telemetry"
+  },
+  "conclusion": {
+    "zh": "企业需要模块化文档Partition/Chunk/连接器摄取，可评估Unstructured开源库；本地模型比较Docling，复杂托管解析比较Transform/LlamaParse，标准字段比较Document Intelligence。解析、元素/Chunk、模型、连接器和Cloud不同，字符/格式策略不证明事实/权限，模型/数据/遥测出站与保护要分别验收。",
+    "en": "Evaluate modular partition-chunk/connectors; local models/hosted complex parsing/managed fields differ. Parsing/elements-chunks/models/connectors/cloud aren't facts-access from character-format strategies; accept egress/protection per path."
+  },
+  "business": {
+    "zh": "场景是企业产品/运营/政策文档按格式转换为有来源元素与Chunk，进入权限RAG/字段流程并人工核关键内容。价值是少资料清洗/重复入库和可追溯错误，不是把所有文件自动路由就当正确、或将解析文本当可编辑原文/业务权威数据。",
+    "en": "Docs become provenance-bearing elements/chunks for permissioned RAG/fields/review. Reduce cleanup/reingestion/unclear failures, not auto routing as correctness or extracted text as editable originals/authority."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "开源Unstructured、Docling、Transform/LlamaParse与云OCR怎么选？",
+        "en": "How should I choose open preprocessing, Docling, Transform/LlamaParse and cloud OCR?"
+      },
+      "answer": {
+        "zh": "Unstructured库提供格式Partition与后续元素Chunk，适合愿意维护系统依赖/策略/质量的团队；连接器批处理是独立Ingest配套。Docling本地模型/结构管线，Transform/LlamaParse托管解析用实际API/资料/费用验收，云OCR/Document Intelligence偏正式字段与布局。不要把开源免费库与新模型Cloud、连接器和托管支持合为一层，也不拿README的精度对比当本班Benchmark。先按格式、表格、保护/数据范围、来源追溯、部署与支持选择。",
+        "en": "Format-partition/element chunks and separate ingest suit owned deps-strategies-quality. Local structure/hosted parsing/managed fields differ. Open library isn't cloud models-connectors-support, reported accuracy isn't current benchmark. Select formats/tables/protection-scope/provenance/deployment-support."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业入库、Partition、Chunk、数据权限与业务流程如何集成？",
+        "en": "How do ingestion, partitioning, chunks, access and workflows integrate?"
+      },
+      "answer": {
+        "zh": "资料先核来源/版本/用途/ACL/保护，允许格式/大小与隔离解析，不把恶意/未知文件按扩展名就信任。Partition输出元素/表格/metadata，Chunk在其后组合语义单元，超大元素会拆分，字段/表格/引用仍须规则/人工核验；字符上限不能直接算LLM上下文。索引/Embedding/缓存/对象/备份保留同权限与更新删除，用户查询后端重验真实范围。Cloud/模型/连接器/遥测每出站批准，业务字段/工具写入独立批准/幂等/回执，解析失败/部分内容不当入库成功。",
+        "en": "Validate source-version-purpose-ACL-protection/formats-size/isolated parsing, not extensions as trust. Partition then semantic chunks/oversize splits, validate fields-tables-citations and token budgets separately. Scope all derivatives/lifecycle, backend resource checks. Approve each cloud-model-connector-telemetry path and domain writes/receipts, explicit partial-failure ingestion."
+      }
+    },
+    {
+      "question": {
+        "zh": "自动类型、策略、遥测、Transform与许可有哪些边界？",
+        "en": "What type detection, strategies, telemetry, Transform and licenses matter?"
+      },
+      "answer": {
+        "zh": "当前Partition文档说libmagic缺失时按扩展名回退，不证明内容/格式安全；PDF/图像策略与表格支持不同，依赖要按类型配置。Chunk max_characters是字符，overlap_all可混入相邻内容，需要真实检索质量验收。固定README说默认Import/Partition遥测为轻量枚举/计数，DO_NOT_TRACK或SCARF_NO_ANALYTICS任意非空含false/0都关闭，必须导入前设置；匿名声明仍审查网络，不控制其他模型/API出站。Apache库不覆盖Transform/模型/连接器/Cloud条款。固定源7b0423ba…，未安装/解析/发遥测/调用Cloud或复现精度/ROI。",
+        "en": "Docs: extension fallback isn't safe format/content, PDF-image strategies/deps differ. Character limits/overlap need retrieval acceptance. README import-partition telemetry/nonempty false-0 opt-out before import, still review all egress. Apache not cloud-model-connectors. No install/parse/telemetry-cloud/accuracy-ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业资料 / 来源、版本、ACL、保护与格式",
+      "en": "Data / Provenance, versions, ACL, protection, formats"
+    },
+    {
+      "zh": "摄取隔离 / 大小、依赖、策略与Worker权限",
+      "en": "Isolation / Size, deps, strategies, worker rights"
+    },
+    {
+      "zh": "Partition / 元素、表格、metadata与失败",
+      "en": "Partition / Elements, tables, metadata, failures"
+    },
+    {
+      "zh": "Chunk / 字符、语义组合、超大拆分与Token核验",
+      "en": "Chunks / Characters, semantics, splits, token checks"
+    },
+    {
+      "zh": "质量/引用 / 字段、来源、人工与部分结果",
+      "en": "Quality/citations / Fields, sources, review, partials"
+    },
+    {
+      "zh": "知识存储 / 权限、Embedding/索引/缓存与生命周期",
+      "en": "Knowledge / Access, embeddings-index-cache, lifecycle"
+    },
+    {
+      "zh": "业务后端 / 真实权限、独立批准与事务回执",
+      "en": "Domain / Access, approval, receipts"
+    },
+    {
+      "zh": "运营验收 / Cloud/遥测、许可、支持与全TCO",
+      "en": "Operations / Cloud-telemetry, rights, support, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Unstructured library / Ingest",
+      {
+        "zh": "模块Partition/Chunk与批摄取",
+        "en": "Modular partition-chunk/batch ingest"
+      },
+      {
+        "zh": "依赖、策略、文件与连接器，中至高",
+        "en": "Deps-strategies-files-connectors, medium–high"
+      },
+      {
+        "zh": "格式、质量、保护与遥测",
+        "en": "Own formats-quality-protection-telemetry"
+      },
+      {
+        "zh": "Apache库；模型/Ingest/服务另审",
+        "en": "Apache library; models-ingest-services separate"
+      },
+      {
+        "zh": "少清洗接线，运行/质量仍负责",
+        "en": "Less preparation, retained runtime-quality"
+      }
+    ],
+    [
+      "Docling",
+      {
+        "zh": "本地模型/结构/OCR转换",
+        "en": "Local models-structure-OCR"
+      },
+      {
+        "zh": "模型、依赖、格式与Worker，中至高",
+        "en": "Models-deps-formats-workers, medium–high"
+      },
+      {
+        "zh": "预取、Remote、MCP与字段验收",
+        "en": "Prefetch-remote-MCP-field acceptance"
+      },
+      {
+        "zh": "MIT代码；单模型/服务另审",
+        "en": "MIT code; models-services separate"
+      },
+      {
+        "zh": "本地控制换模型/运维投入",
+        "en": "Local control versus model-ops"
+      }
+    ],
+    [
+      "Transform / LlamaParse",
+      {
+        "zh": "托管复杂解析/文档模型",
+        "en": "Hosted complex parsing/models"
+      },
+      {
+        "zh": "API、资料、Schema与身份，中",
+        "en": "APIs-data-schemas-identity, medium"
+      },
+      {
+        "zh": "少模型底座，事实/ACL保留",
+        "en": "Less model ops, retain facts-ACL"
+      },
+      {
+        "zh": "商业服务；格式/地域/留存现查",
+        "en": "Commercial; check formats-regions-retention"
+      },
+      {
+        "zh": "解析消费、存储、支持与人工全算",
+        "en": "Count parsing-stores-support-review"
+      }
+    ],
+    [
+      "Managed OCR / document intelligence",
+      {
+        "zh": "正式文本/布局/字段提取",
+        "en": "Text-layout-field extraction"
+      },
+      {
+        "zh": "API版本、数据、模型与流程，中",
+        "en": "API versions-data-models-flows, medium"
+      },
+      {
+        "zh": "少底座维护，业务字段与权限保留",
+        "en": "Less runtime, retain fields-access"
+      },
+      {
+        "zh": "商业服务；版本/格式/许可现查",
+        "en": "Commercial; verify versions-formats-rights"
+      },
+      {
+        "zh": "消费、集成、验证与人工全算",
+        "en": "Count usage-integration-validation-review"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "模块摄取能减少重复清洗，但类型/策略/Chunk不是事实或安全保证。按真实文档、表格、保护与Token预算验收，Cloud/模型/遥测分出站，按同质量/全成本选库或托管。",
+    "en": "Modularity reduces preparation, not truth/safety from types-strategies-chunks. Accept documents-tables-protection-tokens and separate egress, compare equal-quality/full cost."
+  },
+  "tco": {
+    "volume": 600,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：600项同格式/资料/权限/元素/字段验收的文档任务每月，人工基线0.15h/项；人工保留表格、Chunk/Token、来源与业务复核。USD是假设，不是库/Transform/Cloud报价。",
+      "en": "Synthetic teaching scenario: 600 document tasks/month at equal formats-data-access-elements-fields, baseline 0.15h/item with tables-chunks-tokens-provenance-review. USD assumptions, not library-transform-cloud quotes."
+    },
+    "caveat": {
+      "zh": "需补实际误Partition、表格/Chunk、依赖、模型、摄取/索引、保护/遥测与支持；解析成功不计入库合格，未运行库或测ROI。",
+      "en": "Add partition-table-chunk errors/deps-models/ingest-index/protection-telemetry/support. Parse success not acceptance; no library/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工文档摄取基线",
+          "en": "Manual ingestion baseline"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "受控模块化摄取情景",
+          "en": "Controlled modular-ingestion scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 12,
+        "runtime_usd": 250,
+        "model_usd": 300,
+        "license_usd": 0,
+        "setup_hours": 70
+      },
+      {
+        "label": {
+          "zh": "本地模型解析情景",
+          "en": "Local model-parser scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 16,
+        "runtime_usd": 300,
+        "model_usd": 300,
+        "license_usd": 0,
+        "setup_hours": 90
+      },
+      {
+        "label": {
+          "zh": "托管解析/摄取情景",
+          "en": "Managed parsing-ingestion scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 5,
+        "runtime_usd": 400,
+        "model_usd": 300,
+        "license_usd": 250,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "来源/版本/ACL/保护、格式/大小与隔离解析明确。",
+      "en": "Define sources-versions-ACL-protection/formats-size/isolation."
+    },
+    {
+      "zh": "libmagic/扩展回退与内容验证分开。",
+      "en": "Separate type detection/extension fallback/content validation."
+    },
+    {
+      "zh": "Partition策略、依赖、表格和字段质量真实验收。",
+      "en": "Accept strategies-deps-tables-fields on real cases."
+    },
+    {
+      "zh": "Chunk字符/语义/拆分/重叠不当Token预算。",
+      "en": "Chunks/characters-splits-overlap aren't token budgets."
+    },
+    {
+      "zh": "索引/缓存/对象/备份权限与更新删除保留。",
+      "en": "Preserve derivative access/update-delete."
+    },
+    {
+      "zh": "Import前遥测opt-out语义与各模型/Cloud出站核验。",
+      "en": "Verify pre-import opt-out/all model-cloud egress."
+    },
+    {
+      "zh": "开源/Transform/Ingest许可与业务批准/回执分开。",
+      "en": "Separate product-rights/domain approval-receipts."
+    },
+    {
+      "zh": "同质量比较误摄取、依赖、人工与完整TCO。",
+      "en": "Compare ingestion errors-deps-review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Unstructured README · 7b0423ba1e2a395e6f35e81cbf1a0336ba82721e",
+      "url": "https://github.com/unstructured-io/unstructured/blob/7b0423ba1e2a395e6f35e81cbf1a0336ba82721e/README.md"
+    },
+    {
+      "label": "Current type fallback/format-strategy/element partitioning",
+      "url": "https://docs.unstructured.io/open-source/core-functionality/partitioning"
+    },
+    {
+      "label": "Current character limits/semantic chunks/overlap behavior",
+      "url": "https://docs.unstructured.io/open-source/core-functionality/chunking"
+    },
+    {
+      "label": "Pinned Apache library license",
+      "url": "https://github.com/unstructured-io/unstructured/blob/7b0423ba1e2a395e6f35e81cbf1a0336ba82721e/LICENSE.md"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工文档摄取基线",
+        "en": "Manual ingestion baseline"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 7200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控模块化摄取情景",
+        "en": "Controlled modular-ingestion scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 12,
+      "runtime_usd": 250,
+      "model_usd": 300,
+      "license_usd": 0,
+      "setup_hours": 70,
+      "retained_human_hours": 42.00000000000001,
+      "monthly_total_usd": 5336.666666666668,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "本地模型解析情景",
+        "en": "Local model-parser scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 16,
+      "runtime_usd": 300,
+      "model_usd": 300,
+      "license_usd": 0,
+      "setup_hours": 90,
+      "retained_human_hours": 42.00000000000001,
+      "monthly_total_usd": 5840,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管解析/摄取情景",
+        "en": "Managed parsing-ingestion scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 5,
+      "runtime_usd": 400,
+      "model_usd": 300,
+      "license_usd": 250,
+      "setup_hours": 40,
+      "retained_human_hours": 42.00000000000001,
+      "monthly_total_usd": 4976.666666666668,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

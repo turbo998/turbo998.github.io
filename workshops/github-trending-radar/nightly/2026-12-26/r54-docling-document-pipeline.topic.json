@@ -1,0 +1,57 @@
+{
+  "shift_date":"2026-12-26","round":54,"slug":"r54-docling-document-pipeline","repo":"docling-project/docling",
+  "title":{"zh":"Docling企业文档摄取：离线模型、Remote Opt-in与OCR选型 FAQ","en":"Docling enterprise ingestion: offline models, remote opt-in and OCR FAQ"},
+  "card_headline":{"zh":"禁止资料外发不禁止下载模型，本地转换不自动验证业务字段","en":"Blocking data egress doesn't block model downloads; local conversion doesn't validate fields"},
+  "conclusion":{"zh":"企业需要可控本地文档结构/OCR摄取，可评估Docling；复杂解析比较MinerU/LlamaParse，标准字段比较Document Intelligence，MCP/Serve是独立入口。代码、模型下载、资料远端处理、解析结果与业务权限不同，离线必须预取/校许可并验网络，不能把MIT/Local标签当全离线或字段正确。","en":"Evaluate controlled local structure-OCR; compare complex parsers/managed standard fields, MCP-serve separate entries. Code/models-download/data egress/results/access differ; prefetch/license-test networks, not MIT-local as offline/correctness."},
+  "business":{"zh":"场景是企业产品/政策/订单文档进入权限知识库或字段流程，保留结构、来源和版本，业务人核表格/字段后使用。价值是少手工整理/重做、可追溯解析失败，不是解析支持格式多就保证语义正确；受保护文件不生成无保护替代或默认上云。","en":"Product-policy-order docs feed permissioned knowledge/fields with provenance/versions and reviewed tables. Reduce preparation/rework/trace failures, not format counts as meaning. Don't unprotect/default-cloud protected content."},
+  "qa":[
+    {"question":{"zh":"Docling、MinerU、LlamaParse与Document Intelligence怎么选？","en":"How should I choose Docling, MinerU, LlamaParse and Document Intelligence?"},"answer":{"zh":"Docling提供本地文档转换/结构与模型管线，适合愿意维护模型/依赖/格式质量的团队；MinerU复杂文档解析需审修改许可，LlamaParse托管解析/抽取少底座但资料出站/模型责任保留。Document Intelligence提供托管Read/Layout/预构建/定制字段，Content Understanding为更复杂多模态层，不能用统一名称假定输出/版本等价。先按格式、表格/字段、数据范围、离线、API版本和支持选择，同资料/质量验收，不按演示或格式总数。","en":"Local pipelines versus modified-license complex parsing/hosted parsing/managed read-layout-fields and multimodal analysis differ. Select formats/tables-fields/data/offline/version/support at equal document quality, not demos/counts."}},
+    {"question":{"zh":"企业模型预取、资料转换、MCP/Serve与业务字段怎样集成？","en":"How do model prefetch, conversion, MCP-serve and domain fields integrate?"},"answer":{"zh":"封存资料来源/版本/用途/ACL/保护，模型和依赖预取到批准资产库并校Hash/许可，离线环境明确禁下载/资料出站。转换Worker仅处理允许格式/大小，输出结构/表格/字段/引用经规则与人工核验，权限元数据随Chunk/索引/缓存/对象和备份保留。MCP默认本地转换但可设Remote Serve，入口身份/网络/Provider/回退政策独立，不让工具直接读取任意路径。业务API采用真实权限、版本、批准/幂等/回执，解析完成不当业务处理成功。","en":"Seal source-version-purpose-ACL-protection, prefetch/hash-license assets and offline deny downloads-egress. Scope formats-size and validate structures-fields-citations with derivative access. Local versus remote MCP-serve needs separate identity-network-provider-fallback, no arbitrary files. Domain APIs enforce access-versions-approval-dedupe-receipts."}},
+    {"question":{"zh":"模型下载、Remote服务、MCP回退、许可与云版本有哪些边界？","en":"What downloads, remote services, MCP fallback, rights and cloud versions matter?"},"answer":{"zh":"官方Advanced页说模型首次自动下载，enable_remote_services控制把用户数据送远端，不控制模型下载；不启用时远端数据处理抛错误，离线需实际预取和网络验收。Docling MCP可委托Serve/Managed并选择local fallback，回退改变计算/依赖/结果，不能自动变更资料许可。MIT代码不覆盖单模型，README的未来metadata特性不当已实现。Document Intelligence当前v4 GA与旧版退休/Content Understanding不同，目标API/格式/地区/费用现查。固定源97a0c7a8…，未安装/下载模型/转换资料/调用云或测ROI。","en":"Docs: first-use downloads, remote flag controls user data not weights; offline needs prefetched network tests. MCP remote-local fallback changes compute/deps/results, not rights. MIT excludes model licenses, roadmap not shipped. Cloud API versions/retirement/multimodal services differ. No install-download-convert-cloud/ROI execution."}}
+  ],
+  "flow":[
+    {"zh":"企业资料 / 来源、版本、ACL、用途与保护","en":"Data / Provenance, versions, ACL, purpose, protection"},
+    {"zh":"模型资产 / 预取、Hash、许可与离线网络","en":"Models / Prefetch, hashes, rights, offline network"},
+    {"zh":"转换Worker / 格式、大小、OCR与结构","en":"Workers / Formats, size, OCR, structure"},
+    {"zh":"入口策略 / 本地/MCP/Serve、身份与Remote许可","en":"Entries / Local-MCP-serve, identity, remote approval"},
+    {"zh":"输出验证 / 表格、字段、来源与人工","en":"Validation / Tables, fields, citations, review"},
+    {"zh":"知识/存储 / Chunk/索引、权限、缓存与生命周期","en":"Knowledge-stores / Chunks-indexes, access, caches, lifecycle"},
+    {"zh":"业务后端 / 当前资源、批准、幂等与回执","en":"Domain / Resources, approval, dedupe, receipts"},
+    {"zh":"运营验收 / 版本、失败、支持与完整TCO","en":"Operations / Versions, failures, support, TCO"}
+  ],
+  "matrix":[
+    ["Docling",{"zh":"本地文档转换/结构/OCR","en":"Local conversion/structure/OCR"},{"zh":"模型、依赖、格式和Worker，中至高","en":"Models-deps-formats-workers, medium–high"},{"zh":"预取、许可、网络、质量与MCP","en":"Own prefetch-rights-network-quality-MCP"},{"zh":"MIT代码；单模型/服务另审","en":"MIT code; models-services separate"},{"zh":"数据控制换模型/运维投入","en":"Data control versus model-ops"}],
+    ["MinerU",{"zh":"复杂PDF/结构摄取","en":"Complex PDF/structure ingestion"},{"zh":"模型、依赖、API与格式，中至高","en":"Models-deps-APIs-formats, medium–high"},{"zh":"解析质量、权限与部署","en":"Quality-access-deployment"},{"zh":"修改Apache/商业阈值另审","en":"Modified Apache/commercial thresholds"},{"zh":"本地灵活，模型/许可成本全算","en":"Local flexibility, count models-rights"}],
+    ["LlamaParse",{"zh":"托管复杂解析/文档平台","en":"Hosted parsing/document platform"},{"zh":"API、资料、Schema与身份，中","en":"APIs-data-schemas-identity, medium"},{"zh":"少底座维护，事实/ACL保留","en":"Less runtime, retain facts-ACL"},{"zh":"商业平台；格式/地域/留存现查","en":"Commercial; verify formats-regions-retention"},{"zh":"解析消费/存储、支持与人工全算","en":"Count parsing-stores-support-review"}],
+    ["Document Intelligence / Content Understanding",{"zh":"托管字段/布局或复杂多模态分析","en":"Managed fields-layout/multimodal analysis"},{"zh":"API版本、数据、模型与身份，中","en":"API versions-data-models-identity, medium"},{"zh":"少模型底座，业务字段/权限保留","en":"Less model ops, retain fields-access"},{"zh":"商业服务；版本/格式/地区现查","en":"Commercial; check versions-formats-regions"},{"zh":"消费、集成、校验/人工全算","en":"Count usage-integration-validation-review"}]
+  ],
+  "tradeoff":{"zh":"本地转换有利资料控制，但模型下载、依赖、Remote/MCP与输出质量各有边界。预取/许可/网络与业务字段验收后再谈离线，按同文档质量和完整运营成本选托管或自建。","en":"Local parsing aids data control, not downloads-deps-remote-MCP/quality. Verify assets-rights-network-fields before offline claims, compare equal-document/full cost."},
+  "tco":{
+    "volume":600,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：600项同格式/资料/权限/字段/失败验收的文档任务每月，人工基线0.15h/项；人工保留模型、表格、来源和业务复核。USD是假设，不是Docling/OCR/云报价。","en":"Synthetic teaching scenario: 600 document tasks/month at equal formats-data-access-fields-failure, baseline 0.15h/item with models-tables-provenance-review. USD assumptions, not parser-cloud quotes."},
+    "caveat":{"zh":"需补实际误表格/字段、模型/依赖、Worker、存储/保护、回退与支持；解析完成不计业务合格，未运行管线或测ROI。","en":"Add table-field errors/models-deps/workers/stores-protection/fallback-support. Parsed not accepted; no pipeline/ROI measurements."},
+    "paths":[
+      {"label":{"zh":"人工文档处理基线","en":"Manual document-processing baseline"},"human_hours_per_task":0.15,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"Docling受控本地情景","en":"Controlled local-Docling scenario"},"human_hours_per_task":0.07,"ops_hours":12,"runtime_usd":250,"model_usd":300,"license_usd":0,"setup_hours":70},
+      {"label":{"zh":"复杂自建解析情景","en":"Complex owned-parser scenario"},"human_hours_per_task":0.07,"ops_hours":16,"runtime_usd":300,"model_usd":300,"license_usd":0,"setup_hours":90},
+      {"label":{"zh":"托管文档分析情景","en":"Managed document-analysis scenario"},"human_hours_per_task":0.07,"ops_hours":5,"runtime_usd":400,"model_usd":300,"license_usd":250,"setup_hours":40}
+    ]
+  },
+  "checklist":[
+    {"zh":"来源/版本/ACL/保护与格式/字段质量先定义。","en":"Define provenance-versions-ACL-protection/formats-fields."},
+    {"zh":"模型/依赖预取、Hash/许可与离线网络验收。","en":"Accept prefetch-hashes-rights/offline network."},
+    {"zh":"Remote Opt-in与模型下载/外部Plugin不混用。","en":"Separate remote data opt-in/model downloads-plugins."},
+    {"zh":"本地/MCP/Serve身份、路径、Provider和回退批准。","en":"Approve local-MCP-serve identities-paths-providers-fallback."},
+    {"zh":"表格/字段/引用、缺数据与失败明确核验。","en":"Validate tables-fields-citations/gaps-failures."},
+    {"zh":"知识/缓存/对象/备份权限随派生内容保留。","en":"Preserve access across knowledge-cache-objects-backups."},
+    {"zh":"单模型/Cloud/API版本与业务批准/回执分开。","en":"Separate models-cloud-versions/domain approval-receipts."},
+    {"zh":"同质量比较误解析、Worker、人工与完整TCO。","en":"Compare parser errors-workers-review/TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned Docling README · 97a0c7a8d44d70c7a57103433ed3e74f0e2aa81a","url":"https://github.com/docling-project/docling/blob/97a0c7a8d44d70c7a57103433ed3e74f0e2aa81a/README.md"},
+    {"label":"Current model downloads/offline/remote data distinction","url":"https://docling-project.github.io/docling/usage/advanced_options/"},
+    {"label":"Current MCP local/remote Serve and fallback boundary","url":"https://docling-project.github.io/docling/usage/mcp/"},
+    {"label":"Official document-analysis/platform/API-version boundaries","url":"https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview"},
+    {"label":"Pinned MIT code license; models separate","url":"https://github.com/docling-project/docling/blob/97a0c7a8d44d70c7a57103433ed3e74f0e2aa81a/LICENSE"}
+  ]
+}

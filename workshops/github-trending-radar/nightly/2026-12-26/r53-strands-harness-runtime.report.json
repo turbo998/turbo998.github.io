@@ -1,0 +1,370 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 53,
+  "slug": "r53-strands-harness-runtime",
+  "repo": "strands-agents/harness-sdk",
+  "title": {
+    "zh": "Strands企业Harness：SDK/托管、MCP刷新与AgentCore选型 FAQ",
+    "en": "Strands enterprise harnesses: SDK/managed runtime, MCP refresh and AgentCore FAQ"
+  },
+  "card_headline": {
+    "zh": "SDK在本进程不是托管平台，自动刷新工具不授新增权限",
+    "en": "In-process SDKs aren't managed platforms; refreshed tools gain no new authority"
+  },
+  "conclusion": {
+    "zh": "企业需要可组合模型/工具/上下文的Agent，可评估Strands SDK或预组装Harness；明确状态图比较LangGraph，微软栈比较MAF，托管运行比较AgentCore。当前旧sdk-python地址已指向harness-sdk，身份/版本需重新固定；SDK、模型、MCP、Host/状态与商业平台不同，工具刷新/默认Provider不能扩大数据和动作权限。",
+    "en": "Evaluate composed SDK/assembled harness; state graphs/Microsoft stack/managed AgentCore differ. Canonical repo changed, repin identity. SDK/models/MCP/hosts-state/platforms differ; refresh/default providers don't expand data/action scope."
+  },
+  "business": {
+    "zh": "场景是企业服务Copilot用批准资料/工具处理任务，团队复用模型适配、上下文和观测，必要时迁入托管运行。价值是少手工接线与明确信息/失败，不是换模型/自动加载MCP就允许所有工具；业务人批准关键操作，后端继续核权限与回执。",
+    "en": "Service copilots reuse approved models/context/tools/observation and optionally managed runtime. Reduce wiring/unclear failure, not auto tools/provider switches as access. Reviewers/backend retain effect approval/receipts."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Strands SDK/Harness、其他框架与AgentCore怎么选？",
+        "en": "How should I choose Strands SDK/harness, frameworks and AgentCore?"
+      },
+      "answer": {
+        "zh": "官方Strands文档明确SDK是进程内库，不需先建托管控制面；预组装Harness与可自定义SDK是两种起点。LangGraph显式状态，MAF提供不同语言/组件生态，AgentCore是可独立组合Runtime/Harness/Gateway/Identity等托管服务，不能把它们都叫Agent框架。Strands默认Bedrock，选其他Provider需实际组件/认证，AWS账号并非所有方案必需。先定任务、工具/资料范围、状态、Host运维和语言，再选最少运行层，不按“任何模型任何云”宣传承诺功能一致。",
+        "en": "In-process SDK/assembled harness differ from explicit-state/Microsoft components/managed modular services. Bedrock default versus other provider dependencies/auth, AWS not universal. Select tasks/scopes/state/hosts/languages/minimal runtime, not any-provider claims as parity."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、Harness、MCP工具刷新与托管运行如何集成？",
+        "en": "How do identity, harness, MCP refresh and managed runtime integrate?"
+      },
+      "answer": {
+        "zh": "企业入口校真实用户/用途，Harness携带最少资料/版本/预算，工具后端核资源/动作/批准，模型/Hook不当独立授权人。MCP连接按传输/身份限定服务和工具；自动工具列表变化必须重新验Schema、资源与允许策略，单模型调用保持一致快照，不能把服务声明当新权限。状态/记忆/Trace、文件/代码执行与Key按Host/用户范围治理，异步/流式/失败/取消可追溯。托管Runtime/Identity/Gateway分别验接口/地区/留存，关键业务仍独立批准/幂等/回执。",
+        "en": "Authenticate purpose/users, minimal context/versions/budget and backend resource-action approval. Scope MCP identity/transports, reauthorize new tool schemas/resources with consistent request snapshots, not announcements as rights. Govern state-memory-traces/files-code/keys and failures-cancel; accept managed modules/regions/retention with domain dedupe/receipts."
+      }
+    },
+    {
+      "question": {
+        "zh": "工具快照/刷新、Provider、语言和仓库身份有哪些边界？",
+        "en": "What snapshots/refresh, providers, languages and repository identity matter?"
+      },
+      "answer": {
+        "zh": "官方MCP页说托管连接在下一模型调用前应用工具变化，Bidi保持启动集合；未确认订阅会警告并继续不刷新，手工list_tools是固定快照，不把旧工具当新可用。当前官网Python/TS/Rust预览能力不同，默认Provider/模型与观测需要数据/费用允许，Hook/Guardrail不证明业务正确。只读API确认sdk-python旧地址现full_name为harness-sdk，不能用旧名/SHA背书新接口。Apache SDK与AgentCore/模型/工具/Cloud不同许可。固定源884089d4…，未安装/调用MCP/模型/部署云或测ROI。",
+        "en": "Docs: updates before next model call, Bidi startup set, subscription failure warns/no refresh, manual fixed snapshot. Languages/preview/default models-observation need data-budget approval; hooks not truth. Canonical repo verified, don't reuse old identity proof. Apache versus services-models-tools differs. No install/tools-models/cloud/ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业入口 / 真实主体、用途、资料与任务",
+      "en": "Entry / Subject, purpose, data, task"
+    },
+    {
+      "zh": "SDK/Harness / 模型、上下文、Hook与预算",
+      "en": "SDK-harness / Models, context, hooks, budget"
+    },
+    {
+      "zh": "MCP身份 / 传输、服务、工具允许集合",
+      "en": "MCP identity / Transport, servers, tool scopes"
+    },
+    {
+      "zh": "快照/刷新 / Schema、版本、订阅与新权限评审",
+      "en": "Snapshots-refresh / Schemas, versions, subscriptions, reapproval"
+    },
+    {
+      "zh": "业务后端 / 真实资源、动作、数据权限",
+      "en": "Domain / Resources, actions, data access"
+    },
+    {
+      "zh": "独立批准 / 当前人员、版本、幂等与回执",
+      "en": "Approval / Reviewer, versions, dedupe, receipts"
+    },
+    {
+      "zh": "运行/状态 / Host或托管、失败、记忆与Trace",
+      "en": "Runtime-state / Hosts-managed, failure, memory, traces"
+    },
+    {
+      "zh": "运营验收 / Provider、语言、许可与全TCO",
+      "en": "Operations / Providers, languages, rights, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Strands SDK / harness",
+      {
+        "zh": "进程内库或预组装Agent循环",
+        "en": "In-process SDK/assembled agent loop"
+      },
+      {
+        "zh": "模型、工具、应用、身份与状态，中",
+        "en": "Models-tools-apps-identity-state, medium"
+      },
+      {
+        "zh": "Host、MCP快照、资料与预算",
+        "en": "Own hosts/tool snapshots/data/budget"
+      },
+      {
+        "zh": "Apache SDK；Provider/工具另审",
+        "en": "Apache SDK; providers-tools separate"
+      },
+      {
+        "zh": "少接线，运行/数据责任保留",
+        "en": "Less wiring, retained runtime-data"
+      }
+    ],
+    [
+      "LangGraph / MAF",
+      {
+        "zh": "显式状态或多语言Agent/Workflow",
+        "en": "Explicit state/multilanguage agents-workflows"
+      },
+      {
+        "zh": "图/语言、Store、Provider与API，中至高",
+        "en": "Graphs-languages/stores/providers/APIs, medium–high"
+      },
+      {
+        "zh": "状态、节点、权限与部署",
+        "en": "State/nodes/access/deployment"
+      },
+      {
+        "zh": "框架/模型/平台条款",
+        "en": "Framework-model-platform terms"
+      },
+      {
+        "zh": "控制/生态复用与工程全算",
+        "en": "Count control-ecosystem reuse/engineering"
+      }
+    ],
+    [
+      "AgentCore Runtime / Harness",
+      {
+        "zh": "托管运行或预组装Agent服务",
+        "en": "Managed runtime/agent harness services"
+      },
+      {
+        "zh": "数据、身份、模型、工具与部署，中",
+        "en": "Data-identity-models-tools-deploy, medium"
+      },
+      {
+        "zh": "少底座维护，业务/模块契约保留",
+        "en": "Less runtime, retain domain-module contracts"
+      },
+      {
+        "zh": "商业服务；地区/能力/留存现查",
+        "en": "Commercial; verify regions-features-retention"
+      },
+      {
+        "zh": "Runtime/模型/记忆、支持与人工全算",
+        "en": "Count runtime-model-memory-support-review"
+      }
+    ],
+    [
+      "Functions / model API",
+      {
+        "zh": "明确小任务与确定业务步骤",
+        "en": "Small tasks/deterministic domain steps"
+      },
+      {
+        "zh": "API、身份、Schema与应用，低至中",
+        "en": "APIs-identity-schemas-apps, low–medium"
+      },
+      {
+        "zh": "少开放Agent，资料/事务仍负责",
+        "en": "Less agency, retained data-transactions"
+      },
+      {
+        "zh": "API/模型/业务服务条款",
+        "en": "API-model-domain terms"
+      },
+      {
+        "zh": "简单任务更少组件/运行成本",
+        "en": "Fewer components-ops for simple work"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "可组合SDK降低接线，但自动工具刷新、Provider切换与预组装Harness都增加权限/数据面。先固定最少工具与真实后端批准，分清进程内和托管运行，按语言/状态/运营能力选择。",
+    "en": "Composition reduces wiring but refresh/provider/harness broaden data-access. Fix tools/backend approval, distinguish in-process/managed and select language-state-ops."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：500项同数据/工具/身份/状态/事务验收的服务任务每月，人工基线0.2h/项；人工保留MCP刷新、Provider、失败和批准复核。USD是假设，不是Strands/AgentCore/模型报价。",
+      "en": "Synthetic teaching scenario: 500 tasks/month at equal data-tools-identity-state-transactions, baseline 0.2h/item with refresh-provider-failure-approval review. USD assumptions, not SDK-services-model quotes."
+    },
+    "caveat": {
+      "zh": "需补实际旧工具/订阅失败、Token、Host/状态/Trace、模块与支持；SDK接入不计生产合格，未运行框架或测ROI。",
+      "en": "Add stale tools/subscriptions/tokens/hosts-state-traces/modules/support. SDK wiring not production acceptance; no runtime/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工服务任务基线",
+          "en": "Manual service-task baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "Strands受控SDK情景",
+          "en": "Controlled Strands SDK scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 10,
+        "runtime_usd": 250,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "显式框架/状态情景",
+          "en": "Explicit framework-state scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 14,
+        "runtime_usd": 250,
+        "model_usd": 400,
+        "license_usd": 0,
+        "setup_hours": 90
+      },
+      {
+        "label": {
+          "zh": "托管Runtime/Harness情景",
+          "en": "Managed runtime-harness scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 5,
+        "runtime_usd": 350,
+        "model_usd": 400,
+        "license_usd": 300,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "旧Repo/当前身份/SDK与协议版本重新固定。",
+      "en": "Repin old-canonical repo/SDK-protocol versions."
+    },
+    {
+      "zh": "进程内SDK/预组装Harness/托管平台不混用。",
+      "en": "Separate SDK/harness/managed platform."
+    },
+    {
+      "zh": "Provider/语言/Preview与实际工具能力逐项核查。",
+      "en": "Verify providers-languages-preview/tools."
+    },
+    {
+      "zh": "MCP传输/身份/快照/订阅失败与工具刷新可见。",
+      "en": "Expose transports-identity-snapshots-subscription-refresh."
+    },
+    {
+      "zh": "新工具Schema/资源范围独立批准，不自动放权。",
+      "en": "Reapprove new schemas/resource scope."
+    },
+    {
+      "zh": "数据/状态/Trace/文件/Key按用户/Host治理。",
+      "en": "Govern data-state-traces-files-keys per user-host."
+    },
+    {
+      "zh": "关键动作真实资源权限、幂等/批准/回执保留。",
+      "en": "Retain resource access/dedupe/approval/receipts."
+    },
+    {
+      "zh": "同质量比较旧工具、Token、运行、人工与全TCO。",
+      "en": "Compare stale tools-tokens-runtime-review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned canonical Strands README · 884089d4aed79d3f789d5b1f13cd6fb27e50b79e",
+      "url": "https://github.com/strands-agents/harness-sdk/blob/884089d4aed79d3f789d5b1f13cd6fb27e50b79e/README.md"
+    },
+    {
+      "label": "Current SDK/library/harness/provider/language layers",
+      "url": "https://strandsagents.com/docs/"
+    },
+    {
+      "label": "Current MCP managed refresh/fixed snapshots/Bidi/subscription behavior",
+      "url": "https://strandsagents.com/docs/user-guide/concepts/tools/mcp-tools/"
+    },
+    {
+      "label": "Official AgentCore modular runtime/harness/identity/gateway services",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+    },
+    {
+      "label": "Pinned Apache SDK license",
+      "url": "https://github.com/strands-agents/harness-sdk/blob/884089d4aed79d3f789d5b1f13cd6fb27e50b79e/LICENSE.APACHE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工服务任务基线",
+        "en": "Manual service-task baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 8000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Strands受控SDK情景",
+        "en": "Controlled Strands SDK scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 10,
+      "runtime_usd": 250,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5450,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "显式框架/状态情景",
+        "en": "Explicit framework-state scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 14,
+      "runtime_usd": 250,
+      "model_usd": 400,
+      "license_usd": 0,
+      "setup_hours": 90,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5970,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管Runtime/Harness情景",
+        "en": "Managed runtime-harness scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 5,
+      "runtime_usd": 350,
+      "model_usd": 400,
+      "license_usd": 300,
+      "setup_hours": 40,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5316.666666666667,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

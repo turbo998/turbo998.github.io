@@ -1,0 +1,370 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 59,
+  "slug": "r59-assistant-ui-runtime",
+  "repo": "assistant-ui/assistant-ui",
+  "title": {
+    "zh": "assistant-ui企业聊天：Runtime、Tool UI与后端选型 FAQ",
+    "en": "assistant-ui enterprise chat: runtime, tool UI and backend FAQ"
+  },
+  "card_headline": {
+    "zh": "render只展示工具，不执行工具；聊天Runtime不是Agent后端",
+    "en": "render displays tools, not executes them; chat runtimes aren't agent backends"
+  },
+  "conclusion": {
+    "zh": "企业需要可组合聊天/流式/工具结果与人工交互，可评估assistant-ui；可编程Agent UI比较CopilotKit，动态组件比较OpenUI/json-render，固定关键业务用确定UI/API。组件、聊天Runtime、Agent后端、可选Cloud与真实业务批准不同，按钮/工具结果/线程历史不授资源权限。",
+    "en": "Evaluate chat-stream/tool results/human interaction, compare programmable agents/dynamic components/fixed UI-APIs. Components/chat runtime/backend/optional cloud/approval differ, buttons-results-history not resource authority."
+  },
+  "business": {
+    "zh": "场景是企业服务Copilot清楚显示工具进展、错误、来源与候选动作，业务人回答/批准后后端执行。价值是少上下文搬运与误读，不是漂亮聊天就让模型自动写业务系统；资料和附件只按允许范围呈现。",
+    "en": "Service copilots display progress/errors/citations/proposals and collect reviewed answers. Reduce transfer/misreading, not attractive chat as write authority; scope data/attachments."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "assistant-ui、CopilotKit、生成式UI与固定页面怎么选？",
+        "en": "How should I choose assistant-ui, CopilotKit, generative UI and fixed pages?"
+      },
+      "answer": {
+        "zh": "assistant-ui提供聊天组件与连接现有后端的Runtime，适合团队自有Agent/API；CopilotKit比较应用/工具协议，OpenUI/json-render按受控词汇动态组合展示，固定页面适合关键流程。前端不替代后端模型/权限/状态，Cloud存储可选。按现有后端、工具结果、人工决定、渠道与运维选择，不按聊天功能数或生产UX宣传保证安全。",
+        "en": "Components/runtimes connect owned backends; programmable protocols/dynamic vocabularies/fixed flows differ. Frontends not models-access-state, cloud optional. Select backend/tools/review/channels/ops, not UX counts as safety."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业组件、Runtime、工具UI与Agent API怎样集成？",
+        "en": "How do components, runtimes, tools and agent APIs integrate?"
+      },
+      "answer": {
+        "zh": "入口认证用户/用途，Runtime管理消息/分支/流式，把请求送明确后端，后端校真实资料/工具权限。Tool UI展示loading/result/error，render不执行工具，前端输入/批准绑定当前调用/资源/版本/人员/有效期，真实API独立验批准/幂等/回执。生成式词汇/附件/Markdown/URL最少允许，部分/取消/合成结果明确。线程/Cloud/日志/模型留存去敏，组件可见不当资料权限。",
+        "en": "Authenticate purpose/users, runtime sends messages to explicit backend with access checks. UI renders statuses, approvals bind calls-resources-versions-reviewers-expiry, APIs verify/dedupe/receipt. Scope vocabularies/attachments/content, expose partial-cancel-synthetic, govern histories-cloud-logs."
+      }
+    },
+    {
+      "question": {
+        "zh": "前端Runtime、可选Cloud、跨端与自动Setup有哪些边界？",
+        "en": "What runtimes, optional cloud, platforms and setup boundaries matter?"
+      },
+      "answer": {
+        "zh": "官方Architecture说明组件/Runtime不直接调用模型，Backend产结果；可选Cloud存线程/消息/报告，不把MIT库当托管数据许可。不同Adapter/渠道/生成式Pattern能力各验，前端人工输入不自动批准全部工具。README的自动Setup会安装/改项目/接Provider，仍需明确执行权限，不能因仓库指导默认运行。固定源4ed2b9a5…，未安装/调用工具/存Cloud/生成客户应用或测ROI。",
+        "en": "Docs: backend models, components-runtime presentation, optional stored threads-reports differ from MIT. Validate adapters/channels/patterns, input not blanket approval. Setup requires install-edit-provider authority, not repo instructions. No install-tools-cloud/customer apps/ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业入口 / 用户、用途、资料范围",
+      "en": "Entry / User, purpose, data scope"
+    },
+    {
+      "zh": "聊天组件 / 输入、消息、工具状态",
+      "en": "Components / Inputs, messages, tool states"
+    },
+    {
+      "zh": "Runtime / 分支、流式、协议与后端",
+      "en": "Runtime / Branches, streams, protocols, backend"
+    },
+    {
+      "zh": "Agent API / 模型、真实权限与工具",
+      "en": "Agent API / Models, access, tools"
+    },
+    {
+      "zh": "Tool UI / 结果、错误、人工决定与当前调用",
+      "en": "Tool UI / Results, errors, decisions, calls"
+    },
+    {
+      "zh": "业务后端 / 批准、版本、幂等与回执",
+      "en": "Domain / Approval, versions, dedupe, receipts"
+    },
+    {
+      "zh": "数据存储 / 线程、附件、Cloud与留存",
+      "en": "Stores / Threads, attachments, cloud, retention"
+    },
+    {
+      "zh": "运营验收 / 渠道、许可、支持与全TCO",
+      "en": "Operations / Channels, rights, support, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "assistant-ui",
+      {
+        "zh": "聊天/Runtime/工具UI",
+        "en": "Chat-runtime-tool UI"
+      },
+      {
+        "zh": "组件、Adapter、后端与身份，中",
+        "en": "Components-adapters-backend-identity, medium"
+      },
+      {
+        "zh": "消息、批准、资料与后端接口",
+        "en": "Messages-approval-data-backend"
+      },
+      {
+        "zh": "MIT库；Cloud/模型另审",
+        "en": "MIT library; cloud-models separate"
+      },
+      {
+        "zh": "少聊天初建，业务责任保留",
+        "en": "Less setup, retained domain duties"
+      }
+    ],
+    [
+      "CopilotKit",
+      {
+        "zh": "应用Copilot/工具协议与UI",
+        "en": "App copilot/tools-protocol UI"
+      },
+      {
+        "zh": "前后端、工具、模型与身份，中",
+        "en": "Frontend-backend-tools-models-identity, medium"
+      },
+      {
+        "zh": "协议/Handler、状态与权限",
+        "en": "Protocol-handlers-state-access"
+      },
+      {
+        "zh": "核心/服务/模型条款",
+        "en": "Core-service-model terms"
+      },
+      {
+        "zh": "应用集成便利，验收不可免",
+        "en": "Integration convenience, retained acceptance"
+      }
+    ],
+    [
+      "OpenUI / json-render",
+      {
+        "zh": "词汇/Catalog动态组件展示",
+        "en": "Vocabulary-catalog dynamic UI"
+      },
+      {
+        "zh": "组件、状态、模型与Handler，中",
+        "en": "Components-state-models-handlers, medium"
+      },
+      {
+        "zh": "部分状态、事实与Action权限",
+        "en": "Partial state-facts-actions"
+      },
+      {
+        "zh": "各库/Cloud/模型条款",
+        "en": "Libraries-cloud-model terms"
+      },
+      {
+        "zh": "展示复用换动态验证",
+        "en": "Reuse versus dynamic validation"
+      }
+    ],
+    [
+      "Deterministic UI / managed app",
+      {
+        "zh": "固定业务页面或托管应用",
+        "en": "Fixed pages/managed apps"
+      },
+      {
+        "zh": "身份、数据、API和组件，中",
+        "en": "Identity-data-APIs-components, medium"
+      },
+      {
+        "zh": "真实权限、状态、事务与交互",
+        "en": "Access-state-transactions-interaction"
+      },
+      {
+        "zh": "应用/平台/服务条款",
+        "en": "App-platform-service terms"
+      },
+      {
+        "zh": "初建/消费/支持与人工全算",
+        "en": "Count setup-usage-support-review"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "聊天UI减少交互初建，但工具展示/人工决定/线程不是后端权限或事务。保持明确Adapter、独立批准与回执，Cloud和附件数据分路径验收。",
+    "en": "Chat reduces setup, not authority-transactions from UI/history. Keep adapters/approval/receipts, accept cloud-attachments separately."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：500项同资料/工具/权限/交互/回执验收的服务查询每月，人工基线0.15h/项，人工保留消息、错误、附件与批准。USD是假设，不是库/Cloud/模型报价。",
+      "en": "Synthetic: 500 equal-data-tools-access-interaction-receipt queries/month, 0.15h baseline with message-error-attachment-approval review. USD assumptions, not quotes."
+    },
+    "caveat": {
+      "zh": "需补实际错消息、Adapter、Token、Cloud/附件、支持与人工；UI结果不计真实执行，未运行框架或测ROI。",
+      "en": "Add message-adapter-token-cloud-attachment-support-review. UI results not execution; no runtime/ROI."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工服务查询基线",
+          "en": "Manual service-query baseline"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "受控聊天UI情景",
+          "en": "Controlled chat-UI scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 8,
+        "runtime_usd": 200,
+        "model_usd": 350,
+        "license_usd": 0,
+        "setup_hours": 50
+      },
+      {
+        "label": {
+          "zh": "定制业务UI情景",
+          "en": "Custom domain-UI scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 6,
+        "runtime_usd": 150,
+        "model_usd": 350,
+        "license_usd": 0,
+        "setup_hours": 80
+      },
+      {
+        "label": {
+          "zh": "托管聊天/应用情景",
+          "en": "Managed chat-app scenario"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 4,
+        "runtime_usd": 300,
+        "model_usd": 350,
+        "license_usd": 250,
+        "setup_hours": 40
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "组件/Runtime/Backend/Cloud职责分开。",
+      "en": "Separate components-runtime-backend-cloud."
+    },
+    {
+      "zh": "真实主体/资料/工具权限后端重验。",
+      "en": "Backend reauthorizes subjects-data-tools."
+    },
+    {
+      "zh": "Tool UI只显示，不当执行/事务回执。",
+      "en": "Tool UI not execution/transaction receipts."
+    },
+    {
+      "zh": "批准绑定调用、资源、版本、人员和有效期。",
+      "en": "Bind calls-resources-versions-reviewers-expiry."
+    },
+    {
+      "zh": "部分/错误/取消/合成状态不当成功。",
+      "en": "Partials-errors-cancel-synthetic not success."
+    },
+    {
+      "zh": "附件/URL/词汇/Cloud/日志留存分别审查。",
+      "en": "Review attachments-URLs-vocabulary-cloud-logs."
+    },
+    {
+      "zh": "Adapter/渠道/Setup权限与许可验收。",
+      "en": "Accept adapters-channels-setup authority-rights."
+    },
+    {
+      "zh": "同质量比较消息错误、Token、人工与全TCO。",
+      "en": "Compare messages-tokens-review/TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned assistant-ui README · 4ed2b9a5ffad4ac1a3b8b08f80230970620e0213",
+      "url": "https://github.com/assistant-ui/assistant-ui/blob/4ed2b9a5ffad4ac1a3b8b08f80230970620e0213/README.md"
+    },
+    {
+      "label": "Current components/runtime/backend/cloud responsibilities",
+      "url": "https://www.assistant-ui.com/docs/architecture"
+    },
+    {
+      "label": "Current tool render versus execution",
+      "url": "https://www.assistant-ui.com/docs/tools/tool-ui"
+    },
+    {
+      "label": "Current generative vocabularies/patterns",
+      "url": "https://www.assistant-ui.com/docs/tools/generative-ui"
+    },
+    {
+      "label": "Pinned MIT library license",
+      "url": "https://github.com/assistant-ui/assistant-ui/blob/4ed2b9a5ffad4ac1a3b8b08f80230970620e0213/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工服务查询基线",
+        "en": "Manual service-query baseline"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 6000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控聊天UI情景",
+        "en": "Controlled chat-UI scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 8,
+      "runtime_usd": 200,
+      "model_usd": 350,
+      "license_usd": 0,
+      "setup_hours": 50,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 4323.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "定制业务UI情景",
+        "en": "Custom domain-UI scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 6,
+      "runtime_usd": 150,
+      "model_usd": 350,
+      "license_usd": 0,
+      "setup_hours": 80,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 4313.333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管聊天/应用情景",
+        "en": "Managed chat-app scenario"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 4,
+      "runtime_usd": 300,
+      "model_usd": 350,
+      "license_usd": 250,
+      "setup_hours": 40,
+      "retained_human_hours": 35,
+      "monthly_total_usd": 4286.666666666667,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

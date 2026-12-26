@@ -1,0 +1,57 @@
+{
+  "shift_date":"2026-12-26","round":51,"slug":"r51-temporal-business-durability","repo":"temporalio/temporal",
+  "title":{"zh":"Temporal企业AI工作流：持久执行、Activity幂等与托管选型 FAQ","en":"Temporal enterprise AI workflows: durability, activity idempotency and managed selection FAQ"},
+  "card_headline":{"zh":"Activity做完但没回报仍会重试；持久Workflow不保证外部仅写一次","en":"Unreported completed activities can retry; durable workflows don't guarantee one external write"},
+  "conclusion":{"zh":"跨服务、长等待/恢复、人工批准的企业流程可评估Temporal，把非确定LLM/API放Activity；简单业务函数/连接器少组件，轻量持久库比较DBOS，托管服务减少底座维护。Workflow重放、Activity重试、业务幂等、权限与批准不同，外部副作用仍由目标服务和真实回执负责。","en":"Evaluate long cross-service waits/recovery/review, put LLM-API I/O in activities. Functions-connectors simpler, DBOS lightweight, managed fewer ops. Replay/retries/domain dedupe/access/approval differ, target services/receipts own effects."},
+  "business":{"zh":"场景是企业服务工单跨资料分析、人工确认、业务API与通知，故障/更新后不丢流程并能明确对账。价值是少手工追状态与重复操作、可回滚，而不是所有模型/第三方API天然可靠；先明确业务契约与状态，再选择持久运行底座。","en":"Service tickets span analysis/review/APIs/notices with recovery/reconciliation. Reduce state chasing/duplicate actions and preserve rollback, not universal model/API reliability. Define contracts/state before runtime."},
+  "qa":[
+    {"question":{"zh":"Temporal、Agent框架、DBOS与托管流程什么时候选？","en":"When should I choose Temporal, agent frameworks, DBOS and managed flows?"},"answer":{"zh":"Temporal提供跨服务持久执行，适合长时间等待、复杂失败恢复与业务状态；Agent框架组织模型/工具，通常仍需运行/状态/事务底座，两者可组合。DBOS用Postgres提供轻量持久库，简单函数/连接器先用最少组件，托管Temporal/工作流平台省部分运维。选型先看业务等待、状态历史、升级、并发与幂等要求，不把LLM循环等同业务Workflow或仅因“可靠”换整个平台。Cloud与开源服务、Worker和模型责任各自核验。","en":"Durable services suit waits/recovery/state; agents need runtime/transactions and can compose. DBOS lightweight Postgres/functions-connectors simpler, managed fewer ops. Select waits/history/upgrades/concurrency/dedupe, not LLM loops as workflows/reliability slogans. Review service-workers-model duties."}},
+    {"question":{"zh":"企业Workflow、LLM/API Activity、人工批准与事务架构怎样搭？","en":"How do workflows, model-API activities, approval and transactions integrate?"},"answer":{"zh":"入口认证真实用户/用途，Workflow只写可重放控制，LLM、数据库、网络/API等非确定操作放Activity，状态/参数保留最少资料与版本。人工批准绑定请求、主体、资源、动作、有效期，恢复/重试不能延长或换目标。Activity目标服务核真实权限、业务幂等键、并发与事务回执，粒度平衡故障隔离与历史成本。Worker/Service/数据库/对象和模型Key分权限/留存，取消/失败/未回报副作用先对账，升级按历史兼容/版本策略，明确补偿与回滚。","en":"Authenticate purpose/users, replay-safe control with nondeterministic LLM-DB-API activities/minimal state. Bind approval to requests/subjects/resources/actions/expiry, not renewed by recovery. Targets enforce access/domain keys/concurrency/receipts, balance granularity/history. Scope workers/services/stores/models, reconcile missing effects and version-compatible upgrades/compensation."}},
+    {"question":{"zh":"重放、未回报重试、幂等与升级有哪些边界？","en":"What replay, unreported retries, idempotency and upgrades matter?"},"answer":{"zh":"官方Activity文档说已完成且记录的Activity重放不重做，但Worker做完崩溃未通知Service会重试；缺幂等可能损坏业务却不触发平台错误，目标服务必须执行幂等键。Workflow确定性要求同历史产生相同控制Command，LLM/API不能直接置于重放路径；更改/重排控制需版本策略，参数/选项改变也需区分已排队和新任务，不能当旧批准仍有效。MIT服务不免Worker、DB、网络、模型/Cloud许可和SLA。固定源3d5633b0…，未部署/执行Workflow/调用API或测可靠性/延迟/ROI。","en":"Recorded activities not replayed, completed-unreported worker crashes retry; missing dedupe can harm business without platform errors. Replay commands/nondeterministic I/O/versioning and scheduled-new args differ, not old approvals preserved. MIT retains worker-DB-network-model-cloud duties. No deploy/workflows/APIs/reliability-latency-ROI execution."}}
+  ],
+  "flow":[
+    {"zh":"企业请求 / 身份、用途、资源与版本","en":"Request / Identity, purpose, resources, versions"},
+    {"zh":"Workflow控制 / 可重放状态、等待与版本策略","en":"Workflow / Replayable state, waits, versioning"},
+    {"zh":"Activity边界 / LLM、DB、API与非确定I/O","en":"Activities / LLM, DB, APIs, nondeterministic I/O"},
+    {"zh":"Worker/Service / 权限、队列、历史与失败","en":"Workers-services / Access, queues, history, failures"},
+    {"zh":"独立批准 / 当前人员、动作、资源与有效期","en":"Approval / Reviewer, action, resources, expiry"},
+    {"zh":"业务后端 / 幂等键、并发与事务回执","en":"Domain / Dedupe keys, concurrency, receipts"},
+    {"zh":"对账/补偿 / 未回报、取消、重试与回滚","en":"Reconciliation / Missing results, cancel, retry, rollback"},
+    {"zh":"运营验收 / 升级、留存、支持与全TCO","en":"Operations / Upgrades, retention, support, TCO"}
+  ],
+  "matrix":[
+    ["Temporal self-hosted",{"zh":"跨服务持久Workflow/Activity","en":"Durable service workflows-activities"},{"zh":"Service、Worker、DB/历史与API，高","en":"Services-workers/DB-history/APIs, high"},{"zh":"升级、确定性、幂等与业务权限","en":"Own upgrades/determinism/dedupe/access"},{"zh":"MIT服务；SDK/模型/组件另审","en":"MIT service; SDK-model-components separate"},{"zh":"恢复收益换集群/历史/工程投入","en":"Recovery versus cluster-history-engineering"}],
+    ["DBOS",{"zh":"Postgres轻量持久库/队列","en":"Postgres durable library/queues"},{"zh":"应用、DB、步骤与版本，中至高","en":"Apps/DB/steps/versions, medium–high"},{"zh":"DB、恢复、外部副作用与权限","en":"DB/recovery/effects/access"},{"zh":"MIT库；Cloud/组件另审","en":"MIT library; cloud-components separate"},{"zh":"少底座，DB/事务责任保留","en":"Less runtime, retain DB-transactions"}],
+    ["Agent framework / connectors",{"zh":"模型/工具或固定业务步骤","en":"Models-tools/fixed domain steps"},{"zh":"模型、状态、工具与API，中","en":"Models/state/tools/APIs, medium"},{"zh":"持久运行/幂等/批准可能另做","en":"Durability/dedupe/approval may be separate"},{"zh":"框架/平台/模型条款","en":"Framework-platform-model terms"},{"zh":"简单任务先用少组件路径","en":"Fewer components for simple tasks"}],
+    ["Managed durable workflow",{"zh":"托管跨服务流程运行","en":"Managed durable service workflows"},{"zh":"Worker、身份、任务与数据，中","en":"Workers/identity/tasks/data, medium"},{"zh":"少Service底座，业务/Activity保留","en":"Less service ops, retain activities-domain"},{"zh":"商业服务；功能/地域/历史现查","en":"Commercial; check features-regions-history"},{"zh":"运行/历史/支持、Worker与人工全算","en":"Count runtime-history-support-workers-review"}]
+  ],
+  "tradeoff":{"zh":"持久执行可减少丢状态，但平台重放和业务仅写一次是两回事。LLM/API隔离成Activity，真实权限、批准和目标幂等优先，按等待/恢复需求而非Agent热度选择底座。","en":"Durability avoids lost state, not one external write. Isolate I/O, prioritize access-approval-target dedupe and select by wait-recovery needs."},
+  "tco":{
+    "volume":400,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：400项同状态/权限/批准/恢复/事务验收的跨服务任务每月，人工基线0.25h/项；人工保留Activity、对账、升级和回滚。USD是假设，不是Temporal/Cloud/模型报价。","en":"Synthetic teaching scenario: 400 service tasks/month at equal state-access-approval-recovery-transactions, baseline 0.25h/item with activities/reconciliation/upgrades/rollback. USD assumptions, not service-cloud-model quotes."},
+    "caveat":{"zh":"需补实际重复副作用、历史/队列/DB、Worker、模型、对账/补偿与支持；恢复不计业务成功，未运行平台或测ROI。","en":"Add duplicate effects/history-queues-DB/workers/models/reconciliation-support. Recovery not business success; no platform/ROI measurements."},
+    "paths":[
+      {"label":{"zh":"人工跨服务任务基线","en":"Manual service-task baseline"},"human_hours_per_task":0.25,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"自托管持久Workflow情景","en":"Owned durable-workflow scenario"},"human_hours_per_task":0.12,"ops_hours":18,"runtime_usd":400,"model_usd":350,"license_usd":0,"setup_hours":100},
+      {"label":{"zh":"轻量持久库情景","en":"Lightweight durable-library scenario"},"human_hours_per_task":0.12,"ops_hours":12,"runtime_usd":250,"model_usd":350,"license_usd":0,"setup_hours":80},
+      {"label":{"zh":"托管Workflow情景","en":"Managed-workflow scenario"},"human_hours_per_task":0.12,"ops_hours":6,"runtime_usd":450,"model_usd":350,"license_usd":300,"setup_hours":60}
+    ]
+  },
+  "checklist":[
+    {"zh":"Workflow控制与LLM/DB/API非确定I/O分开。","en":"Separate replay control/nondeterministic I/O."},
+    {"zh":"Activity粒度、队列/历史与版本策略明确。","en":"Define activity granularity/queues-history/versioning."},
+    {"zh":"批准绑定当前主体、资源、动作与有效期。","en":"Bind current subjects/resources/actions/expiry."},
+    {"zh":"目标服务幂等键/并发/事务回执可验证。","en":"Verify target dedupe/concurrency/receipts."},
+    {"zh":"完成未回报、取消、重试先对账副作用。","en":"Reconcile unreported completion/cancel/retry effects."},
+    {"zh":"Worker/Service/DB/模型Key与资料权限分开。","en":"Separate worker-service-DB/model-key/data access."},
+    {"zh":"升级历史兼容、补偿/回滚和留存独立验收。","en":"Accept history upgrades/compensation-rollback/retention."},
+    {"zh":"同质量比较重复动作、历史、人工与完整TCO。","en":"Compare duplicates/history/review/TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned Temporal README · 3d5633b060526deb3c357ed5158a7518b1004c45","url":"https://github.com/temporalio/temporal/blob/3d5633b060526deb3c357ed5158a7518b1004c45/README.md"},
+    {"label":"Current activity retries/idempotency and completed-unreported effects","url":"https://docs.temporal.io/activity-definition"},
+    {"label":"Current workflow determinism/I-O/versioning boundaries","url":"https://docs.temporal.io/workflow-definition"},
+    {"label":"Current DBOS durable-library alternative","url":"https://docs.dbos.dev/"},
+    {"label":"Pinned MIT service license","url":"https://github.com/temporalio/temporal/blob/3d5633b060526deb3c357ed5158a7518b1004c45/LICENSE"}
+  ]
+}

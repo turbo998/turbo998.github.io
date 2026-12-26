@@ -1,0 +1,57 @@
+{
+  "shift_date":"2026-12-26","round":57,"slug":"r57-otel-ai-observability","repo":"open-telemetry/opentelemetry-collector",
+  "title":{"zh":"OpenTelemetry Collector企业AI观测：队列/WAL、去敏与托管选型 FAQ","en":"OpenTelemetry Collector enterprise AI observation: queues/WAL, redaction and managed FAQ"},
+  "card_headline":{"zh":"接收Trace不等于后端已保存，WAL也不保证零丢失","en":"Received traces aren't persisted backend records; WALs don't guarantee zero loss"},
+  "conclusion":{"zh":"企业需要集中接收/处理/去敏/导出AI应用观测，可评估OTel Collector；已有云APM可托管接入，Agent评测平台在其上补语义，简单SDK直连更少组件。Trace、指标、日志、采样/队列、后端记录与业务回执不同，持久队列不当绝对可靠，配置/组件/身份/资料出站逐路径验收。","en":"Evaluate central receive-process-redact-export, managed APM existing platforms, semantic evaluation above it, direct SDK fewer components. Signals/sampling-queues/backend records/domain receipts differ; validate configs-components-identity-egress, no absolute WAL reliability."},
+  "business":{"zh":"场景是企业多Agent/模型/工具服务把必要Trace/指标统一送到允许后端，发现失败、延迟和消费并关联实际业务回执。价值是少重复SDK接线与明确诊断，不是记录全部用户内容或给每个请求打高分；关键失败与数据丢弃可见。","en":"Apps/models/tools send necessary signals to approved backends and link failures/latency/usage/receipts. Reduce instrumentation/diagnosis, not collect all contents/high scores; expose failures/drops."},
+  "qa":[
+    {"question":{"zh":"Collector、SDK直连、Langfuse/MLflow与云APM怎么选？","en":"How should I choose Collector, direct SDK, AI platforms and cloud APM?"},"answer":{"zh":"Collector是接收/处理/导出信号的数据管线，适合多服务/多后端和统一去敏/路由；不提供全部Agent业务评分。SDK直连少一层但每应用治理重复，Langfuse/MLflow等补AI语义/数据集/反馈，云APM减后端运营但仍要数据/权限/费用审查。Core/Contrib/自定义发行包含组件不同，现有平台先复用，别把开源Collector当托管日志数据库。按必要信号、数据区域、后端、丢弃容忍和运维选，不用“通用/零侵入”宣传承诺覆盖。","en":"Signal pipeline, not full agent scoring; SDK fewer layers, AI semantics/platform datasets and managed backends differ. Distro components/platform reuse matter. Select signals/regions/backends/drop tolerance/ops, not generic claims."}},
+    {"question":{"zh":"企业SDK、Processor、队列、后端与业务证据如何集成？","en":"How do SDKs, processors, queues, backends and evidence integrate?"},"answer":{"zh":"应用先核真实数据/工具权限，SDK最少采集，Collector Receiver以TLS/身份/网络范围接收，Processor在发送前限定属性、metadata、异常、媒体和资料。配置组件还要在service pipeline启用，去敏/采样顺序与每Exporter扇出分别验，不让debug路径泄漏原内容。队列/WAL/存储有容量、留存、权限与重试策略，监控拒收/重试/丢弃/后端确认和失败分母。Trace关联真实版本/请求/业务回执，后台项目/租户/对象权限独立，观测不授业务写入批准。","en":"Apps authorize/minimize, receivers TLS-identity-network, processors scope all fields-media before export. Enable pipelines/order/redaction-fanout with no debug leakage. Bound queues-WAL storage/access/retention/retries and monitor rejects-retries-drops-confirmation/denominator. Link requests-versions/receipts, backend access separate from domain approval."}},
+    {"question":{"zh":"队列满、重试超时、WAL、配置与安全有哪些边界？","en":"What queue-full, retry-timeout, WAL, configs and security boundaries matter?"},"answer":{"zh":"官方Resiliency页明确内存队列满或重试到期会丢数据，WAL能恢复Collector崩溃但磁盘失败/满或超时仍可丢，不能当零损失消息系统。配置页说缺组件不自动补，必须enable；示例0.0.0.0不当企业默认，当前组件默认localhost/具体网络需核部署。Secret/TLS/Config URI、Observer权限与最少组件分别审查，不root运行，WAL/日志仍可能含用户资料。Apache Collector不覆盖后端/AI评分/云服务许可。固定源b9b1982d…，未部署/收Trace/运行配置或测丢弃/延迟/ROI。","en":"Docs: full queues/retry expiry/disk-WAL failures lose data, not zero-loss messaging. Required components/enable/default versus example binds matter. Review configs-secrets-TLS/observers/least components/privilege, stores still contain data. Apache not backend-scoring-cloud rights. No deploy-signals/configs/drop-latency-ROI execution."}}
+  ],
+  "flow":[
+    {"zh":"AI应用 / 真实请求、版本、失败与业务回执","en":"AI apps / Requests, versions, failures, receipts"},
+    {"zh":"SDK采集 / 最少属性、采样与敏感数据策略","en":"SDK / Minimum fields, sampling, sensitive-data policy"},
+    {"zh":"Receiver / TLS、身份、网络与允许信号","en":"Receivers / TLS, identity, networks, signals"},
+    {"zh":"Processor / 去敏、过滤、批处理与扇出政策","en":"Processors / Redaction, filtering, batching, fanout"},
+    {"zh":"队列/WAL / 容量、存储、重试、留存与丢弃","en":"Queues-WAL / Capacity, stores, retries, retention, drops"},
+    {"zh":"Exporter/后端 / 允许区域、Key、确认与对象权限","en":"Export-backend / Regions, keys, confirmation, access"},
+    {"zh":"AI语义/证据 / 数据集、人工、失败分母与准入","en":"Semantics-evidence / Datasets, review, denominator, admission"},
+    {"zh":"运营验收 / 配置、组件、支持与完整TCO","en":"Operations / Configs, components, support, TCO"}
+  ],
+  "matrix":[
+    ["OTel Collector",{"zh":"统一信号接收/处理/导出","en":"Central signal receive-process-export"},{"zh":"SDK、配置、组件、存储与网络，中至高","en":"SDK-config-components-stores-network, medium–high"},{"zh":"去敏、采样、队列/丢弃与权限","en":"Own redaction-sampling-queues-drops-access"},{"zh":"Apache Collector；组件/后端另审","en":"Apache Collector; components-backends separate"},{"zh":"少重复治理，管线/存储运维保留","en":"Less duplication, retained pipeline-storage ops"}],
+    ["Direct SDK exporter",{"zh":"单应用到现有观测后端","en":"Single app to existing backend"},{"zh":"SDK、字段、身份和后端，低至中","en":"SDK-fields-identity-backend, low–medium"},{"zh":"应用重复去敏/队列/采样策略","en":"Per-app redaction-queues-sampling"},{"zh":"SDK/后端/云服务条款","en":"SDK-backend-cloud terms"},{"zh":"少一层，规模治理重复成本算入","en":"Fewer layers, count scale duplication"}],
+    ["AI observation / evaluation platform",{"zh":"Agent语义、反馈与评测","en":"Agent semantics-feedback-evaluation"},{"zh":"SDK/OTel、项目、数据与模型，中","en":"SDK-OTel-projects-data-models, medium"},{"zh":"语义/评分、资料与权限/留存","en":"Semantics-scores/data-access-retention"},{"zh":"核心/EE/平台/模型另审","en":"Core-EE-platform-model rights"},{"zh":"补业务语义，不代替全部采集可靠性","en":"Adds semantics, not full ingestion reliability"}],
+    ["Managed cloud APM",{"zh":"托管Trace/指标/日志/告警","en":"Managed traces-metrics-logs-alerts"},{"zh":"采集、身份、数据与后端，中","en":"Collection-identity-data-backend, medium"},{"zh":"少存储底座，数据/采样责任保留","en":"Less storage ops, retain data-sampling"},{"zh":"商业服务；地区/字段/留存现查","en":"Commercial; check regions-fields-retention"},{"zh":"摄取/存储/查询、支持与人工全算","en":"Count ingest-stores-queries-support-review"}]
+  ],
+  "tradeoff":{"zh":"集中观测能统一政策，但多组件/扇出/队列/WAL扩大数据和运维面。最少信号与组件、明确确认/丢弃/失败分母优先，不以接收、重试或WAL标签证明业务证据完整。","en":"Central pipelines unify policy but broaden fanout-queues-stores duties. Minimize signals/components, expose confirmation-drops-denominator, not received-retried-WAL as complete evidence."},
+  "tco":{
+    "volume":300,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学情景：300项同信号/隐私/版本/失败证据验收的AI诊断每月，人工基线0.25h/项；人工保留字段、丢弃、后端确认与业务复核。USD是假设，不是Collector/APM报价。","en":"Synthetic teaching scenario: 300 diagnoses/month at equal signals-privacy-versions-failure evidence, baseline 0.25h/item with fields-drops-confirmation-review. USD assumptions, not collector-APM quotes."},
+    "caveat":{"zh":"需补实际信号丢失、存储/WAL、CPU/网络、扇出/后端、数据/许可与支持；Trace收到不计完整，未运行管线或测ROI。","en":"Add lost signals/stores-WAL/CPU-network/fanout-backends/data-rights-support. Received not complete; no pipeline/ROI measurements."},
+    "paths":[
+      {"label":{"zh":"人工AI诊断基线","en":"Manual AI-diagnosis baseline"},"human_hours_per_task":0.25,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"受控Collector管线情景","en":"Controlled collector-pipeline scenario"},"human_hours_per_task":0.12,"ops_hours":12,"runtime_usd":250,"model_usd":200,"license_usd":0,"setup_hours":70},
+      {"label":{"zh":"SDK直连现有后端情景","en":"Direct SDK-existing-backend scenario"},"human_hours_per_task":0.12,"ops_hours":8,"runtime_usd":200,"model_usd":200,"license_usd":0,"setup_hours":50},
+      {"label":{"zh":"托管APM管线情景","en":"Managed APM-pipeline scenario"},"human_hours_per_task":0.12,"ops_hours":5,"runtime_usd":350,"model_usd":200,"license_usd":200,"setup_hours":40}
+    ]
+  },
+  "checklist":[
+    {"zh":"最少信号/字段、真实请求/版本和失败分母固定。","en":"Pin minimum signals-fields/requests-versions/denominator."},
+    {"zh":"Receiver TLS/身份/具体网络与Secret配置验收。","en":"Accept receiver TLS-identity-network/secrets."},
+    {"zh":"Core/Contrib/组件稳定性与service启用逐项确认。","en":"Verify distro-components-stability/pipeline enablement."},
+    {"zh":"去敏/过滤/采样/扇出/debug每条路径核验。","en":"Verify redaction-filter-sampling-fanout-debug paths."},
+    {"zh":"队列满/重试到期/磁盘失败和后端确认可见。","en":"Expose queue-timeout-disk failures/backend confirmations."},
+    {"zh":"WAL/日志/后端对象权限、留存与容量明确。","en":"Define WAL-logs-backend access-retention-capacity."},
+    {"zh":"AI语义/Judge/业务准入与观测收到分开。","en":"Separate semantics-judges-admission/received signals."},
+    {"zh":"同隐私/质量比较丢失、存储、人工与全TCO。","en":"Compare loss-stores-review/TCO at equal privacy-quality."}
+  ],
+  "sources":[
+    {"label":"Pinned Collector README · b9b1982ddf5d86996b4edfd8a2c57de36e1eca42","url":"https://github.com/open-telemetry/opentelemetry-collector/blob/b9b1982ddf5d86996b4edfd8a2c57de36e1eca42/README.md"},
+    {"label":"Current queue/retry/WAL and loss boundaries","url":"https://opentelemetry.io/docs/collector/resiliency/"},
+    {"label":"Current configuration/enablement/component/network structure","url":"https://opentelemetry.io/docs/collector/configuration/"},
+    {"label":"Current secrets/TLS/privilege/observer/network best practices","url":"https://opentelemetry.io/docs/security/config-best-practices/"},
+    {"label":"Pinned Apache Collector license","url":"https://github.com/open-telemetry/opentelemetry-collector/blob/b9b1982ddf5d86996b4edfd8a2c57de36e1eca42/LICENSE"}
+  ]
+}

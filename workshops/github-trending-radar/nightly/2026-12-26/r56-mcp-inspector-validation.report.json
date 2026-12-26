@@ -1,0 +1,362 @@
+{
+  "shift_date": "2026-12-26",
+  "round": 56,
+  "slug": "r56-mcp-inspector-validation",
+  "repo": "modelcontextprotocol/inspector",
+  "title": {
+    "zh": "MCP Inspector企业验收：秘密存储、CLI/Web与工具测试 FAQ",
+    "en": "MCP Inspector enterprise validation: secret storage, CLI/web and tool tests FAQ"
+  },
+  "card_headline": {
+    "zh": "无Keychain可自动明文存秘密，配置headers不自动进入Secret Store",
+    "en": "Missing keychains can trigger plaintext storage; config headers aren't moved to secret stores"
+  },
+  "conclusion": {
+    "zh": "企业需要验证MCP服务发现/鉴权/工具参数/失败，可评估Inspector CLI/Web/TUI；可重复CI用SDK测试，生产网关治理另选APIM/FastMCP，Inspector不是生产授权底座。测试工具会真实连服务/调用动作，Secret Store、配置、OAuth状态和证据输出不同，先隔离假数据/只读权限，不能把连接成功当业务验收。",
+    "en": "Evaluate protocol-auth-tools/failure inspection, SDK CI tests, separate production gateway. Inspectors connect/call real tools, stores/config-OAuth/evidence differ; isolate synthetic/read-only tests, not connection success as acceptance."
+  },
+  "business": {
+    "zh": "场景是企业把知识/业务MCP连接器接入Copilot前，验证允许工具/真实身份/资源/状态、错误和副作用回执，减少线上集成返工。价值是可复现验收与明确失败，不是用开发调试UI连接生产管理员Key或公开配置/Token。",
+    "en": "Qualify knowledge/domain MCP connectors before copilots: tools/identity/resources/state/errors/receipts, reducing integration rework. Repro acceptance/failure, not production admin keys/public configs."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Inspector、SDK pytest、Host实测与生产网关怎么选？",
+        "en": "How should I choose Inspector, SDK tests, host acceptance and production gateways?"
+      },
+      "answer": {
+        "zh": "Inspector CLI适合可脚本化连接/列表/调用/断言，Web/TUI用于必要交互，mcpdo当前实验；SDK内存测试更适合细粒度组件行为，真实Host/HTTP/OAuth验收仍需补。APIM/FastMCP网关/服务不是开发Inspector的替代或自带批准，先定工具/资料/动作/版本与预期，再选最少测试面。命令/Schema通过不证明业务值/权限，不能把upstream质量门禁或测试数量当客户生产资格。生产数据/Secrets与测试环境必须分开。",
+        "en": "CLI repeatable, web-TUI interactions/experimental connection tool, in-memory tests component-only. Real hosts-transports-OAuth complement, gateways different. Define scopes-versions-expectations, not schema/upstream test counts as qualification; isolate data-keys."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业测试身份、连接、工具调用与验收证据如何集成？",
+        "en": "How do test identities, connections, calls and evidence integrate?"
+      },
+      "answer": {
+        "zh": "企业独立测试账户/租户/服务/网络/假数据，只开放允许工具和读操作；敏感调用先独立批准，后端真实资源/版本/幂等/回执不因Inspector而省。固定SDK/协议/Host/Schema与测试预期，验证发现/鉴权/缺Scope/坏参数/业务错误/取消/不确定，每条结果绑定真实请求。CLI断言可进CI，UI只查看必要内容/批准，输出去Token/凭据/私有URL/媒体并分合成和真实结果。Secret Store/配置/OAuth状态/日志/备份分别审查，结束撤销/清理测试凭据，保留匿名化证据。",
+        "en": "Isolate test identities-tenants-services-network-data and scoped reads; approve effects with backend access/dedupe/receipts. Pin versions/contracts/expectations across auth-scopes-args-errors-cancel, bind requests. CI assertions/minimal UI, redact keys-URLs-media and distinguish synthetic/real. Review stores-config-state-logs-backups, revoke/clean test keys."
+      }
+    },
+    {
+      "question": {
+        "zh": "Keychain fallback、headers、memory、许可与调试有哪些边界？",
+        "en": "What keychain fallback, headers, memory, licensing and debugging boundaries matter?"
+      },
+      "answer": {
+        "zh": "固定Secret Storage文档说默认优先OS Keychain，不可用可自动file且未给Key则明文；0600不保护root/同用户程序/备份，Headless/容器行为按真实挂载/后台验收。env值/OAuth秘密进Store但headers仍按原配置保存，不能公开mcp.json；memory不自动清除旧明文状态，设置加密Key也要等实际写入/验状态。许可证正在MIT→Apache过渡，文档CC-BY，按实际文件许可审。Inspector运行不是沙箱，协议成功/返回文本不证明业务写入。固定源71cb25b2…，未安装/读私有Store/登录/调用工具或测ROI。",
+        "en": "Docs: keychain/fallback plaintext without key, 0600 not root-same-user-backups; headless-mount reality matters. Headers remain config, memory doesn't purge legacy plaintext, encryption requires actual write/status. Transitional licenses per file, not sandbox/business proof. No install/private-store reads/login/tools/ROI execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业验收 / 工具、资源、版本、预期与允许动作",
+      "en": "Acceptance / Tools, resources, versions, expectations, actions"
+    },
+    {
+      "zh": "测试隔离 / 身份、租户、服务、网络与假数据",
+      "en": "Isolation / Identity, tenants, services, network, synthetic data"
+    },
+    {
+      "zh": "秘密边界 / Keychain/file/memory、配置与OAuth状态",
+      "en": "Secrets / Keychain-file-memory, config, OAuth state"
+    },
+    {
+      "zh": "Inspector / CLI、必要Web/TUI与连接",
+      "en": "Inspector / CLI, required web-TUI, connections"
+    },
+    {
+      "zh": "协议/工具 / 发现、鉴权、Scope、Schema与错误",
+      "en": "Protocol-tools / Discovery, auth, scopes, schemas, errors"
+    },
+    {
+      "zh": "业务后端 / 真实权限、独立批准、幂等与回执",
+      "en": "Domain / Access, approval, dedupe, receipts"
+    },
+    {
+      "zh": "证据/CI / 请求、断言、失败、去敏与分母",
+      "en": "Evidence-CI / Requests, assertions, failures, redaction, denominator"
+    },
+    {
+      "zh": "收官/运营 / 撤销、清理、许可与完整TCO",
+      "en": "Close-ops / Revocation, cleanup, rights, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "MCP Inspector",
+      {
+        "zh": "开发服务/协议/工具交互验收",
+        "en": "Developer protocol-tool validation"
+      },
+      {
+        "zh": "Client、测试环境、OAuth与秘密，中",
+        "en": "Clients/test environments/OAuth/secrets, medium"
+      },
+      {
+        "zh": "Store/配置、真实调用与证据",
+        "en": "Own stores-config/calls/evidence"
+      },
+      {
+        "zh": "MIT/Apache过渡、文档CC-BY另审",
+        "en": "Transitional code/docs rights"
+      },
+      {
+        "zh": "少手工集成排错，安全测试责任保留",
+        "en": "Less debugging, retained safe-test duties"
+      }
+    ],
+    [
+      "SDK in-memory / CI tests",
+      {
+        "zh": "可重复组件/业务契约验证",
+        "en": "Repeatable components/domain contracts"
+      },
+      {
+        "zh": "SDK、夹具、断言与代码，中",
+        "en": "SDK-fixtures-assertions-code, medium"
+      },
+      {
+        "zh": "不覆盖所有传输/Host/生产身份",
+        "en": "Not all transports-hosts-identity"
+      },
+      {
+        "zh": "SDK/测试/依赖条款",
+        "en": "SDK-tests-dependency terms"
+      },
+      {
+        "zh": "快反馈，真实集成测试另补",
+        "en": "Fast feedback, add real integration"
+      }
+    ],
+    [
+      "Actual enterprise host",
+      {
+        "zh": "真实模型/Host/身份/工具组合",
+        "en": "Real model-host-identity-tools"
+      },
+      {
+        "zh": "模型、权限、资料与操作，高",
+        "en": "Models-access-data-actions, high"
+      },
+      {
+        "zh": "费用、数据、副作用与日志",
+        "en": "Cost-data-effects-logs"
+      },
+      {
+        "zh": "Host/模型/服务条款",
+        "en": "Host-model-service terms"
+      },
+      {
+        "zh": "最终兼容证据，不能无限调用",
+        "en": "Interop evidence, not unlimited calls"
+      }
+    ],
+    [
+      "Managed gateway / tool service",
+      {
+        "zh": "生产入口/工具治理与运行",
+        "en": "Production entry-tool governance"
+      },
+      {
+        "zh": "API、身份、政策与Backend，中",
+        "en": "APIs-identity-policy-backend, medium"
+      },
+      {
+        "zh": "少底座维护，业务/验收保留",
+        "en": "Less runtime, retain domain-validation"
+      },
+      {
+        "zh": "商业/框架/工具条款",
+        "en": "Commercial-framework-tool terms"
+      },
+      {
+        "zh": "生产与开发测试分层，消费全算",
+        "en": "Separate production-testing, count usage"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "开发Inspector能缩短排错，但也管理秘密并调用真实工具。测试隔离、实际Store/配置与业务回执优先，协议/Host/权限分层验收，证据匿名化后再公开。",
+    "en": "Inspectors aid debugging but hold secrets/call tools. Prioritize isolation/stores-config/receipts, layered acceptance and anonymized evidence."
+  },
+  "tco": {
+    "volume": 300,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：300项同工具/版本/身份/错误/回执验收的连接器测试每月，人工基线0.25h/项；人工保留配置、秘密和业务验证。USD是假设，不是Inspector/Host/模型报价。",
+      "en": "Synthetic teaching scenario: 300 connector tests/month at equal tools-versions-identity-errors-receipts, baseline 0.25h/item with configs-secrets-domain review. USD assumptions, not inspector-host-model quotes."
+    },
+    "caveat": {
+      "zh": "需补实际Auth/Schema、Store/配置、真实Host/模型、数据/清理与支持；协议成功不计业务合格，未运行Inspector或测ROI。",
+      "en": "Add auth-schema/stores-configs/hosts-models/data-cleanup-support. Protocol success not acceptance; no inspector/ROI measurements."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工连接器测试基线",
+          "en": "Manual connector-test baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "受控Inspector/CI情景",
+          "en": "Controlled inspector-CI scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 6,
+        "runtime_usd": 150,
+        "model_usd": 200,
+        "license_usd": 0,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "SDK/Host组合测试情景",
+          "en": "SDK-host testing scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 8,
+        "runtime_usd": 200,
+        "model_usd": 200,
+        "license_usd": 0,
+        "setup_hours": 60
+      },
+      {
+        "label": {
+          "zh": "托管工具验收情景",
+          "en": "Managed-tool acceptance scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 4,
+        "runtime_usd": 300,
+        "model_usd": 200,
+        "license_usd": 200,
+        "setup_hours": 30
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "固定服务/SDK/协议/Host/预期与允许工具。",
+      "en": "Pin services-SDK-protocol-host/expectations-tools."
+    },
+    {
+      "zh": "假数据/测试账户/租户/网络不碰生产管理员。",
+      "en": "Isolate synthetic-test identities-tenants-network."
+    },
+    {
+      "zh": "Keychain/file/memory实际状态与挂载明确。",
+      "en": "Verify stores/mounts/actual protection."
+    },
+    {
+      "zh": "headers/旧OAuth/配置/备份秘密分别审查。",
+      "en": "Review headers-legacy OAuth-config-backup secrets."
+    },
+    {
+      "zh": "协议/Schema/业务错误与真实资源权限分开。",
+      "en": "Separate protocol-schema-errors/resource access."
+    },
+    {
+      "zh": "敏感调用独立批准，幂等/取消/回执可验证。",
+      "en": "Approve effects, verify dedupe-cancel-receipts."
+    },
+    {
+      "zh": "CLI证据去敏，合成/真实结果/失败不混用。",
+      "en": "Redact CLI evidence, distinguish synthetic-real-failure."
+    },
+    {
+      "zh": "同质量比较Auth失败、Host、人工与完整TCO。",
+      "en": "Compare auth-host-review/TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned MCP Inspector README · 71cb25b2b4a6dfe168df27c4d85f480a8e5739f4",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/README.md"
+    },
+    {
+      "label": "Pinned keychain/file/memory, config headers and encryption reality",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/docs/secret-storage.md"
+    },
+    {
+      "label": "Pinned code-license transition and documentation rights",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工连接器测试基线",
+        "en": "Manual connector-test baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 6000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控Inspector/CI情景",
+        "en": "Controlled inspector-CI scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 6,
+      "runtime_usd": 150,
+      "model_usd": 200,
+      "license_usd": 0,
+      "setup_hours": 40,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 3976.666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "SDK/Host组合测试情景",
+        "en": "SDK-host testing scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 8,
+      "runtime_usd": 200,
+      "model_usd": 200,
+      "license_usd": 0,
+      "setup_hours": 60,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4320,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管工具验收情景",
+        "en": "Managed-tool acceptance scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 4,
+      "runtime_usd": 300,
+      "model_usd": 200,
+      "license_usd": 200,
+      "setup_hours": 30,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 4100,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}
