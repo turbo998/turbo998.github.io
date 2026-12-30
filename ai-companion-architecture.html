@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+  <meta name="description" content="AI 陪伴系统双语架构笔记：从可纠正记忆、可打断语音到经授权的主动触达。">
+  <title>AI 陪伴系统架构 | AI Companion Architecture</title>
+  <style>
+    :root{color-scheme:light dark;--bg:#f4f7fb;--fg:#142640;--panel:#fff;--line:#c0ccda;--ink:#334861;--link:#0759a5}
+    @media(prefers-color-scheme:dark){:root{--bg:#101927;--fg:#edf4ff;--panel:#19273a;--line:#62758e;--ink:#c2d0e3;--link:#9ccdff}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.65 system-ui,"Microsoft YaHei",sans-serif}
+    header,main,footer{max-width:69rem;margin:auto;padding:1rem clamp(1rem,4vw,3rem)}
+    header nav{display:flex;flex-wrap:wrap;gap:.5rem 1.3rem}
+    a{color:var(--link);text-underline-offset:.18em}
+    a:focus-visible{outline:2px solid currentColor;outline-offset:.25rem}
+    h1{font-size:clamp(2rem,4.6vw,3.8rem);line-height:1.16;margin:.3rem 0 1rem}
+    h2{line-height:1.25;margin-top:1.8rem}
+    h3{margin:0 0 .45rem;font-size:1.12rem}
+    p{margin:.5rem 0 1rem}
+    .eyebrow,.muted{color:var(--ink)}
+    .eyebrow{font-weight:650}
+    .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.9rem;list-style-position:inside;margin:1.2rem 0;padding:0}
+    .stages li,.evidence{background:var(--panel);border:1px solid var(--line);border-radius:.7rem;padding:1rem}
+    .stages h3{display:inline}
+    .stages p{margin:.55rem 0 0}
+    .article-en{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line)}
+    .skip{position:absolute;left:1rem;transform:translateY(-200%)}
+    .skip:focus{transform:none;background:var(--panel);padding:.5rem 1rem}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文 / Skip to main content</a>
+  <header>
+    <nav aria-label="页面导航 / Page navigation">
+      <a href="zh-writing.html">研究与文章</a>
+      <a href="writing.html" lang="en">Writing</a>
+      <a href="#english" lang="en">Read in English</a>
+    </nav>
+  </header>
+  <main id="main">
+    <p class="eyebrow"><time datetime="2026-12-30">2026-12-30</time> · 公开资料架构研究</p>
+    <h1>AI 陪伴系统：先做可纠正的记忆，再加语音和主动触达</h1>
+    <p>客户端、通话运行时和记忆引擎不是同类产品。对话、合成和播放属于数据面；身份、记录删改和通知授权属于控制面。换模型或语音后端时，不应改变用户的授权边界。</p>
+    <section aria-labelledby="stages-zh">
+      <h2 id="stages-zh">原型顺序与验收边界</h2>
+      <ol class="stages">
+        <li><h3>先验证文本与记忆</h3><p>将角色设定、聊天历史和长期记忆分开。测试更正和删除，防止旧值从索引、摘要或恢复流程中重新出现。</p></li>
+        <li><h3>再加入可打断语音</h3><p>用同一个话轮标识取消生成、合成与播放。测试旧音频迟到时不会播放，以及断网时能降级到文本。</p></li>
+        <li><h3>最后加入主动触达</h3><p>发送时再次检查授权、勿扰时段和去重键。用户撤回后，已经排队的通知也不能发送。</p></li>
+      </ol>
+    </section>
+    <aside class="evidence" aria-labelledby="evidence-zh">
+      <h2 id="evidence-zh">选型参考与证据</h2>
+      <p>AIRI 和 Open-LLM-VTuber 可参考交互与具身层；Companion Voice Runtime 提供语音修正设计；Letta 为持久状态参考。Callhome 只作主动触达交互参考，其代码采用非商用许可。</p>
+      <p class="muted">来自公开目录与固定版本上游文档，不是安装实测或模型基准。自托管界面不等于语音和模型推理全离线。</p>
+      <p><a href="https://github.com/turbo998/ai-research-public/blob/main/docs/research/ai-companion-architecture/README.md">完整中文指南与验收用例</a> · <a href="https://github.com/turbo998/ai-research-public/blob/main/docs/research/ai-companion-architecture/evidence.json">来源与许可清单</a></p>
+    </aside>
+    <section id="english" class="article-en" lang="en" aria-labelledby="en-title">
+      <h2 id="en-title">AI companion architecture: editable memory before voice and proactive contact</h2>
+      <p>Separate the conversation and media data plane from the identity, memory lifecycle, and contact-policy control plane. Swapping model or speech providers must not change user authorization.</p>
+      <ol class="stages">
+        <li><h3>Start with text and memory</h3><p>Separate persona, raw history, and long-term memory. Test correction and deletion in indexes, summaries, and restores.</p></li>
+        <li><h3>Add interruptible voice</h3><p>Cancel generation, synthesis, and playback using a shared turn ID. Reject stale audio and fall back to text when speech fails.</p></li>
+        <li><h3>Defer proactive contact</h3><p>Check consent, quiet hours, and deduplication at send time. Revocation must block already queued contact.</p></li>
+      </ol>
+      <p class="muted">Documentation analysis only. No projects were installed, run, or benchmarked.</p>
+      <p><a href="https://github.com/turbo998/ai-research-public/blob/main/docs/research/ai-companion-architecture/README.en.md">Full English guide and acceptance cases</a></p>
+    </section>
+  </main>
+  <footer>
+    <p><a href="https://github.com/DasterProkio/awesome-ai-companion/blob/96031eabc0071ecf410f40e927497db797f6f457/README.zh-CN.md">Source catalog / 发现目录：Awesome AI Companion（DasterProkio，CC BY 4.0）</a></p>
+  </footer>
+</body>
+</html>
