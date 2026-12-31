@@ -1,0 +1,63 @@
+{
+  "shift_date":"2026-12-31","round":53,"slug":"r53-docling-enterprise-document-preparation","repo":"docling-project/docling","evidence_file":"document-retrieval-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Docling企业资料准备：离线边界、结构保真与RAG选型FAQ","en":"Docling enterprise preparation: offline boundaries, structural fidelity and RAG selection FAQ"},
+  "card_headline":{"zh":"模型下载和远程处理是两条网络路径，一个开关不代表完整离线","en":"Model downloads and remote processing are separate paths; one switch does not establish offline operation"},
+  "conclusion":{"zh":"企业需把授权PDF、Office或多格式资料转为带结构/来源的统一文档，再做RAG或字段提取，可评估Docling。它是资料处理组件，不是完整知识权限、索引同步或答案质量系统。先按真实文档版式比较本地Docling、Unstructured及Azure文档服务，再决定离线部署、模型、转换范围和运营责任。","en":"Evaluate Docling to turn authorized PDF/Office/mixed content into structured documents before RAG/extraction. It is preparation, not a complete permission/sync/answer-quality system. Compare real layouts across local Docling/Unstructured/Azure document services, then select offline setup/models/features/operations."},
+  "business":{"zh":"适合产品手册、表格密集技术资料和企业知识库摄取。减少人工整理格式并保留可用来源，价值取决于下游任务是否能正确检索和引用，而不是支持格式数。本文未转换真实文档、下载模型或执行Docling；官网一次抓取失败后使用固定官方仓库文档，不把网络失败说成产品不可用。","en":"Use for manuals, table-heavy technical material and knowledge ingestion. Reduce preparation while retaining available provenance; value depends on correct downstream retrieval/citations, not format count. No document/model download/Docling execution occurred. Fixed official repository docs replaced one failed site fetch, not a product-unavailability claim."},
+  "qa":[
+    {"question":{"zh":"Docling、Unstructured、本地规则与托管文档服务怎么选？","en":"How should I choose Docling, Unstructured, rules or managed document services?"},"answer":{"zh":"结构复杂、想控制模型和数据路径时评估Docling；Unstructured提供元素化分区与清理/分块，核心库与Ingest/商业API要分开；已有Azure Document Intelligence可先复用OCR、版面和文档字段模型。固定Docling代码MIT不等各OCR/VLM/ASR权重同许可，插件、字体/系统依赖和原资料权利另核。自建能控制运行，但需承担模型预取、资源、格式回归和队列服务；托管减少运维，不自动解决业务ACL或引用正确性。","en":"Evaluate Docling for structural complexity/model/data-path control; distinguish Unstructured core partition/clean/chunk from ingest/commercial APIs, or reuse existing Azure OCR/layout/field extraction. Code MIT does not license every OCR/VLM/ASR weight, plugin/system dependency/source. Owned deployments manage artifacts/resources/format regression/queues; managed services do not solve business ACLs/citation truth."}},
+    {"question":{"zh":"如何从源文档接到企业RAG，避免只剩一段不可追踪文本？","en":"How should source documents reach RAG without becoming untraceable text?"},"answer":{"zh":"源系统提供文档ID、版本、权限和删除信号；转换Worker选定格式与处理路径，记录页/元素状态和可用来源。DoclingDocument可保存正文层级、表格、图片及可用坐标/来源；先导出Markdown再任意分块，与直接按文档结构分块是不同策略。选择与Embedding兼容的分块/上下文，并保留源ID、版本和当前权限，随后才入索引。库不替源系统决定谁可读，也不让旧索引/旧引用永久有效；不要从导出成功推断答案正确。","en":"Bind source IDs/revisions/rights/deletion signals before conversion, recording page/element status and available provenance. DoclingDocument carries hierarchy/tables/pictures/available layout/provenance; Markdown-first and structure-native chunking differ. Align chunk/context with embeddings while preserving source IDs/revisions/current rights. Conversion does not authorize readers or make stale indexes/citations valid, nor does export success prove answers."}},
+    {"question":{"zh":"离线、原生PDF、部分成功与超时有哪些边界？","en":"What limits apply to offline mode, native PDF, partial success and timeouts?"},"answer":{"zh":"模型首次使用可自动下载；隔离网需预取目标模型/语言、固定版本并实测断网启动。远程OCR/VLM处理另需显式opt-in，它与拉取权重不是同一控制。Native PDF路径不跑版面/OCR/表格模型，不能拿功能不同的路径当同质量加速比较。当前固定文档说明缺页可PARTIAL_SUCCESS并逐页记错，CLI可用fail-on partial；处理超时还要等待已领取页面清理，可能晚于设定值返回。页图、模型和完整文档留存仍占资源；真实完整率、表格语义和来源支持需同资料集验证。","en":"First use can download models: prefetch/pin required models/languages and test disconnected startup. Remote OCR/VLM opt-in differs from artifact downloads. Native PDF omits layout/OCR/table models, so do not compare feature-different paths as equal-quality speedups. Fixed docs describe partial/missing-page errors and fail-on-partial; teardown can outlast processing timeout. Images/models/document retention still consume resources; validate completeness/table meaning/provenance on equal corpora."}}
+  ],
+  "flow":[
+    {"zh":"源资料 / 真实授权、ID、版本与删除","en":"Source / Real access, ID, revision, deletion"},
+    {"zh":"格式路由 / 原生、OCR、版面或VLM","en":"Format route / Native, OCR, layout or VLM"},
+    {"zh":"运行边界 / 模型预取与远程处理分开","en":"Runtime boundary / Artifact prefetch versus remote processing"},
+    {"zh":"结构文档 / 元素、表格与可用来源","en":"Structured document / Elements, tables, available provenance"},
+    {"zh":"完整性门禁 / 缺页、错误、超时与人审","en":"Completeness gate / Missing pages, errors, timeout, review"},
+    {"zh":"分块索引 / 兼容Embedding并保留源版本","en":"Chunk/index / Embedding alignment and source revision"},
+    {"zh":"问答交付 / 当前权限与引用支持另验","en":"Answer delivery / Current rights and citation support"},
+    {"zh":"运营责任 / 格式回归、清理、队列与成本","en":"Operations / Format regression, cleanup, queues, cost"}
+  ],
+  "matrix":[
+    ["Docling local component",{"zh":"结构化多格式资料准备","en":"Structured mixed-format preparation"},{"zh":"模型、格式、来源与资源，中高","en":"Models/formats/provenance/resources; medium-high"},{"zh":"依赖、模型、Worker和质量回归","en":"Dependencies/models/workers/regression"},{"zh":"代码MIT，模型权重/插件分核","en":"MIT code; weights/plugins separate"},{"zh":"本地控制换运行与完整性责任","en":"Local control trades for operation/completeness"}],
+    ["Unstructured core / Ingest",{"zh":"元素分区、清理与摄取组合","en":"Element partition/clean/ingest composition"},{"zh":"核心库、连接器、依赖分层","en":"Core/connectors/dependencies separate"},{"zh":"自有Worker与同步调度","en":"Owned workers/sync/scheduling"},{"zh":"固定核心Apache-2.0；其他组件另核","en":"Pinned core Apache-2.0; components separate"},{"zh":"不要将商业API能力照搬到核心库","en":"Do not assign commercial API features to core"}],
+    ["Unstructured managed/API",{"zh":"托管转换/摄取服务","en":"Managed transformation/ingestion"},{"zh":"资料出站、接口、合同与计费单位","en":"Data/API/contract/billing unit"},{"zh":"服务与企业数据责任","en":"Service/enterprise data duties"},{"zh":"商业服务与模型/资料权利","en":"Commercial/model/source rights"},{"zh":"需同文档/同指标核厂商声明","en":"Verify vendor claims on equal documents/metrics"}],
+    ["Azure Document Intelligence",{"zh":"OCR、版面与预构建/自定义提取","en":"OCR/layout/prebuilt/custom extraction"},{"zh":"API、字段、版本与源文件治理","en":"API/fields/version/source governance"},{"zh":"托管分析加应用侧索引/权限","en":"Managed analysis/app indexing/access"},{"zh":"所选API/模型/地区条款","en":"Selected API/model/region terms"},{"zh":"已有托管能力先验缺口再自建","en":"Validate managed gaps before building"}]
+  ],
+  "tradeoff":{"zh":"支持更多格式不等同一格式/版式都可交付；统一JSON、Markdown、原生文本和完整版面处理的保真与资源成本不同。先定义业务需要保留什么。","en":"Format breadth does not establish deliverable fidelity. Unified JSON, Markdown, native text and full layout differ in preservation/resource cost. Define required information first."},
+  "tco":{"volume":2000,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月2000份同验收知识资料；人工0.25h，辅助保留0.09h。模型、转换、存储和云数额为预算，不是页单价或实测成本。","en":"Synthetic: 2000 equally accepted knowledge documents/month; manual 0.25h, assisted 0.09h. Model/conversion/storage/cloud values are budgets, not page rates/measured costs."},
+    "caveat":{"zh":"页数、扫描语言、表格、图片、模型冷启动、部分重做和人工复核决定成本；不能用文档数直接套不同厂商页口径，未测质量/时延。","en":"Pages/languages/tables/images/cold start/partial rework/review drive cost. Document counts are not interchangeable vendor page units; quality/latency unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工资料整理基线","en":"Manual preparation baseline"},"human_hours_per_task":0.25,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"本地转换底座情景","en":"Local conversion foundation"},"human_hours_per_task":0.09,"ops_hours":26,"setup_hours":216,"runtime_usd":650,"model_usd":500,"license_usd":0},
+      {"label":{"zh":"托管文档处理情景","en":"Managed document processing"},"human_hours_per_task":0.09,"ops_hours":12,"setup_hours":144,"runtime_usd":950,"model_usd":500,"license_usd":600},
+      {"label":{"zh":"既有OCR/索引复用情景","en":"Existing OCR/index reuse"},"human_hours_per_task":0.12,"ops_hours":10,"setup_hours":96,"runtime_usd":450,"model_usd":400,"license_usd":300}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"远程处理关闭但首次模型下载仍联网","en":"Remote processing disabled but first-use artifacts still download"},"expected":{"zh":"按所选模型/语言预取并断网验证，不用单一开关当离线证明。","en":"Prefetch chosen models/languages and test disconnected operation."}},
+    {"name":{"zh":"部分成功或原生文本被当完整版面结果","en":"Partial/native text treated as complete layout output"},"expected":{"zh":"核页级错误、功能范围和同质量要求，未知完整性HOLD。","en":"Verify page errors/features/equal-quality requirements; unknown completeness HOLDs."}},
+    {"name":{"zh":"转换后丢失源权限/版本/引用位置","en":"Conversion loses rights/revision/citation location"},"expected":{"zh":"源ID和当前授权贯穿分块索引，来源不可用不伪造坐标。","en":"Carry source IDs/current rights through indexing; do not fabricate provenance coordinates."}}
+  ],
+  "capability_news":{"zh":"本班所见v2.159.2于12月23发布，不冒充当日新增。固定主分支README列多格式/视频等能力，日期未逐项证实，不作12月31突破；使用固定官方文档核离线与部分转换边界。","en":"Observed 2.159.2 is a December 23 release, not today's news. Main lists formats/video but per-feature dates are not established. Fixed official docs support offline/partial-conversion boundaries."},
+  "checklist":[
+    {"zh":"资料权利、源ID、版本和删除责任先明确。","en":"Define source rights/IDs/revisions/deletion."},
+    {"zh":"按真实版式选OCR/原生/表格/VLM范围。","en":"Choose OCR/native/table/VLM scope by real layouts."},
+    {"zh":"代码、模型权重、插件与资料许可分核。","en":"Separate code/weight/plugin/source licenses."},
+    {"zh":"模型预取、远程处理与源码依赖分别验离线。","en":"Test artifacts/remote processing/dependencies for offline use."},
+    {"zh":"缺页、部分成功、超时和清理有显式状态。","en":"Expose missing/partial/timeout/cleanup states."},
+    {"zh":"结构、表头、来源与下游分块保真验收。","en":"Accept structure/headers/provenance/chunk fidelity."},
+    {"zh":"权限/版本贯穿索引与最终引用交付。","en":"Carry access/revision through index/citation delivery."},
+    {"zh":"同文档、同质量、同计费口径比较成本。","en":"Compare equal documents/quality/billing units."}
+  ],
+  "sources":[
+    {"label":"Pinned Docling · 543dd3db7955d24830fad382de9ccba7e4dfa36c","url":"https://github.com/docling-project/docling/blob/543dd3db7955d24830fad382de9ccba7e4dfa36c/README.md"},
+    {"label":"Pinned offline/remote processing, native features and partial/timeout semantics","url":"https://github.com/docling-project/docling/blob/543dd3db7955d24830fad382de9ccba7e4dfa36c/docs/usage/advanced_options.md"},
+    {"label":"Unified structure and available provenance","url":"https://github.com/docling-project/docling/blob/543dd3db7955d24830fad382de9ccba7e4dfa36c/docs/concepts/docling_document.md"},
+    {"label":"Structure-native versus export-first chunking","url":"https://github.com/docling-project/docling/blob/543dd3db7955d24830fad382de9ccba7e4dfa36c/docs/concepts/chunking.md"},
+    {"label":"Pinned Unstructured alternative, without adopting benchmark claims","url":"https://github.com/Unstructured-IO/unstructured/blob/548f9edad794c083fc880cb46112e17c0f55770d/README.md"},
+    {"label":"Core library versus managed/API scope","url":"https://docs.unstructured.io/open-source/introduction/overview"},
+    {"label":"Microsoft official document-processing comparison","url":"https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview?view=doc-intel-4.0.0"}
+  ]
+}

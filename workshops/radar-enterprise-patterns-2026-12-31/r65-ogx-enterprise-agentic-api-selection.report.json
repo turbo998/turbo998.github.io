@@ -1,0 +1,442 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 65,
+  "slug": "r65-ogx-enterprise-agentic-api-selection",
+  "repo": "ogx-ai/ogx",
+  "evidence_file": "harness-api-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "OGX企业选型：Llama Stack更名、兼容API与服务端Agent循环FAQ",
+    "en": "OGX enterprise selection: Llama Stack rename, compatible APIs and server agent loops FAQ"
+  },
+  "card_headline": {
+    "zh": "兼容API不等所有Provider语义对等；API服务器也不是模型推理引擎",
+    "en": "Compatible APIs are not uniform provider semantics; an API server is not a model inference engine"
+  },
+  "conclusion": {
+    "zh": "企业需自有OpenAI兼容API、服务端Responses循环，并组合模型、文件、向量与MCP工具，可评估OGX。本班从旧Llama Stack地址取得canonical ogx-ai/ogx，不能沿用旧名把它理解为只面向Llama或一份API规范。只缺模型路由优先复用现有网关；需要哪些资源/状态由自己持有，再决定是否引入完整服务器。",
+    "en": "Evaluate owned compatible APIs/server-side Responses loops with model/file/vector/MCP composition. The old Llama Stack alias resolves to OGX; it is neither Llama-only nor merely a spec. Reuse an adequate gateway for routing-only needs and first decide which resources/state must be owned."
+  },
+  "business": {
+    "zh": "适合支持助手、文档任务和多应用共享后端，减少不同SDK与服务端循环的重复集成。模型推理和资料治理仍有独立责任。未启动服务器、自动发现环境、下载模型或执行兼容/模型测试。",
+    "en": "Use an owned API for support, document tasks and shared backends. Models and data policies remain separate. No server, environment discovery, download or compatibility test ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "OGX、应用内Agent SDK、已有网关与托管平台怎么选？",
+        "en": "How should OGX, in-app SDKs, existing gateways and managed platforms be selected?"
+      },
+      "answer": {
+        "zh": "OGX以HTTP服务器为主，组合Chat/Responses、文件/向量资源和工具执行，应用可用不同语言客户端。它主要连接推理Provider，不是自己替代vLLM/Ollama等模型引擎。若已有应用内Agent SDK就比较是否真需统一API/资源所有权；仅转发/治理模型流量先复用网关，托管业务流程先比较已有Agent服务/Copilot Studio。代理Provider的Responses和在自有服务器运行循环不是同一责任。固定主仓MIT与各Provider、模型、SDK和服务合同另核。",
+        "en": "OGX is primarily an HTTP application server composing inference/Responses/files/vectors/tools, not the underlying inference engine. Compare actual need for shared APIs/resource ownership with existing SDKs. Reuse routing gateways or adequate managed business platforms first. Forwarded provider Responses differs from an owned loop. Separate MIT from provider/model/SDK/service rights."
+      }
+    },
+    {
+      "question": {
+        "zh": "模型、文件、资源ID和企业身份怎样接成可控架构？",
+        "en": "How should models, files, resource IDs and enterprise identity integrate?"
+      },
+      "answer": {
+        "zh": "企业入口认证主体并约束模型、工具、数据和费用；OGX调用已配置Provider，文件/向量/对话状态由所选后端维护，MCP工具按明确范围接入。remote指外部接口/进程，不必然公网；inline也不代表整条链路无模型下载或外部调用。conversation、previous_response和vector_store等ID是资源关联，不代替租户/用户授权。记录真实提供方、资料出口、资源归属、保留/删除与业务回执。客户端API形状相似不保证工具批准、取消和重复写行为相同。",
+        "en": "Authenticate actors/scope models/tools/data/budgets at entry, then configure inference/stores/conversation/MCP backends. Remote means an external interface/process, not necessarily public internet; inline is not whole-chain offline. Resource IDs do not authorize users/tenants. Track providers/egress/ownership/retention/deletion/receipts and accept approval/cancel/duplicate effects independently of API shapes."
+      }
+    },
+    {
+      "question": {
+        "zh": "更名、Provider矩阵、quickstart和“兼容”有哪些必须重验的边界？",
+        "en": "What must be rechecked about rename, matrices, quickstarts and compatibility?"
+      },
+      "answer": {
+        "zh": "更名公告、当前SDK/CLI和Provider配置分别查，旧公告中的迁移状态不等今天包状态。当前兼容矩阵对不同Provider覆盖不同，passing、skipped、not-tested不能混为全支持；较旧限制页的基准也不覆盖当前所有版本，本篇不转写百分比。quickstart流程缺Embedding时可连Responses/向量能力一起关闭，模型列表可用不等业务链ready。README旧fake-key样例与当前go的临时认证配置不混用，生产用受信证书和明确凭据管理，不照搬本地跳过验证示例。状态、持久化、重启/密钥轮换、SSE和回执需目标部署实测。",
+        "en": "Review rename/current SDK/CLI/config separately. Matrix coverage varies: passing/skipped/untested are not universal support, and older limitations are version-bounded; no percentages are adopted. Quickstart can disable Responses/vector features without embeddings, so model-list health is not app readiness. Do not mix old fake-key samples/current temporary auth or deploy local verification shortcuts. Test target persistence/restarts/credential lifecycle/streams/receipts."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "应用客户端 / 所选SDK与真实业务任务",
+      "en": "Application / Chosen SDK and business task"
+    },
+    {
+      "zh": "企业入口 / 身份、允许模型、工具与预算",
+      "en": "Enterprise entry / Identity, models, tools, budget"
+    },
+    {
+      "zh": "OGX服务 / API适配与Responses循环",
+      "en": "OGX service / API adaptation/Responses loop"
+    },
+    {
+      "zh": "推理Provider / 明确模型与执行位置",
+      "en": "Inference provider / Explicit model/location"
+    },
+    {
+      "zh": "资料Provider / 文件、向量与摄取",
+      "en": "Data provider / Files, vectors, ingestion"
+    },
+    {
+      "zh": "工具边界 / MCP、参数批准和业务回执",
+      "en": "Tool boundary / MCP, argument approval, receipts"
+    },
+    {
+      "zh": "资源状态 / 归属、关联、保留与删除",
+      "en": "Resources / Ownership, links, retention, deletion"
+    },
+    {
+      "zh": "运营验收 / 兼容、恢复、证书与费用",
+      "en": "Operations / Compatibility, recovery, certificates, cost"
+    }
+  ],
+  "matrix": [
+    [
+      "OGX owned API server",
+      {
+        "zh": "自有兼容API与服务端Agent循环",
+        "en": "Owned compatible API/server loop"
+      },
+      {
+        "zh": "Provider、数据、工具、身份和状态，高",
+        "en": "Providers/data/tools/identity/state; high"
+      },
+      {
+        "zh": "API服务、存储、升级与恢复",
+        "en": "API/stores/upgrades/recovery"
+      },
+      {
+        "zh": "固定主仓MIT；Provider/模型另核",
+        "en": "Pinned MIT; providers/models separate"
+      },
+      {
+        "zh": "组合完整功能换更大运营边界",
+        "en": "Composition trades for wider operations"
+      }
+    ],
+    [
+      "Application agent SDK",
+      {
+        "zh": "现有应用内工具循环与流程",
+        "en": "Existing in-app loop/workflow"
+      },
+      {
+        "zh": "按所需API/状态契约适配",
+        "en": "Adapt required API/state contracts"
+      },
+      {
+        "zh": "原应用与执行环境",
+        "en": "Existing app/execution environment"
+      },
+      {
+        "zh": "SDK、模型与运行服务条款",
+        "en": "SDK/model/runtime terms"
+      },
+      {
+        "zh": "无需共享服务器就不先新增",
+        "en": "Avoid a server without a shared need"
+      }
+    ],
+    [
+      "Existing gateway + provider API",
+      {
+        "zh": "模型路由治理和已有资源服务",
+        "en": "Model routing/existing provider resources"
+      },
+      {
+        "zh": "明确转发与本地执行责任",
+        "en": "Separate forwarding/local execution"
+      },
+      {
+        "zh": "既有网关与上游提供方",
+        "en": "Gateway/upstream ownership"
+      },
+      {
+        "zh": "网关、Provider与数据合同",
+        "en": "Gateway/provider/data terms"
+      },
+      {
+        "zh": "代理兼容不等自有Agent资源层",
+        "en": "Proxy compatibility is not owned agent resources"
+      }
+    ],
+    [
+      "Managed agent/business service",
+      {
+        "zh": "标准业务与托管执行/连接器",
+        "en": "Standard business/managed execution"
+      },
+      {
+        "zh": "身份、资料、工具和发布迁移",
+        "en": "Identity/data/tools/release"
+      },
+      {
+        "zh": "服务与业务治理分工",
+        "en": "Service/business governance"
+      },
+      {
+        "zh": "所选平台/模型/功能合同",
+        "en": "Platform/model/feature contracts"
+      },
+      {
+        "zh": "先比较交付、维护和数据责任",
+        "en": "Compare delivery/maintenance/data duties first"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "统一API能减少客户端差异，不消除Provider、模型、状态和工具语义差异。多SDK、多资料后端越灵活，组合验收与持续运营责任越大。",
+    "en": "Unified APIs reduce client differences, not provider/model/state/tool semantics. More SDK/backend flexibility expands acceptance/operations."
+  },
+  "tco": {
+    "volume": 2400,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月2400项同验收支持/文档任务；人工0.25h，完整应用辅助保留0.10h。不把全收益归API服务器，模型/存储/托管均预算。",
+      "en": "Synthetic: 2400 equally accepted support/document tasks/month; manual 0.25h, full assistance 0.10h. Benefits are not solely API server's; models/storage/hosting are budgets."
+    },
+    "caveat": {
+      "zh": "Provider组合、工具循环、文件摄取、Embedding、状态保留、重试和人工核验影响费用；未测协议覆盖、质量、Token或时延。",
+      "en": "Provider combinations/tool loops/files/embeddings/state/retries/review drive cost. Protocol coverage/quality/tokens/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工业务处理基线",
+          "en": "Manual business-work baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自有API/Agent应用情景",
+          "en": "Owned API/agent application"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 30,
+        "setup_hours": 240,
+        "runtime_usd": 700,
+        "model_usd": 1100,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管业务平台情景",
+          "en": "Managed business-platform scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 14,
+        "setup_hours": 168,
+        "runtime_usd": 1000,
+        "model_usd": 1100,
+        "license_usd": 750
+      },
+      {
+        "label": {
+          "zh": "既有网关/应用复用",
+          "en": "Existing gateway/app reuse"
+        },
+        "human_hours_per_task": 0.13,
+        "ops_hours": 12,
+        "setup_hours": 96,
+        "runtime_usd": 450,
+        "model_usd": 1000,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "同SDK或兼容标记被当所有Provider语义一致",
+        "en": "Same SDK/compatibility label treated as uniform provider semantics"
+      },
+      "expected": {
+        "zh": "按实际SDK、Provider、端点、参数和业务状态逐项验收。",
+        "en": "Accept actual SDK/provider/endpoint/options/business state."
+      }
+    },
+    {
+      "name": {
+        "zh": "模型列表健康被当Responses/文件检索ready",
+        "en": "Healthy models endpoint treated as Responses/file-search readiness"
+      },
+      "expected": {
+        "zh": "验证Embedding、资料后端、工具和状态依赖的实际启用。",
+        "en": "Verify embedding/data/tool/state dependencies are actually enabled."
+      }
+    },
+    {
+      "name": {
+        "zh": "更名、旧示例或资源ID替代生产身份/恢复设计",
+        "en": "Rename/old sample/resource ID replaces identity/recovery design"
+      },
+      "expected": {
+        "zh": "固定当前配置和可信身份，测试归属、重启、清理和回执。",
+        "en": "Pin current config/identity; test ownership/restarts/cleanup/receipts."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班旧Llama Stack alias实际指向ogx-ai/ogx；更名公告是4月28日，所见v2.0.0为11月26 UTC发布，均不冒充12月31突破。API覆盖以实际组合为门禁，未执行兼容或模型测试。",
+    "en": "The old alias resolves to ogx-ai/ogx. Rename announcement dates April 28 and observed 2.0.0 November 26 UTC, not December 31 breakthroughs. Actual-combination compatibility remains unexecuted."
+  },
+  "checklist": [
+    {
+      "zh": "确认需要自有API/资源层而非仅转发。",
+      "en": "Justify owned APIs/resources over forwarding."
+    },
+    {
+      "zh": "canonical项目、SDK、CLI与配置版本固定。",
+      "en": "Pin canonical project/SDK/CLI/config."
+    },
+    {
+      "zh": "模型推理、API循环与资料后端责任分层。",
+      "en": "Separate inference/API-loop/data duties."
+    },
+    {
+      "zh": "真实主体、资源归属、工具批准与预算闭合。",
+      "en": "Close identity/ownership/tool approval/budget."
+    },
+    {
+      "zh": "Embedding、文件、向量与Responses依赖真实验证。",
+      "en": "Verify embedding/file/vector/Responses dependencies."
+    },
+    {
+      "zh": "passing、skipped、未测与旧限制日期不混同。",
+      "en": "Separate passing/skipped/untested/versioned limitations."
+    },
+    {
+      "zh": "生产证书、凭据、重启与清理不照搬开发示例。",
+      "en": "Design production trust/credentials/restarts/cleanup."
+    },
+    {
+      "zh": "同任务、同工具/状态合约与全链路TCO比较。",
+      "en": "Compare equal tasks/tool-state contracts/full-chain TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned canonical OGX · f8dc881bf5da17e56ca9c3f5356b7c8ac66f5a83",
+      "url": "https://github.com/ogx-ai/ogx/blob/f8dc881bf5da17e56ca9c3f5356b7c8ac66f5a83/README.md"
+    },
+    {
+      "label": "Rename announcement and server versus inference distinction",
+      "url": "https://ogx-ai.github.io/blog/from-llama-stack-to-ogx"
+    },
+    {
+      "label": "API surfaces and endpoint/provider limitations",
+      "url": "https://ogx-ai.github.io/docs/api-openai"
+    },
+    {
+      "label": "Current quickstart prerequisites and temporary development configuration",
+      "url": "https://ogx-ai.github.io/docs/getting_started/quickstart"
+    },
+    {
+      "label": "Inline/remote provider categories",
+      "url": "https://ogx-ai.github.io/docs/providers"
+    },
+    {
+      "label": "Different tested/skipped/untested coverage; no results adopted",
+      "url": "https://ogx-ai.github.io/docs/api-openai/provider_matrix"
+    },
+    {
+      "label": "Older dated limitations, not assumed current for every feature",
+      "url": "https://ogx-ai.github.io/docs/providers/openai_responses_limitations"
+    },
+    {
+      "label": "Microsoft official managed low-code comparison",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工业务处理基线",
+        "en": "Manual business-work baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 600,
+      "monthly_total_usd": 60000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自有API/Agent应用情景",
+        "en": "Owned API/agent application"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 30,
+      "setup_hours": 240,
+      "runtime_usd": 700,
+      "model_usd": 1100,
+      "license_usd": 0,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 30800,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管业务平台情景",
+        "en": "Managed business-platform scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 14,
+      "setup_hours": 168,
+      "runtime_usd": 1000,
+      "model_usd": 1100,
+      "license_usd": 750,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 29650,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有网关/应用复用",
+        "en": "Existing gateway/app reuse"
+      },
+      "human_hours_per_task": 0.13,
+      "ops_hours": 12,
+      "setup_hours": 96,
+      "runtime_usd": 450,
+      "model_usd": 1000,
+      "license_usd": 300,
+      "retained_human_hours": 312,
+      "monthly_total_usd": 34950,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6800,
+    "variable_first": 25,
+    "variable_second": 10,
+    "equal_cost_volume": 453.3333333333333,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "ogx-ai/ogx",
+    "stars_displayed": 8483,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T04:14:58.024+08:00",
+    "source_url": "https://api.github.com/repos/ogx-ai/ogx",
+    "growth_24h_pct": null,
+    "requested_alias": "llamastack/llama-stack",
+    "canonical_identity_verified_by_api": true
+  },
+  "evidence_sha256": "56d7910fa0598e0dd2d1ed665d1fd739716f0e635964e0cd645184c8700cf058",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

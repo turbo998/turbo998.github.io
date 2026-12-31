@@ -1,0 +1,56 @@
+{
+  "shift_date":"2026-12-31","sources_verified_on":"2027-01-01","round":20,"slug":"r20-minicpm-realtime-enterprise-assistant","repo":"OpenBMB/MiniCPM-o",
+  "title":{"zh":"MiniCPM-o企业实时助手 FAQ：音视频前台与后台业务执行如何解耦","en":"MiniCPM-o enterprise realtime-assistant FAQ: separate audiovisual interaction from business execution"},
+  "card_headline":{"zh":"打断对话不等于取消后台交易，实时前台与业务任务须分开验收","en":"Interrupting conversation does not cancel transactions: accept interaction and business jobs separately"},
+  "conclusion":{"zh":"需要边看、边听、边对话并关联工具任务的服务或培训助手，可评估MiniCPM-o指定版本；只需语音输入输出时，先比较托管Realtime API或既有语音链路。模型负责感知与交流，业务权限、工具执行、批准和任务状态由应用负责。这里追加来源选型研究，不改变最初封存的15席位，也不是模型效果评测或SOTA排名复述。","en":"Assess a specific MiniCPM-o version for service/training assistants combining live vision/listening/conversation/tool tasks. Compare managed realtime audio or current speech pipelines for audio-only needs. Models perceive/converse; apps own authorization/tools/approval/job state. This supplemental source review does not revise sealed Top15 admission or reproduce model benchmarks/SOTA rankings."},
+  "business":{"zh":"适用试点是员工或客户展示获准画面、口述问题，助手解释步骤并为后台查询/工单准备建议。价值是减少交流来回和人工转录，而非让实时模型直接控制客户系统；高影响操作、客户身份和敏感画面仍须明确批准与数据边界。","en":"Staff/customers show approved views and describe issues while assistants explain steps and propose backend queries/tickets. Reduce conversational handoff/transcription, not directly surrender customer-system control to a realtime model. Consequential actions/identity/sensitive views retain approval/data boundaries."},
+  "qa":[
+    {"question":{"zh":"MiniCPM-o、自组ASR/LLM/TTS与Azure Realtime怎么选？","en":"How should I choose MiniCPM-o, composed ASR/LLM/TTS or Azure Realtime?"},"answer":{"zh":"先确认是否真的需要连续音视频与工具协作；只读文档问答不一定需要常开摄像头。MiniCPM-o 5.5固定文档描述全双工音视频与工具调用，并列出模型权重和API路径，适合评估可控部署，但不等于每种打包和硬件已满足企业要求。ASR/LLM/TTS分层可分别选语音、推理与播报组件，代价是状态和端到端延迟协调。Azure GPT Realtime API提供实时语音/音频及WebRTC、SIP、WebSocket路径；具体模型、区域和输入模态要按当前文档核验，不能因WebRTC支持视频编码就假定模型接受连续视频。","en":"Confirm continuous audiovisual/tool needs first; document QA need not keep cameras open. Pinned MiniCPM-o 5.5 docs describe full-duplex audiovisual/tool interaction and list weights/API paths, not enterprise acceptance on every package/device. Separate ASR/LLM/TTS allows component choice but adds state/latency coordination. Azure GPT Realtime offers speech/audio through WebRTC/SIP/WebSocket; verify models/regions/modalities rather than inferring continuous-video model input from WebRTC codec support."}},
+    {"question":{"zh":"会话、媒体、工具与业务状态应该怎样拆分？","en":"How should sessions, media, tools and business state be separated?"},"answer":{"zh":"前端明确征得麦克风/摄像头授权并显示采集状态；会话服务鉴别企业用户、选择模型并限制预算。控制请求与工具调用经过应用API/网关，实时媒体按实际协议直连服务或专用媒体链路，不默认塞进普通JSON网关。实时模型产生解释与任务建议，后台任务服务持有业务ID、版本、执行和取消状态；工具网关再按当前身份访问知识/工单/业务API。用户打断时停止合适的播放和推理，同时独立查询后台任务是否已经执行；需要批准的写入仍由业务系统确认。控制平面治理身份、模型、工具、数据政策与批准，执行面传媒体、处理会话、查询和执行获准任务。","en":"Frontend obtains microphone/camera consent and shows capture state. Session services authenticate users/select models/cap budgets. Application APIs/gateways handle control/tool traffic; media uses actual direct/dedicated protocols, not assumed generic JSON forwarding. Realtime models explain/propose; backend job services own business IDs/versions/execution/cancellation, and gateways scope knowledge/ticket/API access. Barge-in stops appropriate playback/inference while backend execution is checked separately; business systems still approve required writes. Governance owns identity/models/tools/data/approval; execution streams/processes/queries/acts."}},
+    {"question":{"zh":"全双工、开源许可和来源延迟结果不能替代什么？","en":"What do full duplex, source licensing and upstream latency results not replace?"},"answer":{"zh":"全双工是交互能力，不是“任何时候用户喊停就撤销外部副作用”。实时会话结束、后台任务取消、录音删除与费用停止也不是同一个状态。固定项目许可页明确代码和权重Apache-2.0，登记问卷为可选；仍需核实际模型包、依赖、托管API、输入音视频和输出使用权。5.5来源文档报告的设备、延迟和榜单具有特定条件，本班不复制其数字，也未下载权重、部署模型或测试业务成功率。企业需同一业务任务测交互延迟、打断、任务完成、异常恢复、画面/录音留存与完整成本。","en":"Full duplex is interaction capability, not reversal of every external effect on spoken stop. Session end/job cancellation/recording deletion/billing stop are separate states. Pinned project terms state Apache-2.0 code/weights with an optional questionnaire; verify actual packages/dependencies/hosting/input-output rights. Source device/latency/ranking claims have conditions and are not copied as measurements here. No weights/model/business-success tests were run. Accept equal-task interaction delay/barge-in/job completion/recovery/media retention/full cost."}}
+  ],
+  "flow":[
+    {"zh":"用户交互 / 麦克风、画面授权与采集状态","en":"User interaction / Microphone-view consent and capture state"},
+    {"zh":"会话治理 / 企业身份、模型、短期凭据与预算","en":"Session governance / Identity, model, short-lived credentials, budget"},
+    {"zh":"实时前台 / 获准媒体通路与对话状态","en":"Realtime frontend / Approved media route, conversation state"},
+    {"zh":"任务服务 / 业务ID、版本、完成与取消状态","en":"Job service / Business IDs, versions, completion, cancellation"},
+    {"zh":"工具网关 / 当前身份、最小权限与来源","en":"Tool gateway / Current identity, least privilege, sources"},
+    {"zh":"业务执行 / 人审批准、幂等与真实系统回执","en":"Business execution / Review, idempotency, actual receipts"},
+    {"zh":"交互恢复 / 打断、重连、后台状态与人工接管","en":"Interaction recovery / Barge-in, reconnect, jobs, handoff"},
+    {"zh":"运营评估 / 媒体留存、完整成本与合格任务","en":"Operations assessment / Media retention, full cost, accepted tasks"}
+  ],
+  "matrix":[
+    ["MiniCPM-o selected release",{"zh":"实时音视频对话与工具协作的模型能力","en":"Model capability for realtime audiovisual/tool collaboration"},{"zh":"会话、媒体、状态、工具和部署集成，高","en":"High session/media/state/tool/deployment integration"},{"zh":"自管时承担推理、容量、状态、升级和恢复","en":"Owned mode operates inference/capacity/state/upgrades/recovery"},{"zh":"固定项目说明代码/权重Apache-2.0；具体包/API另核","en":"Pinned project declares Apache-2.0 code/weights; verify packages/APIs"},{"zh":"不按SOTA或单设备时延直接做企业承诺","en":"Do not promise enterprise outcomes from SOTA/device latency"}],
+    ["ASR + LLM + TTS application",{"zh":"组件可替换的语音识别、推理与播报链路","en":"Replaceable recognition/reasoning/synthesis pipeline"},{"zh":"需协调中间文本、轮次、事件与打断","en":"Coordinate text/turns/events/barge-in"},{"zh":"分组件观测、扩容、失败与版本运营","en":"Own component observation/scaling/failures/versions"},{"zh":"语音、模型、工具和音色条款分别核","en":"Review speech/model/tool/voice terms separately"},{"zh":"边界较显式，但不能忽略串联延迟与状态成本","en":"Explicit boundaries, but include serial delay/state costs"}],
+    ["Azure GPT Realtime API",{"zh":"托管实时语音/音频会话","en":"Managed realtime speech/audio sessions"},{"zh":"会话后端、客户端媒体与工具集成，中","en":"Medium session backend/client media/tool integration"},{"zh":"模型服务托管，应用状态/权限仍自管","en":"Managed models; own application state/access"},{"zh":"商业模型服务；模型、区域、协议和计费现查","en":"Verify commercial models/regions/protocols/billing"},{"zh":"语音场景先比较；不要推断所有视频输入均支持","en":"Compare for audio; do not infer every video modality"}],
+    ["Existing staffed service workflow",{"zh":"保留现有客服/培训与受限辅助","en":"Retain current service/training with scoped assistance"},{"zh":"已有系统合用时低，补查询或内容即可","en":"Low with adequate systems; add queries/content"},{"zh":"复用既有业务状态、人工接管与运营","en":"Reuse business state/human handoff/operations"},{"zh":"现有平台、数据和内容合同分别核","en":"Review existing platform/data/content contracts"},{"zh":"没有持续媒体需求时不新建实时模型平台","en":"Avoid a realtime platform without continuous-media needs"}]
+  ],
+  "tradeoff":{"zh":"交互自然不等于业务可控。把流媒体会话与耐久业务任务解耦，明确谁可以看、谁可以执行、喊停后什么仍可能完成，比单看模型延迟更接近企业落地问题。","en":"Natural interaction is not business control. Separate media sessions from durable jobs and define who sees/acts/what may still complete after stop, rather than choosing by model latency alone."},
+  "tco":{
+    "volume":200,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成预算：每月200个相同验收标准的服务/培训会话，自动化路径保留0.1h人工复核。运行/模型数额为月预算假设，不是实时API分钟费、模型速度或客户ROI实测。","en":"Synthetic budget: 200 equally accepted service/training sessions monthly with 0.1 human-review hours. Runtime/model amounts are monthly assumptions, not API-minute rates/model speed/customer ROI."},
+    "caveat":{"zh":"会话时长、媒体token、空闲占用、并发、打断、后台工具、人工接管、录音与画面存储决定实际成本。采用同任务和当前模型/区域报价；本班没有交互或业务指标实测。","en":"Actual cost depends on duration/media tokens/idle capacity/concurrency/barge-in/tools/handoff/media storage. Use equal tasks/current model-region quotes; interaction/business metrics remain unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工服务基线","en":"Human service baseline"},"human_hours_per_task":0.25,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"自管实时模型应用情景","en":"Owned realtime-model application scenario"},"human_hours_per_task":0.1,"ops_hours":16,"runtime_usd":600,"model_usd":0,"license_usd":0,"setup_hours":40},
+      {"label":{"zh":"托管Realtime应用情景","en":"Managed realtime-application scenario"},"human_hours_per_task":0.1,"ops_hours":6,"runtime_usd":150,"model_usd":450,"license_usd":0,"setup_hours":24},
+      {"label":{"zh":"分组件语音链路情景","en":"Composed speech-pipeline scenario"},"human_hours_per_task":0.1,"ops_hours":10,"runtime_usd":150,"model_usd":400,"license_usd":0,"setup_hours":32}
+    ]
+  },
+  "checklist":[
+    {"zh":"先确认持续音视频需求，避免不必要常开采集。","en":"Confirm continuous-media needs before persistent capture."},
+    {"zh":"固定模型、权重/API、协议、区域和实际许可。","en":"Pin model/weights-or-API/protocol/region/terms."},
+    {"zh":"前端采集、会话控制与媒体通路分别治理。","en":"Govern capture/session control/media routes separately."},
+    {"zh":"长期凭据留后端，客户端获得最小会话权限。","en":"Keep long-lived credentials backend and scope client sessions."},
+    {"zh":"工具访问绑定当前用户，敏感写入保留独立批准。","en":"Bind tools to current users and independently approve sensitive writes."},
+    {"zh":"会话结束、打断、任务取消、费用和删除分别验收。","en":"Accept session end/barge-in/job cancellation/billing/deletion separately."},
+    {"zh":"同真实业务任务验证重连、异常与人工接管。","en":"Verify reconnect/failure/handoff on equal real business cases."},
+    {"zh":"按合格任务核完整TCO，不照搬设备延迟或排行榜。","en":"Compare accepted-task full TCO, not device latency/rankings."}
+  ],
+  "sources":[
+    {"label":"Pinned MiniCPM-o current audiovisual/tool interaction and model-versus-vision scope","url":"https://github.com/OpenBMB/MiniCPM-o/blob/7b03afe0852a3507a8177b5c75f831679dcb195b/README.md"},
+    {"label":"Pinned 5.5 model guide and listed weights; upstream measurements not reproduced","url":"https://github.com/OpenBMB/MiniCPM-o/blob/7b03afe0852a3507a8177b5c75f831679dcb195b/docs/minicpm_o5dot5_en.md"},
+    {"label":"Pinned Apache-2.0 code/weights and optional-registration terms","url":"https://github.com/OpenBMB/MiniCPM-o/blob/7b03afe0852a3507a8177b5c75f831679dcb195b/docs/project_en.md"},
+    {"label":"Microsoft official realtime audio protocols and session-control versus direct-media flows; accessed 2027-01-01","url":"https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/realtime-audio-webrtc"}
+  ]
+}

@@ -1,0 +1,432 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 64,
+  "slug": "r64-deepagents-enterprise-harness-selection",
+  "repo": "langchain-ai/deepagents",
+  "evidence_file": "harness-api-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Deep Agents企业选型：Harness、共享文件、人审与托管边界FAQ",
+    "en": "Deep Agents enterprise selection: harness, shared files, review and hosting FAQ"
+  },
+  "card_headline": {
+    "zh": "子Agent上下文隔离不等文件和凭据隔离，虚拟文件系统也不等OS沙箱",
+    "en": "Separate subagent context is not separate files or credentials; a virtual filesystem is not an OS sandbox"
+  },
+  "conclusion": {
+    "zh": "企业需多步骤资料研究、内容维护与跨工具工作，且需要文件上下文、分工和人审，可评估Deep Agents Harness。它位于LangChain代理构建块和LangGraph运行时之上，不与两者完全互斥。先定义真实工具/数据权限、线程/用户存储和批准范围，再选择自建SDK、自定义Agent Server或LangSmith托管，不因“开箱即用”忽略运营责任。",
+    "en": "Evaluate the harness for multistep research, content maintenance and tool work with files/delegation/review. It composes with LangChain/LangGraph. Define tool/data rights, thread/user storage and approval before SDK/server/managed hosting; ready defaults do not remove operating duties."
+  },
+  "business": {
+    "zh": "适合把分散检索、资料整理和报告草稿串成可评审任务。减少上下文管理与分工胶水，但不让任务文本/技能自己扩展权限。未执行Agent、安装技能、启动沙箱、跑模型或采用厂商Benchmark成绩。",
+    "en": "Use for reviewable research and report drafts. Reduce context and delegation glue, not permission boundaries. No agent, skill, sandbox or model ran, and no vendor benchmark scores are used."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Deep Agents、LangChain/LangGraph、其他框架与托管怎么选？",
+        "en": "How should Deep Agents, LangChain/LangGraph, alternatives and managed hosting be selected?"
+      },
+      "answer": {
+        "zh": "要预装规划、文件上下文、子Agent和技能等可评估Deep Agents；只需轻量工具循环可直接用LangChain，需要显式自定义图/业务流程可用LangGraph，几层可以组合。已有Agent Framework/PydanticAI/Agno等先按同任务核缺口。SDK MIT与LangSmith服务/部署/模型条款分开；当前生产指南把Managed Agents标为public beta，不能把推荐入口当正式SLA承诺。Python、JS/TS、CLI和托管路径也要逐版核，不凭一个示例推所有语言/模型功能对等。",
+        "en": "Evaluate bundled planning/files/delegation/skills or use lighter LangChain/custom LangGraph as needed; layers compose. Compare adequate existing runtimes on equal tasks. Separate MIT SDK from LangSmith/deployment/model terms; current Managed Agents guidance is public beta, not a contractual SLA. Verify Python/JS/CLI/managed features and model support independently."
+      }
+    },
+    {
+      "question": {
+        "zh": "默认文件、长期记忆、子Agent与Shell怎样做企业边界？",
+        "en": "How should default files, memory, subagents and shell form enterprise boundaries?"
+      },
+      "answer": {
+        "zh": "默认文件在LangGraph线程状态，经checkpointer保留同线程；不自动跨线程共享。该后端可在主/子Agent之间共享，所以上下文窗口隔离不是文件隔离。跨线程Store、真实磁盘、远程沙箱与本机Shell是不同后端；内存Store/Checkpoint演示不证明进程重启后耐久。本机Shell不是OS隔离，文件路径规则也不覆盖所有自定义工具/网络凭据。入口用受信身份绑定线程、用户和存储命名空间，最小化工具、文件与数据出口；技能和来源内容不授予额外权限。",
+        "en": "Default files live in thread state/checkpoints, not automatically across threads, and can be shared by supervisor/subagents. Context isolation is not file isolation. Store/disk/sandbox/local shell differ; in-memory demos do not prove restart durability. Local shell is not OS isolation, nor do file rules govern all custom tools/network credentials. Bind trusted identities to threads/users/namespaces and minimize tools/files/egress; skills/content grant no rights."
+      }
+    },
+    {
+      "question": {
+        "zh": "人审、恢复、委派和“拒绝”有哪些需要实测的语义？",
+        "en": "What review, recovery, delegation and rejection semantics need testing?"
+      },
+      "answer": {
+        "zh": "HITL需要checkpointer与正确线程关联，内存示例不能当生产恢复；批准者身份/参数/时效仍由应用核。approve、edit、reject和respond含义不同：respond是人直接返回合成工具结果，拒绝副作用要用reject，不以一句“不同意”冒充成功结果。工具中断后的消息修补只修历史，不等外部动作已取消/未发生，未知回执要对账。同步子Agent默认阻塞与异步委派另分，隔离上下文不保证加速或低成本；按实际模型调用、沙箱生命周期、恢复与当前权限验收。",
+        "en": "HITL needs checkpoints/thread binding plus app verification of reviewer/arguments/expiry. Approve/edit/reject/respond differ: respond supplies a synthetic tool result, not denial. Message repair does not cancel external work or prove no effect; reconcile unknowns. Sync blocking and async delegation differ; isolated context promises no speed/cost improvement. Accept actual calls/sandbox lifecycle/recovery/current rights."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务任务 / 授权资料、范围与验收责任",
+      "en": "Task / Authorized data, scope, acceptance owner"
+    },
+    {
+      "zh": "身份入口 / 真实用户、线程与命名空间",
+      "en": "Identity / User, thread, namespace"
+    },
+    {
+      "zh": "Harness / 规划、上下文与受限工具",
+      "en": "Harness / Planning, context, scoped tools"
+    },
+    {
+      "zh": "存储后端 / 线程状态、长期Store与文件",
+      "en": "Storage / Thread state, persistent store, files"
+    },
+    {
+      "zh": "执行后端 / 沙箱或受控工具服务",
+      "en": "Execution / Sandbox or controlled tool service"
+    },
+    {
+      "zh": "委派边界 / 上下文、共享文件与任务预算",
+      "en": "Delegation / Context, shared files, budget"
+    },
+    {
+      "zh": "人审恢复 / 批准、拒绝、Checkpoint与回执",
+      "en": "Review/recovery / Approval, rejection, checkpoints, receipts"
+    },
+    {
+      "zh": "运营责任 / 数据出口、持久化、版本与费用",
+      "en": "Operations / Egress, persistence, versions, cost"
+    }
+  ],
+  "matrix": [
+    [
+      "Deep Agents SDK",
+      {
+        "zh": "文件上下文与多步任务Harness",
+        "en": "File-context/multistep harness"
+      },
+      {
+        "zh": "工具、后端、存储、身份与批准",
+        "en": "Tools/backends/storage/identity/review"
+      },
+      {
+        "zh": "应用、模型、沙箱和持久化",
+        "en": "App/models/sandbox/persistence"
+      },
+      {
+        "zh": "固定MIT；模型/执行服务另核",
+        "en": "Pinned MIT; model/execution terms separate"
+      },
+      {
+        "zh": "预置能力不等生产隔离已完成",
+        "en": "Bundled features are not completed production isolation"
+      }
+    ],
+    [
+      "LangChain / custom LangGraph",
+      {
+        "zh": "轻量循环或显式业务图",
+        "en": "Light loop/explicit business graph"
+      },
+      {
+        "zh": "按需组合状态与执行逻辑",
+        "en": "Compose state/execution as needed"
+      },
+      {
+        "zh": "既有图、工具与平台运营",
+        "en": "Graph/tools/platform operations"
+      },
+      {
+        "zh": "核心与托管部署条款分核",
+        "en": "Separate core/hosting terms"
+      },
+      {
+        "zh": "与Harness组合而非无条件替代",
+        "en": "Compose with harness instead of blanket replacement"
+      }
+    ],
+    [
+      "LangSmith Managed / Agent Server",
+      {
+        "zh": "托管或可配置运行基础设施",
+        "en": "Managed/configurable runtime infrastructure"
+      },
+      {
+        "zh": "服务阶段、身份、数据、沙箱与合同",
+        "en": "Stage/identity/data/sandbox/contract"
+      },
+      {
+        "zh": "所选Cloud/BYOC/自建责任",
+        "en": "Selected cloud/BYOC/owned duties"
+      },
+      {
+        "zh": "LangSmith服务、部署和模型条款",
+        "en": "Service/deployment/model terms"
+      },
+      {
+        "zh": "当前Managed入口public beta需明确门禁",
+        "en": "Public-beta managed path needs explicit gates"
+      }
+    ],
+    [
+      "Existing maintained framework",
+      {
+        "zh": "已有Agent/流程与业务治理",
+        "en": "Existing agent/workflow/governance"
+      },
+      {
+        "zh": "按同资料、工具、审批案例核缺口",
+        "en": "Compare equal data/tool/review cases"
+      },
+      {
+        "zh": "复用既有应用/平台团队",
+        "en": "Reuse app/platform ownership"
+      },
+      {
+        "zh": "各框架、托管和模型条款",
+        "en": "Framework/hosting/model rights"
+      },
+      {
+        "zh": "不因预置菜单多就重复搭平台",
+        "en": "Do not duplicate a platform for more menus"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "预置Harness减少分工和上下文工程，却可能增加共享文件、长期记忆、更多模型调用与沙箱费用。必须把“能做”收敛到“被授权做”，并独立验证恢复和业务回执。",
+    "en": "A harness reduces context/delegation work while adding shared data/memory/calls/sandbox costs. Constrain capability to authorization and independently accept recovery/receipts."
+  },
+  "tco": {
+    "volume": 1800,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1800项同验收资料研究/报告任务；人工0.35h，完整辅助保留0.12h。模型、沙箱、存储和托管为预算，不由厂商Bench推导。",
+      "en": "Synthetic: 1800 equally accepted research/report tasks/month; manual 0.35h, full assistance 0.12h. Model/sandbox/storage/hosting values are budgets, not vendor benchmarks."
+    },
+    "caveat": {
+      "zh": "委派、上下文重用、文件/记忆、沙箱保留、重试和人工核验影响费用；未测质量、模型准确率、Token、吞吐或时延。",
+      "en": "Delegation/context reuse/files/memory/sandbox retention/retries/review affect cost. Quality/accuracy/tokens/throughput/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工资料研究基线",
+          "en": "Manual research baseline"
+        },
+        "human_hours_per_task": 0.35,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建Harness应用情景",
+          "en": "Owned harness application"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 30,
+        "setup_hours": 240,
+        "runtime_usd": 700,
+        "model_usd": 1300,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管运行情景",
+          "en": "Managed-runtime scenario"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 14,
+        "setup_hours": 168,
+        "runtime_usd": 1000,
+        "model_usd": 1300,
+        "license_usd": 800
+      },
+      {
+        "label": {
+          "zh": "既有工作流复用情景",
+          "en": "Existing workflow reuse"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 11,
+        "setup_hours": 108,
+        "runtime_usd": 450,
+        "model_usd": 1000,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "子Agent上下文隔离被当文件/凭据独立",
+        "en": "Isolated subagent context treated as separate files/credentials"
+      },
+      "expected": {
+        "zh": "按真实共享后端、命名空间、工具和执行环境验范围。",
+        "en": "Accept actual shared backends/namespaces/tools/environments."
+      }
+    },
+    {
+      "name": {
+        "zh": "respond或历史修补被当拒绝/外部动作未发生",
+        "en": "Respond/history repair treated as rejection/no external effect"
+      },
+      "expected": {
+        "zh": "用正确决定类型并核业务回执，未知不作成功。",
+        "en": "Use correct decisions/receipts; unknown is not success."
+      }
+    },
+    {
+      "name": {
+        "zh": "内存checkpoint、本机Shell或beta托管被当完整生产保障",
+        "en": "In-memory checkpoint/local shell/beta hosting treated as production guarantees"
+      },
+      "expected": {
+        "zh": "在目标部署验证真实持久化、隔离、权限与恢复责任。",
+        "en": "Verify actual persistence/isolation/rights/recovery on target."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "所见Python deepagents0.7.58是12月27 UTC发布，不当12月31突破；当前官方文档已区分SDK/Managed、线程后端与人审决定，本篇不采用公开Benchmark成绩或声称实测。",
+    "en": "Observed Python 0.7.58 dates December 27 UTC. Current docs distinguish SDK/managed/thread backends/review decisions; no public benchmark scores or executed performance claims are used."
+  },
+  "checklist": [
+    {
+      "zh": "先确认业务需要完整Harness而非轻量工具循环。",
+      "en": "Justify full harness over a light tool loop."
+    },
+    {
+      "zh": "SDK、LangChain、LangGraph与托管层分清。",
+      "en": "Separate SDK/LangChain/LangGraph/hosting."
+    },
+    {
+      "zh": "真实主体绑定thread、user和存储命名空间。",
+      "en": "Bind actors to threads/users/storage namespaces."
+    },
+    {
+      "zh": "上下文隔离与文件/工具/凭据隔离分别验。",
+      "en": "Accept context/file/tool/credential boundaries separately."
+    },
+    {
+      "zh": "文件规则、Shell和自定义工具权限独立强制。",
+      "en": "Enforce file/shell/custom-tool permissions independently."
+    },
+    {
+      "zh": "人审决定、参数、身份、时效和回执可解释。",
+      "en": "Explain decisions/arguments/actor/expiry/receipts."
+    },
+    {
+      "zh": "真实checkpointer/store、沙箱恢复与删除演练。",
+      "en": "Exercise real checkpoints/stores/sandbox recovery/deletion."
+    },
+    {
+      "zh": "委派/模型/存储/沙箱和人工计入同质量TCO。",
+      "en": "Include delegation/models/storage/sandbox/review in TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Deep Agents · 86e79284bd2fe9dfa37463da2394714257206dd7",
+      "url": "https://github.com/langchain-ai/deepagents/blob/86e79284bd2fe9dfa37463da2394714257206dd7/README.md"
+    },
+    {
+      "label": "Harness versus framework/runtime and managed options",
+      "url": "https://docs.langchain.com/oss/python/deepagents/overview"
+    },
+    {
+      "label": "Thread/shared files, local shell and backend choices",
+      "url": "https://docs.langchain.com/oss/python/deepagents/backends"
+    },
+    {
+      "label": "Checkpoints and distinct approval/reject/respond semantics",
+      "url": "https://docs.langchain.com/oss/python/deepagents/human-in-the-loop"
+    },
+    {
+      "label": "Context isolation, shared tools and sync/async distinctions",
+      "url": "https://docs.langchain.com/oss/python/deepagents/subagents"
+    },
+    {
+      "label": "Identity, durability and public-beta deployment responsibilities",
+      "url": "https://docs.langchain.com/oss/python/deepagents/going-to-production"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工资料研究基线",
+        "en": "Manual research baseline"
+      },
+      "human_hours_per_task": 0.35,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 630,
+      "monthly_total_usd": 63000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建Harness应用情景",
+        "en": "Owned harness application"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 30,
+      "setup_hours": 240,
+      "runtime_usd": 700,
+      "model_usd": 1300,
+      "license_usd": 0,
+      "retained_human_hours": 216,
+      "monthly_total_usd": 28600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管运行情景",
+        "en": "Managed-runtime scenario"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 14,
+      "setup_hours": 168,
+      "runtime_usd": 1000,
+      "model_usd": 1300,
+      "license_usd": 800,
+      "retained_human_hours": 216,
+      "monthly_total_usd": 27500,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有工作流复用情景",
+        "en": "Existing workflow reuse"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 11,
+      "setup_hours": 108,
+      "runtime_usd": 450,
+      "model_usd": 1000,
+      "license_usd": 300,
+      "retained_human_hours": 270,
+      "monthly_total_usd": 30750,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 7000,
+    "variable_first": 35,
+    "variable_second": 12,
+    "equal_cost_volume": 304.3478260869565,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "langchain-ai/deepagents",
+    "stars_displayed": 32334,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T04:14:51.581+08:00",
+    "source_url": "https://api.github.com/repos/langchain-ai/deepagents",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "56d7910fa0598e0dd2d1ed665d1fd739716f0e635964e0cd645184c8700cf058",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

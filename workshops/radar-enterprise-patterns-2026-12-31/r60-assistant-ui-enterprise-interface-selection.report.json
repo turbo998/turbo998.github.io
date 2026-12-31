@@ -1,0 +1,440 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 60,
+  "slug": "r60-assistant-ui-enterprise-interface-selection",
+  "repo": "assistant-ui/assistant-ui",
+  "evidence_file": "typed-ui-application-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "assistant-ui企业界面选型：会话适配、工具状态与可选云存储FAQ",
+    "en": "assistant-ui enterprise selection: conversation adapters, tool states and optional cloud FAQ"
+  },
+  "card_headline": {
+    "zh": "前端runtime不是Agent服务器；工具渲染也不等工具已成功执行",
+    "en": "A frontend runtime is not an agent server; rendering a tool does not mean it ran successfully"
+  },
+  "conclusion": {
+    "zh": "企业需把AI助手嵌入自己的React产品并定制消息、工具卡片和交互，可评估assistant-ui；已有聊天门户或AI SDK UI满足需求就先复用。分清组件、前端会话runtime、真实后端与可选Assistant Cloud，避免重复保存消息或把渲染层当授权/耐久执行层。本文聚焦React，其他端能力按各自适配矩阵核。",
+    "en": "Evaluate assistant-ui for owned React products with custom messages/tool cards/interaction, or reuse adequate portals/AI SDK UI. Separate components, frontend conversation runtime, backend and optional cloud. Avoid duplicate transcripts or treating rendering as authorization/durability. This study focuses on React; check other surfaces separately."
+  },
+  "business": {
+    "zh": "适合客户门户、研发助手和内部业务工作台中的嵌入式聊天体验。减少流、附件和工具交互的重复前端工程，但答案、权限、状态和数据责任仍在完整应用中。未运行安装器、接云、上传文件或调用模型。",
+    "en": "Use embedded chat in portals and internal workbenches. Reduce repeated UI engineering while retaining answer, access and data duties. No installer, cloud connection, file upload or model ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "assistant-ui、AI SDK UI、既有门户与托管低代码怎么选？",
+        "en": "How should assistant-ui, AI SDK UI, existing portals and managed low code be selected?"
+      },
+      "answer": {
+        "zh": "已有产品界面且需可编辑组件、工具UI和适配多后端时可比较assistant-ui；AI SDK UI已够用可少一层，现成Open WebUI/LibreChat满足独立门户则不必先重建前端，标准低代码业务比较Copilot Studio。assistant-ui组件复制进应用后由你维护，runtime在这里是会话状态/协议适配器，不是运行Python工具的Agent服务器。固定主仓MIT与可选Assistant Cloud商业合同分开；适配包、Core/UI依赖和后端协议版本须一起固定。",
+        "en": "Compare editable components/tool UI/backend adapters for an existing product. Reuse sufficient AI SDK UI, an existing standalone portal or managed low code rather than rebuilding. Copied components become application-owned; this runtime adapts conversation state/protocols, not server-side agent execution. MIT library and optional cloud contracts differ; pin adapters/dependencies/backend protocols together."
+      }
+    },
+    {
+      "question": {
+        "zh": "组件、模型后端、工具和Assistant Cloud的数据路径是什么？",
+        "en": "How do components, model backends, tools and Assistant Cloud exchange data?"
+      },
+      "answer": {
+        "zh": "组件读会话runtime并发交互，runtime连企业后端或受保护Agent服务，后端才按真实身份/工具范围调用模型或工具。工具render仅展示，不执行；外部执行工具不能在UI适配中再跑一次。可选Cloud不只是皮肤：可保存线程/消息、运行报告、参与事件与服务端Trace，标题/质量功能还可调用配置模型。按runtime核哪些是后端原始记录、哪些是Cloud副本与可关闭采集，明确保留/删除和账号范围；浏览器不能持有模型或Cloud后端管理Key。",
+        "en": "Components act through a conversation runtime to an authenticated backend/agent service, which enforces model/tool scope. Rendering does not execute; do not duplicate externally owned execution in UI adapters. Optional Cloud stores threads/messages/reports/events/traces and can call configured models for extra features. Identify authoritative transcripts/copies/capture switches/retention/identity by runtime; never expose backend keys to browsers."
+      }
+    },
+    {
+      "question": {
+        "zh": "附件、工具状态、重新连接与版本有哪些容易误读？",
+        "en": "Which attachment, tool-state, reconnection and version assumptions are risky?"
+      },
+      "answer": {
+        "zh": "默认AI SDK附件适配可接受多种文件并变为Data URL，但Provider不一定支持该格式/大小；选了本地文件不代表不会出站。工具参数和结果可仍为partial/preliminary，不能提前当业务回执。当前renderText的complete覆盖其他非运行态、含失败/取消，需用完整状态渲染区别错误、拒绝、取消和成功，缺失不填0。UI可重连/列出历史不等后端任务已恢复或撤销。所见GitHub release前三是组件包，不是主React runtime版本；弃用包、unstable接口和跨平台适配按实际版本核，不把示例当兼容测试。",
+        "en": "Default AI SDK attachments accept types as data URLs, but provider format/size support differs and local selection can still egress. Partial/preliminary tool data is not a receipt. Current renderText complete includes failed/cancelled non-running states; render full states and keep unknowns distinct from zero. UI history/reconnect does not restore/cancel backend work. Observed release rows are component packages, not the main runtime; review retired/unstable/platform-specific APIs by version."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "产品界面 / 企业登录与场景上下文",
+      "en": "Product UI / Enterprise login and context"
+    },
+    {
+      "zh": "可编辑组件 / 消息、表单与工具卡片",
+      "en": "Owned components / Messages, forms, tool cards"
+    },
+    {
+      "zh": "会话runtime / 后端协议与状态适配",
+      "en": "Conversation runtime / Protocol and state adapter"
+    },
+    {
+      "zh": "业务后端 / 模型、工具与真实授权",
+      "en": "Business backend / Models, tools, authorization"
+    },
+    {
+      "zh": "工具状态 / 部分、失败、拒绝、取消与成功",
+      "en": "Tool states / Partial, error, denial, cancel, success"
+    },
+    {
+      "zh": "资料出口 / 附件、模型与可选Cloud",
+      "en": "Data egress / Attachments, models, optional cloud"
+    },
+    {
+      "zh": "持久记录 / 原始历史、副本与保留",
+      "en": "Persistence / Authoritative history, copies, retention"
+    },
+    {
+      "zh": "运营验收 / 版本、重连、恢复和成本",
+      "en": "Operations / Versions, reconnect, recovery, cost"
+    }
+  ],
+  "matrix": [
+    [
+      "assistant-ui library + adapter",
+      {
+        "zh": "嵌入自有产品的可编辑聊天界面",
+        "en": "Editable chat embedded in an owned product"
+      },
+      {
+        "zh": "设计系统、runtime与后端协议",
+        "en": "Design system/runtime/backend protocol"
+      },
+      {
+        "zh": "自有组件升级和应用后端",
+        "en": "Owned components/upgrades/backend"
+      },
+      {
+        "zh": "固定主仓MIT；依赖/后端另核",
+        "en": "Pinned MIT; dependencies/backend separate"
+      },
+      {
+        "zh": "减少前端拼装，不替代Agent平台",
+        "en": "Less UI glue, not an agent platform"
+      }
+    ],
+    [
+      "Optional Assistant Cloud",
+      {
+        "zh": "托管历史、报告和相关模型功能",
+        "en": "Hosted history/reporting/model features"
+      },
+      {
+        "zh": "runtime采集、身份、数据与合同",
+        "en": "Capture/identity/data/contract"
+      },
+      {
+        "zh": "服务与企业副本/保留责任",
+        "en": "Service/copy/retention ownership"
+      },
+      {
+        "zh": "商业Cloud和模型条款",
+        "en": "Commercial cloud/model terms"
+      },
+      {
+        "zh": "可选但开启后是实际数据出口",
+        "en": "Optional, but real data egress when enabled"
+      }
+    ],
+    [
+      "Existing UI / chat portal",
+      {
+        "zh": "AI SDK UI、CopilotKit或现成门户",
+        "en": "Existing UI/portal foundation"
+      },
+      {
+        "zh": "按交互与后端功能缺口核",
+        "en": "Compare interaction/backend gaps"
+      },
+      {
+        "zh": "复用既有应用/门户维护",
+        "en": "Reuse app/portal ownership"
+      },
+      {
+        "zh": "各库、门户与商业条款",
+        "en": "Per-library/portal/commercial terms"
+      },
+      {
+        "zh": "需求已满足就少引入一套状态",
+        "en": "Avoid another state layer for met needs"
+      }
+    ],
+    [
+      "Copilot Studio",
+      {
+        "zh": "托管低代码助手与业务流程",
+        "en": "Managed low-code agents/business flows"
+      },
+      {
+        "zh": "身份、连接器、harness与发布",
+        "en": "Identity/connectors/harness/release"
+      },
+      {
+        "zh": "云平台与业务治理分工",
+        "en": "Cloud/business governance"
+      },
+      {
+        "zh": "功能、harness、计费条款",
+        "en": "Feature/harness/billing terms"
+      },
+      {
+        "zh": "标准业务先比较托管交付",
+        "en": "Compare managed delivery for standard needs"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "组件所有权带来定制自由，也带来设计、升级与状态适配维护。可选云可减少持久化工程，但新增副本、模型与遥测路径需要单独治理。",
+    "en": "Owned components trade customization for design/upgrade/state-adapter maintenance. Optional cloud reduces persistence work while adding copies/model/telemetry duties."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月3000项同验收支持任务；人工0.20h，完整应用辅助保留0.08h。不把全部收益归UI库，运行/历史存储/模型与人审费用均预算。",
+      "en": "Synthetic: 3000 equally accepted support tasks/month; manual 0.20h, full-app assistance 0.08h. Benefits are not solely UI's; hosting/history/models/review are budgets."
+    },
+    "caveat": {
+      "zh": "设计定制、协议适配、附件、Cloud采集、模型循环、存储和人工复核影响真实费用；无体验、质量、Token或时延实测。",
+      "en": "Design/adapters/attachments/capture/model loops/storage/review drive cost. UX/quality/tokens/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工支持基线",
+          "en": "Manual support baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自有UI/后端情景",
+          "en": "Owned UI/backend scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 24,
+        "setup_hours": 216,
+        "runtime_usd": 500,
+        "model_usd": 1200,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "可选Cloud/托管情景",
+          "en": "Optional cloud/managed scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 800,
+        "model_usd": 1200,
+        "license_usd": 600
+      },
+      {
+        "label": {
+          "zh": "既有UI/门户复用",
+          "en": "Existing UI/portal reuse"
+        },
+        "human_hours_per_task": 0.11,
+        "ops_hours": 9,
+        "setup_hours": 96,
+        "runtime_usd": 350,
+        "model_usd": 1000,
+        "license_usd": 250
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "前端runtime或render被当实际Agent执行",
+        "en": "UI runtime/render treated as agent execution"
+      },
+      "expected": {
+        "zh": "逐工具注明真实执行者、授权与最终业务回执。",
+        "en": "Identify actual executor/authorization/final receipts for each tool."
+      }
+    },
+    {
+      "name": {
+        "zh": "complete文案掩盖失败/取消或partial结果",
+        "en": "Complete label hides errors/cancel/partial results"
+      },
+      "expected": {
+        "zh": "渲染完整状态，错误/未知不替换为空成功或零值。",
+        "en": "Render full states; never substitute empty success/zero for error/unknown."
+      }
+    },
+    {
+      "name": {
+        "zh": "可选Cloud/本地附件被当无额外数据出口",
+        "en": "Optional cloud/local attachments treated as no egress"
+      },
+      "expected": {
+        "zh": "核模型、附件、消息副本、Trace、账号和保留路径。",
+        "en": "Review model/file/message-copy/trace/identity/retention paths."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班release前三为unist-util-statepatch、heat-graph、generative-frame组件，不当主UI最新版本或当日突破；当前架构文档明确组件/runtime/可选Cloud边界，未运行适配或模型测试。",
+    "en": "Observed releases are component packages, not a main-UI version or daily breakthrough. Current docs distinguish components/runtime/optional cloud; no adapter/model test ran."
+  },
+  "checklist": [
+    {
+      "zh": "先确认自有嵌入界面而非现成门户需求。",
+      "en": "Justify an embedded UI over an adequate portal."
+    },
+    {
+      "zh": "组件、会话runtime、真实后端和Cloud分层。",
+      "en": "Separate components/runtime/backend/cloud."
+    },
+    {
+      "zh": "按所选前端/后端协议锁适配版本。",
+      "en": "Pin adapters for the chosen surface/protocol."
+    },
+    {
+      "zh": "工具渲染不重复执行，批准由真实服务端核。",
+      "en": "Avoid duplicate execution; verify approval server-side."
+    },
+    {
+      "zh": "partial、失败、拒绝、取消和成功清楚展示。",
+      "en": "Expose partial/error/deny/cancel/success clearly."
+    },
+    {
+      "zh": "附件格式/体积与模型支持、资料出口匹配。",
+      "en": "Match file format/size/model support/egress."
+    },
+    {
+      "zh": "原始历史、Cloud副本、Trace与保留分清。",
+      "en": "Separate original history/copies/traces/retention."
+    },
+    {
+      "zh": "重连、后端恢复、取消与全链路TCO分别验。",
+      "en": "Accept reconnect/recovery/cancel/full-chain TCO separately."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned assistant-ui · 0fa7d04d045cb77f9b7dfb79e53a35a4757d7e06",
+      "url": "https://github.com/assistant-ui/assistant-ui/blob/0fa7d04d045cb77f9b7dfb79e53a35a4757d7e06/README.md"
+    },
+    {
+      "label": "Current supported surfaces and backend entries",
+      "url": "https://www.assistant-ui.com/docs"
+    },
+    {
+      "label": "Components, conversation runtimes, backend and optional Cloud",
+      "url": "https://www.assistant-ui.com/docs/architecture"
+    },
+    {
+      "label": "Runtime/protocol/version and community adapter distinctions",
+      "url": "https://www.assistant-ui.com/docs/runtimes/pick-a-runtime"
+    },
+    {
+      "label": "Optional Cloud capture, transcript copies and model features",
+      "url": "https://www.assistant-ui.com/docs/cloud"
+    },
+    {
+      "label": "Attachment lifecycle, data URLs and provider-format limits",
+      "url": "https://www.assistant-ui.com/docs/guides/attachments"
+    },
+    {
+      "label": "Rendering is not execution; partial and non-running state semantics",
+      "url": "https://www.assistant-ui.com/docs/tools/tool-ui"
+    },
+    {
+      "label": "Microsoft official managed low-code comparison",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工支持基线",
+        "en": "Manual support baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 600,
+      "monthly_total_usd": 60000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自有UI/后端情景",
+        "en": "Owned UI/backend scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 24,
+      "setup_hours": 216,
+      "runtime_usd": 500,
+      "model_usd": 1200,
+      "license_usd": 0,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 29900,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "可选Cloud/托管情景",
+        "en": "Optional cloud/managed scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 800,
+      "model_usd": 1200,
+      "license_usd": 600,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 29000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有UI/门户复用",
+        "en": "Existing UI/portal reuse"
+      },
+      "human_hours_per_task": 0.11,
+      "ops_hours": 9,
+      "setup_hours": 96,
+      "runtime_usd": 350,
+      "model_usd": 1000,
+      "license_usd": 250,
+      "retained_human_hours": 330,
+      "monthly_total_usd": 36300,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 5900,
+    "variable_first": 20,
+    "variable_second": 8,
+    "equal_cost_volume": 491.6666666666667,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "assistant-ui/assistant-ui",
+    "stars_displayed": 13857,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T03:55:27.803+08:00",
+    "source_url": "https://api.github.com/repos/assistant-ui/assistant-ui",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "43233ffb783e450a95e4f8a9e398f02c30818c150e48d5f66e9546a16f224b72",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

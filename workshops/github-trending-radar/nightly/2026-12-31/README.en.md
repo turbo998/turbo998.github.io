@@ -32,6 +32,10 @@ planning, not vendor quotes or customer ROI.
 - [R17: Bungee enterprise desktop automation FAQ: human approval, undo limits and Windows selection](r17-bungee-desktop-workflow.en.html)
 - [R18: Headroom enterprise context governance FAQ: reduce irrelevant data before comparing compression and native caching](r18-headroom-context-governance.en.html)
 - [R19: OpenMotion enterprise video-studio FAQ: cloud MCP, owned workers and Microsoft 365](r19-openmotion-enterprise-video-studio.en.html)
+- [R20: MiniCPM-o enterprise realtime-assistant FAQ: separate audiovisual interaction from business execution](r20-minicpm-realtime-enterprise-assistant.en.html)
+- [R21: VoxCPM enterprise speech-synthesis FAQ: owned TTS, Azure Speech or approved recordings](r21-voxcpm-enterprise-speech-synthesis.en.html)
+- [R22: Speech-to-Speech enterprise voice-pipeline FAQ: protocol coverage, gateways and replaceable components](r22-speech-to-speech-application-pipeline.en.html)
+- [R23: Astro enterprise AI knowledge-portal FAQ: content sites, React applications and managed hosting](r23-astro-enterprise-ai-portal.en.html)
 - [Daily-badge HD SVG](summary.en.svg) · [Measured new-window SVG](observed-velocity.en.svg)
 - [7-Card](r1-cursor-plugin-governance.cards.en.html)
 
@@ -47,6 +51,6 @@ AI-assisted synthesis; the customer team owns selection and production approval.
 
 ## Same-repository supplements
 
-[52 enterprise application, platform and reference-acceptance studies](../../../radar-enterprise-patterns-2026-12-31/increment-r49-r52.en.html).
-Start with the business problem: [eight routes and a fixed first-50 learning snapshot](../../../radar-enterprise-patterns-2026-12-31/learning-guide-r1-r50.en.html); the preceding entry contains all 52.
+[66 enterprise application, platform and reference-acceptance studies](../../../radar-enterprise-patterns-2026-12-31/increment-r65-r66.en.html).
+Start with the business problem: [eight routes and a fixed first-50 learning snapshot](../../../radar-enterprise-patterns-2026-12-31/learning-guide-r1-r50.en.html); the preceding entry contains all 66.
 Supplemental comparisons are not additional Trending ranks; synthetic reference fixtures are not upstream product tests.

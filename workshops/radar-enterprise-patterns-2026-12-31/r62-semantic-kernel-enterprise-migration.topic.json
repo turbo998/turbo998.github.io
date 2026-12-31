@@ -1,0 +1,60 @@
+{
+  "shift_date":"2026-12-31","round":62,"slug":"r62-semantic-kernel-enterprise-migration","repo":"microsoft/semantic-kernel","evidence_file":"legacy-framework-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Semantic Kernel企业存量选型：插件复用与Agent Framework迁移FAQ","en":"Semantic Kernel enterprise selection: plugin reuse and Agent Framework migration FAQ"},
+  "card_headline":{"zh":"继任框架不是简单改包名；会话、工具与清理责任都要重新映射","en":"A successor is not a package rename; remap sessions, tools and cleanup ownership"},
+  "conclusion":{"zh":"Semantic Kernel存量应用应先盘点插件、模型接入、会话和业务门禁，再按风险分层迁往Microsoft Agent Framework；新项目优先评估官方继任路径与托管替代。当前仓库未archive且仍有语言包发布，不等于无需迁移规划；官方继任公告也不是关停日期。本文研究应用SDK迁移，不涉及系统内核研发。","en":"Inventory existing plugins/providers/sessions/business gates before phased migration to Agent Framework. Evaluate the successor/managed alternatives for new work. Nonarchived repository/package releases do not eliminate migration planning; a successor announcement is not a shutdown date. This is application SDK migration, not kernel engineering."},
+  "business":{"zh":"适合已有C#或Python业务助手，希望保留企业API、身份和知识连接投资。迁移目标是可维护性与明确生命周期，不凭官方简化API描述承诺质量或速度改善。未迁移代码、创建托管资源、调用插件或运行模型。","en":"Use for existing business assistants that must preserve APIs, identity and knowledge investment. Migration targets maintainability and lifecycle clarity, not promised quality or speed. No code migration, hosted resource, plugin or model ran."},
+  "qa":[
+    {"question":{"zh":"继续维护SK、迁移Agent Framework、改用托管或重写该怎么选？","en":"How should SK maintenance, Agent Framework migration, managed services or rewriting be chosen?"},"answer":{"zh":"现有应用稳定且近期无目标功能缺口，可先固定版本、修订支持/升级计划，不为追新立即重写。新需求优先按官方Agent Framework迁移指引做小范围试点；当前固定README称其1.0稳定API/支持承诺，但本次不认证任意生产配置。标准连接器/低代码业务比较Copilot Studio，特定Python应用也可比较已有PydanticAI/Agno等底座。SDK、托管Agent服务和完整业务应用不是同一层。固定SK主仓MIT与模型、插件、继任包和服务条款分别核。","en":"Keep adequate stable apps pinned with a support/upgrade plan rather than rewrite for novelty. Pilot new needs through official migration guidance. Pinned README describes successor 1.0/stable support, not certification of every deployment. Compare managed low code or adequate existing runtimes by task. SDK/hosted service/business app differ; separate MIT/model/plugin/successor/service rights."}},
+    {"question":{"zh":"从现有插件到新Agent，会话与身份怎么迁？","en":"How should plugins, sessions and identity migrate?"},"answer":{"zh":"先列真实用户、工作负载身份、可读资料、可写工具与批准者。逐项映射插件/函数Schema、依赖注入、消息与流事件、Provider选项和状态存储；工具注册更简单不代表原鉴权/审批过滤器已迁完。官方指引将旧thread与新AgentSession的创建责任分开，历史和资源ID要绑定正确用户/租户。生产选择明确工作负载凭据，不把开发机默认凭据链当上线身份策略。读操作先灰度，外部写保持同一幂等业务ID与回执核对，避免双跑产生两次动作。","en":"Inventory actors/workload identities/data/tools/approvers, then map schemas/DI/messages/streams/provider options/state. Simpler registration does not migrate auth/review filters automatically. Bind old threads/new sessions/history/resource IDs to real owners. Use explicit production credentials rather than developer discovery chains. Canary reads first; preserve idempotent write IDs/receipt reconciliation and avoid duplicate side effects."}},
+    {"question":{"zh":"语言包、托管资源清理和迁移收益有哪些不能直接假设？","en":"What must not be assumed about languages, hosted cleanup and migration benefit?"},"answer":{"zh":"Python、.NET、Java及Provider/工作流支持按实际包与迁移范围逐项核，不因同品牌认为功能对等；API所见语言release不是单一平台版本。官方说明通用AgentSession不提供对所有Provider统一的历史删除API，若使用托管会话需保留资源关联并调用相应Provider清理。局部重构不保证保存状态、工具权限、错误/取消和观测语义不变。目标框架变更、旧Provider服务生命周期和业务数据保留是三条时间线；没有执行同任务回归，就不宣称更快、更省或已兼容。","en":"Verify language/provider/workflow support by actual packages/guidance; language releases are not one platform version. Generic AgentSession does not expose universal hosted-history deletion, so track resources/clean up through supported providers. Recheck state/tool rights/errors/cancellation/observation. Framework, provider-service and retention lifecycles differ; no equal-task run means no speed/savings/compatibility claim."}}
+  ],
+  "flow":[
+    {"zh":"存量盘点 / 场景、版本与业务责任","en":"Inventory / Use case, versions, business owner"},
+    {"zh":"身份边界 / 用户、租户与工作负载凭据","en":"Identity / User, tenant, workload credentials"},
+    {"zh":"功能映射 / 插件、Schema、Provider和事件","en":"Mapping / Plugins, schemas, providers, events"},
+    {"zh":"会话映射 / 历史、资源ID与存储","en":"Sessions / History, resource IDs, storage"},
+    {"zh":"门禁迁移 / 资料范围、审批和幂等回执","en":"Gates / Data scope, approval, idempotent receipts"},
+    {"zh":"同任务回归 / 读灰度、写去重和错误","en":"Regression / Read canary, write dedup, errors"},
+    {"zh":"切换回滚 / 版本、流量和资源清理","en":"Cutover / Versions, traffic, cleanup, rollback"},
+    {"zh":"长期运营 / 框架、服务与保留时间线","en":"Operations / Framework, service, retention lifecycles"}
+  ],
+  "matrix":[
+    ["Maintain pinned Semantic Kernel",{"zh":"满足需求的存量业务助手","en":"Adequate existing business assistant"},{"zh":"少量改造，保留明确升级计划","en":"Limited change/explicit upgrade plan"},{"zh":"现有SDK、Provider与业务门禁","en":"Existing SDK/provider/business gates"},{"zh":"固定主仓MIT；插件/模型另核","en":"Pinned MIT; plugin/model rights separate"},{"zh":"未archive不等长期路线无需评审","en":"Nonarchived is not no roadmap review"}],
+    ["Phased Agent Framework migration",{"zh":"官方继任路线与新需求","en":"Official successor/new needs"},{"zh":"插件、会话、事件和批准映射","en":"Plugin/session/event/approval mapping"},{"zh":"目标版本回归、清理和回滚","en":"Version regression/cleanup/rollback"},{"zh":"继任包、Provider和服务条款","en":"Successor/provider/service rights"},{"zh":"不是重命名包或自动搬迁所有状态","en":"Not a rename/automatic state migration"}],
+    ["Managed business-agent service",{"zh":"标准低代码/托管业务流程","en":"Standard low-code/managed workflows"},{"zh":"身份、连接器、数据和发布适配","en":"Identity/connectors/data/release"},{"zh":"云平台与业务治理分工","en":"Cloud/business governance"},{"zh":"所选服务/功能/模型条款","en":"Service/feature/model terms"},{"zh":"先比较交付与持续运维成本","en":"Compare delivery/ongoing operations"}],
+    ["Existing alternative runtime",{"zh":"特定语言/运行约束的已有底座","en":"Existing language/runtime fit"},{"zh":"按同业务/工具/恢复案例核缺口","en":"Equal business/tool/recovery cases"},{"zh":"已有平台与应用团队","en":"Existing platform/app ownership"},{"zh":"各框架、托管与模型条款","en":"Framework/hosting/model terms"},{"zh":"没有收益不做第二次无必要重写","en":"Avoid another rewrite without value"}]
+  ],
+  "tradeoff":{"zh":"迁移可统一未来维护路线，也可能丢失旧应用隐含的会话、过滤和回执规则。优先保护业务契约，再减少框架样板代码。","en":"Migration can align maintenance while losing implicit session/filter/receipt rules. Preserve business contracts before reducing framework boilerplate."},
+  "tco":{"volume":2400,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月2400项同验收支持任务；人工0.25h，SK和迁移后完整应用均保留0.10h。不假定迁移自动提高质量，工程/云/模型均预算。","en":"Synthetic: 2400 equally accepted support tasks/month; manual 0.25h, both existing/migrated apps retain 0.10h. No automatic quality improvement; engineering/cloud/models are budgets."},
+    "caveat":{"zh":"插件复杂度、语言、托管历史、双跑去重、回归和资源清理影响迁移费用；未测质量、速度、兼容性或时延。","en":"Plugins/languages/hosted history/dual-run dedup/regression/cleanup drive migration cost. Quality/speed/compatibility/latency unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工支持基线","en":"Manual support baseline"},"human_hours_per_task":0.25,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"固定SK维护情景","en":"Pinned SK maintenance"},"human_hours_per_task":0.10,"ops_hours":26,"setup_hours":144,"runtime_usd":500,"model_usd":1100,"license_usd":0},
+      {"label":{"zh":"分层迁移情景","en":"Phased migration scenario"},"human_hours_per_task":0.10,"ops_hours":20,"setup_hours":240,"runtime_usd":550,"model_usd":1100,"license_usd":0},
+      {"label":{"zh":"托管业务方案情景","en":"Managed business-solution scenario"},"human_hours_per_task":0.10,"ops_hours":14,"setup_hours":168,"runtime_usd":850,"model_usd":1100,"license_usd":700}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"插件能调用被当原业务门禁全部迁完","en":"Invocable plugin treated as migrated business gates"},"expected":{"zh":"按原身份、资料范围、批准、回执和错误案例回归。","en":"Regress original identity/scope/approval/receipt/error cases."}},
+    {"name":{"zh":"新会话抽象被当所有托管历史自动清理","en":"New session abstraction treated as universal history cleanup"},"expected":{"zh":"保留Provider资源关联，验证相应删除和保留路径。","en":"Track provider resources and verify supported deletion/retention."}},
+    {"name":{"zh":"继任公告或语言包release被当统一关停/兼容承诺","en":"Successor/language release treated as universal shutdown/compatibility"},"expected":{"zh":"分别核框架、语言/Provider与服务生命周期，缺失日期保持未知。","en":"Check framework/language/provider/service lifecycles; keep missing dates unknown."}}
+  ],
+  "capability_news":{"zh":"本班SK仓库archived=false；所见Python1.48.0和.NET1.83.0是12月语言包发布，不作当日新增。固定README推荐Agent Framework1.0，官方迁移指引用于应用规划，未执行迁移或采用性能宣传。","en":"SK is not archived in this capture; observed Python/.NET releases are December package releases, not today's news. Pinned README recommends Agent Framework 1.0; guidance informs planning, not executed migration/performance claims."},
+  "checklist":[
+    {"zh":"场景与功能缺口先于框架迁移决定。","en":"Let business gaps drive migration."},
+    {"zh":"语言、插件、Provider与状态依赖盘点。","en":"Inventory languages/plugins/providers/state."},
+    {"zh":"真实主体、工作负载身份与资料范围不丢失。","en":"Preserve actors/workload identity/data scope."},
+    {"zh":"审批、过滤、错误与幂等回执同案例回归。","en":"Regress approval/filter/error/idempotent receipts."},
+    {"zh":"旧thread与新session/资源ID映射清楚。","en":"Map threads/sessions/resource IDs."},
+    {"zh":"托管历史删除和保留按Provider验证。","en":"Verify hosted deletion/retention per provider."},
+    {"zh":"读灰度、写去重、切换与回滚预案齐全。","en":"Plan read canary/write dedup/cutover/rollback."},
+    {"zh":"公告、实际支持期限与实测收益分开。","en":"Separate announcements/support deadlines/measured value."}
+  ],
+  "sources":[
+    {"label":"Pinned Semantic Kernel · f63e0ed87184485933684c2178660f161731f73e","url":"https://github.com/microsoft/semantic-kernel/blob/f63e0ed87184485933684c2178660f161731f73e/README.md"},
+    {"label":"Microsoft official SDK/application scope","url":"https://learn.microsoft.com/en-us/semantic-kernel/overview/"},
+    {"label":"Official language-specific migration, session and provider cleanup guidance","url":"https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-semantic-kernel/"},
+    {"label":"Microsoft official managed low-code alternative","url":"https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio"}
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "shift_date":"2026-12-31","round":59,"slug":"r59-vercel-ai-sdk-enterprise-application","repo":"vercel/ai","evidence_file":"typed-ui-application-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Vercel AI SDK企业应用：模型路由、消息持久化与工具交互FAQ","en":"Vercel AI SDK enterprise apps: model routing, message persistence and tool interaction FAQ"},
+  "card_headline":{"zh":"模型字符串默认可走Gateway；流重连与业务任务恢复不是同一能力","en":"Model strings can default to Gateway; stream reconnection is not business-task recovery"},
+  "conclusion":{"zh":"TypeScript企业助手需要统一模型接口、工具循环与流式交互，可评估AI SDK，并按需采用Core、UI和Harness接口；不是必须整体搬到Vercel Cloud。要明确模型字符串的默认Gateway路由、直连Provider、消息存储与业务批准责任。一个聊天Hook不等完整身份、持久执行或企业应用治理。","en":"Evaluate AI SDK for TypeScript model access, tool loops and streaming, selecting Core/UI/Harness surfaces as needed rather than automatically moving hosting. Explicitly choose Gateway/direct-provider routing, persistence and business approval. A chat hook is not complete identity/durable execution/governance."},
+  "business":{"zh":"适合嵌入客户门户、内部知识助手和带表单/工具步骤的业务界面。可减少Provider接口与流协议拼装，但仍需应用服务、身份、数据、工具权限与发布流程。未部署应用、调用模型、安装技能或执行工具。","en":"Use in customer portals, knowledge assistants and tool-based business UIs. Reduce provider and stream glue while retaining app, identity, data and tool duties. No app, model or tool ran."},
+  "qa":[
+    {"question":{"zh":"AI SDK、Provider SDK、现有Agent运行时与托管低代码怎么选？","en":"How should AI SDK, provider SDKs, existing runtimes and managed low code be chosen?"},"answer":{"zh":"需要TypeScript跨Provider、结构化响应、工具循环和Web交互可比较AI SDK；仅单接口且已有封装，直接Provider SDK更简单。已有Agno/PydanticAI/Agent Framework时可保留后端，按协议接UI，不必重复两套状态/工具权威。标准业务低代码先比较Copilot Studio。当前Core、UI、Harness是不同接口面，Harness复用既有执行器不自动提供所有沙箱治理。API许可NOASSERTION保留，固定全文为Apache-2.0；模型、Gateway与托管合同另核。","en":"Evaluate TypeScript providers/structured output/tool loops/web integration, or use a direct SDK for an adequate single interface. Keep an existing agent backend and adapt UI rather than duplicate state/tool authorities. Compare Copilot Studio for low-code needs. Core/UI/Harness differ; wrapping a harness does not add every sandbox control. Preserve API NOASSERTION alongside reviewed Apache-2.0; model/Gateway/hosting terms are separate."}},
+    {"question":{"zh":"模型、UI、消息库与工具执行位置怎样拆？","en":"How should models, UI, message storage and tool locations be separated?"},"answer":{"zh":"真实用户先经企业入口认证，后端按会话归属取可信历史并核消息/工具Schema，再转换为模型消息。当前固定包说明Provider/model字符串默认使用Vercel AI Gateway，也能用Provider包直连；开源SDK不等资料仅在本地。工具可能在服务端、浏览器或等待人审，必须逐项声明执行位置和权限。UI里显示确认、提交工具结果与服务端批准协议不是一回事；按所选版官方机制配置并绑定真实身份、具体参数和业务范围，凭据只放后端。","en":"Authenticate actors, load authorized server-owned history, validate message/tool schemas and convert to model messages. Pinned package docs route model strings through Gateway by default, with direct provider packages optional; open source is not local-only data. Declare server/browser/review tool locations and rights. UI confirmation, submitted tool output and protected server approval differ; configure official mechanisms and bind actor/exact arguments/scope, keeping credentials server-side."}},
+    {"question":{"zh":"持久化、流重连、停止和版本升级有哪些边界？","en":"What limits apply to persistence, reconnection, stopping and upgrades?"},"answer":{"zh":"UIMessage与模型消息不同，历史工具/数据Schema需版本迁移；消息ID是存储关联，不是会话访问许可，校验失败应显式通知/迁移，不静默清空历史。重连示例要自建消息/activeStream存储、Redis与端点，UI完整回放和仅余增量的语义不同。可恢复流模式里客户端stop可能只是断开，真正停止需独立服务端取消/清理；远端业务写入也不因断流自动撤销。持久消息、保留流与进程故障后的任务恢复分开验。7.x/6.x和Provider包并行发布，按实际组合固定，不用旧示例参数保证新版本兼容。","en":"UI/model messages differ; migrate persisted schemas and authorize chat IDs separately. Notify/migrate validation failures rather than silently erase history. Resumption needs owned storage/Redis/endpoints; full replay differs from remaining deltas. Client stop in resumable mode may only disconnect, so cancel/clean up server work separately; streams do not undo business writes. Accept message/stream/process recovery separately and pin actual core/UI/provider versions."}}
+  ],
+  "flow":[
+    {"zh":"业务界面 / 真实登录主体与会话归属","en":"Business UI / Real actor and chat ownership"},
+    {"zh":"应用后端 / 可信历史与消息Schema验证","en":"App backend / Trusted history/schema validation"},
+    {"zh":"模型路由 / Gateway或明确Provider直连","en":"Model routing / Gateway or direct provider"},
+    {"zh":"执行边界 / 服务端、浏览器与既有Harness","en":"Execution / Server, browser, existing harness"},
+    {"zh":"批准交互 / 具体参数与服务端业务策略","en":"Approval / Exact arguments/server business policy"},
+    {"zh":"状态存储 / UI消息、流ID和真实任务","en":"State / UI messages, stream IDs, business tasks"},
+    {"zh":"停止恢复 / 重放、取消与未知回执","en":"Stop/recovery / Replay, cancel, unknown receipts"},
+    {"zh":"运营责任 / 版本、资料出站、成本与审计","en":"Operations / Versions, egress, cost, audit"}
+  ],
+  "matrix":[
+    ["AI SDK Core / optional UI",{"zh":"TypeScript模型与流式应用集成","en":"TypeScript model/stream integration"},{"zh":"Provider、状态、Schema与工具","en":"Providers/state/schemas/tools"},{"zh":"应用服务、消息库与流存储","en":"App service/message/stream storage"},{"zh":"固定Apache-2.0；Gateway/模型另核","en":"Pinned Apache-2.0; Gateway/models separate"},{"zh":"统一接口不统一所有模型能力/费用","en":"Unified API is not uniform capability/cost"}],
+    ["Direct provider SDK",{"zh":"少量模型接口和已有应用封装","en":"Few model APIs/existing wrappers"},{"zh":"单Provider协议与业务门禁","en":"Provider protocol/business gates"},{"zh":"原有应用与提供方","en":"Existing app/provider duties"},{"zh":"SDK、模型与API条款","en":"SDK/model/API terms"},{"zh":"简单需要少一层抽象","en":"Fewer layers for simple needs"}],
+    ["Existing agent runtime + UI adapter",{"zh":"保留现有Agent/状态/工具","en":"Retain existing agents/state/tools"},{"zh":"UI协议、事件和批准语义适配","en":"UI/events/approval adaptation"},{"zh":"既有后端加交互层","en":"Existing backend/interaction layer"},{"zh":"运行时、接口与服务条款","en":"Runtime/interface/service terms"},{"zh":"避免双重工具执行和状态源","en":"Avoid duplicate execution/state authorities"}],
+    ["Copilot Studio",{"zh":"图形化低代码业务助手/流程","en":"Graphical low-code business agents/flows"},{"zh":"身份、连接器、harness和发布","en":"Identity/connectors/harness/release"},{"zh":"托管服务与业务治理分工","en":"Managed service/business governance"},{"zh":"harness、计费与功能条款","en":"Harness/billing/feature terms"},{"zh":"先比较标准业务的托管交付成本","en":"Compare managed delivery for standard needs"}]
+  ],
+  "tradeoff":{"zh":"前后端类型与流协议统一能减少集成工作，但消息持久化、业务授权、取消和多Provider数据/费用边界仍由应用设计。界面顺滑不是任务已正确完成。","en":"Unified types/streams reduce glue, not ownership of persistence/authorization/cancellation/provider boundaries. Smooth UI is not correctly completed business work."},
+  "tco":{"volume":3000,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月3000项同验收支持任务；人工0.20h，完整应用辅助保留0.08h。不把全部收益归SDK，Gateway/存储/模型与人审费用均预算。","en":"Synthetic: 3000 equally accepted support tasks/month; manual 0.20h, full-app assistance 0.08h. Benefits are not solely SDK's; Gateway/storage/model/review values are budgets."},
+    "caveat":{"zh":"工具循环、模型路由、流保留、重试、宿主运行时长和人工复核影响真实费用；无质量、Token、吞吐或时延实测。","en":"Tool loops/routing/stream retention/retries/hosting lifetime/review drive costs. Quality/tokens/throughput/latency unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工支持基线","en":"Manual support baseline"},"human_hours_per_task":0.20,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建TypeScript应用情景","en":"Owned TypeScript app scenario"},"human_hours_per_task":0.08,"ops_hours":24,"setup_hours":216,"runtime_usd":550,"model_usd":1200,"license_usd":0},
+      {"label":{"zh":"托管应用/网关情景","en":"Managed app/gateway scenario"},"human_hours_per_task":0.08,"ops_hours":12,"setup_hours":144,"runtime_usd":850,"model_usd":1200,"license_usd":650},
+      {"label":{"zh":"既有应用/SDK复用","en":"Existing app/SDK reuse"},"human_hours_per_task":0.11,"ops_hours":9,"setup_hours":96,"runtime_usd":350,"model_usd":1000,"license_usd":250}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"开源SDK被当默认直连且数据不经Gateway","en":"Open SDK assumed direct-provider/no Gateway"},"expected":{"zh":"核实际模型对象、Provider配置、接收方和账单路径。","en":"Verify actual model/provider configuration/recipient/billing path."}},
+    {"name":{"zh":"UI确认或客户端工具结果被当业务批准","en":"UI confirmation/client output treated as business approval"},"expected":{"zh":"使用官方服务端批准机制并核身份、参数与当前范围。","en":"Use official server approval with actor/arguments/current scope."}},
+    {"name":{"zh":"流可重放或stop被当任务恢复/取消完成","en":"Replay/stop treated as completed recovery/cancellation"},"expected":{"zh":"分别验历史、保留流、进程故障、真实取消与外部回执。","en":"Accept history/streams/process failure/actual cancel/external receipts separately."}}
+  ],
+  "capability_news":{"zh":"API所见ai@7.1.23与6.0.356均是12月29 UTC发布，不当12月31突破；当前官方有Core/UI/Harness与新批准/消息迁移语义。本篇固定证据，不声称已运行兼容或模型评测。","en":"Observed 7.1.23/6.0.356 date December 29 UTC, not December 31 breakthroughs. Current docs cover Core/UI/Harness and versioned approval/message semantics; no compatibility/model run is claimed."},
+  "checklist":[
+    {"zh":"先区分SDK、UI、Harness、网关与托管宿主。","en":"Separate SDK/UI/harness/gateway/hosting."},
+    {"zh":"实际模型路由和数据出口经批准。","en":"Authorize actual routing/data egress."},
+    {"zh":"会话归属与可信历史在后端核。","en":"Verify chat ownership/trusted history server-side."},
+    {"zh":"持久消息Schema和版本迁移显式验收。","en":"Accept persisted schemas/migrations explicitly."},
+    {"zh":"工具位置、凭据和批准参数范围可说明。","en":"Explain tool location/credentials/approval scope."},
+    {"zh":"UI重连、任务恢复、取消和回执分别测试。","en":"Test UI reconnect/task recovery/cancel/receipts separately."},
+    {"zh":"核心、UI、Provider包和宿主版本固定。","en":"Pin core/UI/provider/host versions."},
+    {"zh":"模型循环、存储、网关与人工计入同质量TCO。","en":"Include loops/storage/gateway/review in equal-quality TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned package README; root README is a path pointer","url":"https://github.com/vercel/ai/blob/f86e2d714fbe346f845cd413a4f2bb346ee8bdbc/packages/ai/README.md"},
+    {"label":"Fixed Apache-2.0 notice; API NOASSERTION retained","url":"https://github.com/vercel/ai/blob/f86e2d714fbe346f845cd413a4f2bb346ee8bdbc/LICENSE"},
+    {"label":"Core, UI and Harness surfaces","url":"https://ai-sdk.dev/docs/introduction"},
+    {"label":"Providers and capability differences","url":"https://ai-sdk.dev/docs/foundations/providers-and-models"},
+    {"label":"Persistence, message validation and versioned tool parts","url":"https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-message-persistence"},
+    {"label":"Tool locations and official approval integration","url":"https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-tool-usage"},
+    {"label":"Owned stream storage, replay and stop semantics","url":"https://ai-sdk.dev/docs/ai-sdk-ui/chatbot-resume-streams"},
+    {"label":"Microsoft official managed low-code comparison","url":"https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio"}
+  ]
+}

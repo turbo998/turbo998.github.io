@@ -1,0 +1,432 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 61,
+  "slug": "r61-dspy-enterprise-optimization-release",
+  "repo": "stanfordnlp/dspy",
+  "evidence_file": "typed-ui-application-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "DSPy企业选型：业务指标、留出集、优化预算与3.5迁移FAQ",
+    "en": "DSPy enterprise selection: business metrics, held-out data, budgets and 3.5 migration FAQ"
+  },
+  "card_headline": {
+    "zh": "优化集分数不是上线收益；签名不变也不代表3.5提示和路由未变",
+    "en": "Optimization scores are not production value; unchanged signatures do not mean unchanged 3.5 prompts or routing"
+  },
+  "conclusion": {
+    "zh": "企业有可重复的工单分类、字段提取或RAG流程，且有授权样本、可靠业务指标与迭代预算，可评估DSPy的模块化程序/提示优化。已有稳定提示和回归足够时不必先引入优化环。它不替代生产身份、工具治理、持久执行或独立质量发布门禁；本文只谈应用/选型与运营，不研究优化算法内核，也不执行模型评测。",
+    "en": "Evaluate modular programs/prompt optimization for repeatable classification, extraction or RAG with authorized examples, credible metrics and budgets. Reuse stable prompts/regression when adequate. DSPy does not replace identity/tool governance/durability/independent release gates. This is application selection, not optimizer internals or executed model evaluation."
+  },
+  "business": {
+    "zh": "适合把反复人工调提示的工作转成有版本的试验与发布流程。收益必须由未参与优化的业务任务、保留人工和完整费用验证，不能直接复制官网案例。未运行DSPy、优化器、模型、训练或评测，也未下载示例数据。",
+    "en": "Use for versioned iteration instead of repeated manual prompt edits. Validate unseen business tasks, retained labor and full cost, not copied case studies. No DSPy, model, optimization, training or evaluation ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "DSPy、普通提示/CI、Agent框架与托管评估怎么选？",
+        "en": "How should DSPy, ordinary prompts/CI, agent frameworks and managed evaluation be selected?"
+      },
+      "answer": {
+        "zh": "当任务可重复、指标能反映业务合格条件，且需多阶段组合/模型迁移时可试DSPy。少量稳定提示先用现有代码和回归；promptfoo等CI/评估工具可继续作为独立门禁，不必与优化器合并。Agno/PydanticAI/Agent Framework主要提供执行/工具/状态能力，DSPy优化不自动补齐这些责任；已有Foundry观测/评估则比较复用流程。固定主仓MIT与学生、反思/评委模型、数据和托管服务条款分开，优化效果未实测不承诺降本或准确率。",
+        "en": "Try DSPy for repeatable business metrics, multistage programs or model migration. Reuse simple prompts/CI when sufficient and keep independent evaluation gates. Agent runtimes solve execution/tools/state, not automatically supplied by optimization. Compare existing Foundry evaluation workflows. Separate MIT from student/reflection/judge models/data/services; unmeasured optimization promises no savings/accuracy."
+      }
+    },
+    {
+      "question": {
+        "zh": "怎样把授权样本、指标、反思模型与上线程序接成闭环？",
+        "en": "How should authorized data, metrics, reflection models and production artifacts connect?"
+      },
+      "answer": {
+        "zh": "业务负责人定义合格条件与失败类型，标注/去敏样本按训练、选择验证和最终留出用途隔离。官方示例中训练样本与指标反馈会送给反思模型，验证集也参与选择，因此都不是最终独立测试。明确学生、反思、评委、Embedding和元数据获取各条出口与预算。优化产物连同程序、数据版本、模型/Provider、指标和依赖封存，审查是否含原始示例；再经未参与选择的用例和人工评审灰度发布。工具写入批准仍在可信业务服务。",
+        "en": "Owners define acceptance/failures and separate training, selection-validation and final held-out purposes. Reflection receives examples/metric feedback; selection data is not independent final testing. Authorize each student/reflection/judge/embedding/metadata path and budget. Seal program/data/model/provider/metric/dependency versions and inspect saved examples before independent review/canary. Business writes still require trusted service approval."
+      }
+    },
+    {
+      "question": {
+        "zh": "3.5迁移、模型兼容、缓存与预算有哪些要重新验证？",
+        "en": "What must be revalidated for 3.5, compatibility, caches and budgets?"
+      },
+      "answer": {
+        "zh": "固定迁移文档明确默认提示/Adapter和API集成已变化，即使Signature没改也需重评。OpenAI/Azure的auto可选Responses，Chat-only代理要显式核路由；原生与可选LiteLLM兼容路径分清，Provider失败不会自动换后端。请求参数适配记录、Embedding和旧缓存迁移单独验；旧缓存可能重生成。候选、传输重试与Adapter格式修复是不同调用源，关闭一层重试不等只调用一次。未知费用保持None，完整请求/费用以真实收据核，不由上限相乘推算。官网横幅、API release和固定迁移文档也不能混作一个版本。",
+        "en": "Pinned migration docs change default prompts/adapters/APIs even with identical signatures. Auto routing may choose Responses for OpenAI/Azure; verify Chat-only proxies, native/optional compatibility paths and no provider-failure backend switch. Accept adaptations/embedding/cache migration separately. Candidates/retries/format repair are distinct call sources; disabling one is not one-call proof. Preserve unknown cost, reconcile real receipts and distinguish site banners/releases/pinned docs."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务合同 / 合格条件、失败与负责人",
+      "en": "Business contract / Acceptance, failures, owner"
+    },
+    {
+      "zh": "授权数据 / 训练、选择验证与最终留出",
+      "en": "Authorized data / Training, selection, held-out"
+    },
+    {
+      "zh": "模块程序 / 固定签名、逻辑和模型配置",
+      "en": "Modular program / Pinned task, logic, models"
+    },
+    {
+      "zh": "优化路径 / 学生、反思与评委出口",
+      "en": "Optimization / Student, reflection, judge egress"
+    },
+    {
+      "zh": "证据账本 / 真实调用、缺失、缓存与费用",
+      "en": "Evidence ledger / Calls, missing, cache, cost"
+    },
+    {
+      "zh": "版本产物 / 程序、示例、指标和依赖",
+      "en": "Versioned artifact / Program, examples, metrics, dependencies"
+    },
+    {
+      "zh": "独立发布 / 未参与选择用例与人工评审",
+      "en": "Independent release / Held-out cases and review"
+    },
+    {
+      "zh": "生产运行 / 身份、工具、漂移与回滚",
+      "en": "Production / Identity, tools, drift, rollback"
+    }
+  ],
+  "matrix": [
+    [
+      "DSPy optimization workflow",
+      {
+        "zh": "模块化程序与指标驱动迭代",
+        "en": "Modular metric-driven iteration"
+      },
+      {
+        "zh": "数据、指标、模型路径和版本，高",
+        "en": "Data/metrics/model paths/versions; high"
+      },
+      {
+        "zh": "试验预算、产物与发布责任",
+        "en": "Experiment budgets/artifacts/release"
+      },
+      {
+        "zh": "固定MIT；模型/数据/服务另核",
+        "en": "Pinned MIT; model/data/service rights"
+      },
+      {
+        "zh": "优化目标必须对应真实业务",
+        "en": "Optimization objective must fit business"
+      }
+    ],
+    [
+      "Existing prompts + CI",
+      {
+        "zh": "少量稳定提示与明确回归",
+        "en": "Few stable prompts/explicit regression"
+      },
+      {
+        "zh": "复用现有用例、判定和发布门禁",
+        "en": "Reuse cases/checks/release gates"
+      },
+      {
+        "zh": "原有应用和质量流程",
+        "en": "Existing app/quality workflow"
+      },
+      {
+        "zh": "工具、模型与API条款",
+        "en": "Tool/model/API terms"
+      },
+      {
+        "zh": "没有持续调优需求先不加环",
+        "en": "Do not add optimization without a need"
+      }
+    ],
+    [
+      "Existing agent runtime",
+      {
+        "zh": "工具、状态和业务执行",
+        "en": "Tools/state/business execution"
+      },
+      {
+        "zh": "按需要组合而非替换全部",
+        "en": "Compose by need, not wholesale replacement"
+      },
+      {
+        "zh": "执行、审批、恢复与观测",
+        "en": "Execution/approval/recovery/observation"
+      },
+      {
+        "zh": "框架、托管与模型条款",
+        "en": "Framework/hosting/model terms"
+      },
+      {
+        "zh": "程序优化不自动解决生产治理",
+        "en": "Optimization does not solve runtime governance"
+      }
+    ],
+    [
+      "Existing managed evaluation",
+      {
+        "zh": "托管数据集、评估与观测流程",
+        "en": "Managed datasets/evaluation/observation"
+      },
+      {
+        "zh": "复用既有项目身份和质量门禁",
+        "en": "Reuse project identity/quality gates"
+      },
+      {
+        "zh": "服务与业务判定分工",
+        "en": "Service/business-check ownership"
+      },
+      {
+        "zh": "平台、模型和数据条款",
+        "en": "Platform/model/data terms"
+      },
+      {
+        "zh": "保留独立验收，不只看优化分数",
+        "en": "Keep acceptance independent of optimization scores"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "把人工试提示变成可管理优化环，有助于重复迭代，但也增加数据、模型调用、指标设计和发布责任。指标被优化并不保证所有未测业务目标改善。",
+    "en": "Managed optimization can support iteration while adding data/call/metric/release duties. Optimizing one metric does not improve every unmeasured business goal."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月3000项同验收业务任务；人工0.18h，完整应用辅助保留0.07h。模型与反思/评委、优化维护等为预算，不由官网案例或未跑优化推导。",
+      "en": "Synthetic: 3000 equally accepted tasks/month; manual 0.18h, full-app assistance 0.07h. Model/reflection/judge/maintenance values are budgets, not copied cases or unrun optimization results."
+    },
+    "caveat": {
+      "zh": "数据标注、反思/评委、候选、重试、格式修复、缓存失效与人工发布影响成本；未测质量、准确率、Token、降本或时延。",
+      "en": "Labeling/reflection/judges/candidates/retries/format repair/cache misses/review affect cost. Quality/accuracy/tokens/savings/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工业务处理基线",
+          "en": "Manual business-work baseline"
+        },
+        "human_hours_per_task": 0.18,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自有优化/应用情景",
+          "en": "Owned optimization/application"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 26,
+        "setup_hours": 240,
+        "runtime_usd": 450,
+        "model_usd": 1500,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管模型/评估组合情景",
+          "en": "Managed model/evaluation composition"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 14,
+        "setup_hours": 168,
+        "runtime_usd": 750,
+        "model_usd": 1500,
+        "license_usd": 650
+      },
+      {
+        "label": {
+          "zh": "既有提示/CI复用情景",
+          "en": "Existing prompt/CI reuse"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 250,
+        "model_usd": 1000,
+        "license_usd": 250
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "选择验证集分数被当未见任务收益",
+        "en": "Selection-validation scores treated as unseen-task value"
+      },
+      "expected": {
+        "zh": "保留真正未参与优化/选择的业务用例和人工质量门禁。",
+        "en": "Keep genuinely held-out business cases and human review."
+      }
+    },
+    {
+      "name": {
+        "zh": "3.5签名未变被当提示/路由无变化",
+        "en": "Same signature assumed unchanged prompts/routing"
+      },
+      "expected": {
+        "zh": "固定版本重评Adapter、实际API路径、缓存和历史。",
+        "en": "Reaccept adapters/actual APIs/cache/history by version."
+      }
+    },
+    {
+      "name": {
+        "zh": "关闭重试或元数据估价被当完整账单",
+        "en": "Disabled retry/catalog price treated as complete billing"
+      },
+      "expected": {
+        "zh": "按真实候选/修复/重试收据对账，缺失保持unknown。",
+        "en": "Reconcile candidates/repair/retry receipts; retain unknowns."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班API所见3.5.1发布于12月18 UTC，不作12月31突破；官网横幅仍显示3.3.1，不能据页面示例假定目标版本。固定3.5迁移说明用于本篇，未采用官网模型成绩。",
+    "en": "Observed 3.5.1 dates December 18 UTC, not December 31. The site banner still shows 3.3.1, so pin actual versions. This study uses fixed 3.5 migration docs, not site model scores."
+  },
+  "checklist": [
+    {
+      "zh": "先证明业务需要持续优化而非少量提示维护。",
+      "en": "Justify ongoing optimization over simple prompt maintenance."
+    },
+    {
+      "zh": "指标、错误类型和业务责任人明确。",
+      "en": "Define metrics/failures/business owner."
+    },
+    {
+      "zh": "训练、选择验证、最终留出用途隔离。",
+      "en": "Separate training/selection/held-out purposes."
+    },
+    {
+      "zh": "学生、反思、评委与Embedding数据出口经批准。",
+      "en": "Authorize student/reflection/judge/embedding egress."
+    },
+    {
+      "zh": "3.5默认、API路径与兼容模式逐项重验。",
+      "en": "Reaccept 3.5 defaults/API/compatibility modes."
+    },
+    {
+      "zh": "候选、格式修复、重试与缓存费用分开记录。",
+      "en": "Record candidate/repair/retry/cache costs separately."
+    },
+    {
+      "zh": "优化产物审原始示例与依赖，独立验收后发布。",
+      "en": "Review saved examples/dependencies before independent release."
+    },
+    {
+      "zh": "生产身份、工具批准、漂移和回滚不交给分数。",
+      "en": "Retain identity/approval/drift/rollback beyond scores."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned DSPy · 5ba8e0d0872d00ed72242fee035034392b69fbeb",
+      "url": "https://github.com/stanfordnlp/dspy/blob/5ba8e0d0872d00ed72242fee035034392b69fbeb/README.md"
+    },
+    {
+      "label": "Fixed 3.5 prompt/default/integration migration requirements",
+      "url": "https://github.com/stanfordnlp/dspy/blob/5ba8e0d0872d00ed72242fee035034392b69fbeb/docs/docs/community/upgrading-to-3-5.md"
+    },
+    {
+      "label": "Fixed route, adaptation, cache, retry and unknown-cost contract",
+      "url": "https://github.com/stanfordnlp/dspy/blob/5ba8e0d0872d00ed72242fee035034392b69fbeb/docs/docs/community/normalized-lm-api-migration.md"
+    },
+    {
+      "label": "Metric definition and input/label separation; no example scores adopted",
+      "url": "https://dspy.ai/current/getting-started/metrics/"
+    },
+    {
+      "label": "Reflection egress and train/selection/held-out distinctions; no example scores adopted",
+      "url": "https://dspy.ai/current/getting-started/gepa-optimization/"
+    },
+    {
+      "label": "Microsoft official managed observation/evaluation comparison",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工业务处理基线",
+        "en": "Manual business-work baseline"
+      },
+      "human_hours_per_task": 0.18,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 540,
+      "monthly_total_usd": 54000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自有优化/应用情景",
+        "en": "Owned optimization/application"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 26,
+      "setup_hours": 240,
+      "runtime_usd": 450,
+      "model_usd": 1500,
+      "license_usd": 0,
+      "retained_human_hours": 210.00000000000003,
+      "monthly_total_usd": 27550,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管模型/评估组合情景",
+        "en": "Managed model/evaluation composition"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 14,
+      "setup_hours": 168,
+      "runtime_usd": 750,
+      "model_usd": 1500,
+      "license_usd": 650,
+      "retained_human_hours": 210.00000000000003,
+      "monthly_total_usd": 26700.000000000004,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有提示/CI复用情景",
+        "en": "Existing prompt/CI reuse"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 250,
+      "model_usd": 1000,
+      "license_usd": 250,
+      "retained_human_hours": 300,
+      "monthly_total_usd": 33300,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6550,
+    "variable_first": 18,
+    "variable_second": 7.000000000000001,
+    "equal_cost_volume": 595.4545454545455,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "stanfordnlp/dspy",
+    "stars_displayed": 39888,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T03:55:18.151+08:00",
+    "source_url": "https://api.github.com/repos/stanfordnlp/dspy",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "43233ffb783e450a95e4f8a9e398f02c30818c150e48d5f66e9546a16f224b72",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

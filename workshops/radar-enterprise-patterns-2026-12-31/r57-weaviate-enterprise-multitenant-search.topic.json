@@ -1,0 +1,63 @@
+{
+  "shift_date":"2026-12-31","round":57,"slug":"r57-weaviate-enterprise-multitenant-search","repo":"weaviate/weaviate","evidence_file":"retrieval-alternatives-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Weaviate企业选型：租户生命周期、模型出口与混合许可FAQ","en":"Weaviate enterprise selection: tenant lifecycle, model egress and mixed licensing FAQ"},
+  "card_headline":{"zh":"TTL到期、查询排除和物理删除不同；备份也不是租户级恢复","en":"TTL expiry, query exclusion and deletion differ; backups are not tenant-level restore"},
+  "conclusion":{"zh":"企业需对象/向量存储、混合检索及可选模型集成，可评估Weaviate；已有SQL向量或云搜索先按同任务比较。先定义真实租户、可读范围、Embedding/生成出口与保留，再选自建/Cloud。固定主仓已是BSD核心与单独企业许可的混合，不能沿用“整仓全BSD”的历史印象。","en":"Evaluate object/vector storage, hybrid retrieval and optional model integration against adequate SQL/cloud search. Define tenant/access/model egress/retention before hosting. The pinned repository mixes BSD core with separately licensed enterprise code; do not assume all-BSD from history."},
+  "business":{"zh":"适合多客户知识支持、产品/内容语义检索与带元数据的推荐候选。可在检索链整合Embedding、重排或生成，但每个模型出口和费用仍需批准。价值必须由真实查询/授权/引用与业务结果验证；本专题未运行Weaviate、导入资料、测试租户/TTL/恢复或调用模型。","en":"Use for multi-customer support, product/content search and metadata-aware candidates. Integrated embedding/rerank/generation still needs explicit egress/billing review. Validate real queries/access/citations/business outcomes. No Weaviate/data/tenant/TTL/recovery/model execution ran."},
+  "qa":[
+    {"question":{"zh":"自建、Cloud、已有向量库与云搜索如何选，许可有什么变化边界？","en":"How should hosting, existing databases and cloud search be chosen, including licensing?"},"answer":{"zh":"若需要对象+向量、混合检索和模型集成，可比较Weaviate；只缺向量能力先验已有PostgreSQL或Qdrant，已有Azure AI Search则复用全文/向量混合检索。GitHub API的NOASSERTION原样保留；固定LICENSE明确企业目录外BSD-3-Clause，企业目录单独授权，不把全部功能一概判免费或收费。模型、Cloud、支持和客户端条款另核。自建换控制也承担身份、容量、升级和恢复；README示例镜像与所见1.41.3发布不混为同版。","en":"Compare object/vector/hybrid/model integration with adequate PostgreSQL/Qdrant/Azure Search. Preserve API NOASSERTION; fixed LICENSE assigns BSD-3-Clause outside enterprise code and separate enterprise rights within, without assuming all features paid/free. Review model/cloud/support/client terms separately. Owned hosting adds identity/capacity/upgrades/recovery; README example and observed 1.41.3 are not the same version."}},
+    {"question":{"zh":"向量化、生成、多租户和角色怎样形成清晰边界？","en":"How should vectorization, generation, tenants and roles form clear boundaries?"},"answer":{"zh":"导入可用集成模型自动向量化，也可带自有向量；近文本查询、重排、生成可能调用各自模型，数据库在自有云不代表原文永不出站。入口认证主体并绑定受信租户，Collection开启多租户后各租户独立分片，但租户选择与角色授权仍要正确关联。自动创建租户会将大小写/拼写差异当新租户，不能让不受控名称扩大数据域。Collection、Tenant、对象、备份和角色管理权限分别验；角色未授予不等显式deny，多角色组合按真实权限测试。","en":"Import can vectorize via models or accept owned vectors; near-text/rerank/generation may call separate providers, so owned storage is not no egress. Bind authenticated actors to trusted tenants; multitenant shards still need correct tenant/role association. Auto-creation treats spelling/case variants as distinct tenants. Accept collection/tenant/object/backup/role rights independently; an unset grant is not an explicit deny across roles."}},
+    {"question":{"zh":"TTL、租户状态与备份恢复为什么不能只看一个绿色状态？","en":"Why are TTL, tenant states and recovery not one green status?"},"answer":{"zh":"当前TTL按Collection配置，没有独立租户TTL；可按对象DATE属性决定到期。到期对象由后台定期删除，查询是否先排除要配置，聚合仍可能计入未删除对象。源撤权、缓存/备份和下游副本保留另验。当前备份含active/inactive租户，但offloaded跳过；inactive支持有最低版本/回补条件，旧文档只含active不能泛化。备份按实例/Collection恢复，不能单独恢复一租户；角色/用户也不是默认随数据恢复。1.41还有文件系统前提，升级与恢复要实际演练。","en":"TTL is collection-scoped, not per-tenant, with per-object DATE expiry possible. Background deletion and optional query exclusion differ; aggregates may still include undeleted expired records. Review source revocation/cache/backups/copies separately. Current backups include active/inactive but skip offloaded tenants, subject to versions/backports. Restore is instance/collection, not one tenant; roles/users are not restored by default. 1.41 adds filesystem prerequisites, requiring real drills."}}
+  ],
+  "flow":[
+    {"zh":"业务入口 / 认证主体与受信租户映射","en":"Business entry / Actor and trusted tenant mapping"},
+    {"zh":"资料导入 / 源版本、对象与向量","en":"Ingestion / Revision, objects, vectors"},
+    {"zh":"模型路径 / 自带向量或明确Embedding出口","en":"Model path / Owned vectors or scoped embedding egress"},
+    {"zh":"检索范围 / Collection、Tenant与对象权限","en":"Retrieval scope / Collection, tenant, object rights"},
+    {"zh":"候选处理 / 混合、重排与可选生成","en":"Candidates / Hybrid, rerank, optional generation"},
+    {"zh":"生命周期 / 到期、查询排除与后台删除","en":"Lifecycle / Expiry, query exclusion, deletion"},
+    {"zh":"恢复范围 / 状态、Collection与身份配置","en":"Recovery / States, collections, identity configuration"},
+    {"zh":"运营责任 / 混合许可、模型、容量与账单","en":"Operations / Mixed licenses, models, capacity, billing"}
+  ],
+  "matrix":[
+    ["Weaviate self-managed",{"zh":"对象/向量与模型集成检索","en":"Object/vector/model-integrated retrieval"},{"zh":"模型、租户、角色、生命周期，中高","en":"Models/tenants/roles/lifecycle; medium-high"},{"zh":"集群、存储、升级与备份","en":"Cluster/storage/upgrades/backups"},{"zh":"固定BSD核心+单独企业许可","en":"Pinned BSD core/separate enterprise license"},{"zh":"整合能力不免多模型数据出口","en":"Integration retains model-egress duties"}],
+    ["Weaviate Cloud / Enterprise",{"zh":"托管检索与约定企业能力","en":"Managed retrieval/contracted capabilities"},{"zh":"部署、许可、模型和恢复范围","en":"Deployment/rights/models/recovery scope"},{"zh":"提供方与企业应用分工","en":"Provider/application duties"},{"zh":"服务、企业模块与模型条款","en":"Service/enterprise/model terms"},{"zh":"合同与目标部署验证，不靠泛化标签","en":"Verify contracts/deployment, not generic labels"}],
+    ["Existing PostgreSQL / Qdrant",{"zh":"既有SQL或独立向量底座","en":"Existing SQL/dedicated vector foundation"},{"zh":"按查询、模型与租户缺口核","en":"Compare query/model/tenant gaps"},{"zh":"复用既有平台团队","en":"Reuse platform ownership"},{"zh":"各项目固定许可与服务条款","en":"Per-project pinned/service rights"},{"zh":"少复制数据、少一套运营面","en":"Avoid duplicate data/operations"}],
+    ["Azure AI Search / Foundry IQ",{"zh":"托管全文/向量混合检索","en":"Managed text/vector hybrid retrieval"},{"zh":"索引、权限、模型与生成链路","en":"Index/access/models/generation chain"},{"zh":"云搜索与业务治理分工","en":"Cloud search/business governance"},{"zh":"服务、API、模型条款","en":"Service/API/model terms"},{"zh":"先比较既有云搜索和组织成本","en":"Compare existing cloud-search/org cost first"}]
+  ],
+  "tradeoff":{"zh":"模型、租户和生命周期整合能减少应用拼装，却也让一次查询跨更多数据/费用边界。业务隔离、统计、物理删除和可恢复性必须分别定义。","en":"Integrated models/tenants/lifecycle reduce glue while queries cross more data/cost boundaries. Define isolation/statistics/deletion/recoverability separately."},
+  "tco":{"volume":3000,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月3000项同验收知识支持任务；人工0.20h，完整RAG辅助保留0.08h。不把全链路收益归单个数据库，模型/云/许可数额均预算。","en":"Synthetic: 3000 equally accepted support tasks/month; manual 0.20h, full RAG assistance 0.08h. Benefits are not solely the DB's; model/cloud/license values are budgets."},
+    "caveat":{"zh":"租户状态/数量、导入模型、重排/生成、复制、TTL、备份和人工复核影响真实费用；没测召回率、吞吐、可用性或时延。","en":"Tenant states/counts/vectorization/rerank/generation/replication/TTL/backups/review affect cost. Recall/throughput/availability/latency unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工查阅基线","en":"Manual lookup baseline"},"human_hours_per_task":0.20,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建整合检索情景","en":"Owned integrated-retrieval scenario"},"human_hours_per_task":0.08,"ops_hours":28,"setup_hours":240,"runtime_usd":800,"model_usd":1200,"license_usd":0},
+      {"label":{"zh":"托管/企业检索情景","en":"Managed/enterprise retrieval"},"human_hours_per_task":0.08,"ops_hours":12,"setup_hours":156,"runtime_usd":1100,"model_usd":1200,"license_usd":750},
+      {"label":{"zh":"既有SQL/搜索复用","en":"Existing SQL/search reuse"},"human_hours_per_task":0.11,"ops_hours":10,"setup_hours":96,"runtime_usd":500,"model_usd":950,"license_usd":300}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"多租户开关被当真实主体授权","en":"Multitenancy flag treated as actor authorization"},"expected":{"zh":"验租户ID规范、创建权限、角色合并和对象访问范围。","en":"Accept tenant IDs/creation/role combination/object scope."}},
+    {"name":{"zh":"TTL到期被当立即不可见且全副本已删","en":"TTL expiry treated as immediate invisibility/all-copy erasure"},"expected":{"zh":"分别验查询、聚合、后台删除、缓存和备份。","en":"Test queries/aggregates/background deletion/cache/backups separately."}},
+    {"name":{"zh":"备份成功被当单租户/身份可恢复","en":"Backup success treated as tenant/identity recovery"},"expected":{"zh":"核目标版本、租户状态、Collection粒度和角色/用户恢复设置。","en":"Review version/tenant states/collection scope/identity-restore settings."}}
+  ],
+  "capability_news":{"zh":"所见1.41.3为12月10发布，不冒充当日新增。固定LICENSE是混合授权；当前TTL和备份文档有版本条件，不沿用旧版“inactive不备份”说法或厂商性能成绩。","en":"Observed 1.41.3 is a December 10 release. Pinned licensing is mixed; current TTL/backup semantics are versioned, not the old blanket inactive-exclusion rule or vendor performance results."},
+  "checklist":[
+    {"zh":"固定许可全文、部署形态和具体功能授权。","en":"Pin full licenses/deployment/feature rights."},
+    {"zh":"API NOASSERTION不替换成整仓BSD断言。","en":"Do not turn API NOASSERTION into all-BSD."},
+    {"zh":"向量化、重排、生成的数据/计费出口逐项核。","en":"Review vectorize/rerank/generate egress/billing."},
+    {"zh":"主体、租户ID和自动创建权限受控。","en":"Control actor/tenant IDs/auto-creation rights."},
+    {"zh":"Collection、Tenant、对象和角色权限分开验。","en":"Accept collection/tenant/object/role rights separately."},
+    {"zh":"TTL、查询排除、聚合与删除延迟可解释。","en":"Explain TTL/query exclusion/aggregate/deletion delay."},
+    {"zh":"按版本/状态/范围实际恢复数据和身份配置。","en":"Restore data/identity by actual version/state/scope."},
+    {"zh":"同查询、同任务质量与全链路TCO比较。","en":"Compare equal queries/task quality/full-chain TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned Weaviate · 9ff0b0320f3c858d4808bb17749c5e0b95d86738","url":"https://github.com/weaviate/weaviate/blob/9ff0b0320f3c858d4808bb17749c5e0b95d86738/README.md"},
+    {"label":"Fixed mixed BSD/enterprise license boundary","url":"https://github.com/weaviate/weaviate/blob/9ff0b0320f3c858d4808bb17749c5e0b95d86738/LICENSE"},
+    {"label":"Tenant shards, automatic creation and availability states","url":"https://docs.weaviate.io/weaviate/manage-collections/multi-tenancy"},
+    {"label":"Authentication-dependent roles and distinct resource permissions","url":"https://docs.weaviate.io/weaviate/configuration/rbac"},
+    {"label":"TTL, query filtering, aggregates and deletion prerequisites","url":"https://docs.weaviate.io/weaviate/manage-collections/time-to-live"},
+    {"label":"Versioned tenant backup coverage and restore scope","url":"https://docs.weaviate.io/deploy/configuration/backups"},
+    {"label":"Microsoft official managed hybrid-search comparison","url":"https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"}
+  ]
+}

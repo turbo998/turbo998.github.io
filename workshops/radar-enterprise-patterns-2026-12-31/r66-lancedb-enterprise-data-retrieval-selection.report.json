@@ -1,0 +1,441 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 66,
+  "slug": "r66-lancedb-enterprise-data-retrieval-selection",
+  "repo": "lancedb/lancedb",
+  "evidence_file": "lancedb-application-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "LanceDB企业选型：Embedded、Enterprise、多模态快照与维护FAQ",
+    "en": "LanceDB enterprise selection: Embedded, Enterprise, multimodal snapshots and maintenance FAQ"
+  },
+  "card_headline": {
+    "zh": "同一表格式不等相同服务能力，元数据与媒体字节也要绑定同一快照",
+    "en": "Shared table format is not identical service capability; bind metadata and media bytes to one snapshot"
+  },
+  "conclusion": {
+    "zh": "企业需把图文/音视频资料、Embedding与元数据放在版本化表中做检索/整理，可评估LanceDB。先区分应用内Embedded库、Enterprise分布式服务和底层Lance格式；不将Enterprise首页的SQL/作业/治理全算成开源嵌入能力。已有PostgreSQL向量、专用引擎或托管搜索满足需求就先复用，按资料/查询与运营责任选型。",
+    "en": "Evaluate versioned multimodal tables for retrieval/curation. Separate Embedded, distributed Enterprise and the Lance format; do not assign Enterprise SQL/jobs/governance wholesale to the library. Reuse adequate SQL/vector/managed search and choose by data, queries and operating duties."
+  },
+  "business": {
+    "zh": "适合企业媒体/资料目录、语义检索与AI应用数据集准备。可以减少跨文件/向量/元数据的搬运，但仍需资料授权、版本、存储和生命周期治理。未导入媒体、训练模型、运行LanceDB或性能测试。",
+    "en": "Use for enterprise media catalogs, semantic search and dataset preparation. Reduce movement while retaining access, version and storage duties. No media import, training, database or performance test ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Embedded、Enterprise、已有SQL/向量库与云搜索怎么选？",
+        "en": "How should Embedded, Enterprise, existing SQL/vector databases and cloud search be chosen?"
+      },
+      "answer": {
+        "zh": "本地/单机应用想在进程内读写表、查询与维护，可比较Embedded；无需独立数据库服务不等无需应用计算、对象存储和运维。多人共享、独立扩展查询/索引、服务端SQL、后台作业与治理按Enterprise合同/部署核。两者同Lance格式可减少转换，但catalog、访问和迁移切换仍要设计。API许可NOASSERTION保留，固定全文与README为Apache-2.0，企业服务/模型/存储另核；不要因文档landing跳到Enterprise而混报开源能力。",
+        "en": "Compare Embedded for in-process local/single-host data/query/maintenance; no DB server does not remove compute/storage/operation. Review Enterprise contracts/deployments for shared/distributed/SQL/jobs/governance. Shared format reduces conversion, not catalog/access/cutover work. Preserve API NOASSERTION with reviewed Apache-2.0; service/model/storage terms differ and the Enterprise landing is not the OSS feature list."
+      }
+    },
+    {
+      "question": {
+        "zh": "多模态记录、源权限、Embedding与快照怎样一起交付？",
+        "en": "How should media records, source access, embeddings and snapshots travel together?"
+      },
+      "answer": {
+        "zh": "摄取绑定真实源ID、版本、资料权利、媒体列/引用和固定Embedding信息，入口认证主体并由可信层限制可读范围。Embedded在应用进程处理查询/索引，Enterprise由服务集群执行，二者的凭据与数据出口不同。检索返回元数据后若再取图片/视频字节，需保持查询选择的表/版本/快照身份；代理和SDK要传递相关上下文，不能静默读到另一版。版本化可追溯数据，不自动产生用户授权或答案正确性；外部Blob/源存储权限另验。",
+        "en": "Bind source IDs/revisions/rights/media/embedding metadata and enforce actor scope. Embedded computes in-app while Enterprise executes remotely, with different credentials/egress. When fetching media after metadata, preserve the selected table/version/snapshot through proxies/SDKs, not silently read another revision. Versioning supports provenance, not authorization or answer truth; verify external storage separately."
+      }
+    },
+    {
+      "question": {
+        "zh": "版本、浅克隆、维护作业与Beta发布有哪些不能默认？",
+        "en": "What limits apply to versions, shallow clones, maintenance jobs and beta releases?"
+      },
+      "answer": {
+        "zh": "浅克隆依赖源文件/历史，不是独立备份；源清理后仍需可读取的版本，drop表也不是可由time travel自动救回。当前Embedded optimize可合并维护动作，Enterprise后台作业/旧remote optimize的受理与完成/真实统计不同；等待超时不自动取消，旧worker缺失统计不补0。源码SDK的0.43 beta标签、Enterprise1.17文档和实际部署版本是不同维度；所见前三release都prerelease=true，不能当稳定推荐。相同API名也需核支持与语义，没执行不声明兼容/吞吐/成本优势。",
+        "en": "Shallow clones depend on source files/history, not independent backup; table drop is not saved by time travel. Embedded optimize and Enterprise jobs/legacy remote acceptance differ in completion/statistics; timeout does not cancel and missing counts are not zero. SDK beta tags, Enterprise docs and deployed versions differ; observed releases are prereleases, not stable recommendations. Accept actual APIs/semantics without unrun compatibility/performance claims."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务资料 / 源权利、ID、版本与媒体",
+      "en": "Business data / Rights, ID, revision, media"
+    },
+    {
+      "zh": "身份入口 / 可信主体与可读范围",
+      "en": "Identity / Actor and readable scope"
+    },
+    {
+      "zh": "数据组织 / 表、媒体列、Embedding与元数据",
+      "en": "Organization / Tables, media, embeddings, metadata"
+    },
+    {
+      "zh": "执行选择 / 应用内Embedded或Enterprise服务",
+      "en": "Execution / In-app Embedded or Enterprise service"
+    },
+    {
+      "zh": "查询交付 / 过滤、向量与当前数据快照",
+      "en": "Query / Filters, vectors, selected snapshot"
+    },
+    {
+      "zh": "媒体读取 / 同表/版本的后续字节获取",
+      "en": "Media read / Same table/version payload fetch"
+    },
+    {
+      "zh": "生命周期 / 版本、克隆、保留与删除",
+      "en": "Lifecycle / Versions, clones, retention, deletion"
+    },
+    {
+      "zh": "运营责任 / 索引维护、作业、恢复与成本",
+      "en": "Operations / Index maintenance, jobs, recovery, cost"
+    }
+  ],
+  "matrix": [
+    [
+      "LanceDB Embedded",
+      {
+        "zh": "应用内本地/单机多模态检索",
+        "en": "In-app local/single-host retrieval"
+      },
+      {
+        "zh": "应用、格式、模型与对象存储",
+        "en": "App/format/models/object storage"
+      },
+      {
+        "zh": "应用资源、索引和维护",
+        "en": "App resources/indexes/maintenance"
+      },
+      {
+        "zh": "固定Apache-2.0；模型/存储另核",
+        "en": "Pinned Apache-2.0; models/storage separate"
+      },
+      {
+        "zh": "不部署DB服务器仍有运维责任",
+        "en": "No DB server still means operating duties"
+      }
+    ],
+    [
+      "LanceDB Enterprise",
+      {
+        "zh": "分布式查询/索引与共享数据服务",
+        "en": "Distributed query/index/shared data service"
+      },
+      {
+        "zh": "服务、catalog、身份、数据与合同",
+        "en": "Service/catalog/identity/data/contract"
+      },
+      {
+        "zh": "所选BYOC/托管责任",
+        "en": "Chosen BYOC/managed duties"
+      },
+      {
+        "zh": "Enterprise、服务和模型条款",
+        "en": "Enterprise/service/model terms"
+      },
+      {
+        "zh": "同格式不等所有Embedded调用语义相同",
+        "en": "Shared format is not every identical API semantic"
+      }
+    ],
+    [
+      "Existing PostgreSQL / vector engine",
+      {
+        "zh": "已有SQL或专用向量底座",
+        "en": "Existing SQL/dedicated vector foundation"
+      },
+      {
+        "zh": "按媒体/元数据/查询缺口核",
+        "en": "Compare media/metadata/query gaps"
+      },
+      {
+        "zh": "复用既有团队与恢复流程",
+        "en": "Reuse teams/recovery workflows"
+      },
+      {
+        "zh": "各库、服务、模型条款",
+        "en": "Library/service/model rights"
+      },
+      {
+        "zh": "不因新数据格式先搬整个系统",
+        "en": "Do not migrate systems just for a new format"
+      }
+    ],
+    [
+      "Azure AI Search / Foundry IQ",
+      {
+        "zh": "托管全文/向量混合检索",
+        "en": "Managed text/vector hybrid retrieval"
+      },
+      {
+        "zh": "源文件、索引、模型与资料权限",
+        "en": "Sources/indexes/models/access"
+      },
+      {
+        "zh": "搜索服务与资料治理分工",
+        "en": "Search/data governance"
+      },
+      {
+        "zh": "所选服务/API/模型合同",
+        "en": "Chosen service/API/model terms"
+      },
+      {
+        "zh": "按真实资料交付和全成本比较",
+        "en": "Compare actual data delivery/total cost"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "把媒体、向量和元数据共表能减少搬运，但数据版本、外部Blob、共享访问和维护任务更需要明确合约。表版本不是权限版本，也不是独立灾备。",
+    "en": "Colocation reduces movement while requiring explicit version/blob/access/maintenance contracts. Table versions are neither permission versions nor independent disaster recovery."
+  },
+  "tco": {
+    "volume": 2400,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月2400项同验收媒体/资料检索任务；人工0.25h，完整应用辅助保留0.10h。不把全收益归数据库；运行、存储、Embedding与服务均预算。",
+      "en": "Synthetic: 2400 equally accepted media/document retrieval tasks/month; manual 0.25h, full assistance 0.10h. Benefits are not solely DB's; compute/storage/embeddings/services are budgets."
+    },
+    "caveat": {
+      "zh": "媒体体积、复制、版本保留、外部字节读取、索引/清理作业和人工复核影响真实费用；没测质量、准确率、吞吐或时延。",
+      "en": "Media volume/copies/version retention/payload fetch/index-cleanup/review drive cost. Quality/accuracy/throughput/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工资料查询基线",
+          "en": "Manual data-lookup baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自有Embedded应用情景",
+          "en": "Owned Embedded application"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 24,
+        "setup_hours": 192,
+        "runtime_usd": 600,
+        "model_usd": 1000,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "Enterprise服务情景",
+          "en": "Enterprise service scenario"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 13,
+        "setup_hours": 156,
+        "runtime_usd": 1000,
+        "model_usd": 1000,
+        "license_usd": 750
+      },
+      {
+        "label": {
+          "zh": "既有SQL/搜索复用",
+          "en": "Existing SQL/search reuse"
+        },
+        "human_hours_per_task": 0.13,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 400,
+        "model_usd": 850,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "Enterprise页面能力被当Embedded现成功能",
+        "en": "Enterprise docs assigned wholesale to Embedded"
+      },
+      "expected": {
+        "zh": "按产品、SDK、服务器和部署版本核实际支持与责任。",
+        "en": "Verify edition/SDK/server/deployment support/duties."
+      }
+    },
+    {
+      "name": {
+        "zh": "查询元数据与后取媒体来自不同快照",
+        "en": "Metadata and later media bytes come from different snapshots"
+      },
+      "expected": {
+        "zh": "保留查询选择的表/版本/快照上下文，失效显式失败或重新查询。",
+        "en": "Preserve selected table/version/snapshot; fail or requery explicitly."
+      }
+    },
+    {
+      "name": {
+        "zh": "浅克隆或作业受理被当独立备份/已完成维护",
+        "en": "Shallow clone/job acceptance treated as backup/completed maintenance"
+      },
+      "expected": {
+        "zh": "分别验源依赖、保留、真实作业结果和恢复，不补缺失统计。",
+        "en": "Accept source dependencies/retention/job results/recovery without imputed counts."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班最新三个GitHub release均0.43.0 beta且prerelease=true，不当稳定版本或12月31突破；文档landing当前指Enterprise1.17，本文显式区分嵌入库与服务，未执行数据/模型测试。",
+    "en": "Observed releases are 0.43.0 betas/prereleases, not stable or December 31 news. The landing targets Enterprise 1.17; this study separates library/service without executed data/model tests."
+  },
+  "checklist": [
+    {
+      "zh": "确认业务需要多模态表与版本化资料。",
+      "en": "Justify multimodal tables/versioned data."
+    },
+    {
+      "zh": "Embedded、Enterprise、Lance格式与SDK分清。",
+      "en": "Separate Embedded/Enterprise/format/SDK."
+    },
+    {
+      "zh": "API未分类与全文Apache许可分别记录。",
+      "en": "Record unclassified API/reviewed Apache license."
+    },
+    {
+      "zh": "身份、源权利、对象存储与Blob出口闭合。",
+      "en": "Close identity/source/object-store/blob access."
+    },
+    {
+      "zh": "元数据与媒体字节来自同一有效快照。",
+      "en": "Bind metadata/media to a valid same snapshot."
+    },
+    {
+      "zh": "版本、浅克隆、源依赖、删除与保留实测。",
+      "en": "Test versions/clones/source dependencies/deletion/retention."
+    },
+    {
+      "zh": "作业受理、完成、超时/取消与未知统计分开。",
+      "en": "Separate job acceptance/completion/timeout/cancel/unknown counts."
+    },
+    {
+      "zh": "Beta、企业文档和目标版本不混报，同质量TCO比较。",
+      "en": "Separate beta/docs/deployment versions; compare equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned LanceDB · 2fee21e479bfedae8b9661e3f83462544e64ddfd",
+      "url": "https://github.com/lancedb/lancedb/blob/2fee21e479bfedae8b9661e3f83462544e64ddfd/README.md"
+    },
+    {
+      "label": "Fixed Apache-2.0 license; API NOASSERTION retained",
+      "url": "https://github.com/lancedb/lancedb/blob/2fee21e479bfedae8b9661e3f83462544e64ddfd/LICENSE"
+    },
+    {
+      "label": "Embedded process/maintenance responsibility",
+      "url": "https://docs.lancedb.com/enterprise/v1-17-0/basics/lancedb-embedded"
+    },
+    {
+      "label": "Feature and operation boundary between editions",
+      "url": "https://docs.lancedb.com/enterprise/v1-17-0/basics/embedded-vs-enterprise"
+    },
+    {
+      "label": "Table versions, shallow source dependencies and deletion",
+      "url": "https://docs.lancedb.com/enterprise/v1-17-0/management/table"
+    },
+    {
+      "label": "Submitted versus completed jobs and unknown statistics",
+      "url": "https://docs.lancedb.com/enterprise/v1-17-0/maintenance/compaction"
+    },
+    {
+      "label": "Snapshot-bound media fetch and proxy/SDK compatibility",
+      "url": "https://docs.lancedb.com/enterprise/v1-17-0/deployment/support"
+    },
+    {
+      "label": "Microsoft official managed hybrid-search alternative",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工资料查询基线",
+        "en": "Manual data-lookup baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 600,
+      "monthly_total_usd": 60000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自有Embedded应用情景",
+        "en": "Owned Embedded application"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 24,
+      "setup_hours": 192,
+      "runtime_usd": 600,
+      "model_usd": 1000,
+      "license_usd": 0,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 29600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Enterprise服务情景",
+        "en": "Enterprise service scenario"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 13,
+      "setup_hours": 156,
+      "runtime_usd": 1000,
+      "model_usd": 1000,
+      "license_usd": 750,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 29350,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有SQL/搜索复用",
+        "en": "Existing SQL/search reuse"
+      },
+      "human_hours_per_task": 0.13,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 400,
+      "model_usd": 850,
+      "license_usd": 300,
+      "retained_human_hours": 312,
+      "monthly_total_usd": 34550,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 5600,
+    "variable_first": 25,
+    "variable_second": 10,
+    "equal_cost_volume": 373.3333333333333,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "lancedb/lancedb",
+    "stars_displayed": 12179,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T04:28:40.566+08:00",
+    "source_url": "https://api.github.com/repos/lancedb/lancedb",
+    "growth_24h_pct": null,
+    "license_api": "NOASSERTION"
+  },
+  "evidence_sha256": "c6e4978a78a60c72aa4d7cf31da80bdae7e5a07af4cc61a2df5ca73159b00ee8",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

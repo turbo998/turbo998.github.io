@@ -1,0 +1,54 @@
+{
+  "shift_date":"2026-12-31","sources_verified_on":"2027-01-01","round":22,"slug":"r22-speech-to-speech-application-pipeline","repo":"huggingface/speech-to-speech",
+  "title":{"zh":"Speech-to-Speech企业语音链路 FAQ：协议兼容、网关与可替换组件","en":"Speech-to-Speech enterprise voice-pipeline FAQ: protocol coverage, gateways and replaceable components"},
+  "card_headline":{"zh":"核心Realtime事件兼容不等于完整服务；鉴权限流必须由网关承担","en":"Core Realtime events are not a complete service: gateways must own authentication and throttling"},
+  "conclusion":{"zh":"希望分别替换语音识别、语言模型与语音合成，并对自管运行负责，可评估Hugging Face Speech-to-Speech链路。它把“何时有人说话→转成文字→生成回答→变成声音”串起来，不是开箱即用的企业客服平台。已有托管Realtime API或业务对话平台满足需求时先复用，特别是团队没有多模型运营能力时。","en":"Assess Hugging Face Speech-to-Speech when independently replacing recognition/language/synthesis stages and owning operations. It connects speech detection→transcription→answering→synthesis, not an out-of-box enterprise contact center. Reuse managed Realtime/current dialogue platforms when adequate, especially without multi-model operations."},
+  "business":{"zh":"适用试点是受控终端、培训设备或客服语音前台，需要按语言、数据位置或成本选择不同组件。价值是可替换性与可观测的交付质量；麦克风和实时协议不会自动带来企业身份、知识权限、CRM连接或业务批准。","en":"Pilot controlled terminals/training devices/voice-service frontends needing component choice by language/data location/cost. Value is replaceability and observable delivery quality, not automatic enterprise identity/knowledge access/CRM/approval from microphones and realtime protocols."},
+  "qa":[
+    {"question":{"zh":"可替换语音链路、端到端模型与托管Realtime服务怎么选？","en":"How should I choose replaceable pipelines, end-to-end models or managed Realtime?"},"answer":{"zh":"需要单独选语音识别、推理与播报组件，或者保留本地语音而使用获准远端模型时，可评估此链路。端到端音视模型更偏统一交互能力，仍需应用治理；托管Realtime API可减少模型运行责任，但模型、语言、协议、区域和费用不同。固定README明确当前实现为经过测试的核心Realtime事件子集，不是完整OpenAI API等价承诺。现有客户端能建立连接只是起点，工具、取消、事件顺序、错误与语音行为均须按实际使用方式验收。","en":"Assess the pipeline for independent recognition/reasoning/synthesis selection or local speech plus approved remote models. End-to-end models offer unified interaction but still need application governance; managed Realtime reduces model operation with different language/protocol/region/cost choices. Pinned README explicitly claims a tested core Realtime event subset, not complete OpenAI API equivalence. Successful connection is only a start; accept actual tools/cancel/order/errors/voice behavior."}},
+    {"question":{"zh":"如何在会话、模型链路和业务工具之间建立清楚边界？","en":"How should sessions, model pipelines and business tools be separated?"},"answer":{"zh":"前端采集征得同意，企业会话服务绑定当前用户、终端和预算。认证、限流、配额与网络入口由真正的网关承担，再把获准媒体会话送入链路；原生服务默认不是企业身份边界。语音活动检测、转写、语言模型和合成分别观测，后台业务工具通过带当前身份的应用服务执行，而非从语音文本直接获得系统权限。控制平面治理组件版本、音色权利、模型出站、数据留存与业务批准；执行面处理音频、文字、生成和获准工具。对话中断与业务任务取消分开追踪，异常时明确人工接管。","en":"Obtain capture consent and bind users/devices/budgets in enterprise session services. Real gateways own authentication/throttling/quota/ingress before media reaches the pipeline; the native server is not an enterprise identity boundary. Observe detection/transcription/language/synthesis separately; identity-bound app services execute business tools rather than granting authority from spoken text. Governance owns component versions/voice rights/model egress/retention/approval; execution processes audio/text/generation/authorized tools. Track conversation interruption and business cancellation separately, with explicit handoff."}},
+    {"question":{"zh":"本地运行、组件许可与流式输出有哪些容易误解的地方？","en":"What is easy to misunderstand about local operation, component licensing and streaming?"},"answer":{"zh":"固定README说明原生服务没有鉴权和限流，客户端填写API key不代表服务已经验证；不能把开发实例直接当企业公共服务。local/serve等命令描述运行方式，语言模型实际在哪运行取决于所选后端；离线还要求对应模型和依赖事先可用。语言覆盖取决于识别与合成组合，不能只看语言模型。框架Apache-2.0不代表全部可选权重可商用：文档明确OmniVoice代码Apache-2.0而预训练权重CC-BY-NC，商业采用需HOLD或另有授权；其当前输出也需完整句子合成后才有首块，不能仅按外层流式接口承诺首音。源码CI/机器人应用说法不是本班客户验收，本班未安装或运行该链路。","en":"Pinned README states no native auth/throttling; a supplied API key is not proof of verification, and development instances are not public enterprise services. Local/serve commands describe launch topology; actual model location depends on backend, and offline operation requires available models/dependencies. Language coverage depends on recognition/synthesis together. Framework Apache-2.0 does not cover every optional weight: documented OmniVoice code is Apache-2.0 but pretrained weights are CC-BY-NC, holding commercial use without separate rights. Its current full-utterance-first output also defeats blanket first-audio promises from outer streaming APIs. Upstream CI/robot usage is not customer acceptance; no pipeline was installed or run here."}}
+  ],
+  "flow":[
+    {"zh":"前端采集 / 终端身份、同意与明确状态","en":"Frontend capture / Device identity, consent, explicit state"},
+    {"zh":"企业网关 / 会话认证、限流、配额与预算","en":"Enterprise gateway / Session auth, throttle, quota, budget"},
+    {"zh":"语音理解 / 活动检测、转写与语言匹配","en":"Speech understanding / Detection, transcription, language fit"},
+    {"zh":"回答生成 / 获准本地或远端语言模型","en":"Answer generation / Approved local or remote model"},
+    {"zh":"业务工具 / 当前用户、知识权限与批准","en":"Business tools / Current user, knowledge access, approval"},
+    {"zh":"语音呈现 / 获准音色、合成与首音体验","en":"Speech presentation / Authorized voice, synthesis, first audio"},
+    {"zh":"会话恢复 / 中断、事件顺序与人工接管","en":"Session recovery / Interruption, event order, handoff"},
+    {"zh":"运营闭环 / 分组件观测、留存和合格任务成本","en":"Operations loop / Per-stage observation, retention, cost"}
+  ],
+  "matrix":[
+    ["Hugging Face Speech-to-Speech",{"zh":"组件可替换的自管语音应用链路","en":"Owned voice pipeline with replaceable stages"},{"zh":"网关、客户端、模型组合和业务接口，中高","en":"Medium–high gateway/client/model/business integration"},{"zh":"多模型、队列、会话、依赖与容量自管","en":"Own models/queues/sessions/dependencies/capacity"},{"zh":"框架Apache-2.0；每个组件权重另核","en":"Framework Apache-2.0; verify each component's weights"},{"zh":"核心协议子集，不自带企业鉴权限流","en":"Core protocol subset without native enterprise auth/throttle"}],
+    ["Selected end-to-end realtime model",{"zh":"统一语音或音视交互能力","en":"Unified speech or audiovisual interaction"},{"zh":"媒体、模型服务、状态与工具仍需接入","en":"Integrate media/model serving/state/tools"},{"zh":"按自管或API承担模型与应用运营","en":"Model/app operation varies by owned/API route"},{"zh":"模型、权重、服务与音色条款分别核","en":"Review model/weights/service/voice terms"},{"zh":"交互能力不替代业务状态、批准和恢复","en":"Interaction does not replace business state/approval/recovery"}],
+    ["Azure GPT Realtime API",{"zh":"托管实时语音/音频交互","en":"Managed realtime speech/audio interaction"},{"zh":"会话服务、客户端和工具集成，中","en":"Medium session/client/tool integration"},{"zh":"模型服务托管，应用状态与数据仍治理","en":"Managed models; own app state/data governance"},{"zh":"商业模型服务；模型/区域/计费现查","en":"Verify commercial models/regions/billing"},{"zh":"缺少推理运营能力时优先比较","en":"Compare first without inference operations"}],
+    ["Existing dialogue/voice platform",{"zh":"复用既有业务流程、通话与人工接管","en":"Reuse current workflows/voice/human handoff"},{"zh":"已有能力合用时低，补组件缺口","en":"Low when current features fit; fill component gaps"},{"zh":"延续已有身份、运维与业务审计","en":"Reuse identity/operations/business audit"},{"zh":"现有平台、语音和模型合同分别核","en":"Review current platform/speech/model contracts"},{"zh":"协议相似不构成整体迁移理由","en":"Protocol resemblance alone does not justify migration"}]
+  ],
+  "tradeoff":{"zh":"自管语音链路提供组件选择权，也把语言适配、首音、协议差异、鉴权与多模型运行责任交给架构团队。先验证必需能力与商业权利，再比较成本。","en":"Owned pipelines give component choice and assign language/first-audio/protocol/access/multi-model responsibilities to the architecture team. Verify mandatory capabilities/commercial rights before cost."},
+  "tco":{
+    "volume":200,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成预算：每月200个相同验收标准的语音服务任务，自动化路径保留0.1h人工复核。运行/模型数额为假设月预算，不是当前设备容量、API报价或客户ROI。","en":"Synthetic budget: 200 equally accepted voice-service tasks monthly, retaining 0.1 review hours. Runtime/model amounts are monthly assumptions, not device capacity/API quotes/customer ROI."},
+    "caveat":{"zh":"补测语言组合、会话时长、首音、并发、模型驻留、远端调用、失败与人工接管、网关和录音存储。非商用权重不因示例便宜而可用；没有真实质量、吞吐或时延实测。","en":"Measure language combinations/duration/first audio/concurrency/resident models/remote calls/failures/handoff/gateway/audio storage. Budget does not authorize noncommercial weights; quality/throughput/latency remain unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工语音服务基线","en":"Human voice-service baseline"},"human_hours_per_task":0.5,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"完整自管语音链路情景","en":"Fully owned voice-pipeline scenario"},"human_hours_per_task":0.1,"ops_hours":16,"runtime_usd":600,"model_usd":0,"license_usd":0,"setup_hours":40},
+      {"label":{"zh":"托管Realtime情景","en":"Managed realtime scenario"},"human_hours_per_task":0.1,"ops_hours":6,"runtime_usd":150,"model_usd":450,"license_usd":0,"setup_hours":24},
+      {"label":{"zh":"本地语音加远端模型情景","en":"Local speech plus remote-model scenario"},"human_hours_per_task":0.1,"ops_hours":10,"runtime_usd":300,"model_usd":300,"license_usd":0,"setup_hours":32}
+    ]
+  },
+  "checklist":[
+    {"zh":"确认需要替换哪一阶段，不先重建整个语音平台。","en":"Identify stage-level gaps before rebuilding a voice platform."},
+    {"zh":"按实际客户端验证核心事件、工具、取消与错误语义。","en":"Test client events/tools/cancel/errors, not only connectivity."},
+    {"zh":"原生服务置于真正鉴权、限流与配额控制后。","en":"Place native services behind real auth/throttle/quota controls."},
+    {"zh":"按识别、语言模型、合成共同核语言与质量。","en":"Accept language/quality across recognition/model/synthesis."},
+    {"zh":"本地/远端运行位置、离线资产与数据出站明确。","en":"Define local/remote execution/offline assets/data egress."},
+    {"zh":"组件代码、权重和音色授权分开，非商用权重保持HOLD。","en":"Separate code/weights/voice rights; hold noncommercial weights."},
+    {"zh":"外层流式不替代每组件首音和完整会话验收。","en":"Outer streaming does not replace per-stage first-audio/session acceptance."},
+    {"zh":"按同业务任务核完整TCO、人工接管与恢复。","en":"Compare equal-task full TCO/handoff/recovery."}
+  ],
+  "sources":[
+    {"label":"Pinned pipeline composition, Realtime core subset, gateway responsibility, backend location and optional-weight restrictions","url":"https://github.com/huggingface/speech-to-speech/blob/b36689b4ca0001ddd77228e2247d77a47800eed3/README.md"},
+    {"label":"Microsoft official managed realtime audio and session/media separation; accessed 2027-01-01","url":"https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/realtime-audio-webrtc"}
+  ]
+}

@@ -1,0 +1,446 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 58,
+  "slug": "r58-milvus-enterprise-deployment-selection",
+  "repo": "milvus-io/milvus",
+  "evidence_file": "retrieval-alternatives-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "editorial_revision": {
+    "revision": 2,
+    "supersedes_revision": 1,
+    "reason": "English business-summary line wrapping corrected; same source evidence, claims, TCO assumptions and measurements. Original unaccepted revision retained for audit."
+  },
+  "title": {
+    "zh": "Milvus企业选型：Lite、服务端、托管与数据可见性FAQ",
+    "en": "Milvus enterprise selection: Lite, server, managed and data visibility FAQ"
+  },
+  "card_headline": {
+    "zh": "Lite的.db可以是目录；API相似不等生产隔离、恢复或可见性相同",
+    "en": "Lite's .db can be a directory; API similarity is not identical isolation, recovery or visibility"
+  },
+  "conclusion": {
+    "zh": "企业需独立检索平台并愿承担相应数据/容量运营，可评估Milvus Standalone/Distributed或Zilliz托管；本地验证可用Lite，但不能直接外推生产能力。已有PostgreSQL向量/Qdrant/云搜索先按同业务任务比较。先定义真实租户、可见性、新鲜度和恢复要求，再选部署，而非从规模宣传倒推需要Kubernetes。",
+    "en": "Evaluate standalone/distributed Milvus or managed Zilliz for justified independent retrieval operations. Lite supports local validation, not production extrapolation. Compare adequate PostgreSQL/Qdrant/cloud search on equal tasks. Define tenants/visibility/freshness/recovery before deployment, not Kubernetes from scale marketing."
+  },
+  "business": {
+    "zh": "适合知识支持、内容语义搜索和多模态候选召回，模型/Embedding、资料权限与业务答案仍在完整应用链中。可分开扩展查询和摄取等运行职责，但持久状态、元数据与存储并未消失。本专题未安装Lite/Server、生成向量、测试一致性、迁移数据或运行模型/性能比较。",
+    "en": "Use for support and content search. Applications own models, access and answer quality. Compute scaling does not remove persistent storage. No database or model tests ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Lite、Standalone、Distributed、Zilliz与既有检索怎么选？",
+        "en": "How should Lite, standalone, distributed, Zilliz or existing retrieval be selected?"
+      },
+      "answer": {
+        "zh": "Lite适合本地、小规模和接口验证；Standalone是单机服务端选择，Distributed适合有独立扩展与平台团队的需求，不能仅凭向量量级宣传决定。Zilliz Cloud提供托管形态，运行位置、Serverless/Dedicated/BYOC及合同按所选方案核。若SQL/业务数据已在PostgreSQL，或已有Qdrant/Azure AI Search，先验功能与运营缺口。固定Milvus Server Apache-2.0与Lite、SDK、模型、云合同分别核，版本号相近不等同一产品。",
+        "en": "Use Lite for local/small/API validation, standalone for server hosting and distributed for justified independent scaling/platform ownership. Compare contracted Zilliz serverless/dedicated/BYOC duties and adequate existing SQL/Qdrant/Azure Search. Review server Apache-2.0 separately from Lite/SDK/models/cloud terms; similar version numbers are not one product."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业应用怎样接入多租户、摄取与可见性控制？",
+        "en": "How should apps integrate tenants, ingestion and visibility?"
+      },
+      "answer": {
+        "zh": "入口认证真实主体并绑定受信租户范围，摄取保留源ID、版本、删除与Embedding模型信息。数据库、Collection、Partition和Partition Key的资源隔离/Schema/RBAC能力不同；分区键路由不能替代用户授权。写入、持久、索引/加载状态与查询可见性分别核。当前Server概念页列Strong、Bounded、Session、Eventually，所读页默认Bounded，但要按目标部署/版本确认。Session指客户端读写边界，不等聊天会话权限；一致性是数据可见性，不是模型答案准确率。",
+        "en": "Bind authenticated actors to trusted scope and preserve source IDs/revisions/deletion/model metadata. Database/collection/partition/key choices differ in resources/schema/RBAC; routing does not authorize users. Separate writes/persistence/index-load/query visibility. Server docs list consistency options/default bounded behavior, to verify per deployment/version. Session is a client read/write boundary, not chat authorization; consistency is visibility, not answer accuracy."
+      }
+    },
+    {
+      "question": {
+        "zh": "Lite迁移、文件格式、并发与文档版本有哪些必须核的边界？",
+        "en": "What limits apply to Lite migration, storage shape, concurrency and documentation versions?"
+      },
+      "answer": {
+        "zh": "本班Lite页针对PyMilvus3.0.5/Lite3.2.2：.db后缀路径创建存储目录，不是一个可随便复制的单文件；仅一进程拥有目录，同Collection写需串行。Lite支持子集API且无Server级身份/RBAC，不把它当共享生产服务。Lite3.x不能原地打开旧2.x存储，要保留原库/旧读取环境、导出再导入并验行数/检索。当前3.x也不再只支持FLAT，旧限制不能照搬。Server所见3.0.8、2.6.28及SDK/Lite是独立版本，迁移/权限/恢复逐组合验证。",
+        "en": "Reviewed Lite docs target PyMilvus 3.0.5/Lite 3.2.2: a .db path is a storage directory, with single-process ownership/serialized collection writes. Subset APIs/no server identity-RBAC do not make a shared production service. 3.x cannot open original 2.x storage in place: preserve old data/reader, export/import and verify rows/search. Current Lite is not FLAT-only. Server 3.0.8/2.6.28 and SDK/Lite versions differ; accept migration/access/recovery by exact combination."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务目标 / 查询、租户与新鲜度要求",
+      "en": "Business / Queries, tenants, freshness"
+    },
+    {
+      "zh": "企业入口 / 认证、允许范围与凭据",
+      "en": "Enterprise entry / Identity, scope, credentials"
+    },
+    {
+      "zh": "资料摄取 / 源版本、删除与模型记录",
+      "en": "Ingestion / Revision, deletion, model record"
+    },
+    {
+      "zh": "部署选择 / Lite、本地服务或托管",
+      "en": "Deployment / Lite, owned service or managed"
+    },
+    {
+      "zh": "检索资源 / 数据库、Collection与路由",
+      "en": "Retrieval resources / Database, collections, routing"
+    },
+    {
+      "zh": "可见性门禁 / 写入、加载与一致性",
+      "en": "Visibility / Writes, loading, consistency"
+    },
+    {
+      "zh": "交付验收 / 来源、权限、引用与答案",
+      "en": "Delivery / Sources, rights, citations, answer"
+    },
+    {
+      "zh": "运营责任 / 持久状态、迁移、恢复与成本",
+      "en": "Operations / State, migration, recovery, cost"
+    }
+  ],
+  "matrix": [
+    [
+      "Milvus Lite",
+      {
+        "zh": "本地/小规模接口与应用验证",
+        "en": "Local/small application/API validation"
+      },
+      {
+        "zh": "实际SDK/Lite/平台依赖与存储格式",
+        "en": "SDK/Lite/platform/storage format"
+      },
+      {
+        "zh": "本地目录、单进程与串行写",
+        "en": "Local directory/single process/serialized writes"
+      },
+      {
+        "zh": "Lite与SDK许可独立核",
+        "en": "Review Lite/SDK rights separately"
+      },
+      {
+        "zh": "不外推Server的鉴权/HA/规模",
+        "en": "No server-auth/HA/scale extrapolation"
+      }
+    ],
+    [
+      "Milvus Standalone / Distributed",
+      {
+        "zh": "自有服务端或独立扩展平台",
+        "en": "Owned server/scalable platform"
+      },
+      {
+        "zh": "版本、身份、存储、查询与摄取，高",
+        "en": "Version/identity/storage/query/ingest; high"
+      },
+      {
+        "zh": "平台、元数据、持久层与恢复",
+        "en": "Platform/metadata/persistence/recovery"
+      },
+      {
+        "zh": "固定Server Apache-2.0；依赖另核",
+        "en": "Pinned server Apache-2.0; dependencies separate"
+      },
+      {
+        "zh": "按业务证明平台复杂度值得",
+        "en": "Justify platform complexity with business needs"
+      }
+    ],
+    [
+      "Zilliz Cloud",
+      {
+        "zh": "托管Milvus相关检索服务",
+        "en": "Managed Milvus-related retrieval"
+      },
+      {
+        "zh": "所选部署/规格/功能与数据位置",
+        "en": "Selected deployment/features/data location"
+      },
+      {
+        "zh": "提供方与应用治理分工",
+        "en": "Provider/application governance"
+      },
+      {
+        "zh": "Cloud/支持/模型合同",
+        "en": "Cloud/support/model contracts"
+      },
+      {
+        "zh": "托管能力不与本地API示例混同",
+        "en": "Do not equate managed features/local examples"
+      }
+    ],
+    [
+      "Existing SQL / search platform",
+      {
+        "zh": "PostgreSQL/Qdrant/Azure Search等既有底座",
+        "en": "Existing SQL/dedicated/cloud search"
+      },
+      {
+        "zh": "按同查询、租户和数据新鲜度核缺口",
+        "en": "Compare equal queries/tenants/freshness"
+      },
+      {
+        "zh": "复用既有团队与恢复流程",
+        "en": "Reuse teams/recovery workflows"
+      },
+      {
+        "zh": "各服务、扩展和模型条款",
+        "en": "Service/extension/model rights"
+      },
+      {
+        "zh": "没有业务缺口不先拆新平台",
+        "en": "Do not split platforms without a business gap"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "从本地API走到生产并不只换URI：身份、存储形态、并发、可见性与恢复合约都改变。分布式计算可扩展，不等于无需治理持久数据。",
+    "en": "Production is more than changing a URI: identity/storage/concurrency/visibility/recovery contracts change. Scalable compute does not remove persistent-data duties."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月3000项同验收知识支持任务；人工0.20h，完整RAG辅助保留0.08h。不把全链路收益归Milvus，云/模型/运维均预算。",
+      "en": "Synthetic: 3000 equally accepted support tasks/month; manual 0.20h, full RAG assistance 0.08h. Benefits are not solely Milvus's; cloud/model/operations values are budgets."
+    },
+    "caveat": {
+      "zh": "Lite演示不用于推算生产成本；摄取、索引、加载、持久层、租户、复制和人工复核需另估，未测质量、吞吐、可用性或时延。",
+      "en": "A Lite demo is not production costing. Estimate ingest/index/load/persistence/tenants/replicas/review; quality/throughput/availability/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工知识查询基线",
+          "en": "Manual lookup baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自有服务端/RAG情景",
+          "en": "Owned server/RAG scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 30,
+        "setup_hours": 264,
+        "runtime_usd": 850,
+        "model_usd": 1100,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管检索/RAG情景",
+          "en": "Managed retrieval/RAG scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 14,
+        "setup_hours": 168,
+        "runtime_usd": 1150,
+        "model_usd": 1100,
+        "license_usd": 700
+      },
+      {
+        "label": {
+          "zh": "既有数据库/搜索复用",
+          "en": "Existing database/search reuse"
+        },
+        "human_hours_per_task": 0.11,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 500,
+        "model_usd": 900,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "Lite .db目录当单文件或旧2.x直接覆盖升级",
+        "en": "Lite directory treated as one file/in-place 2.x upgrade"
+      },
+      "expected": {
+        "zh": "保留原数据和读取环境，按版本导出/导入并验证，不覆盖旧库。",
+        "en": "Preserve source/reader, version-export/import/verify, not overwrite old storage."
+      }
+    },
+    {
+      "name": {
+        "zh": "Partition Key当用户授权，一致性当答案准确率",
+        "en": "Partition key treated as authorization/consistency as accuracy"
+      },
+      "expected": {
+        "zh": "独立验身份范围、数据可见性与业务答案。",
+        "en": "Accept identity scope/visibility/business answers independently."
+      }
+    },
+    {
+      "name": {
+        "zh": "本地API兼容被当生产并发/恢复证明",
+        "en": "Local API compatibility treated as concurrency/recovery proof"
+      },
+      "expected": {
+        "zh": "在目标Server/云环境验证真实角色、重启、迁移与查询。",
+        "en": "Test real roles/restarts/migration/queries in the target service."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班Server API所见3.0.8于12月16发布，2.6.28于12月9发布，不当12月31突破；当前Lite文档明确3.x存储与功能变化，不能沿用旧2.x限制，未执行复现。",
+    "en": "Observed server 3.0.8/2.6.28 date December 16/9, not December 31 breakthroughs. Current Lite docs explain 3.x storage/feature changes; old 2.x limits are not universal and no reproduction ran."
+  },
+  "checklist": [
+    {
+      "zh": "先确认业务需要独立检索平台。",
+      "en": "Justify an independent retrieval platform."
+    },
+    {
+      "zh": "Lite、Server、SDK和Cloud版本/许可分开核。",
+      "en": "Review Lite/server/SDK/cloud versions/rights separately."
+    },
+    {
+      "zh": "原库、存储格式和迁移回滚保留。",
+      "en": "Preserve source/storage format/migration rollback."
+    },
+    {
+      "zh": "主体、租户路由与数据库授权分层验。",
+      "en": "Separate actor/routing/database authorization."
+    },
+    {
+      "zh": "写入、加载、可见性和答案质量不混报。",
+      "en": "Separate writes/loading/visibility/answer quality."
+    },
+    {
+      "zh": "并发、进程、持久层与恢复在目标环境演练。",
+      "en": "Exercise concurrency/process/persistence/recovery on target."
+    },
+    {
+      "zh": "源权限、删除、版本与Embedding出口闭合。",
+      "en": "Close source rights/deletion/revision/embedding egress."
+    },
+    {
+      "zh": "同查询、同任务质量与全链路TCO比较。",
+      "en": "Compare equal queries/task quality/full-chain TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Milvus Server · 2136ce91b5d326e26765cd41d1c7a023abd8b6ca",
+      "url": "https://github.com/milvus-io/milvus/blob/2136ce91b5d326e26765cd41d1c7a023abd8b6ca/README.md"
+    },
+    {
+      "label": "Deployment modes and application responsibility",
+      "url": "https://milvus.io/docs/overview.md"
+    },
+    {
+      "label": "Current versioned Lite limits, directory format and migration",
+      "url": "https://milvus.io/docs/milvus_lite.md"
+    },
+    {
+      "label": "Compute/storage/control responsibilities",
+      "url": "https://milvus.io/docs/architecture_overview.md"
+    },
+    {
+      "label": "Data-visibility consistency levels, not answer accuracy",
+      "url": "https://milvus.io/docs/consistency.md"
+    },
+    {
+      "label": "Database, collection, partition and key tenancy distinctions",
+      "url": "https://milvus.io/docs/multi_tenancy.md"
+    },
+    {
+      "label": "Server authentication configuration, not executed here",
+      "url": "https://milvus.io/docs/authenticate.md"
+    },
+    {
+      "label": "Microsoft official managed hybrid-search alternative",
+      "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工知识查询基线",
+        "en": "Manual lookup baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 600,
+      "monthly_total_usd": 60000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自有服务端/RAG情景",
+        "en": "Owned server/RAG scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 30,
+      "setup_hours": 264,
+      "runtime_usd": 850,
+      "model_usd": 1100,
+      "license_usd": 0,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 31150,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管检索/RAG情景",
+        "en": "Managed retrieval/RAG scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 14,
+      "setup_hours": 168,
+      "runtime_usd": 1150,
+      "model_usd": 1100,
+      "license_usd": 700,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 29750,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有数据库/搜索复用",
+        "en": "Existing database/search reuse"
+      },
+      "human_hours_per_task": 0.11,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 500,
+      "model_usd": 900,
+      "license_usd": 300,
+      "retained_human_hours": 330,
+      "monthly_total_usd": 36500,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 7150,
+    "variable_first": 20,
+    "variable_second": 8,
+    "equal_cost_volume": 595.8333333333334,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "milvus-io/milvus",
+    "stars_displayed": 46973,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T03:38:14.477+08:00",
+    "source_url": "https://api.github.com/repos/milvus-io/milvus",
+    "growth_24h_pct": null,
+    "license_api": "Apache-2.0"
+  },
+  "evidence_sha256": "1ff455ba464bd3a2ff71199eddd9ecfbb84c555ca8a043762c88cb14b7b5fbde",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

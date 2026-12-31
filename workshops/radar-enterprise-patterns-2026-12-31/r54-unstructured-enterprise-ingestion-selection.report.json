@@ -1,0 +1,440 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 54,
+  "slug": "r54-unstructured-enterprise-ingestion-selection",
+  "repo": "Unstructured-IO/unstructured",
+  "evidence_file": "document-retrieval-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Unstructured企业摄取选型：核心库、Ingest、商业API与来源保留FAQ",
+    "en": "Unstructured ingestion selection: core, Ingest, commercial APIs and provenance FAQ"
+  },
+  "card_headline": {
+    "zh": "分区不等摄取服务，字符分块上限也不等Embedding Token上限",
+    "en": "Partitioning is not an ingestion service; character limits are not embedding-token limits"
+  },
+  "conclusion": {
+    "zh": "企业需把授权文档分成标题、正文、表格等元素，再清理/分块送往知识索引，可评估Unstructured。先区分核心Python库、Ingest连接器流程、Pipelines/API与Transform MCP；它们的部署、模型、费用和运营能力不相同。已有Docling或Azure文档服务先比较真实版式和下游引用要求，不用厂商性能表直接决策。",
+    "en": "Evaluate Unstructured for authorized documents to elements/cleaning/chunks before indexing. Separate core Python, Ingest connectors, Pipelines/API and Transform MCP: deployment/models/cost/operations differ. Compare real layouts/provenance needs with Docling/Azure services rather than deciding from vendor performance tables."
+  },
+  "business": {
+    "zh": "适合混合格式知识库准备、内容索引和文档ETL。价值是减少逐格式适配，但连接源、暂存、上传目标、权限同步与删除仍需清晰责任。当前官方将开源入口定位原型并推进商业API，这不等于无法自行工程化，更不证明本企业迁移后必然更快/更准。本专题未处理文档、运行API/MCP或测量质量。",
+    "en": "Use for mixed-format knowledge preparation/indexing/ETL. Reduce format-specific glue while retaining ownership of source/staging/destination/access/deletion. Vendor prototype positioning/commercial promotion neither prevents owned engineering nor proves faster/better client results. No documents/API/MCP/quality test ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "核心库、Ingest、托管Pipelines和Transform MCP分别解决什么？",
+        "en": "What do core, Ingest, managed Pipelines and Transform MCP solve?"
+      },
+      "answer": {
+        "zh": "核心库做格式识别与元素分区/清理/分块，不自带完整生产身份、调度、增量同步和运营面。Ingest把源枚举、过滤、下载、处理、可选Embedding与目标上传串起来，官方说明不主动补齐所有新商业能力；按组件和连接器核维护状态。Pipelines/API提供商业处理/摄取服务；Transform MCP让Agent上传文件后Parse/Extract并查询任务，不等本地文件只在本机处理。固定核心Apache-2.0不代表商业服务、模型权重和系统依赖同条款。",
+        "en": "Core partitions/cleans/chunks, not complete production identity/scheduling/incremental operations. Ingest connects enumeration/filter/download/process/optional embedding/upload, without every newer commercial feature. Review component/connector maintenance. Pipelines/API are commercial services; Transform MCP uploads/parses/extracts/polls, not local-only file processing. Core Apache-2.0 does not unify service/weight/system-dependency terms."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业端到端摄取怎样保留源权限、暂存和引用证据？",
+        "en": "How should enterprise ingestion preserve source rights, staging and citations?"
+      },
+      "answer": {
+        "zh": "先由受限连接器枚举有权文档并带源ID、版本、权限和删除信号；下载/解包/转换会产生本地副本，临时目录、附件、日志和目标写入都要纳入保留清理。分区后保留原始元素与可用页码/坐标，再按检索任务分块；块可能跨页，单一页码不代表全部来源。Word页码依赖文档内分页元数据，缺失不能猜。Embedding可走第三方或本地模型，是独立数据出口。源权限要跟随索引和最终检索，连接器能下载不等所有用户能读。",
+        "en": "Use scoped connectors with source IDs/revisions/rights/deletion signals. Downloads/uncompression/conversion create copies needing retention/cleanup across staging/attachments/logs/destinations. Preserve source elements/available pages/coordinates; cross-page chunks need more than one nominal page. Word pagination depends on stored metadata, so do not invent it. Embedding is another local/remote data path. Download authority is not every reader's access."
+      }
+    },
+    {
+      "question": {
+        "zh": "分区策略、字符上限、原始元素和厂商比较有哪些坑？",
+        "en": "What limits apply to strategies, character limits, original elements and comparisons?"
+      },
+      "answer": {
+        "zh": "auto、fast、OCR和高分辨处理的功能/模型不同，要按真实扫描件/表格核，而非把名字当性能保证。核心basic/by_title基于元素，max_characters是字符而非Token，最终含上下文的请求仍要用所选Embedding口径验。块的原始元素元数据可能保留完整内容、图片或来源路径；清理正文不等清理所有副本。商业API/Transform、核心库与不同资料集的厂商成绩不能当本班同料实测；本篇不抄成绩或推算速度，空结果/失败/未处理分别列状态。",
+        "en": "Auto/fast/OCR/high-resolution routes differ in features/models, not guaranteed performance. Core element-based basic/by_title limits characters, not tokens; validate final contextualized embedding inputs. Original-element metadata can retain content/images/paths, so cleaning text is not all copies. Commercial/core scores from different corpora are not our equal-data tests; no scores/speedups are adopted. Distinguish empty/failed/unprocessed states."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "源系统 / 有权连接器、版本与删除信号",
+      "en": "Source / Scoped connector, revision, deletion"
+    },
+    {
+      "zh": "摄取流程 / 枚举、过滤、下载与暂存",
+      "en": "Ingestion / Enumerate, filter, download, stage"
+    },
+    {
+      "zh": "分区组件 / 本地或明确授权API",
+      "en": "Partition / Local or explicitly authorized API"
+    },
+    {
+      "zh": "元素证据 / 原文、表格与可用来源",
+      "en": "Element evidence / Text, tables, available provenance"
+    },
+    {
+      "zh": "分块边界 / 字符、Token和上下文分别验",
+      "en": "Chunk boundary / Characters, tokens, context"
+    },
+    {
+      "zh": "Embedding出口 / 模型与数据范围",
+      "en": "Embedding egress / Model and data scope"
+    },
+    {
+      "zh": "目标索引 / 当前权限与版本关联",
+      "en": "Destination / Current rights and revision"
+    },
+    {
+      "zh": "生命周期 / 错误、原始元素、副本与删除",
+      "en": "Lifecycle / Errors, originals, copies, deletion"
+    }
+  ],
+  "matrix": [
+    [
+      "Unstructured core library",
+      {
+        "zh": "格式元素分区、清理与分块",
+        "en": "Format-element partition/clean/chunk"
+      },
+      {
+        "zh": "格式依赖、模型、来源与资源",
+        "en": "Format dependencies/models/provenance/resources"
+      },
+      {
+        "zh": "自有Worker与生产服务封装",
+        "en": "Owned workers/production service"
+      },
+      {
+        "zh": "固定核心Apache-2.0；其他依赖另核",
+        "en": "Pinned Apache-2.0; dependencies separate"
+      },
+      {
+        "zh": "不是自带完整ETL/治理的服务",
+        "en": "Not a complete ETL/governance service"
+      }
+    ],
+    [
+      "Unstructured Ingest",
+      {
+        "zh": "连接器与摄取流程组合",
+        "en": "Connectors/ingestion composition"
+      },
+      {
+        "zh": "源、过滤、暂存、Embedding、上传",
+        "en": "Source/filter/staging/embedding/upload"
+      },
+      {
+        "zh": "连接器维护、失败与清理",
+        "en": "Connector maintenance/failure/cleanup"
+      },
+      {
+        "zh": "按实际组件、模型和服务核",
+        "en": "Review actual components/models/services"
+      },
+      {
+        "zh": "最新商业能力不自动进入开源流程",
+        "en": "New commercial features are not automatic"
+      }
+    ],
+    [
+      "Pipelines / API / Transform MCP",
+      {
+        "zh": "商业摄取与按文件调用",
+        "en": "Commercial ingestion/per-file calls"
+      },
+      {
+        "zh": "资料出站、任务轮询与费用合同",
+        "en": "Data/jobs/polling/cost contract"
+      },
+      {
+        "zh": "提供方服务与企业生命周期",
+        "en": "Provider service/enterprise lifecycle"
+      },
+      {
+        "zh": "服务、资料与模型条款",
+        "en": "Service/source/model terms"
+      },
+      {
+        "zh": "MCP便利不改变上传与计费责任",
+        "en": "MCP convenience retains upload/billing duties"
+      }
+    ],
+    [
+      "Docling / Azure document service",
+      {
+        "zh": "本地结构解析或托管OCR/文档模型",
+        "en": "Local structure or managed OCR/document models"
+      },
+      {
+        "zh": "按同资料和下游需求核保真",
+        "en": "Equal corpus/downstream fidelity"
+      },
+      {
+        "zh": "自有与托管运营分别比较",
+        "en": "Compare owned/managed responsibilities"
+      },
+      {
+        "zh": "代码、模型、云服务分别核",
+        "en": "Code/models/cloud separate"
+      },
+      {
+        "zh": "按业务证据选择，不按厂商表格",
+        "en": "Select on business evidence, not vendor tables"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "元素化能帮助分块与来源追踪，但不自动保留每个格式的全部语义，也不自动治理下载副本、嵌套元数据和目标索引。最简单可复用的链路优先。",
+    "en": "Elements support chunking/provenance, not complete semantics or automatic governance of copies/nested metadata/indexes. Prefer the simplest reusable path."
+  },
+  "tco": {
+    "volume": 2000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月2000份同验收企业资料；人工0.24h，辅助保留0.09h。转换、Embedding、暂存和商业费为预算，不是页单价或厂商成绩。",
+      "en": "Synthetic: 2000 equally accepted documents/month; manual 0.24h, assisted 0.09h. Conversion/embedding/staging/commercial values are budgets, not page rates/results."
+    },
+    "caveat": {
+      "zh": "格式系统依赖、扫描件比例、附件、模型选择、复制保留、重处理和计费页定义影响费用；没有质量/吞吐/时延实测。",
+      "en": "Dependencies/scans/attachments/model choice/copy retention/reprocessing/page definitions affect cost. Quality/throughput/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工资料ETL基线",
+          "en": "Manual document-ETL baseline"
+        },
+        "human_hours_per_task": 0.24,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建摄取组件情景",
+          "en": "Owned ingest-component scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 28,
+        "setup_hours": 216,
+        "runtime_usd": 600,
+        "model_usd": 650,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "商业摄取服务情景",
+          "en": "Commercial ingestion service"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 900,
+        "model_usd": 650,
+        "license_usd": 650
+      },
+      {
+        "label": {
+          "zh": "既有解析/连接器复用",
+          "en": "Existing parser/connector reuse"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 400,
+        "model_usd": 500,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "本地库入口实际把资料发给API/Embedding",
+        "en": "Local entry sends content to API/embedding"
+      },
+      "expected": {
+        "zh": "逐处理阶段核接收方、凭据、资料范围和费用。",
+        "en": "Review each recipient/credential/data scope/cost."
+      }
+    },
+    {
+      "name": {
+        "zh": "字符上限被当Token上限，跨页来源被简化",
+        "en": "Characters treated as tokens; cross-page sources flattened"
+      },
+      "expected": {
+        "zh": "用实际Embedding Tokenizer和原始元素验证最终请求与引用。",
+        "en": "Validate final requests/citations with actual tokenizer/original elements."
+      }
+    },
+    {
+      "name": {
+        "zh": "正文已清理但原始元素/暂存仍留原文",
+        "en": "Clean text retains raw originals/staging"
+      },
+      "expected": {
+        "zh": "将嵌套元数据、图片、附件、日志和副本纳入清理验收。",
+        "en": "Accept cleanup of nested metadata/images/attachments/logs/copies."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班所见核心0.27.40为12月20发布，不当作12月31新增。当前官方入口区分核心、Ingest和Transform MCP并说明商业能力差异；未采用厂商比较数字或执行文档测试。",
+    "en": "Observed core 0.27.40 is a December 20 release. Current docs distinguish core/Ingest/Transform MCP and commercial differences; no vendor scores or document tests are used."
+  },
+  "checklist": [
+    {
+      "zh": "核心、Ingest、API/Pipelines与MCP产品面分清。",
+      "en": "Separate core/Ingest/API/Pipelines/MCP surfaces."
+    },
+    {
+      "zh": "源权限、版本、删除与目标索引责任闭合。",
+      "en": "Close source access/revision/deletion/index ownership."
+    },
+    {
+      "zh": "格式依赖与每种模型/服务许可分别核。",
+      "en": "Review format dependencies/model/service rights."
+    },
+    {
+      "zh": "本地处理、第三方Embedding和上传路径可说明。",
+      "en": "Explain local/embedding/upload paths."
+    },
+    {
+      "zh": "分区元素、表格语义和缺失页码实测。",
+      "en": "Test elements/table meaning/missing pagination."
+    },
+    {
+      "zh": "字符、Token、上下文与原始元素分开验。",
+      "en": "Separate characters/tokens/context/originals."
+    },
+    {
+      "zh": "暂存、嵌套元数据、图片与日志一起清理。",
+      "en": "Clean staging/nested metadata/images/logs together."
+    },
+    {
+      "zh": "同料同质量比较，厂商成绩不当本班实测。",
+      "en": "Use equal-corpus/quality comparison, not adopted vendor scores."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Unstructured · 548f9edad794c083fc880cb46112e17c0f55770d",
+      "url": "https://github.com/Unstructured-IO/unstructured/blob/548f9edad794c083fc880cb46112e17c0f55770d/README.md"
+    },
+    {
+      "label": "Official core-library scope and commercial boundary",
+      "url": "https://docs.unstructured.io/open-source/introduction/overview"
+    },
+    {
+      "label": "Ingest stages, local/remote processing and maintenance positioning",
+      "url": "https://docs.unstructured.io/open-source/ingestion/overview"
+    },
+    {
+      "label": "Format-specific partitioning and pagination limits",
+      "url": "https://docs.unstructured.io/open-source/core-functionality/partitioning"
+    },
+    {
+      "label": "Character chunk limits, cross-page chunks and original metadata",
+      "url": "https://docs.unstructured.io/open-source/core-functionality/chunking"
+    },
+    {
+      "label": "Transform MCP is a commercial upload/processing workflow",
+      "url": "https://docs.unstructured.io/transform/overview"
+    },
+    {
+      "label": "Pinned Docling alternative",
+      "url": "https://github.com/docling-project/docling/blob/543dd3db7955d24830fad382de9ccba7e4dfa36c/README.md"
+    },
+    {
+      "label": "Microsoft official document-processing comparison",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview?view=doc-intel-4.0.0"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工资料ETL基线",
+        "en": "Manual document-ETL baseline"
+      },
+      "human_hours_per_task": 0.24,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 480,
+      "monthly_total_usd": 48000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建摄取组件情景",
+        "en": "Owned ingest-component scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 28,
+      "setup_hours": 216,
+      "runtime_usd": 600,
+      "model_usd": 650,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 23850,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "商业摄取服务情景",
+        "en": "Commercial ingestion service"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 900,
+      "model_usd": 650,
+      "license_usd": 650,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 22600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有解析/连接器复用",
+        "en": "Existing parser/connector reuse"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 400,
+      "model_usd": 500,
+      "license_usd": 300,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 27000,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 5850,
+    "variable_first": 24,
+    "variable_second": 9,
+    "equal_cost_volume": 390,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "Unstructured-IO/unstructured",
+    "stars_displayed": 16064,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T03:26:31.413+08:00",
+    "source_url": "https://api.github.com/repos/Unstructured-IO/unstructured",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "98c83f35849f9507b1e2af7282833ee751f49ddbec775a5f57adf4c2fe8b9b81",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

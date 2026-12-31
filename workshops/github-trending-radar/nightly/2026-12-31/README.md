@@ -30,6 +30,10 @@ Top15是三张GitHub日榜中筛选的企业应用观察池，V1–V8按同页�
 - [R17: Bungee企业桌面自动化 FAQ：真人批准、撤销边界与Windows选型](r17-bungee-desktop-workflow.html)
 - [R18: Headroom企业上下文治理 FAQ：先减少无用数据，再比较压缩与原生缓存](r18-headroom-context-governance.html)
 - [R19: OpenMotion企业视频工作台 FAQ：云MCP、自管Worker与Microsoft 365怎么选](r19-openmotion-enterprise-video-studio.html)
+- [R20: MiniCPM-o企业实时助手 FAQ：音视频前台与后台业务执行如何解耦](r20-minicpm-realtime-enterprise-assistant.html)
+- [R21: VoxCPM企业语音合成 FAQ：自管TTS、Azure Speech与预录素材怎么选](r21-voxcpm-enterprise-speech-synthesis.html)
+- [R22: Speech-to-Speech企业语音链路 FAQ：协议兼容、网关与可替换组件](r22-speech-to-speech-application-pipeline.html)
+- [R23: Astro企业AI知识门户 FAQ：内容网站、React应用与托管平台分层](r23-astro-enterprise-ai-portal.html)
 - [日徽标高清SVG](summary.svg) · [新仓实测窗口SVG](observed-velocity.svg)
 - [7-Card](r1-cursor-plugin-governance.cards.html)
 
@@ -44,6 +48,6 @@ Top15是三张GitHub日榜中筛选的企业应用观察池，V1–V8按同页�
 
 ## 同仓选型补充
 
-[52个企业应用、平台与参考验收专题](../../../radar-enterprise-patterns-2026-12-31/increment-r49-r52.html)。
-先按业务问题选择：[8条路线与前50专题固定学习快照](../../../radar-enterprise-patterns-2026-12-31/learning-guide-r1-r50.html)；完整52题见前一入口。
+[66个企业应用、平台与参考验收专题](../../../radar-enterprise-patterns-2026-12-31/increment-r65-r66.html)。
+先按业务问题选择：[8条路线与前50专题固定学习快照](../../../radar-enterprise-patterns-2026-12-31/learning-guide-r1-r50.html)；完整66题见前一入口。
 补充比较不冒充新增热榜席位；合成参考lab不代表上游产品测试。
