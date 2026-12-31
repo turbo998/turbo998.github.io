@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {dailyMetric, observedMetric, tco, cards, topicMarkdown, mergeHomepageHtml, briefing} = require('../scripts/build-radar-shift.cjs');
 const {hash, parseTrending} = require('../scripts/radar-shift-common.cjs');
-const {insertBlock} = require('../scripts/link-radar-studies.cjs');
+const {insertBlock, clarifications} = require('../scripts/link-radar-studies.cjs');
 const sample = '<article class="Box-row"><h2><a href="/acme/tool">acme/tool</a></h2><a href="/acme/tool/stargazers">1,234</a><span>12 stars today</span></article>';
 assert.equal(parseTrending(sample)[0].stars_today_displayed, 12);
 assert.equal(parseTrending(sample)[0].stars_displayed, 1234);
@@ -41,6 +41,14 @@ const linked = insertBlock(legacy, studyBlock);
 assert.match(linked, /Prior approved content/);
 assert.equal(insertBlock(linked, studyBlock), linked, 'Study linking must be idempotent and preserve prior content');
 assert.throws(() => insertBlock('<html></html>', studyBlock));
+const correction = {repo: 'acme/tool', verified_on: '2027-01-01',
+  source_url: `https://github.com/acme/tool/blob/${'a'.repeat(40)}/README.md`,
+  summary_zh: '新的上游边界 <未实测>', summary_en: 'Later scope <not tested>'};
+assert.equal(clarifications({}, true), '');
+assert.match(clarifications({source_clarifications: [correction]}, true), /&lt;not tested&gt;/);
+assert.match(clarifications({source_clarifications: [correction]}, false), /原始榜单输入和观测数值保持封存/);
+assert.throws(() => clarifications({source_clarifications: [{...correction,
+  source_url: 'https://example.com/unpinned'}]}, true), /https/);
 
 const root = path.resolve(__dirname, '..'), shift = process.argv[2] || '2026-12-25';
 const base = path.join(root, 'workshops', 'github-trending-radar');

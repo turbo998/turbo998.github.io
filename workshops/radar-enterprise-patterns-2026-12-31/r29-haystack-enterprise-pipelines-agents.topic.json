@@ -1,0 +1,64 @@
+{
+  "shift_date":"2026-12-31","round":29,"slug":"r29-haystack-enterprise-pipelines-agents","repo":"deepset-ai/haystack","evidence_file":"rag-framework-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Haystack企业知识应用：固定流水线、Agent工具与部署运营选型FAQ","en":"Haystack enterprise knowledge apps: pipelines, agent tools and deployment ownership FAQ"},
+  "card_headline":{"zh":"固定流程只约束编排路径，不会让模型答案自动确定","en":"A fixed pipeline constrains orchestration, not model-answer determinism"},
+  "conclusion":{"zh":"Python团队要精确控制检索、过滤、重排、生成和业务工具，可评估Haystack；希望业务人员直接使用工作台则比较Dify/RAGFlow，已有检索底座则优先复用。先用固定流水线满足已知步骤，只在确需中间判断时引入Agent。开源框架、Hayhooks服务包装和Enterprise Platform是不同交付层。","en":"Evaluate Haystack when Python teams need explicit retrieval, filtering, reranking, generation and business-tool control. Compare Dify/RAGFlow for ready business workspaces and reuse an adequate search foundation. Start with fixed pipelines and add an agent only for intermediate decisions. OSS framework, Hayhooks service wrapping and Enterprise Platform are separate delivery layers."},
+  "business":{"zh":"产品支持问答可先固定为鉴权、受限检索、证据检查、生成和人工升级；跨系统调查再把有限工具交给Agent。价值是组件可替换、处理过程易定位和评估，而不是组件更多或Agent更自主。模型、数据变化仍会改变输出，预算、重试、质量与正式业务回执都需独立验收。","en":"Start support Q&A with authentication, scoped retrieval, evidence checks, generation and escalation; expose bounded tools for investigations only where needed. Value is replaceable components and diagnosable/evaluable processing, not component count or autonomy. Models/data still change outputs; accept budgets, retries, quality and business receipts separately."},
+  "qa":[
+    {"question":{"zh":"固定Pipeline、Agent和可视化/托管方案怎么选？","en":"How should I choose Pipeline, Agent, visual platforms or managed services?"},"answer":{"zh":"步骤可预先列出时选Pipeline；步骤取决于中间结果时才用Agent，或把受限Agent嵌进固定流程，不必全盘自治。固定图不意味着模型内容、外部API和时延都确定，也可能有条件/循环。Hayhooks可包装REST/MCP，但API可调用不是组织治理完成。需要协作、部署和支持时比较Enterprise Platform或现有云底座，合同、数据面和运维责任分别核。不要把全部工作台能力都算进开源库。","en":"Use Pipeline for known steps, Agent for decisions depending on intermediate results, or a bounded agent within a fixed flow. A fixed graph does not make model content, external APIs or latency deterministic and can contain conditions/loops. Hayhooks wraps REST/MCP, not complete organization governance. Compare Enterprise Platform/existing cloud foundations for collaboration, hosting and support, reviewing contracts, data plane and operations. Do not assign platform features to the OSS library."}},
+    {"question":{"zh":"端到端身份、检索、工具与观测该怎么接？","en":"How should identity, retrieval, tools and observability connect?"},"answer":{"zh":"前端接企业后端/网关，后端验证身份并构造源权限过滤；摄取链和查询链分别保留文档版本、权限和出处。Agent只获得任务需要的工具/服务身份，在动作前执行真实业务策略，普通hook或提示词不是自动授权。把检索、模型、工具和结果验收分别追踪，异常传回模型供恢复不代表业务成功。框架的运行内存状态也不是默认跨重启持久层；数据存储、备份、密钥和恢复由所选部署负责。","en":"An enterprise backend/gateway authenticates users and builds source-right filters. Keep versions, permissions and provenance across separate ingestion/query paths. Give agents only needed tools/service identities and apply actual policy before effects; hooks/prompts do not grant rights. Trace retrieval, models, tools and acceptance separately; a tool error returned to the model is not success. Runtime memory is not automatic restart durability; selected deployment owns persistence, backups, credentials and recovery."}},
+    {"question":{"zh":"Agent退出原因、遥测与当前许可有哪些边界？","en":"What limits apply to agent exits, telemetry and current licensing?"},"answer":{"zh":"当前3.6文档区分完整文本、长度限制、内容过滤、步数限制及工具退出；流程结束不应一律映射成任务成功，截断和预算耗尽应明确显示并接管。统计Token/步数不是费用硬上限或业务回执。官方遥测页说明默认共享组件/环境等使用元数据，含Agent模型类型和工具名称，提供关闭方式；这与可能含客户内容的追踪/日志是两类出站。GitHub许可API返回NOASSERTION，但固定be71a386…的LICENSE全文为Apache-2.0，两种证据均保留，商业平台/集成/模型另核。未运行Haystack或模型。","en":"Current 3.6 docs distinguish text, length/content-filter, step-limit and tool exits; completion must not always map to business success. Surface truncation/budget exhaustion and handoff. Token/step accounting is not a hard spend cap or business receipt. Official telemetry docs describe default component/environment metadata including agent model types/tool names and opt-out; customer-content traces/logs are a separate egress path. GitHub API says NOASSERTION while pinned be71a386… LICENSE reads Apache-2.0; retain both evidence types and review commercial/integration/model rights separately. No Haystack/model was run."}}
+  ],
+  "flow":[
+    {"zh":"业务入口 / 问题、用户与租户","en":"Entry / Question, user, tenant"},
+    {"zh":"企业网关 / 登录、范围与预算","en":"Gateway / Login, scope, budget"},
+    {"zh":"固定流水线 / 预处理、路由与证据门禁","en":"Pipeline / Preprocess, route, evidence gates"},
+    {"zh":"知识底座 / 源ACL、索引、版本与删除","en":"Knowledge / Source ACL, index, revisions, deletion"},
+    {"zh":"模型/Agent / 有限工具、迭代与退出原因","en":"Model-agent / Bounded tools, iterations, exit reasons"},
+    {"zh":"业务适配 / 最小身份、审批与真实回执","en":"Business adapter / Least privilege, approval, receipt"},
+    {"zh":"答复验收 / 引用、质量、异常与人工","en":"Answer acceptance / Evidence, quality, exceptions, review"},
+    {"zh":"生产运营 / 部署、追踪、遥测与TCO","en":"Operations / Deployment, traces, telemetry, TCO"}
+  ],
+  "matrix":[
+    ["Haystack OSS",{"zh":"Python组件化检索与Agent应用","en":"Python componentized retrieval/agents"},{"zh":"应用、身份、存储和部署，高","en":"App/identity/storage/hosting; high"},{"zh":"团队负责端到端工程","en":"Team owns end-to-end engineering"},{"zh":"固定LICENSE Apache-2.0，API未知另记","en":"Pinned Apache-2.0; API unknown retained"},{"zh":"灵活性换集成与维护责任","en":"Control trades for integration/maintenance"}],
+    ["Hayhooks",{"zh":"将流水线/Agent暴露为服务","en":"Expose pipeline/agent services"},{"zh":"HTTP/MCP包装与企业边界，中","en":"HTTP/MCP wrapper and enterprise boundary; medium"},{"zh":"自身服务、身份和资源仍需运营","en":"Service/auth/resources remain operated"},{"zh":"独立组件及依赖条款核验","en":"Independent component/dependency rights"},{"zh":"省服务包装，不免业务治理","en":"Less wrapping, governance remains"}],
+    ["Haystack Enterprise Platform",{"zh":"协作、部署和运行管理","en":"Collaboration/deployment/operation"},{"zh":"按托管或自建形态和合同核","en":"Hosting form/contract review"},{"zh":"平台与客户数据职责分工","en":"Provider/customer data responsibility"},{"zh":"商业平台/支持和提供方条款","en":"Commercial platform/support/provider terms"},{"zh":"采购与节省运维同算","en":"Purchase versus saved operation"}],
+    ["Existing visual/managed stack",{"zh":"已有工作台、检索或云治理","en":"Existing workspace/search/cloud governance"},{"zh":"按知识与特殊流程缺口核","en":"Review knowledge/custom-flow gaps"},{"zh":"复用既有团队与托管服务","en":"Reuse team/managed service"},{"zh":"产品、连接器和模型条款","en":"Product/connector/model terms"},{"zh":"新框架收益需超过切换成本","en":"New benefit must exceed switching cost"}]
+  ],
+  "tradeoff":{"zh":"业务规则固定时，优先保留可评估的简单流水线；确有动态调查价值时才增加Agent自由度，并将退出、数据和费用边界做成业务合约。","en":"Keep simple evaluable pipelines for fixed rules; add agent flexibility for a real investigation need, with explicit exit, data and spending contracts."},
+  "tco":{"volume":2500,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月2500项同验收支持查询；人工0.18h，辅助保留0.07h。模型、运行和平台费为预算，不是Haystack/deepset/云报价。","en":"Synthetic: 2500 equally accepted support queries/month; manual 0.18h, assisted retains 0.07h. Model/runtime/platform amounts are budgets, not provider prices."},
+    "caveat":{"zh":"未测召回、答案质量、并发、Token或时延；动态工具调用、数据变化、升级和人工验收会改变全成本，固定预算非扩容价格。","en":"Recall, answer quality, concurrency, tokens and latency are unmeasured. Dynamic tools, data changes, upgrades and review alter TCO; fixed budgets are not scaling prices."},
+    "paths":[
+      {"label":{"zh":"人工查阅基线","en":"Manual lookup baseline"},"human_hours_per_task":0.18,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建组件化流水线情景","en":"Owned component pipeline"},"human_hours_per_task":0.07,"ops_hours":24,"setup_hours":216,"runtime_usd":500,"model_usd":900,"license_usd":0},
+      {"label":{"zh":"受支持平台情景","en":"Supported platform"},"human_hours_per_task":0.07,"ops_hours":12,"setup_hours":144,"runtime_usd":700,"model_usd":900,"license_usd":700},
+      {"label":{"zh":"既有检索/应用复用情景","en":"Existing search/app reuse"},"human_hours_per_task":0.09,"ops_hours":10,"setup_hours":96,"runtime_usd":300,"model_usd":750,"license_usd":300}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"固定图被当确定答案/延迟保证","en":"Fixed graph mistaken for deterministic answers/latency"},"expected":{"zh":"分别测模型、外部工具和条件/循环，按业务结果与尾部预算验收。","en":"Test models, tools, conditions/loops and accepted outcomes/tail budgets separately."}},
+    {"name":{"zh":"达到步数或输出上限仍标成功","en":"Step/output-limit exit shown as success"},"expected":{"zh":"按退出原因明确不完整状态、人工接管和可授权重试。","en":"Map exit reasons to incomplete states, handoff and authorized retries."}},
+    {"name":{"zh":"关闭使用遥测被当日志无出站","en":"Telemetry opt-out mistaken for no trace/log egress"},"expected":{"zh":"逐项核遥测、追踪、日志、模型和工具的数据路径。","en":"Review telemetry, traces, logs, models and tools independently."}}
+  ],
+  "capability_news":{"zh":"当前3.6文档提供Pipeline/Agent选择、退出原因与运行元数据、部署/遥测边界；v3.6.0为12月10日，不能称为元旦新发或实测成本降低。","en":"Current 3.6 docs clarify Pipeline/Agent choice, exits/run metadata and deployment/telemetry. v3.6.0 is December 10, not a New Year launch or measured cost reduction."},
+  "checklist":[
+    {"zh":"已知固定步骤不盲目替成自治Agent。","en":"Keep known fixed steps instead of unnecessary autonomy."},
+    {"zh":"检索链保留源权限、版本和删除边界。","en":"Preserve source rights, revisions and deletion."},
+    {"zh":"工具、身份、hook与真实授权分清。","en":"Separate tools/identity/hooks from authorization."},
+    {"zh":"退出原因与真实业务成功分层展示。","en":"Display exit reasons separately from business success."},
+    {"zh":"持久层、故障恢复与外部幂等验收。","en":"Accept persistence/recovery/external idempotency."},
+    {"zh":"模型、工具、遥测、日志与追踪逐项核。","en":"Review model/tool/telemetry/log/trace paths."},
+    {"zh":"API许可未知与固定全文证据都保留。","en":"Retain API uncertainty and pinned license text."},
+    {"zh":"按同质量、维护和采购成本比较方案。","en":"Compare equal quality, maintenance and purchase cost."}
+  ],
+  "sources":[
+    {"label":"Pinned Haystack source · be71a386a8524facda16b2397c4706060bf153a6","url":"https://github.com/deepset-ai/haystack/blob/be71a386a8524facda16b2397c4706060bf153a6/README.md"},
+    {"label":"Pinned license text; distinct from API NOASSERTION","url":"https://github.com/deepset-ai/haystack/blob/be71a386a8524facda16b2397c4706060bf153a6/LICENSE"},
+    {"label":"Official 3.6 overview and product boundary","url":"https://docs.haystack.deepset.ai/docs/intro"},
+    {"label":"Choosing pipelines versus agents","url":"https://docs.haystack.deepset.ai/docs/choosing-between-pipelines-and-agents"},
+    {"label":"Agent exits, metadata and tool failure behavior","url":"https://docs.haystack.deepset.ai/docs/agent"},
+    {"label":"Deployment and Hayhooks service wrapping","url":"https://docs.haystack.deepset.ai/docs/deployment"},
+    {"label":"Production evaluation, traces and logging","url":"https://docs.haystack.deepset.ai/docs/production-usage"},
+    {"label":"Telemetry scope and opt-out","url":"https://docs.haystack.deepset.ai/docs/telemetry"}
+  ]
+}

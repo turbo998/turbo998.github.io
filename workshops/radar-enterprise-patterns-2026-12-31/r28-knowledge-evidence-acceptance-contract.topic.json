@@ -1,0 +1,62 @@
+{
+  "shift_date":"2026-12-31","round":28,"slug":"r28-knowledge-evidence-acceptance-contract","repo":"infiniflow/ragflow","evidence_file":"orchestration-rag-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"知识问答验收合约：缓存、撤权、版本与证据交付参考实验FAQ","en":"Knowledge-answer acceptance: cache, revocation, versions and evidence-delivery reference FAQ"},
+  "card_headline":{"zh":"缓存命中仍需当前授权，候选证据不等于已验证答案","en":"Cached content still needs current authorization; evidence candidates are not verified answers"},
+  "conclusion":{"zh":"在RAGFlow、Dify或托管检索试点之前，先约定何时允许把文档交给生成器、何时必须HOLD或拒绝。本专题用原创本地参考合约实际执行6个合成夹具，覆盖当前许可、撤权、授权不可用、索引落后、删除和引用变旧。它不是产品适配器、真实身份系统、模型Benchmark或上游平台安全认证。","en":"Before a RAGFlow, Dify or managed-retrieval pilot, specify when documents may enter generation and when to HOLD or deny. An original local contract executes six synthetic fixtures for current access, revocation, unavailable authorization, stale index, deletion and stale citations. It is not a product adapter, identity system, model benchmark or platform-security certification."},
+  "business":{"zh":"企业客服不能只验一个正确答案，还要验用户权限改变、手册更新、源系统不可用时的交付行为。先把合约写清可减少返工与责任争议，再让候选产品用真实身份和资料集接受相同验收。参考实验仅验证合约逻辑，不用6个夹具外推生产覆盖率、错误率、质量或性能。","en":"Support acceptance must cover permission changes, manual revisions and unavailable authorities, not just one correct answer. Agreeing the contract reduces rework and ownership disputes, then validate candidates against real identity/corpus cases. Six fixtures check reference logic, not production coverage, error rates, quality or performance."},
+  "qa":[
+    {"question":{"zh":"为什么先定义合约，而不是把框架默认行为当企业要求？","en":"Why define a contract instead of treating framework defaults as requirements?"},"answer":{"zh":"RAGFlow的Team共享、Dify的应用Key/user映射和Azure文档级权限处于不同层次。先定义真实登录主体、业务文档、允许范围、有效版本、撤权时效和未知时停机策略，再确定平台原生能力、连接器及需要自建的适配。合约不是强制每次都访问远端授权服务；若使用令牌、快照或缓存，也要明确新鲜度和撤权窗口并实测。参考实现选择每次重新问模拟授权方，是一种可解释策略，不是所有产品默认。","en":"RAGFlow Team sharing, Dify app keys/user mapping and Azure document permissions operate at different layers. Define authenticated actors, documents, scope, revision, revocation timing and unknown-state policy before mapping native features/connectors/adapters. The contract does not mandate remote authorization on every read: tokens/snapshots/caches need explicit freshness/revocation bounds. This reference rechecks a simulated authority on every access as one explainable policy, not a vendor default."}},
+    {"question":{"zh":"6个实际执行的夹具具体证明了什么？","en":"What exactly did the six executed fixtures establish?"},"answer":{"zh":"每个夹具先预热一个合成文档缓存。当前允许且版本一致返回1项候选；撤权和源删除分别拒绝、返回0项；授权方不可用返回HOLD，索引旧版本返回HOLD；旧引用遇到已更新索引仍HOLD。这些0是夹具真实返回项数，不是缺失数据填零。每案包含预热共2次模拟授权调用。代码没有LLM、语义召回、网络、真实ACL服务或持久数据库；Map只是测试缓存，固定principal只是外部可信身份的占位，不完成认证。","en":"Each fixture warms a synthetic document cache. Current allowed/matching revision returns one candidate. Revocation and deletion deny with zero items; unavailable authorization and stale index HOLD; an old citation also HOLDs after reindexing. These zeros are actual fixture output counts, not imputed gaps. Each case makes two simulated authorization calls including warmup. There is no LLM, semantic retrieval, network, real ACL service or durable database; Map is test cache and the fixed principal stands in for externally authenticated identity."}},
+    {"question":{"zh":"怎样从参考实验走向真实产品验收，仍有哪些未解决边界？","en":"How should a reference fixture become real-product acceptance, and what remains?"},"answer":{"zh":"将模拟授权和版本信号换成受信任的企业身份/策略/源元数据，核调用失败、超时、撤权传播与并发修改；确保源内容不能自己授予权限。生产候选证据进入模型前与最终答复交付前如何校验、是否接受时点一致性，要明确竞态窗口。真实系统还需检索质量、引用支持、个人/租户隔离、源删除、缓存清理、日志保留和恢复演练。这里的candidate_ready只表示参考边界满足，不表示答案正确、永远有权或业务动作获批；参考实现不承诺跨系统原子性。","en":"Replace simulated authority/revisions with trusted enterprise identity/policy/source metadata and accept failures, timeouts, propagation and concurrent changes. Content must not authorize itself. Define checks before generation and final delivery, including acceptable point-in-time consistency and race windows. Real systems still need retrieval quality, citation support, user/tenant isolation, deletion/cache cleanup, retention and recovery tests. candidate_ready means only this reference boundary passed, not answer truth, permanent access or action approval. No cross-system atomicity is promised."}}
+  ],
+  "flow":[
+    {"zh":"业务请求 / 已由外部认证的真实主体","en":"Request / Externally authenticated actor"},
+    {"zh":"企业策略 / 文档、范围、当前权利与版本","en":"Policy / Document, scope, current rights, revision"},
+    {"zh":"状态判定 / 明确允许、拒绝或未知","en":"Decision / Explicit allow, deny or unknown"},
+    {"zh":"索引缓存 / 候选版本与策略信号比较","en":"Index-cache / Compare candidate and authority revision"},
+    {"zh":"证据门禁 / 不匹配HOLD、拒绝不返回","en":"Evidence gate / Mismatch HOLD, denial returns nothing"},
+    {"zh":"生成验收 / 模型与引用支持另行评估","en":"Generation acceptance / Evaluate model and support"},
+    {"zh":"交付检查 / 版本、权限与竞态窗口","en":"Delivery check / Revision, rights and race window"},
+    {"zh":"真实试点 / 超时、并发、删除与运维演练","en":"Real pilot / Timeouts, concurrency, deletion, operations"}
+  ],
+  "matrix":[
+    ["Original local reference",{"zh":"澄清交付合约和未知状态","en":"Clarify delivery/unknown-state contract"},{"zh":"模拟授权、缓存和版本，无产品集成","en":"Simulated authority/cache/revision; no vendor integration"},{"zh":"非持久、非联网、非生产实现","en":"Non-durable/offline/non-production"},{"zh":"原创参考代码，非上游复制","en":"Original reference, not copied vendor code"},{"zh":"只验证逻辑，不证明性能/覆盖率","en":"Logic only, not performance/coverage"}],
+    ["RAGFlow pilot",{"zh":"文档/切块/知识运营验收","en":"Document/chunk/knowledge acceptance"},{"zh":"按固定版团队与源权限适配","en":"Pin team/source-right adapters"},{"zh":"同步、清理、索引和依赖","en":"Sync/cleanup/index/dependencies"},{"zh":"主仓、模型与组件分别核","en":"Core/model/component rights"},{"zh":"真实资料与撤权尾部另测","en":"Test real corpus/revocation tails"}],
+    ["Dify app pilot",{"zh":"知识应用、用户映射和流程","en":"Knowledge app/user mapping/flow"},{"zh":"后端身份与应用Key分层","en":"Backend identity/app-key separation"},{"zh":"发布、共享模型与数据治理","en":"Release/shared models/data governance"},{"zh":"固定版主仓/插件/产品核验","en":"Version/plugin/product rights"},{"zh":"不能以应用成功替代源ACL验收","en":"App success is not source-ACL acceptance"}],
+    ["Managed retrieval pilot",{"zh":"托管索引与文档权限路径","en":"Managed index/document-right path"},{"zh":"按源/API/委托身份核","en":"Source/API/delegated-identity review"},{"zh":"托管服务与业务门禁分工","en":"Provider/business-gate responsibility"},{"zh":"服务、模型与预览功能条款","en":"Service/model/preview terms"},{"zh":"托管减少运维，不免业务合约","en":"Managed operation retains contract duty"}]
+  ],
+  "tradeoff":{"zh":"这不是用玩具程序替代产品测试，而是先把产品测试的问题问对。严谨区分模拟授权、真实身份、候选证据和已验收答案，避免把演示当上线依据。","en":"This reference does not replace vendor testing; it makes acceptance questions explicit. Separate simulated authority, real identity, candidate evidence and accepted answers so a demo does not become release evidence."},
+  "tco":{"volume":2000,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月2000项同验收知识支持任务；纯人工0.20h，辅助仍保留0.08h。合约实施/维护与模型预算是人为假设，不由6个夹具推导，也不是产品报价。","en":"Synthetic: 2000 equally accepted knowledge-support tasks/month; manual 0.20h, assisted retains 0.08h. Contract engineering/operations/model budgets are assumptions, not inferred from six fixtures or vendor prices."},
+    "caveat":{"zh":"授权服务、缓存一致性、并发、保留和真实资料质量均需生产级实测。固定模型/运行预算只用于线性情景，不能代表实际成本增长或零事故保证。","en":"Authorization availability, cache consistency, concurrency, retention and real-corpus quality require production tests. Fixed model/runtime budgets are linear scenarios, not cost scaling or zero-incident guarantees."},
+    "paths":[
+      {"label":{"zh":"人工查阅基线","en":"Manual lookup baseline"},"human_hours_per_task":0.20,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建证据合约情景","en":"Owned evidence-contract scenario"},"human_hours_per_task":0.08,"ops_hours":24,"setup_hours":192,"runtime_usd":500,"model_usd":1000,"license_usd":0},
+      {"label":{"zh":"托管底座加门禁情景","en":"Managed foundation plus gates"},"human_hours_per_task":0.08,"ops_hours":12,"setup_hours":144,"runtime_usd":700,"model_usd":1000,"license_usd":600},
+      {"label":{"zh":"既有授权/检索复用情景","en":"Existing authorization/search reuse"},"human_hours_per_task":0.10,"ops_hours":10,"setup_hours":96,"runtime_usd":300,"model_usd":800,"license_usd":300}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"真实授权系统失败/未知","en":"Real authorization unavailable/unknown"},"expected":{"zh":"原合同要求HOLD时不以缓存成功降级，接入后实际注入超时并验证。","en":"Where the contract requires HOLD, do not downgrade to cached success; inject actual timeouts after integration."}},
+    {"name":{"zh":"源、索引与最终引用跨版本","en":"Source, index and final citation revisions differ"},"expected":{"zh":"固定版本关联、重索引与交付前复验，注明时点一致性和竞态窗口。","en":"Bind revisions, reindex and recheck delivery; document point-in-time/race windows."}},
+    {"name":{"zh":"参考夹具通过被当产品认证","en":"Passing reference fixtures treated as certification"},"expected":{"zh":"只报告本地合成结果，真实产品/模型状态保持not_measured直到独立执行。","en":"Report synthetic reference results only; real product/model behavior stays not_measured until executed."}}
+  ],
+  "capability_news":{"zh":"本轮新增原创知识证据边界参考实验，6个合成夹具已在本机执行并封存，未执行任何上游产品或模型。它补充当班平台选型，不冒充新发布、热榜入围或模型Benchmark。","en":"This round adds an original locally executed/sealed six-fixture evidence-boundary reference. No upstream product/model ran. It supplements platform selection, not a release, Trending admission or model benchmark."},
+  "checklist":[
+    {"zh":"真实身份认证与参考principal占位分清。","en":"Separate authentication from the reference principal."},
+    {"zh":"当前权利、版本与可信来源绑定。","en":"Bind current rights/revisions to a trusted authority."},
+    {"zh":"未知状态有明确HOLD与用户通知。","en":"Define HOLD and notification for unknown states."},
+    {"zh":"缓存命中不跳过约定授权与版本检查。","en":"Keep agreed authority/revision checks on cache hits."},
+    {"zh":"源、索引、引用和交付时点一致性验收。","en":"Accept source/index/citation/delivery consistency."},
+    {"zh":"撤权、删除、不可用和并发真实演练。","en":"Exercise real revocation/deletion/outages/concurrency."},
+    {"zh":"引用支持、拒答和答案质量单独验证。","en":"Validate citation support/abstention/quality separately."},
+    {"zh":"参考结果不外推产品质量、性能或认证。","en":"Do not extrapolate reference results to product quality/performance/certification."}
+  ],
+  "sources":[
+    {"label":"Original local contract reference; synthetic-only","url":"knowledge-boundary-lab.cjs"},
+    {"label":"Sealed actual six-fixture results and explicit limitations","url":"knowledge-boundary-lab.report.json"},
+    {"label":"RAGFlow team/source-right distinction","url":"https://ragflow.io/docs/guides/team/resource_sharing/resource_sharing_and_permissions"},
+    {"label":"RAGFlow sync/deletion lifecycle","url":"https://ragflow.io/docs/add_data_source/overview_and_page_management"},
+    {"label":"Dify API identity responsibility","url":"https://docs.dify.ai/en/api-reference/guides/end-user-identity"},
+    {"label":"Microsoft official source-specific document permissions","url":"https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"}
+  ]
+}

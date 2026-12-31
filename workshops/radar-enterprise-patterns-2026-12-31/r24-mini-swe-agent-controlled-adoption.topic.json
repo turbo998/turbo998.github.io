@@ -1,0 +1,64 @@
+{
+  "shift_date":"2026-12-31","round":24,"slug":"r24-mini-swe-agent-controlled-adoption","repo":"SWE-agent/mini-swe-agent","evidence_file":"coding-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"mini-swe-agent企业引入：轻量编程助手、真实隔离与平台复用FAQ","en":"Adopting mini-swe-agent: lightweight coding assistance, isolation and platform reuse FAQ"},
+  "card_headline":{"zh":"轻量Agent减少框架负担，不会减少Shell实际权限","en":"A smaller agent reduces framework weight, not shell authority"},
+  "conclusion":{"zh":"小型研发团队需要易嵌入、可理解的编程Agent，可将mini-swe-agent作为受控候选变更生成器；需要组织治理、协作工作台或托管执行时，先比较现有Copilot/CI或OpenHands对应产品。其价值是少量抽象和可替换执行环境，不是默认企业沙箱、质量保证或无人审批的交付平台。","en":"Evaluate mini-swe-agent as a compact, understandable candidate-change generator. Compare existing Copilot/CI or the relevant OpenHands product for organization governance, collaborative workspaces or managed execution. Fewer abstractions and selectable environments are useful, but are not an enterprise sandbox, quality guarantee or unreviewed delivery platform."},
+  "business":{"zh":"适合范围清楚的维护、测试补充和重复小改动：给定仓库快照、需求与验收标准，产出Patch及可核验测试证据，再由工程师审查。ROI应比较同质量下节省的机械劳动与新增环境、模型、失败重试和审查成本；不能从宣传分数、核心代码行数或依赖数量推导企业成功率与TCO。","en":"Use clearly scoped maintenance, test additions and repetitive small changes with a repository snapshot, requirements and acceptance criteria. Produce patches and test evidence for engineer review. Compare saved mechanical work with environment, model, failed-attempt and review costs at equal quality; marketing scores or implementation size do not determine enterprise success or TCO."},
+  "qa":[
+    {"question":{"zh":"什么时候选mini、SWE-agent、完整工作台或已有托管服务？","en":"When should I choose mini, SWE-agent, a platform or an existing managed service?"},"answer":{"zh":"希望把简单Agent放进自有任务队列/CI、团队愿意负责环境和治理时可选mini。需要更可定制工具界面时，可按官方定位比较SWE-agent；需要用户工作台和后台执行时，比较OpenHands相应组件，而非只比仓库大小。现有Copilot/CI能满足需求时先复用，单独核计划、仓库权限、任务环境与支持。MIT主仓许可不免模型、依赖、容器镜像和托管服务条款。","en":"Choose mini for a simple agent integrated into an owned queue/CI when the team accepts environment and governance ownership. Compare SWE-agent for customized tool interfaces and OpenHands components for workspace/backend needs, not repository size. Reuse an adequate Copilot/CI platform first, checking plan, repository scope, environments and support. MIT main-repo rights do not replace model, dependency, image or managed-service terms."}},
+    {"question":{"zh":"默认本地执行与确认模式能否作为企业隔离和授权？","en":"Do local execution and confirmation provide enterprise isolation and authorization?"},"answer":{"zh":"不能。官方环境文档明确默认local直接在宿主执行、没有隔离；交互CLI默认confirm，但不同模式和白名单会改变确认行为。按任务配置独立工作区、最小凭据、受控网络和可回收执行环境，实际核挂载与进程身份。Shell只有一个入口也能访问该身份允许的工具和文件，不能当权限少。先以受限任务生成Patch，写远端、开PR、合并和生产部署各自经过真实授权，不把提示词要求当授予。","en":"No. Official environment docs state that default local execution runs directly on the host without isolation. Interactive CLI confirm mode, alternative modes and allowlists govern prompts, not organizational authority. Provision scoped workspaces, credentials, networks and disposable environments, checking actual mounts and identity. One shell interface can reach everything that identity permits. Generate bounded patches and authorize remote writes, PRs, merges and deployments separately; task text is not a permission grant."}},
+    {"question":{"zh":"当前版本与官网为什么不能混成一份稳定能力承诺？","en":"Why must current releases and website pages not be combined into one stability promise?"},"answer":{"zh":"本次固定eea7bc9f…对应12月18日v3.1.0，发布说明新增默认上下文压缩；但官网latest仍称v2，首页/FAQ保留文本解析和线性历史描述，v2迁移页却明确原生tool calling为默认。应固定包、模型适配、配置和文档版本，验收真实轨迹/压缩后的审计数据，不能泛称从不使用tool calling或永久保留全部上下文。Bash环境也不能直接当PowerShell。本文未安装Agent、调用模型、复现宣传Benchmark或测量延迟。","en":"Pinned eea7bc9f… is the December 18 v3.1.0 release, whose notes introduce default context compaction. Website latest still labels itself v2; overview/FAQ retain text-parsing and linear-history descriptions while the v2 migration guide says native tool calling is default. Pin package, adapter, config and docs, accepting actual trajectory/audit behavior after compaction instead of promising no tool calls or unlimited full context. Bash is not PowerShell. No agent/model was run, advertised benchmark reproduced or latency measured."}}
+  ],
+  "flow":[
+    {"zh":"研发需求 / 仓库快照、范围和验收","en":"Engineering request / Repo snapshot, scope, acceptance"},
+    {"zh":"治理入口 / 开发者、权限与预算","en":"Governance entry / Developer, rights, budget"},
+    {"zh":"任务队列 / 固定包、模型与配置","en":"Job queue / Pinned package, model, config"},
+    {"zh":"执行环境 / 工作区、身份、挂载和网络","en":"Environment / Workspace, identity, mounts, network"},
+    {"zh":"Agent与模型 / 受限Shell、出站与上下文","en":"Agent-model / Bounded shell, egress, context"},
+    {"zh":"候选证据 / Patch、实际测试与依赖","en":"Evidence / Patch, actual tests, dependencies"},
+    {"zh":"授权交付 / 人审、合并与生产分开","en":"Authorized delivery / Review, merge, production"},
+    {"zh":"运维审计 / 轨迹、保留、回收和成本","en":"Operations / Trajectory, retention, cleanup, cost"}
+  ],
+  "matrix":[
+    ["mini-swe-agent",{"zh":"轻量CLI或自有CI中的编程Agent","en":"Compact CLI/owned CI agent"},{"zh":"环境、队列、身份、审计，中高","en":"Environment, queue, identity, audit; medium-high"},{"zh":"团队负责环境、模型和升级","en":"Team owns environment/model/upgrades"},{"zh":"固定主仓MIT；模型/依赖另核","en":"Pinned MIT main repo; other rights separate"},{"zh":"框架小，运营与审查不为零","en":"Small framework, nonzero operation/review"}],
+    ["SWE-agent",{"zh":"需要不同工具界面与配置的Agent","en":"Agent with customized tools/config"},{"zh":"工具、环境和业务验收，中高","en":"Tools, environment, acceptance; medium-high"},{"zh":"自有执行与版本治理","en":"Owned execution/version governance"},{"zh":"对应仓库/版本与依赖另核","en":"Check component/version/dependency rights"},{"zh":"按真实扩展需求比较复杂度","en":"Compare complexity for actual extension needs"}],
+    ["OpenHands product layers",{"zh":"工作台、SDK/后端或组织化产品","en":"Workspace, SDK/backend or org product"},{"zh":"按Canvas/Server/Cloud分别核","en":"By Canvas/Server/Cloud"},{"zh":"按自建或商业支持划分","en":"Self-host/support responsibility"},{"zh":"组件和商业条款不可混用","en":"Do not conflate component/commercial rights"},{"zh":"多用户、支持与治理一起计","en":"Include collaboration, support, governance"}],
+    ["Existing Copilot / CI",{"zh":"已有研发工作流与任务环境","en":"Existing workflow/task environment"},{"zh":"复用仓库与策略，按缺口","en":"Reuse repos/policy; actual gaps"},{"zh":"复用现有平台团队和托管方","en":"Reuse platform team/provider"},{"zh":"计划、组织和模型条款","en":"Plan/org/model terms"},{"zh":"新框架收益必须超过切换成本","en":"New benefit must exceed switching cost"}]
+  ],
+  "tradeoff":{"zh":"先确定谁拥有执行环境、组织策略和代码验收，再选最小满足需求的组件。不要把一个Shell工具误读为天然低权限，也不要为不需要的平台能力承担长期集成成本。","en":"Assign execution, policy and code-acceptance ownership, then select the smallest adequate component. One shell tool is not inherently low privilege, and unnecessary platform features impose lasting integration cost."},
+  "tco":{"volume":200,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月200项同审查/回归验收的小维护任务；纯人工0.70h，受控Agent情景仍保留0.30h。执行、模型和许可均为预算输入，不是供应商报价或实测效率。","en":"Synthetic: 200 equally reviewed/regression-accepted small tasks/month; manual 0.70h, governed-agent scenario retains 0.30h. Execution/model/license inputs are budgets, not prices or measured efficiency."},
+    "caveat":{"zh":"线性拐点未含仓库差异、失败尝试、审查尾部、资源峰值、模型Token、迁移和支持；固定预算不代表实际线性扩容，无成功率或延迟实测。","en":"Linear crossover omits repository differences, failed attempts, review tails, peaks, tokens, migration and support. Fixed budgets are not real scaling prices; success and latency are unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工维护基线","en":"Manual maintenance baseline"},"human_hours_per_task":0.70,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"受控轻量Agent情景","en":"Governed compact agent"},"human_hours_per_task":0.30,"ops_hours":18,"setup_hours":144,"runtime_usd":250,"model_usd":650,"license_usd":0},
+      {"label":{"zh":"自有完整工作台情景","en":"Owned full workspace"},"human_hours_per_task":0.30,"ops_hours":24,"setup_hours":216,"runtime_usd":500,"model_usd":650,"license_usd":0},
+      {"label":{"zh":"既有托管/CI复用情景","en":"Existing managed/CI reuse"},"human_hours_per_task":0.40,"ops_hours":8,"setup_hours":60,"runtime_usd":150,"model_usd":650,"license_usd":500}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"默认local误作沙箱","en":"Default local mistaken for isolation"},"expected":{"zh":"先核独立环境、挂载、身份和网络，不在共享宿主给出全目录/凭据。","en":"Verify environment, mounts, identity and network; do not grant an entire shared host."}},
+    {"name":{"zh":"按旧FAQ解析v3轨迹","en":"Parsing v3 trajectories with stale FAQ assumptions"},"expected":{"zh":"固定包/适配器与文档；验收原生调用、压缩及可保留审计字段。","en":"Pin package/adapter/docs and accept native calls, compaction and retained audit fields."}},
+    {"name":{"zh":"任务要求开PR被当发布批准","en":"A PR request treated as release permission"},"expected":{"zh":"候选变更、测试、人审、远端写和生产交付分门禁。","en":"Separate candidate, testing, review, remote writes and production gates."}}
+  ],
+  "capability_news":{"zh":"本班核到12月18日v3.1.0的上下文压缩变化和官网latest版本/机制描述漂移。它们是当前选型与升级验收信号，不是12月31日新发，也不是企业效率或模型得分实测。","en":"Current review finds December 18 v3.1.0 compaction changes and website version/mechanism drift. These inform selection/upgrade acceptance, not a December 31 launch, measured enterprise efficiency or model score."},
+  "checklist":[
+    {"zh":"任务范围、仓库快照和验收标准明确。","en":"Define scope, snapshot and acceptance."},
+    {"zh":"包、模型适配、配置和文档版本固定。","en":"Pin package, adapter, config and docs."},
+    {"zh":"local与隔离执行环境明确区分。","en":"Distinguish local and isolated execution."},
+    {"zh":"工作区、挂载、身份和网络最小化。","en":"Minimize workspaces, mounts, identity, network."},
+    {"zh":"确认模式与组织授权不混同。","en":"Separate confirmation modes from organizational rights."},
+    {"zh":"上下文压缩、轨迹和保留字段验收。","en":"Accept compaction, trajectories and retention."},
+    {"zh":"真实测试、人审、合并和部署分门禁。","en":"Gate testing, review, merge and deployment separately."},
+    {"zh":"核模型、失败尝试、审查和同质量TCO。","en":"Include models, failures, review and equal-quality TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned mini-swe-agent source · eea7bc9f9c5eed05a176203c4eb8734c95d26e1e","url":"https://github.com/SWE-agent/mini-swe-agent/blob/eea7bc9f9c5eed05a176203c4eb8734c95d26e1e/README.md"},
+    {"label":"v3.1.0 release and context compaction","url":"https://github.com/SWE-agent/mini-swe-agent/releases/tag/v3.1.0"},
+    {"label":"Official environment boundaries and default local","url":"https://mini-swe-agent.com/latest/advanced/environments/"},
+    {"label":"Interactive modes and trajectory storage","url":"https://mini-swe-agent.com/latest/usage/mini/"},
+    {"label":"v2 migration and native tool-calling changes","url":"https://mini-swe-agent.com/latest/advanced/v2_migration/"},
+    {"label":"Official FAQ: older text-parsing description, version-check required","url":"https://mini-swe-agent.com/latest/faq/"},
+    {"label":"OpenHands product-layer comparison","url":"https://docs.openhands.dev/overview/introduction"},
+    {"label":"GitHub current Copilot surfaces and environments","url":"https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github"}
+  ]
+}

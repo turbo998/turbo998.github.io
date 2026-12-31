@@ -1,0 +1,63 @@
+{
+  "shift_date":"2026-12-31","round":41,"slug":"r41-agentgateway-enterprise-ai-traffic","repo":"agentgateway/agentgateway","evidence_file":"mcp-gateway-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"agentgateway企业流量：LLM/MCP/A2A代理与APIM横向选型FAQ","en":"agentgateway enterprise traffic: LLM/MCP/A2A proxy and APIM selection FAQ"},
+  "card_headline":{"zh":"兼容API不等于语义无损，代理会话也不等于业务状态恢复","en":"API compatibility is not lossless semantics; proxy sessions are not business recovery"},
+  "conclusion":{"zh":"企业希望统一LLM、MCP工具、A2A与现有API的流量策略，可评估agentgateway；已有APIM/成熟网关时先证明协议和策略的真实缺口。独立配置与Kubernetes控制器是不同管理形态，二进制跑在K8s里不自动获得控制器治理。把身份、路由、模型语义、业务批准和运营责任分层，不把网关当Agent运行平台。","en":"Evaluate agentgateway for unified LLM/MCP/A2A/API traffic policy, proving real gaps before replacing APIM/a mature gateway. Standalone configuration and the Kubernetes controller are different management forms; a binary on K8s is not controller governance. Separate identity, routing, model semantics, approval and operation; a gateway is not an agent platform."},
+  "business":{"zh":"适合多团队模型接入、研发助手工具复用和跨Agent服务的统一入口。价值是减少分散凭据/路由与改进可观测性，而非默认减少Token、让所有模型等价或让每次工具调用都正确。生产要核连接长尾、流式中断、后端故障、真实数据出站和业务回执。","en":"Use for multi-team model access, shared developer tools and agent services. Value is less fragmented credentials/routing and better observation, not automatic token reduction, equivalent models or correct effects. Accept long-lived connections, streaming interruptions, backend failure, egress and receipts."},
+  "qa":[
+    {"question":{"zh":"独立agentgateway、K8s控制器、ContextForge与APIM怎么选？","en":"How should I choose standalone, K8s controller, ContextForge or APIM?"},"answer":{"zh":"小型或既有服务集成可先用独立配置；已有Kubernetes平台、需要Gateway API和动态资源治理时比较控制器形态。ContextForge还提供工具目录/联邦管理，agentgateway更强调通用与AI协议流量，不能把任一UI当全部企业资产目录。已有Azure APIM可继续承担远端MCP/API治理，API Center承担登记发现；先核协议、身份、策略附着范围和团队运营能力。固定主仓Apache-2.0不代表外部模型、控制服务和支持合同免费。","en":"Start standalone for small/existing services; compare controller/Gateway API for an existing K8s platform needing dynamic resource control. ContextForge includes catalog/federation, while agentgateway emphasizes general/AI traffic; neither UI implies a complete enterprise inventory. Reuse APIM for remote MCP/API governance and API Center for discovery after checking protocols, identity, policy scope and operation. Apache-2.0 core does not make models/control services/support free."}},
+    {"question":{"zh":"模型、MCP、A2A和普通API如何共享入口但不混同授权？","en":"How should models, MCP, A2A and APIs share an entry without sharing all rights?"},"answer":{"zh":"在网关认证真实用户/服务身份，再按路由、模型、工具和租户限制能力；入站身份与出站提供方Key/OAuth委托分别核。MCP工具聚合和A2A能力发现只是发现/通信，不替代后端对象权限或人审。路由故障切换只允许去已批准的数据区域/模型提供方，不能为了可用性自动扩大资料出站。网关计量的HTTP请求、JSON-RPC动作、Token估算和真实业务任务是不同分母，分别建预算和可观测性。","en":"Authenticate user/service identity then scope routes/models/tools/tenants, reviewing outbound provider keys/OAuth separately. MCP federation/A2A discovery are communication, not backend object authorization or approval. Fail over only to approved models/providers/regions, not wider egress for availability. HTTP requests, JSON-RPC actions, token estimates and business tasks have different denominators; budget/observe them separately."}},
+    {"question":{"zh":"API翻译、跨命名空间、v1.9升级和状态有哪些边界？","en":"What limits apply to API translation, cross-namespace references, v1.9 upgrades and state?"},"answer":{"zh":"当前兼容表区分原生、翻译、按模型/路由支持、直通和本地估算，OpenAI-compatible不能当所有Responses/语音/重排语义相同；逐用例回归。v1.9升级改变独立UI入口和K8s跨命名空间MCP目标引用要求，缺少相应ReferenceGrant可能使旧目标不再可见，要先做配置/回滚预检。代理处理长连接/会话不保证应用内存、人工等待或外部写入恢复；重试敏感动作先幂等/对账，缓存隔离身份与范围。固定main与release不是同一提交，未运行网关、模型或做性能测试。","en":"Current compatibility distinguishes native, translated, model/route-dependent, passthrough and locally estimated behavior; OpenAI-compatible is not identical Responses/voice/rerank semantics. Regress actual cases. v1.9 changes standalone UI access and cross-namespace MCP references; missing ReferenceGrants can hide previous targets, requiring config/rollback preflight. Proxy sessions do not guarantee app state, review waits or effect recovery. Reconcile sensitive retries and scope caches. Main/release commits differ; no gateway/model/performance test ran."}}
+  ],
+  "flow":[
+    {"zh":"客户端 / 研发、业务Agent与企业应用","en":"Clients / Developers, agents, enterprise apps"},
+    {"zh":"配置控制面 / 审过的路由、模型和后端","en":"Config control / Reviewed routes, models, backends"},
+    {"zh":"入口策略 / 身份、租户、预算与能力","en":"Ingress policy / Identity, tenant, budget, capability"},
+    {"zh":"代理数据面 / LLM、MCP、A2A与HTTP","en":"Proxy data plane / LLM, MCP, A2A, HTTP"},
+    {"zh":"上游边界 / 已批准提供方、区域和凭据","en":"Upstream / Approved provider, region, credentials"},
+    {"zh":"业务系统 / 对象权限、批准与真实回执","en":"Business system / Object rights, approval, receipt"},
+    {"zh":"观测数据 / 分母、流式故障、去敏和保留","en":"Observation / Denominators, stream failures, retention"},
+    {"zh":"运营发布 / 配置、控制器、版本与恢复","en":"Operations / Config, controller, version, recovery"}
+  ],
+  "matrix":[
+    ["agentgateway standalone",{"zh":"独立服务中的统一AI/API代理","en":"Unified AI/API proxy service"},{"zh":"配置、身份、后端和策略，中高","en":"Config/identity/backends/policy; medium-high"},{"zh":"代理、发布与依赖自行运营","en":"Own proxy/releases/dependencies"},{"zh":"固定主仓Apache-2.0；模型另核","en":"Pinned Apache-2.0; models separate"},{"zh":"管理形态简单，责任仍完整","en":"Simple management, full responsibility"}],
+    ["agentgateway Kubernetes",{"zh":"已有K8s上的动态网关治理","en":"Dynamic gateway on existing K8s"},{"zh":"控制器、资源、引用与策略，高","en":"Controller/resources/references/policy; high"},{"zh":"平台、CRD、数据面和升级","en":"Platform/CRDs/data plane/upgrades"},{"zh":"核心与集群/服务条款分别核","en":"Core/cluster/service rights"},{"zh":"不是把单二进制放Pod就完成","en":"More than putting a binary in a pod"}],
+    ["ContextForge",{"zh":"工具/Agent目录与联邦代理","en":"Tool/agent catalog and federation"},{"zh":"目录、身份、协议与后端，高","en":"Catalog/auth/protocol/backends; high"},{"zh":"数据库、缓存与代理运营","en":"Operate DB/cache/proxy"},{"zh":"固定全文Apache-2.0；插件另核","en":"Pinned Apache-2.0; plugins separate"},{"zh":"目录/协议生命周期与代理一起算","en":"Include catalog/protocol lifecycle"}],
+    ["Azure APIM + API Center",{"zh":"已有托管API/MCP治理与发现","en":"Managed API/MCP governance/discovery"},{"zh":"按MCP能力、层次和策略核","en":"MCP/layer/policy review"},{"zh":"托管底座加企业后端治理","en":"Managed foundation/backend governance"},{"zh":"SKU、功能与云服务条款","en":"Tier/feature/cloud terms"},{"zh":"真实缺口不足时优先复用","en":"Reuse when gaps do not justify replacement"}]
+  ],
+  "tradeoff":{"zh":"统一网关可以统一执行入口，不能统一所有模型语义、业务权限和状态恢复。先用真实流量合约验证缺口，再比较自建数据面和云托管。","en":"One gateway can unify entry, not every model's semantics, business rights or recovery. Verify traffic-contract gaps before owned data-plane versus managed-service selection."},
+  "tco":{"volume":2000,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月2000项同验收Agent/API辅助任务；人工0.25h，辅助保留0.10h。网关、模型和托管费用为预算，不是产品/Azure报价。","en":"Synthetic: 2000 equally accepted agent/API-assisted tasks/month; manual 0.25h, assisted retains 0.10h. Gateway/model/hosting amounts are budgets, not provider prices."},
+    "caveat":{"zh":"长连接、策略、翻译、跨区域流量、模型账单与K8s运营影响TCO；固定预算非规模价格，未测Token节省、吞吐、质量或延迟。","en":"Connections, policy, translation, egress, model bills and K8s operation affect TCO. Fixed budgets are not scaling prices; token savings, throughput, quality and latency are unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工执行基线","en":"Manual execution baseline"},"human_hours_per_task":0.25,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建独立代理情景","en":"Owned standalone proxy"},"human_hours_per_task":0.10,"ops_hours":24,"setup_hours":216,"runtime_usd":450,"model_usd":1000,"license_usd":0},
+      {"label":{"zh":"K8s控制器/数据面情景","en":"K8s controller/data-plane"},"human_hours_per_task":0.10,"ops_hours":32,"setup_hours":288,"runtime_usd":700,"model_usd":1000,"license_usd":0},
+      {"label":{"zh":"既有托管网关复用情景","en":"Existing managed-gateway reuse"},"human_hours_per_task":0.13,"ops_hours":10,"setup_hours":96,"runtime_usd":500,"model_usd":850,"license_usd":400}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"兼容表打勾被当全部原生语义一致","en":"Compatibility checkmarks treated as native parity"},"expected":{"zh":"按模型、路由、流式、工具和计量路径回归，估算不当账单真值。","en":"Regress model/route/stream/tool/accounting paths; estimates are not billing truth."}},
+    {"name":{"zh":"v1.9跨命名空间目标升级后消失","en":"Cross-namespace targets disappear on v1.9 upgrade"},"expected":{"zh":"预检ReferenceGrant、控制器/CRD/代理版本和回滚，不盲放宽权限。","en":"Preflight ReferenceGrants/controller/CRD/proxy/rollback, not broad permission relaxation."}},
+    {"name":{"zh":"故障切换或重试改变资料/业务边界","en":"Failover/retry changes data/effect boundary"},"expected":{"zh":"仅用批准提供方/区域，未知外部副作用先对账，身份范围隔离。","en":"Use approved providers/regions, reconcile uncertain effects and retain scope."}}
+  ],
+  "capability_news":{"zh":"v1.9.0于12月30日18:16 UTC（12月31日02:16 BJT）真实发布，包含OIDC/配置、MCP缓存等更新和跨命名空间引用变更；当前main另有提交，未把项目宣传性能或下载数当实测。","en":"v1.9.0 was released December 30 18:16 UTC/December 31 02:16 BJT, with OIDC/config, MCP caching and cross-namespace changes. Current main has additional commits; marketing performance/download counts are not measurements here."},
+  "checklist":[
+    {"zh":"确认需要替换/增加网关的真实协议缺口。","en":"Identify actual protocol gaps before another gateway."},
+    {"zh":"独立配置与K8s控制器形态分清。","en":"Separate standalone config from K8s controller."},
+    {"zh":"入站主体、能力、上游身份与业务批准分层。","en":"Separate ingress capability/upstream identity/approval."},
+    {"zh":"模型API原生、翻译、直通与估算核清。","en":"Review native/translated/passthrough/estimated APIs."},
+    {"zh":"配置、CRD、控制器、代理和release匹配。","en":"Align config/CRD/controller/proxy/release."},
+    {"zh":"跨命名空间引用与升级回滚验收。","en":"Accept cross-namespace references/rollback."},
+    {"zh":"故障切换出站、缓存和敏感重试验收。","en":"Accept failover egress/cache/sensitive retries."},
+    {"zh":"按真实分母核模型、运维与同质量TCO。","en":"Use actual denominators for models/operation/equal-quality TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned agentgateway source · 5ae327fc0b164106a724523b81e4733e7efed62f","url":"https://github.com/agentgateway/agentgateway/blob/5ae327fc0b164106a724523b81e4733e7efed62f/README.md"},
+    {"label":"Standalone 1.9.x and provider capability meanings","url":"https://agentgateway.dev/docs/standalone/latest/"},
+    {"label":"Kubernetes controller and Gateway API form","url":"https://agentgateway.dev/docs/kubernetes/latest/"},
+    {"label":"Actual v1.9.0 changes and migration requirements","url":"https://github.com/agentgateway/agentgateway/releases/tag/v1.9.0"},
+    {"label":"ContextForge catalog/proxy comparison","url":"https://ibm.github.io/mcp-context-forge/latest/"},
+    {"label":"Microsoft official APIM MCP scope and limitations","url":"https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview"},
+    {"label":"Microsoft official API Center discovery layer","url":"https://learn.microsoft.com/en-us/azure/api-center/register-discover-mcp-server"}
+  ]
+}

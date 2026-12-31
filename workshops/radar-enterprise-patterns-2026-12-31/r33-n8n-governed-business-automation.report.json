@@ -1,0 +1,445 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 33,
+  "slug": "r33-n8n-governed-business-automation",
+  "repo": "n8n-io/n8n",
+  "evidence_file": "visual-workflow-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "n8n企业自动化：AI工具人审、队列执行与公平代码选型FAQ",
+    "en": "n8n enterprise automation: AI approvals, queued execution and fair-code selection FAQ"
+  },
+  "card_headline": {
+    "zh": "队列扩容不提供业务幂等，预览Guardrails也不能充当唯一审批门禁",
+    "en": "Queue scaling does not give business idempotency; preview guardrails are not a sole approval gate"
+  },
+  "conclusion": {
+    "zh": "企业要把SaaS、数据、模型和人工审批组合成可运营自动化，可评估n8n；已有Power Automate/企业集成能力先比较复用，主要缺口是知识应用则比较Dify等平台。n8n是fair-code/source-available，不应直接标成无条件Apache/MIT开源。先确定内部/对外业务权利、执行身份、人审失败策略和运行责任，再选自建或Cloud/Enterprise。",
+    "en": "Evaluate n8n for operated workflows combining SaaS, data, models and approvals. Reuse an adequate Power Automate/integration estate first, or compare knowledge-app platforms for that gap. n8n is fair-code/source-available, not unqualified Apache/MIT OSS. Define internal/customer-facing rights, execution identity, approval-failure behavior and operations before self-hosted or Cloud/Enterprise selection."
+  },
+  "business": {
+    "zh": "适合工单分流、通知草稿、数据整理与带审批的系统更新。确定规则保留在工作流，模型负责有限判断，业务工具执行前验证真实审批和当前对象版本。价值是跨系统衔接与减少手工搬运，不是允许Agent自行扩大可用凭据或把工作流成功当业务回执。",
+    "en": "Use for ticket routing, notification drafts, data preparation and reviewed system updates. Keep fixed rules in workflows and model judgment bounded, validating real approval/current object version before effects. Value is integration and reduced handoffs, not agents expanding credentials or workflow success as a business receipt."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "自建、Cloud/Enterprise、Activepieces和Power Automate怎么选？",
+        "en": "How should I choose self-hosted, Cloud/Enterprise, Activepieces or Power Automate?"
+      },
+      "answer": {
+        "zh": "自建适合要控制运行/网络并能负责数据库、队列、升级和值守的团队；Cloud减少运行设施但计划、身份、数据、并发与用量仍要核。已有Microsoft连接器和环境治理先比较Power Automate；需要不同许可/嵌入模式可比较Activepieces对应版本。固定d6c603dd…的Sustainable Use License限制用途并区分Enterprise文件，内部业务使用与对外提供平台/嵌入不是同一权利，后者先核商业许可。不能因源代码可见或容器可下载就认定全部治理功能免费。",
+        "en": "Self-host for runtime/network control with DB, queue, upgrade and on-call ownership. Cloud reduces infrastructure work with plan/identity/data/concurrency/usage review. Compare Power Automate for existing Microsoft connectors/environments and Activepieces by version for different licensing/embedding needs. Pinned d6c603dd… Sustainable Use terms limit use and exclude Enterprise files; internal business and customer-facing platform/embedding rights differ. Review commercial rights rather than treating visible source/images as all free governance."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、工具人审和生产队列该怎么集成？",
+        "en": "How should identity, tool approval and production queues integrate?"
+      },
+      "answer": {
+        "zh": "入口先认证事件/用户并限定项目与可用连接；服务凭据、外部业务权限与谁能编辑流程分别控制。对写数据/发消息等动作设置参数级人审，审批展示真实对象、来源和策略版本，并在被批准工具内部再验版本/时效，提示词不能替代门禁。Queue模式由主进程/入站处理触发，Redis派发、Worker执行、数据库保存状态；它是调度分工，不是外部API exactly-once。凭据、数据库、二进制文件与队列各自备份/共享，超时后先对账再重试。",
+        "en": "Authenticate events/users and constrain project/connections; separate service credentials, business rights and flow-edit rights. Review sensitive tool parameters with actual object, evidence and policy version, and recheck version/expiry inside the gated tool. Prompts are not enforcement. Queue mode separates main/webhook intake, Redis dispatch, worker execution and DB state, not external exactly-once. Operate credentials, DB, binary files and queue separately; reconcile uncertain effects before retries."
+      }
+    },
+    {
+      "question": {
+        "zh": "AI Agent节点、新Agents、Guardrails与停止操作有哪些边界？",
+        "en": "What differs between the AI Agent node, new Agents, guardrails and stopping?"
+      },
+      "answer": {
+        "zh": "当前文档把工作流AI Agent节点与独立Agents区分，后者及3.7.0起Guardrails/预算仍为Preview。官方明确人审关闭时Agent guardrails不运行，评审请求到不了审批者时工具调用会继续，不能当生产敏感动作唯一防线；在业务工具保留确定、拒绝默认的授权。关闭Agents不终止已运行/等待审批任务，也不影响AI Agent节点，停机应另验任务/触发器。代码节点按官方生产建议使用外部Runner并固定与n8n匹配的镜像；Queue Worker与代码Runner不同。未运行n8n或模型。",
+        "en": "Current docs distinguish workflow AI Agent nodes from first-class Agents; the latter and 3.7.0 guardrails/budgets remain Preview. Docs state guardrails do not run when human review is off and unreachable review can continue tool calls, so retain deterministic deny-by-default business authorization rather than using them as the sole sensitive-action gate. Disabling Agents does not terminate active/waiting work or affect AI Agent nodes. Accept job/trigger shutdown separately. Use external code runners with matching images per production guidance; workers and code runners differ. No n8n/model was run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务触发 / 事件、Webhook、用户与范围",
+      "en": "Trigger / Event, webhook, user, scope"
+    },
+    {
+      "zh": "企业治理 / 认证、项目、连接与预算",
+      "en": "Governance / Auth, project, connections, budget"
+    },
+    {
+      "zh": "流程编排 / 确定规则与受限AI判断",
+      "en": "Workflow / Fixed rules and bounded AI decisions"
+    },
+    {
+      "zh": "人审门禁 / 对象、参数、策略和时效",
+      "en": "Approval / Object, parameters, policy, expiry"
+    },
+    {
+      "zh": "执行数据面 / 队列、Worker与隔离Runner",
+      "en": "Execution / Queue, workers, isolated runners"
+    },
+    {
+      "zh": "业务适配 / 最小凭据、幂等和对账",
+      "en": "Business adapter / Least privilege, reconciliation"
+    },
+    {
+      "zh": "状态与交付 / 数据库、回执、失败接管",
+      "en": "State-delivery / DB, receipt, failure handling"
+    },
+    {
+      "zh": "运营与采购 / 许可、发布、备份和TCO",
+      "en": "Operations-procurement / Rights, releases, backup, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "n8n self-hosted",
+      {
+        "zh": "自有运行/网络的业务集成",
+        "en": "Owned runtime/network integrations"
+      },
+      {
+        "zh": "连接、身份、数据库、队列，高",
+        "en": "Connections/auth/DB/queue; high"
+      },
+      {
+        "zh": "自有升级、Runner、备份和值守",
+        "en": "Own upgrade/runners/backup/on-call"
+      },
+      {
+        "zh": "Sustainable Use + Enterprise例外",
+        "en": "Sustainable Use/Enterprise exceptions"
+      },
+      {
+        "zh": "源码可见不免运营和商业许可",
+        "en": "Source visibility retains operation/rights"
+      }
+    ],
+    [
+      "n8n Cloud / Enterprise",
+      {
+        "zh": "托管运行或组织治理产品",
+        "en": "Managed operation/org governance"
+      },
+      {
+        "zh": "按计划、数据、身份与连接核",
+        "en": "Plan/data/identity/connection review"
+      },
+      {
+        "zh": "提供方与企业业务责任分工",
+        "en": "Provider/business duties"
+      },
+      {
+        "zh": "计划、功能与商业合同",
+        "en": "Plan/features/commercial contract"
+      },
+      {
+        "zh": "支持、并发、用量和模型一起算",
+        "en": "Support/concurrency/usage/models"
+      }
+    ],
+    [
+      "Activepieces",
+      {
+        "zh": "可视化SaaS/Agent连接与审批",
+        "en": "Visual SaaS/agent connections/review"
+      },
+      {
+        "zh": "按核心/治理/嵌入产品核",
+        "en": "Core/governance/embedding product"
+      },
+      {
+        "zh": "自建或托管按层分工",
+        "en": "Self-host/managed by layer"
+      },
+      {
+        "zh": "Community与商业能力分别核",
+        "en": "Community/commercial rights"
+      },
+      {
+        "zh": "许可与已有连接器复用并比",
+        "en": "Compare rights and integration reuse"
+      }
+    ],
+    [
+      "Power Automate / existing integration",
+      {
+        "zh": "已有企业连接器与环境治理",
+        "en": "Existing connectors/environment governance"
+      },
+      {
+        "zh": "按连接器、身份、审批和环境核",
+        "en": "Connector/auth/approval/environment"
+      },
+      {
+        "zh": "复用既有托管平台和团队",
+        "en": "Reuse managed platform/team"
+      },
+      {
+        "zh": "计划、连接器及云服务条款",
+        "en": "Plan/connector/cloud terms"
+      },
+      {
+        "zh": "新平台收益需超过切换成本",
+        "en": "New benefit must exceed switching cost"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "把可视化自动化当企业集成平台评审：谁能编辑、谁的凭据执行、审批失败怎么办、业务回执如何确认，比节点数量与AI标签更重要。",
+    "en": "Review visual automation as enterprise integration: editor rights, execution credentials, approval failure and business receipts matter more than node count or AI labels."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月3000项同验收业务自动化任务；人工0.15h，辅助保留0.05h。模型、队列/Runner、平台和许可费用是预算，不是n8n/Microsoft报价。",
+      "en": "Synthetic: 3000 equally accepted automation tasks/month; manual 0.15h, assisted retains 0.05h. Model/queue/runner/platform/license figures are budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "外部API费用、人审、失败、二进制存储、执行并发、Runner与商业许可影响实际拐点；固定预算非规模价格，未测质量、执行时延或SLA。",
+      "en": "API bills, review, failures, binary storage, concurrency, runners and commercial rights affect crossover. Fixed budgets are not scaling prices; quality, latency and SLA are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工操作基线",
+          "en": "Manual operation baseline"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受控自建集成情景",
+          "en": "Governed owned integration"
+        },
+        "human_hours_per_task": 0.05,
+        "ops_hours": 28,
+        "setup_hours": 216,
+        "runtime_usd": 550,
+        "model_usd": 900,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管/受支持产品情景",
+          "en": "Managed/supported product"
+        },
+        "human_hours_per_task": 0.05,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 650,
+        "model_usd": 900,
+        "license_usd": 800
+      },
+      {
+        "label": {
+          "zh": "既有集成平台复用情景",
+          "en": "Existing integration reuse"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 750,
+        "license_usd": 500
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "审批渠道不可达仍假设已阻止写入",
+        "en": "Unreachable reviewer assumed to block effects"
+      },
+      "expected": {
+        "zh": "按当前Preview文档边界，在真实业务工具强制拒绝默认授权并演练故障。",
+        "en": "Respect Preview limits and enforce/test deny-by-default authorization inside business tools."
+      }
+    },
+    {
+      "name": {
+        "zh": "队列重试导致外部回执不确定",
+        "en": "Queue retry with uncertain external receipt"
+      },
+      "expected": {
+        "zh": "业务幂等/对账与工作流状态分开，未知不盲重发。",
+        "en": "Separate business reconciliation from workflow state; do not blindly resend unknown effects."
+      }
+    },
+    {
+      "name": {
+        "zh": "关闭Agents被当全部执行立即停止",
+        "en": "Disabling Agents treated as stopping all execution"
+      },
+      "expected": {
+        "zh": "区分已运行任务、等待、触发器与AI Agent节点，逐项核停止/排空。",
+        "en": "Verify active/waiting work, triggers and AI Agent nodes separately."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "12月31日n8n@3.7.9真实发布修复缺失执行数据处理；当前文档还明确独立Agents、3.7.0起Preview Guardrails/预算与停止边界。修复与功能状态分开，不包装成已实测生产可靠性突破。",
+    "en": "December 31 n8n@3.7.9 fixes missing execution-data handling. Current docs clarify first-class Agents, 3.7.0 Preview guardrails/budgets and stopping. Separate a release fix from feature maturity, not measured production reliability."
+  },
+  "checklist": [
+    {
+      "zh": "内部使用、对外嵌入与Enterprise许可核清。",
+      "en": "Review internal/embedded/Enterprise rights."
+    },
+    {
+      "zh": "固定发布版本、镜像与组件能力。",
+      "en": "Pin releases/images/component capabilities."
+    },
+    {
+      "zh": "真实主体、编辑权与连接凭据分层。",
+      "en": "Separate identity, edit rights and credentials."
+    },
+    {
+      "zh": "审批对象、参数、版本与时效绑定。",
+      "en": "Bind approval to object/parameters/version/expiry."
+    },
+    {
+      "zh": "Preview Guardrails不做唯一生产门禁。",
+      "en": "Do not use Preview guardrails as the sole production gate."
+    },
+    {
+      "zh": "队列、Worker、Runner和存储分别验收。",
+      "en": "Accept queue/workers/runners/storage separately."
+    },
+    {
+      "zh": "外部幂等、未知回执、停止/排空演练。",
+      "en": "Exercise idempotency/unknown receipts/stopping/draining."
+    },
+    {
+      "zh": "同质量核人审、模型、运维与许可TCO。",
+      "en": "Include review/models/operation/rights in equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned n8n source · d6c603ddc25d3bcb34419432f4e49626a1413dec",
+      "url": "https://github.com/n8n-io/n8n/blob/d6c603ddc25d3bcb34419432f4e49626a1413dec/README.md"
+    },
+    {
+      "label": "Pinned Sustainable Use and Enterprise-file boundaries",
+      "url": "https://github.com/n8n-io/n8n/blob/d6c603ddc25d3bcb34419432f4e49626a1413dec/LICENSE.md"
+    },
+    {
+      "label": "Current first-class Agents maturity and stopping behavior",
+      "url": "https://docs.n8n.io/build/build-and-manage-agents.md"
+    },
+    {
+      "label": "Preview guardrails/approvals and documented failure behavior",
+      "url": "https://docs.n8n.io/build/build-and-manage-agents/guardrails-and-approvals.md"
+    },
+    {
+      "label": "AI Agent tool human review and policy-version validation",
+      "url": "https://docs.n8n.io/build/integrate-ai/ai-examples/human-in-the-loop-for-tools.md"
+    },
+    {
+      "label": "Queue control/data-plane and storage responsibilities",
+      "url": "https://docs.n8n.io/deploy/host-n8n/configure-n8n/scaling/enable-queue-mode.md"
+    },
+    {
+      "label": "External task runners and matching-image guidance",
+      "url": "https://docs.n8n.io/deploy/host-n8n/configure-n8n/set-up-task-runners"
+    },
+    {
+      "label": "Actual December 31 release notes",
+      "url": "https://github.com/n8n-io/n8n/releases/tag/n8n%403.7.9"
+    },
+    {
+      "label": "Microsoft official Power Automate environment/flow overview",
+      "url": "https://learn.microsoft.com/en-us/power-automate/getting-started"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工操作基线",
+        "en": "Manual operation baseline"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 450,
+      "monthly_total_usd": 45000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控自建集成情景",
+        "en": "Governed owned integration"
+      },
+      "human_hours_per_task": 0.05,
+      "ops_hours": 28,
+      "setup_hours": 216,
+      "runtime_usd": 550,
+      "model_usd": 900,
+      "license_usd": 0,
+      "retained_human_hours": 150,
+      "monthly_total_usd": 21050,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管/受支持产品情景",
+        "en": "Managed/supported product"
+      },
+      "human_hours_per_task": 0.05,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 650,
+      "model_usd": 900,
+      "license_usd": 800,
+      "retained_human_hours": 150,
+      "monthly_total_usd": 19750,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有集成平台复用情景",
+        "en": "Existing integration reuse"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 750,
+      "license_usd": 500,
+      "retained_human_hours": 210.00000000000003,
+      "monthly_total_usd": 24350.000000000004,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6050,
+    "variable_first": 15,
+    "variable_second": 5,
+    "equal_cost_volume": 605,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "n8n-io/n8n",
+    "stars_displayed": 216135,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T01:45:34.318+08:00",
+    "source_url": "https://api.github.com/repos/n8n-io/n8n",
+    "growth_24h_pct": null,
+    "archived": false
+  },
+  "evidence_sha256": "91337ee465e4f904a2802e4efa87ef8f6f4a79f62cfab8f02cec7a6d854fe864",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -1,0 +1,444 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 27,
+  "slug": "r27-ragflow-enterprise-knowledge-lifecycle",
+  "repo": "infiniflow/ragflow",
+  "evidence_file": "orchestration-rag-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "RAGFlow企业知识库：文档质量、授权、同步与托管检索选型FAQ",
+    "en": "RAGFlow enterprise knowledge: document quality, rights, sync and managed retrieval FAQ"
+  },
+  "card_headline": {
+    "zh": "引用可追溯不等于答案正确，同步连接成功不等于撤权已生效",
+    "en": "Traceable citations are not correctness; connected sync is not completed revocation"
+  },
+  "conclusion": {
+    "zh": "企业资料包含扫描件、表格、手册等复杂结构，且团队需要检查解析/切块/召回，可评估RAGFlow；主要缺口是业务应用编排则比较Dify，已有检索与应用团队则比较托管检索或代码流水线。把文档处理、检索、答案生成、源权限和生命周期分开验收，不将一套开源知识工作台当自动继承企业权限的全能平台。",
+    "en": "Evaluate RAGFlow for complex scans, tables and manuals with inspectable parsing/chunks/retrieval. Compare Dify for app-workflow gaps or managed retrieval/code pipelines when an existing application team fits. Accept processing, search, generation, source rights and lifecycle separately; a knowledge workbench does not automatically inherit enterprise permissions."
+  },
+  "business": {
+    "zh": "适合产品支持手册、内部制度与技术资料问答，也可辅助跨文档比较。先选小而有代表性的资料集，核表格行列、页码、标题、版本和答案出处。价值来自减少检索/整理与错误返工，不是上传量、切块数量或Agent思考深度越大越好；没有证据时明确拒答并转人工。",
+    "en": "Pilot support manuals, policies and technical-document Q&A, then cross-document comparisons. Use representative material to inspect tables, page references, headings, versions and answer evidence. Value is less search/synthesis and rework, not maximum uploads, chunks or reasoning depth. Require explicit no-evidence behavior and review."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "什么时候用RAGFlow、Dify、代码框架或Azure托管检索？",
+        "en": "When should I choose RAGFlow, Dify, code or Azure managed retrieval?"
+      },
+      "answer": {
+        "zh": "文档解析、可检查切块和知识运营是核心时先评估RAGFlow；要把知识与审批/SaaS流程做成应用时比较Dify。已有应用/数据团队需要定制检索可比较代码流水线。Azure现行文档将Foundry IQ（Azure AI Search）区分直接索引查询与高层知识检索，不是完整业务工作台；比较摄取、检索、身份、支持和全成本。RAGFlow固定主仓Apache-2.0，Cloud、解析模型、嵌入模型与依赖另核，不假设自建与托管治理能力一致。",
+        "en": "Choose RAGFlow when document parsing, inspectable chunks and knowledge operation dominate; compare Dify for knowledge plus approvals/SaaS apps. Code pipelines fit an existing team needing retrieval customization. Current Azure docs distinguish Foundry IQ (Azure AI Search) direct indexes from higher-level knowledge retrieval; it is not the whole business workspace. Compare ingestion, retrieval, identity, support and total cost. Pinned RAGFlow core is Apache-2.0; Cloud, parsers/models and dependencies have separate terms and governance."
+      }
+    },
+    {
+      "question": {
+        "zh": "源系统权限、团队共享与企业前端该怎么连接？",
+        "en": "How should source rights, team sharing and the enterprise frontend connect?"
+      },
+      "answer": {
+        "zh": "在企业后端验证用户/租户，将源系统允许内容与对应索引/检索边界绑定，不直接把连接器服务账号能读的数据都共享给所有人。当前团队共享需要接受邀请和资源设Team；共享Dataset成员不只是查询者，还可上传、修改/删除文件和改解析配置。移出团队与删除账号/本人文档权利不同。若业务要求只读角色、细粒度源ACL或撤权时效，应按固定版本设计和实测，不能把团队标签当源权限同步证明。",
+        "en": "Authenticate user/tenant in the backend and bind authorized source content to index/retrieval scope, not everything a connector service account can read. Current team sharing requires accepted membership plus Team scope. Shared-Dataset members can upload, edit/delete files and change parsing settings, not merely query. Membership removal is not account deletion or removal of document-creator rights. Design and test read-only roles, granular source ACLs and revocation latency by version; team labels do not prove source-permission sync."
+      }
+    },
+    {
+      "question": {
+        "zh": "解析、模型切换、删除同步和生产资源有哪些边界？",
+        "en": "What limits apply to parsing, model changes, delete sync and production resources?"
+      },
+      "answer": {
+        "zh": "解析成功后检查切块与代表性召回，再核引用是否真正支持答案。Naive与Agentic配置分开，Naive空结果回退不自动约束另一模式；更多检索轮次会增加模型/延迟预算。换Embedding模型须按该版兼容/重建路径做语义回归，不能只比向量维度。源删除需开启并验证删除同步/清理周期，连接成功不表示旧索引已删除。官方4核/16GB/50GB是起步建议，不是生产容量或SLA；还要核数据库、索引、对象存储、队列、备份、模型出站和升级回滚。本文未运行RAGFlow或模型。",
+        "en": "Inspect chunks and representative retrieval, then whether citations support answers. Naive and Agentic settings differ; Naive empty-result fallback does not automatically constrain the other mode, and extra retrieval consumes model/latency budgets. Accept semantic regression using the selected version's embedding compatibility/rebuild path, not dimensions alone. Enable/test source deletion sync and cleanup timing; connection success is not removal from the index. Official 4-core/16-GB/50-GB starting guidance is not production capacity or SLA. Include DB/index/object/queue, backups, model egress and rollback. No RAGFlow/model was run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "源资料 / 内容、版本、授权与删除事件",
+      "en": "Sources / Content, version, rights, deletions"
+    },
+    {
+      "zh": "摄取边界 / 服务身份、范围与同步策略",
+      "en": "Ingestion boundary / Identity, scope, sync policy"
+    },
+    {
+      "zh": "文档处理 / 解析、表格、切块和人工检查",
+      "en": "Processing / Parse, tables, chunks, inspection"
+    },
+    {
+      "zh": "知识底座 / 索引、元数据与原文件存储",
+      "en": "Knowledge / Index, metadata and source-file storage"
+    },
+    {
+      "zh": "查询入口 / 登录用户、权限与检索过滤",
+      "en": "Query entry / User, authorization, retrieval filters"
+    },
+    {
+      "zh": "检索生成 / Naive或Agentic与受控模型",
+      "en": "Retrieval-generation / Naive/Agentic, governed models"
+    },
+    {
+      "zh": "结果验收 / 引用、拒答与业务接管",
+      "en": "Acceptance / Citations, abstention, review"
+    },
+    {
+      "zh": "生命周期 / 撤权、删除、备份和成本",
+      "en": "Lifecycle / Revocation, deletion, backup, cost"
+    }
+  ],
+  "matrix": [
+    [
+      "RAGFlow OSS",
+      {
+        "zh": "复杂文档与可检查知识处理",
+        "en": "Complex documents/inspectable knowledge"
+      },
+      {
+        "zh": "文档、模型、身份、基础设施，高",
+        "en": "Documents/models/identity/infra; high"
+      },
+      {
+        "zh": "知识、索引与依赖整套运维",
+        "en": "Operate knowledge/index/dependencies"
+      },
+      {
+        "zh": "固定主仓Apache-2.0；模型另核",
+        "en": "Pinned Apache-2.0; models separately"
+      },
+      {
+        "zh": "知识运营与重解析不可漏计",
+        "en": "Include knowledge upkeep/reprocessing"
+      }
+    ],
+    [
+      "Dify",
+      {
+        "zh": "知识驱动的应用与可视化流程",
+        "en": "Knowledge-driven apps/visual flows"
+      },
+      {
+        "zh": "应用、知识、工具与身份，中高",
+        "en": "App/knowledge/tools/identity; medium-high"
+      },
+      {
+        "zh": "按自建或Cloud产品分工",
+        "en": "By self-host/Cloud product"
+      },
+      {
+        "zh": "固定版本主仓/插件/产品分别核",
+        "en": "Pin source/plugin/product rights"
+      },
+      {
+        "zh": "应用交付收益与知识成本并算",
+        "en": "App benefit plus knowledge costs"
+      }
+    ],
+    [
+      "Code-first RAG pipeline",
+      {
+        "zh": "已有平台上的定制摄取与检索",
+        "en": "Custom ingestion/retrieval on owned stack"
+      },
+      {
+        "zh": "解析、检索、评测和UI，高",
+        "en": "Parsing/retrieval/evaluation/UI; high"
+      },
+      {
+        "zh": "团队负责端到端工程",
+        "en": "Team owns end-to-end engineering"
+      },
+      {
+        "zh": "各库、模型、存储许可分别核",
+        "en": "Library/model/storage rights separately"
+      },
+      {
+        "zh": "自由度高，开发维护责任大",
+        "en": "Control with engineering responsibility"
+      }
+    ],
+    [
+      "Foundry IQ (Azure AI Search)",
+      {
+        "zh": "托管索引/混合搜索或高层知识检索",
+        "en": "Managed index/hybrid or knowledge retrieval"
+      },
+      {
+        "zh": "按源、API、身份和应用集成",
+        "en": "Source/API/identity/app integration"
+      },
+      {
+        "zh": "托管检索加企业数据治理",
+        "en": "Managed search plus data governance"
+      },
+      {
+        "zh": "云服务、模型与功能状态另核",
+        "en": "Cloud/model/feature availability"
+      },
+      {
+        "zh": "省检索底座运维，不免应用开发",
+        "en": "Less search operation, app work remains"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "先验收资料、权限和拒答，再增加Agentic检索复杂度。最省心的方案可能是复用现有托管检索，也可能是为复杂文档保留可检查的自建处理链；不能仅按Star或宣传准确率选型。",
+    "en": "Accept corpus, permissions and abstention before more agentic retrieval. Reuse managed retrieval where adequate, or retain inspectable processing for complex documents. Stars and advertised accuracy do not decide fit."
+  },
+  "tco": {
+    "volume": 2000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月2000项同验收知识支持任务；人工0.20h，辅助仍保留0.08h。摄取/生成模型、存储与托管费均为预算，不是产品报价或测得精度。",
+      "en": "Synthetic: 2000 equally accepted knowledge-support tasks/month; manual 0.20h, assisted retains 0.08h. Ingestion/generation models, storage and hosting are budgets, not prices or measured accuracy."
+    },
+    "caveat": {
+      "zh": "初次摄取、更新/删除、OCR、重建索引、人工校验和Agentic检索尾部可能主导成本；固定预算不代表线性扩容，未测质量、撤权时效和吞吐。",
+      "en": "Initial ingest, updates/deletes, OCR, index rebuild, human validation and agentic retrieval tails can dominate. Fixed budgets are not scaling prices; quality, revocation and throughput are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工查阅基线",
+          "en": "Manual lookup baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建知识工作台情景",
+          "en": "Owned knowledge workbench"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 32,
+        "setup_hours": 240,
+        "runtime_usd": 650,
+        "model_usd": 1200,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管检索加应用情景",
+          "en": "Managed retrieval plus app"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 14,
+        "setup_hours": 168,
+        "runtime_usd": 900,
+        "model_usd": 1200,
+        "license_usd": 500
+      },
+      {
+        "label": {
+          "zh": "既有搜索平台复用情景",
+          "en": "Existing search-platform reuse"
+        },
+        "human_hours_per_task": 0.11,
+        "ops_hours": 12,
+        "setup_hours": 96,
+        "runtime_usd": 350,
+        "model_usd": 850,
+        "license_usd": 250
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "有引用但表格行列或版本错误",
+        "en": "Citation points to a misparsed table/version"
+      },
+      "expected": {
+        "zh": "检查原页、切块与答案证据，不以引用图标替代正确性。",
+        "en": "Inspect source page/chunks/answer support, not just a citation icon."
+      }
+    },
+    {
+      "name": {
+        "zh": "源删除/撤权后索引仍可检索",
+        "en": "Source deletion/revocation not reflected in retrieval"
+      },
+      "expected": {
+        "zh": "核同步/清理策略、来源ACL和真实撤权时效，超时停止服务敏感结果。",
+        "en": "Accept sync/cleanup, source ACL and revocation timing; stop sensitive responses beyond the agreed limit."
+      }
+    },
+    {
+      "name": {
+        "zh": "把Team当只读/细粒度权限",
+        "en": "Team scope mistaken for read-only/fine-grained rights"
+      },
+      "expected": {
+        "zh": "依据当前成员可写权限与作者权利设计，单独验证只读和撤权要求。",
+        "en": "Design for current member write/creator rights and test read-only/revocation requirements."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "固定当前源与文档核到知识编译、Agentic检索、团队资源权限和同步清理边界；1.1.0为12月7日，nightly标记也不是本日能力发布日期。当前文档能力须按所选release验证，未复现宣传效果。",
+    "en": "Pinned sources/docs describe compilation, agentic retrieval, team rights and sync cleanup. 1.1.0 is December 7; a nightly label is not today's capability date. Verify current-doc features against the selected release; advertised outcomes are not reproduced."
+  },
+  "checklist": [
+    {
+      "zh": "代表性资料、表格、版本和引用逐项验收。",
+      "en": "Accept representative documents, tables, versions and citations."
+    },
+    {
+      "zh": "源身份与权限贯穿摄取、索引和查询。",
+      "en": "Preserve source identity/rights through ingest/index/query."
+    },
+    {
+      "zh": "Team成员可写范围与作者权利核清。",
+      "en": "Review member write scope and creator rights."
+    },
+    {
+      "zh": "删除同步、清理、撤权和残留副本演练。",
+      "en": "Exercise deletion, cleanup, revocation and residual copies."
+    },
+    {
+      "zh": "Embedding切换做语义回归和重建验证。",
+      "en": "Test embedding-change semantic regression/rebuild."
+    },
+    {
+      "zh": "Naive/Agentic分别核证据不足与预算。",
+      "en": "Accept no-evidence/budget behavior in each mode."
+    },
+    {
+      "zh": "数据库、索引、对象和模型出站纳入运维。",
+      "en": "Operate DB/index/objects and model egress."
+    },
+    {
+      "zh": "固定release、备份恢复和同质量TCO。",
+      "en": "Pin release, recovery and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned RAGFlow source · ede0799eefc7231498012a309b0cfc75c3f14d9f",
+      "url": "https://github.com/infiniflow/ragflow/blob/ede0799eefc7231498012a309b0cfc75c3f14d9f/README.md"
+    },
+    {
+      "label": "Official quickstart and starting-resource guidance",
+      "url": "https://ragflow.io/docs/"
+    },
+    {
+      "label": "Dataset parsing and embedding configuration",
+      "url": "https://ragflow.io/docs/dataset_configuration"
+    },
+    {
+      "label": "Team resource sharing and member/creator rights",
+      "url": "https://ragflow.io/docs/guides/team/resource_sharing/resource_sharing_and_permissions"
+    },
+    {
+      "label": "Data-source sync/deletion and cleanup lifecycle",
+      "url": "https://ragflow.io/docs/add_data_source/overview_and_page_management"
+    },
+    {
+      "label": "Naive/Agentic modes and no-evidence behavior",
+      "url": "https://ragflow.io/docs/chat_configuration"
+    },
+    {
+      "label": "Pinned deployment dependencies and operations",
+      "url": "https://github.com/infiniflow/ragflow/blob/ede0799eefc7231498012a309b0cfc75c3f14d9f/docker/README.md"
+    },
+    {
+      "label": "Microsoft official managed retrieval layers",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-what-is-azure-search"
+    },
+    {
+      "label": "Microsoft official source-specific document permissions",
+      "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工查阅基线",
+        "en": "Manual lookup baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 400,
+      "monthly_total_usd": 40000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建知识工作台情景",
+        "en": "Owned knowledge workbench"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 32,
+      "setup_hours": 240,
+      "runtime_usd": 650,
+      "model_usd": 1200,
+      "license_usd": 0,
+      "retained_human_hours": 160,
+      "monthly_total_usd": 23050,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管检索加应用情景",
+        "en": "Managed retrieval plus app"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 14,
+      "setup_hours": 168,
+      "runtime_usd": 900,
+      "model_usd": 1200,
+      "license_usd": 500,
+      "retained_human_hours": 160,
+      "monthly_total_usd": 21400,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有搜索平台复用情景",
+        "en": "Existing search-platform reuse"
+      },
+      "human_hours_per_task": 0.11,
+      "ops_hours": 12,
+      "setup_hours": 96,
+      "runtime_usd": 350,
+      "model_usd": 850,
+      "license_usd": 250,
+      "retained_human_hours": 220,
+      "monthly_total_usd": 25450,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 7050,
+    "variable_first": 20,
+    "variable_second": 8,
+    "equal_cost_volume": 587.5,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "infiniflow/ragflow",
+    "stars_displayed": 97450,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T01:20:43.633+08:00",
+    "source_url": "https://api.github.com/repos/infiniflow/ragflow",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "ccb141d9c6a54bba3a9fc3b7bb0bf78bee9fdefb00b75ee140f643a913384a8c",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -19,6 +19,11 @@ planning, not vendor quotes or customer ROI.
 - [R4: MinerU enterprise document knowledge: layouts, citations and Docling/Unstructured/managed parsing selection FAQ](r4-mineru-document-ingestion.en.html)
 - [R5: DeerFlow enterprise long-task FAQ: research workbenches, Deep Agents and managed-agent selection](r5-deerflow-enterprise-research.en.html)
 - [R6: Hermes enterprise-assistant FAQ: messaging, persistent memory and OpenClaw/managed-agent selection](r6-hermes-enterprise-assistant.en.html)
+- [R7: raea enterprise content FAQ: editable video templates, OpenMotion and managed-editor selection](r7-raea-content-production.en.html)
+- [R8: Agent Sprite Forge enterprise-training FAQ: gamified assets, manual editing and managed-image API selection](r8-sprite-enterprise-training.en.html)
+- [R9: last30days enterprise-intelligence FAQ: market signals, primary evidence and research/search selection](r9-public-signal-enterprise-research.en.html)
+- [R10: OpenIDEA enterprise development FAQ: IDEs, agent tools and cloud execution environments](r10-openidea-development-workspace.en.html)
+- [R11: FounderOS enterprise business-workspace FAQ: application shells, Appsmith, Power Apps and system reuse](r11-founderos-business-workspace.en.html)
 - [Daily-badge HD SVG](summary.en.svg) · [Measured new-window SVG](observed-velocity.en.svg)
 - [7-Card](r1-cursor-plugin-governance.cards.en.html)
 
@@ -34,5 +39,5 @@ AI-assisted synthesis; the customer team owns selection and production approval.
 
 ## Same-repository supplements
 
-[23 enterprise application, platform and reference-acceptance studies](../../../radar-enterprise-patterns-2026-12-31/index.en.html).
+[42 enterprise application, platform and reference-acceptance studies](../../../radar-enterprise-patterns-2026-12-31/increment-r37-r42.en.html).
 Supplemental comparisons are not additional Trending ranks; synthetic reference fixtures are not upstream product tests.

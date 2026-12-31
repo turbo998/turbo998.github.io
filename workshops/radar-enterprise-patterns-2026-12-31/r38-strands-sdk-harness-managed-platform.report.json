@@ -1,0 +1,436 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 38,
+  "slug": "r38-strands-sdk-harness-managed-platform",
+  "repo": "strands-agents/harness-sdk",
+  "evidence_file": "agent-sdk-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Strands企业Agent：SDK、预装Harness与AgentCore托管服务选型FAQ",
+    "en": "Strands enterprise agents: SDK, assembled harness and AgentCore managed services FAQ"
+  },
+  "card_headline": {
+    "zh": "SDK在应用进程内运行，不自带托管控制面；会话恢复也不等于业务事务恢复",
+    "en": "The SDK runs in your process, not a hosted control plane; session recovery is not business transaction recovery"
+  },
+  "conclusion": {
+    "zh": "已有应用后端，需要模型调用、工具循环、状态与观测而不想自行维护Agent循环，可评估Strands SDK；希望预装常用能力可比较Strands harness。它们与Amazon Bedrock AgentCore的托管Harness/Runtime/Memory/Gateway是不同层次。先界定应用、模型、执行、持久层和策略责任，再比较自建、现有SDK复用或按需采购托管服务。",
+    "en": "Evaluate Strands SDK for model/tool loops, state and observation inside an existing backend; compare the assembled Strands harness for prewired capabilities. Neither is the same layer as AgentCore managed Harness, Runtime, Memory or Gateway. Define app/model/execution/persistence/policy ownership before self-hosting, existing-SDK reuse or selected managed services."
+  },
+  "business": {
+    "zh": "适合支持调查、内部工作助手、数据分析和有边界的工具自动化。价值是减少手写循环与模型适配工作，而不是让SDK替企业完成登录、业务权限、沙箱和SLA。简单确定流程继续用业务代码；只有任务确实需要根据工具结果做多步判断时才增加Agent自由度。",
+    "en": "Use for support research, internal assistance, analysis and bounded tool automation. Value is less hand-written looping/model adaptation, not outsourced login, rights, sandboxing or SLA. Keep simple deterministic work in business code and add agent freedom for real intermediate-result decisions."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Strands SDK、harness、AgentCore与现有框架怎样选？",
+        "en": "How should I choose SDK, assembled harness, AgentCore or an existing framework?"
+      },
+      "answer": {
+        "zh": "SDK是应用内库，不要求先搭托管控制面/调度平台；harness预先组合模型、工具、记忆等，但默认工具与资源仍要按业务审查。默认模型提供方为Bedrock，可显式改用其他受支持提供方，不等于必须使用AWS。AgentCore的托管Harness、Runtime、Memory、Gateway等是独立云服务，既可组合也可独立选，并非安装Apache SDK即获得。已有LangGraph/ADK/Agent Framework时先比较真实控制流、团队与部署缺口。",
+        "en": "The SDK is an in-process library without a required hosted control/scheduler platform. Harness prewires models/tools/memory but defaults still require business review. Bedrock is the default provider, with supported alternatives; AWS is not mandatory. AgentCore Harness/Runtime/Memory/Gateway are distinct cloud services, not included by installing an Apache SDK. Compare actual flow/team/hosting gaps before replacing LangGraph/ADK/Agent Framework."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、工具、会话和模型怎样进入端到端架构？",
+        "en": "How should identity, tools, sessions and models integrate end to end?"
+      },
+      "answer": {
+        "zh": "企业后端验证用户/租户并给每次调用明确业务范围，SDK只拿必要工具和最小服务/委托凭据。Hook可接入策略、人审与日志，但组织规则和业务授权必须真实执行；代码工具也不自动获得独立沙箱。为会话指定应用私有存储和唯一用户/会话ID，避免在不可信工作目录沿用默认状态。把会话、跨会话记忆、审计/追踪、业务回执与文件分别保留和删除，外部写入仍需幂等/对账。",
+        "en": "Authenticate user/tenant in the backend, scope each invocation and expose minimal tools/service/delegated rights. Hooks integrate policy/review/logging, not automatic enforcement or code sandboxing. Specify app-owned storage and unique user/session IDs rather than relying on defaults in untrusted working directories. Retain/delete sessions, memory, traces, receipts and artifacts separately, reconciling external effects independently."
+      }
+    },
+    {
+      "question": {
+        "zh": "会话迁移、快照去敏、跨语言和当晚新版本有哪些边界？",
+        "en": "What limits apply to session migration, snapshot redaction, languages and tonight's release?"
+      },
+      "answer": {
+        "zh": "当前文档推荐新会话采用快照存储，旧仓库格式的会话需要显式迁移，不能仅换管理器名字；多Agent编排状态与每个Agent对话覆盖也需分别验收。对最新状态去敏不会改写旧不可变快照或其他归档，恢复旧快照可能带回原文，所以保留/删除政策要覆盖所有副本。Python、TypeScript和预览语言功能不同。12月31日23:10:47 BJT真实发布Python v1.72.0，包含实时语音接入和策略命名空间等变化；与harness v0.9.0是不同包版本，不外推为全部跨语言能力。未运行Strands、AgentCore或模型。",
+        "en": "Current docs recommend snapshots for new sessions; repository-format records need explicit migration, not a manager rename. Accept orchestrator state versus per-agent history coverage separately. Redacting latest state does not rewrite immutable snapshots/archives, and restoring an old checkpoint can restore original content: govern every copy. Python/TypeScript/preview features differ. Python v1.72.0 was released at 23:10:47 BJT December 31 with realtime-provider/policy-namespace changes; harness v0.9.0 is a different package, not all-language parity. No Strands/AgentCore/model ran."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 认证主体、租户和目标",
+      "en": "Entry / Authenticated actor, tenant, goal"
+    },
+    {
+      "zh": "应用控制 / 范围、预算、策略和人审",
+      "en": "App control / Scope, budget, policy, review"
+    },
+    {
+      "zh": "Strands层 / SDK或审过默认的Harness",
+      "en": "Strands / SDK or reviewed assembled harness"
+    },
+    {
+      "zh": "模型层 / 明确提供方、凭据和出站",
+      "en": "Models / Provider, credentials, egress"
+    },
+    {
+      "zh": "工具执行 / 最小身份、隔离与业务门禁",
+      "en": "Execution / Least privilege, isolation, effect gates"
+    },
+    {
+      "zh": "状态存储 / 会话、记忆、快照与版本",
+      "en": "State / Sessions, memory, snapshots, revisions"
+    },
+    {
+      "zh": "业务确认 / 证据、回执、失败与对账",
+      "en": "Confirmation / Evidence, receipt, failure, reconciliation"
+    },
+    {
+      "zh": "托管选择 / Runtime、Memory、Gateway及运营",
+      "en": "Managed choices / Runtime, Memory, Gateway, operations"
+    }
+  ],
+  "matrix": [
+    [
+      "Strands SDK",
+      {
+        "zh": "应用进程内模型/工具循环",
+        "en": "In-process model/tool loop"
+      },
+      {
+        "zh": "应用、身份、状态与部署，高",
+        "en": "App/identity/state/hosting; high"
+      },
+      {
+        "zh": "自有后端、存储和升级",
+        "en": "Owned backend/storage/upgrades"
+      },
+      {
+        "zh": "固定主仓Apache-2.0；依赖另核",
+        "en": "Pinned Apache-2.0; dependencies separate"
+      },
+      {
+        "zh": "省循环代码，不免平台责任",
+        "en": "Less loop code, platform duties remain"
+      }
+    ],
+    [
+      "Strands harness",
+      {
+        "zh": "预装工具/记忆/上下文的Agent",
+        "en": "Prewired tools/memory/context agent"
+      },
+      {
+        "zh": "逐项审默认模型/工具/权限",
+        "en": "Review model/tool/right defaults"
+      },
+      {
+        "zh": "应用和执行环境自行负责",
+        "en": "Own app/execution environment"
+      },
+      {
+        "zh": "包、工具、模型与资源许可核",
+        "en": "Package/tool/model/resource rights"
+      },
+      {
+        "zh": "更快起步但默认不等业务批准",
+        "en": "Faster start, not default business approval"
+      }
+    ],
+    [
+      "Bedrock AgentCore services",
+      {
+        "zh": "托管Harness/运行/记忆/网关等",
+        "en": "Managed harness/runtime/memory/gateway"
+      },
+      {
+        "zh": "按所选服务、身份和网络集成",
+        "en": "Selected service/identity/network"
+      },
+      {
+        "zh": "云服务加企业业务/数据职责",
+        "en": "Cloud plus enterprise business/data duties"
+      },
+      {
+        "zh": "各服务、模型和区域条款",
+        "en": "Service/model/region terms"
+      },
+      {
+        "zh": "模块化采购，不把所有能力算免费",
+        "en": "Modular purchase, not all free capabilities"
+      }
+    ],
+    [
+      "Existing SDK / workflow",
+      {
+        "zh": "已有Agent框架或确定业务流程",
+        "en": "Existing agent/workflow foundation"
+      },
+      {
+        "zh": "按中间判断与工具缺口核",
+        "en": "Intermediate-decision/tool gaps"
+      },
+      {
+        "zh": "复用既有团队与托管服务",
+        "en": "Reuse team/services"
+      },
+      {
+        "zh": "框架、组件与服务条款",
+        "en": "Framework/component/service terms"
+      },
+      {
+        "zh": "无真实缺口不再引入一套循环",
+        "en": "No new loop without a real gap"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "SDK可替换模型和工具，不意味着自动可替换会话格式、业务授权与托管运营。先明确在哪一层缺能力，再决定引入库、预装Harness还是云服务。",
+    "en": "Model/tool portability does not imply session-format, authorization or hosting parity. Identify the missing layer before adding a library, assembled harness or cloud service."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1200项同验收支持/调查任务；人工0.30h，辅助保留0.12h。模型、会话、执行和托管费用为预算，不是AWS或其他云报价。",
+      "en": "Synthetic: 1200 equally accepted support/research tasks/month; manual 0.30h, assisted retains 0.12h. Model/session/execution/hosting amounts are budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "默认工具、状态迁移、快照保留、外部API、循环步数与运维影响成本；固定预算非规模价格，未测质量、时延或恢复SLA。",
+      "en": "Defaults, state migration, snapshot retention, APIs, loop turns and operations affect cost. Fixed budgets are not scaling prices; quality, latency and recovery SLA are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工调查基线",
+          "en": "Manual research baseline"
+        },
+        "human_hours_per_task": 0.3,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建SDK应用情景",
+          "en": "Owned SDK application"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 24,
+        "setup_hours": 216,
+        "runtime_usd": 550,
+        "model_usd": 1000,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管运行/治理服务情景",
+          "en": "Managed runtime/governance"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 750,
+        "model_usd": 1000,
+        "license_usd": 600
+      },
+      {
+        "label": {
+          "zh": "既有框架复用情景",
+          "en": "Existing framework reuse"
+        },
+        "human_hours_per_task": 0.16,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 800,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "最新状态去敏后恢复旧快照",
+        "en": "Old snapshot restored after latest-state redaction"
+      },
+      "expected": {
+        "zh": "明确所有快照/归档的保留与删除，恢复后重新执行数据治理验收。",
+        "en": "Govern snapshots/archives and reaccept data handling after restore."
+      }
+    },
+    {
+      "name": {
+        "zh": "SDK/harness标签被当托管平台",
+        "en": "SDK/harness name mistaken for managed platform"
+      },
+      "expected": {
+        "zh": "明确控制面、执行、状态、模型和服务费用，按层比较。",
+        "en": "Assign control/execution/state/model/service cost by layer."
+      }
+    },
+    {
+      "name": {
+        "zh": "旧会话格式或语言示例直接替换",
+        "en": "Replacing session formats/language examples directly"
+      },
+      "expected": {
+        "zh": "固定包、存储和模型配置，验证迁移/恢复及人审业务回执。",
+        "en": "Pin package/storage/model and test migration/recovery/review receipts."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到12月31日23:10:47 BJT的Python v1.72.0及独立harness v0.9.0真实发布；canonical仓库已解析为harness-sdk。新增实时接入/策略等信号按包核实，不引用未sealed的性能/质量宣传。",
+    "en": "Observed actual December 31 23:10:47 BJT Python v1.72.0 and separate harness v0.9.0 releases; canonical repo resolves to harness-sdk. Review realtime/policy changes by package, without adopting unsealed performance/quality claims."
+  },
+  "checklist": [
+    {
+      "zh": "真实需求需要Agent循环，非普通确定代码。",
+      "en": "Confirm an agent-loop need beyond deterministic code."
+    },
+    {
+      "zh": "SDK、harness和云服务层次分清。",
+      "en": "Separate SDK, harness and cloud services."
+    },
+    {
+      "zh": "固定canonical仓库、包和语言版本。",
+      "en": "Pin canonical repo/package/language versions."
+    },
+    {
+      "zh": "用户/租户映射与最小工具身份。",
+      "en": "Map user/tenant and least-privilege tools."
+    },
+    {
+      "zh": "会话ID和应用私有存储显式指定。",
+      "en": "Specify session IDs and app-owned storage."
+    },
+    {
+      "zh": "旧格式迁移、恢复与外部对账验收。",
+      "en": "Accept format migration/recovery/reconciliation."
+    },
+    {
+      "zh": "去敏与删除覆盖最新状态和历史副本。",
+      "en": "Cover current state and historical copies in redaction/deletion."
+    },
+    {
+      "zh": "模型、循环、存储、托管与TCO核清。",
+      "en": "Review models/turns/storage/hosting/TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Strands source · ccc1de4720823835ae1a5077c42a5a79f9cb2617",
+      "url": "https://github.com/strands-agents/harness-sdk/blob/ccc1de4720823835ae1a5077c42a5a79f9cb2617/README.md"
+    },
+    {
+      "label": "SDK as library, providers and language differences",
+      "url": "https://strandsagents.com/latest/documentation/docs/"
+    },
+    {
+      "label": "Session migration, storage and immutable-snapshot retention",
+      "url": "https://strandsagents.com/docs/user-guide/sdk/agents/session-management/"
+    },
+    {
+      "label": "Hooks and request-context integration",
+      "url": "https://strandsagents.com/docs/user-guide/sdk/agents/hooks/"
+    },
+    {
+      "label": "Actual December 31 Python release",
+      "url": "https://github.com/strands-agents/harness-sdk/releases/tag/python/v1.72.0"
+    },
+    {
+      "label": "Canonical Python-only release notes",
+      "url": "https://strandsagents.com/changelog/sdk/python-v1.72.0/"
+    },
+    {
+      "label": "AWS official AgentCore modular service boundaries",
+      "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工调查基线",
+        "en": "Manual research baseline"
+      },
+      "human_hours_per_task": 0.3,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 360,
+      "monthly_total_usd": 36000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建SDK应用情景",
+        "en": "Owned SDK application"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 24,
+      "setup_hours": 216,
+      "runtime_usd": 550,
+      "model_usd": 1000,
+      "license_usd": 0,
+      "retained_human_hours": 144,
+      "monthly_total_usd": 20150,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管运行/治理服务情景",
+        "en": "Managed runtime/governance"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 750,
+      "model_usd": 1000,
+      "license_usd": 600,
+      "retained_human_hours": 144,
+      "monthly_total_usd": 19150,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有框架复用情景",
+        "en": "Existing framework reuse"
+      },
+      "human_hours_per_task": 0.16,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 800,
+      "license_usd": 300,
+      "retained_human_hours": 192,
+      "monthly_total_usd": 22400,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 5750,
+    "variable_first": 30,
+    "variable_second": 12,
+    "equal_cost_volume": 319.44444444444446,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "strands-agents/harness-sdk",
+    "stars_displayed": 9592,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:06:52.254+08:00",
+    "source_url": "https://api.github.com/repos/strands-agents/harness-sdk",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "e44056211961373e3d3d590a2bf945d004c9169b46e571735dd1711518bdf2ad",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

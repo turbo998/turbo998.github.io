@@ -1,0 +1,436 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 37,
+  "slug": "r37-google-adk-enterprise-runtime-selection",
+  "repo": "google/adk-python",
+  "evidence_file": "agent-sdk-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Google ADK企业集成：状态图、人审机制与托管运行时选型FAQ",
+    "en": "Google ADK enterprise integration: graphs, approval mechanisms and managed-runtime selection FAQ"
+  },
+  "card_headline": {
+    "zh": "SDK、会话后端与云运行时分开选，人审确认不自动兼容全部持久层",
+    "en": "Choose SDK, session backend and hosting separately; confirmation does not support every persistent backend"
+  },
+  "conclusion": {
+    "zh": "企业需要将模型、工具、确定步骤和人工输入组成可测试Agent应用，可评估Google ADK；不必因为默认Gemini就假设只能用Google Cloud，也不能因可容器化就假设所有语言、状态后端与人审机制等价。先固定SDK版本/语言和实际状态/确认路径，再选择自建容器、Cloud Run或Agent Runtime等托管层。",
+    "en": "Evaluate Google ADK for testable apps combining models, tools, deterministic work and human input. Gemini orientation is not a Google-Cloud-only restriction, while container portability does not imply parity across languages, state backends and approval mechanisms. Pin SDK/language and the actual state/confirmation path before owned containers, Cloud Run or Agent Runtime."
+  },
+  "business": {
+    "zh": "适合支持升级、订单调查、资料审核和有明确批准步骤的辅助流程。确定规则保留代码/状态图，模型只做需要判断的环节；人审应核实际对象、参数、策略版本和审批者。收益来自减少手工衔接与可解释流程，不是官网演示分数、工具可调用或图执行结束就证明业务正确。",
+    "en": "Use for support escalation, order research, document review and explicitly approved assistance. Keep rules in code/graphs and models in judgment steps. Bind review to actual object, parameters, policy revision and reviewer. Value is fewer handoffs and explicit process, not website demo scores, callable tools or graph completion as correctness."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "ADK、自有容器、Cloud Run、Agent Runtime与现有框架怎么选？",
+        "en": "How should I choose ADK, owned containers, Cloud Run, Agent Runtime or an existing framework?"
+      },
+      "answer": {
+        "zh": "ADK是Apache-2.0 SDK，模型/工具/会话与部署可分别组合；已有LangGraph、Agent Framework或业务工作流能满足要求时先比较复用。Cloud Run主要提供托管容器计算，Agent Runtime提供Agent专用托管服务，两者不是同一责任层，也不把SDK许可变成免费云运行。自建适合有平台能力和特殊治理的团队，托管适合降低设施工作但需核身份、网络、数据、状态与费用。开发Web界面不应直接充当企业生产入口。",
+        "en": "ADK is an Apache-2.0 SDK with selectable models/tools/sessions/hosting. Reuse an adequate LangGraph, Agent Framework or business workflow first. Cloud Run is managed container compute and Agent Runtime an agent-specific managed service, not the same duty or free cloud use under an SDK license. Self-host for real platform/control needs; managed services reduce infrastructure with identity/network/data/state/cost review. A development Web UI is not the enterprise production entry."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、会话、长期记忆和业务工具如何集成？",
+        "en": "How should identity, sessions, long-term memory and tools integrate?"
+      },
+      "answer": {
+        "zh": "企业前端接后端/网关验证登录与租户，再映射允许的应用、用户和会话；会话ID/用户标签本身不是认证。会话历史/状态、跨会话记忆和文件产物是不同存储与保留责任，内存演示不能当生产恢复。工具使用最小服务或委托身份，MCP/A2A连通不提升业务权利；模型、搜索、文件、遥测各自核出站。将批准请求与精确调用/执行实例绑定，业务写入另做幂等/对账，错误和未知状态不能一律显示成功。",
+        "en": "Authenticate user/tenant in the backend/gateway and map allowed apps/users/sessions; labels/IDs do not authenticate. Session history/state, cross-session memory and artifacts have separate storage/retention duties; memory demos do not prove recovery. Scope service/delegated identities and review model/search/file/telemetry egress; MCP/A2A connectivity does not elevate rights. Bind approvals to exact calls/invocations and reconcile external effects independently, surfacing errors/unknowns explicitly."
+      }
+    },
+    {
+      "question": {
+        "zh": "ADK 1.x/2.x、语言支持、人审与持久会话有哪些关键限制？",
+        "en": "What limits apply to versions, language support, approval and durable sessions?"
+      },
+      "answer": {
+        "zh": "固定22d9bd69…的README为ADK 2.0状态图，但API同时列1.x/2.x发布，不能把列表首项、示例或不同语言文档直接混用。当前工具确认页对TypeScript/Go/Kotlin标实验性，并明确该Tool Confirmation机制不支持数据库会话与Vertex AI托管会话服务；这不等于所有工作流人工输入都不支持。需要持久人审时必须验证所选机制/后端组合，否则HOLD或用已验证替代路径。恢复时确认调用与执行实例必须匹配；官网评估/延迟演示未作为本班数据，未运行ADK或模型。",
+        "en": "Pinned 22d9bd69… describes ADK 2.0 graphs while the API lists both 1.x/2.x releases; do not mix first-listed tags, examples or language docs. Current Tool Confirmation marks TypeScript/Go/Kotlin experimental and excludes database/Vertex AI session services for that mechanism, not every workflow human-input pattern. Validate the chosen persistent-review mechanism/backend or HOLD/use an accepted alternative. Match call and invocation on resume. Website eval/latency demos were not adopted; no ADK/model ran."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 真实用户、租户和范围",
+      "en": "Entry / Authenticated user, tenant, scope"
+    },
+    {
+      "zh": "企业网关 / 策略、预算与会话映射",
+      "en": "Gateway / Policy, budget, session mapping"
+    },
+    {
+      "zh": "ADK编排 / 固定规则、图与模型判断",
+      "en": "ADK / Rules, graphs, model judgment"
+    },
+    {
+      "zh": "状态底座 / 会话、记忆、文件与保留",
+      "en": "State / Sessions, memory, artifacts, retention"
+    },
+    {
+      "zh": "人审路径 / 机制、后端、调用与审批者",
+      "en": "Review / Mechanism, backend, call, reviewer"
+    },
+    {
+      "zh": "业务工具 / 委托身份、最小权利与对账",
+      "en": "Tools / Delegated identity, least privilege, reconciliation"
+    },
+    {
+      "zh": "运行部署 / 自建容器或明确托管服务",
+      "en": "Hosting / Owned container or selected managed service"
+    },
+    {
+      "zh": "运营验收 / 质量、恢复、追踪与TCO",
+      "en": "Acceptance / Quality, recovery, traces, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "ADK on owned runtime",
+      {
+        "zh": "代码优先Agent与确定工作流",
+        "en": "Code-first agents/explicit workflow"
+      },
+      {
+        "zh": "身份、工具、状态与部署，高",
+        "en": "Identity/tools/state/hosting; high"
+      },
+      {
+        "zh": "自有后端、恢复和升级",
+        "en": "Owned backend/recovery/upgrades"
+      },
+      {
+        "zh": "固定SDK Apache-2.0；模型另核",
+        "en": "Pinned Apache-2.0 SDK; models separate"
+      },
+      {
+        "zh": "可控性换平台工程责任",
+        "en": "Control trades for engineering duty"
+      }
+    ],
+    [
+      "ADK on Cloud Run",
+      {
+        "zh": "托管容器计算中的Agent应用",
+        "en": "Agent app on managed container compute"
+      },
+      {
+        "zh": "应用状态、身份和服务集成",
+        "en": "App state/identity/service integration"
+      },
+      {
+        "zh": "托管计算加应用/数据责任",
+        "en": "Managed compute plus app/data duties"
+      },
+      {
+        "zh": "云、模型与网络服务条款",
+        "en": "Cloud/model/network terms"
+      },
+      {
+        "zh": "省计算运营，不免Agent状态治理",
+        "en": "Less compute operation, state governance remains"
+      }
+    ],
+    [
+      "Google Cloud Agent Runtime",
+      {
+        "zh": "Agent专用托管运行服务",
+        "en": "Agent-specific managed runtime"
+      },
+      {
+        "zh": "按SDK、接口、会话与功能支持核",
+        "en": "SDK/API/session/capability review"
+      },
+      {
+        "zh": "服务与企业身份/业务分工",
+        "en": "Provider and enterprise duties"
+      },
+      {
+        "zh": "托管服务和模型独立计费/许可",
+        "en": "Runtime/model rights and billing"
+      },
+      {
+        "zh": "托管支持不代表所有语言/人审等价",
+        "en": "Managed support is not universal parity"
+      }
+    ],
+    [
+      "Existing framework / workflow",
+      {
+        "zh": "已有状态图、SDK或业务编排",
+        "en": "Existing graph/SDK/business workflow"
+      },
+      {
+        "zh": "按人审、状态和模型缺口核",
+        "en": "Review/state/model gaps"
+      },
+      {
+        "zh": "复用既有团队与托管责任",
+        "en": "Reuse team/service ownership"
+      },
+      {
+        "zh": "对应框架/组件/服务条款",
+        "en": "Framework/component/service terms"
+      },
+      {
+        "zh": "只有实际缺口值得再引入SDK",
+        "en": "Add an SDK only for a real gap"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "框架和模型可以可替换，但会话持久化、人审机制、语言成熟度和云托管接口仍需逐组合验收，不能用协议支持或演示分数代替。",
+    "en": "Framework/model portability still needs combination-specific acceptance of persistence, review, language maturity and hosting APIs, not protocol checkmarks or demo scores."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1200项同验收审核/支持任务；人工0.35h，辅助保留0.15h。模型、运行、状态和托管费用为预算，不是Google/Azure报价。",
+      "en": "Synthetic: 1200 equally accepted review/support cases/month; manual 0.35h, assisted retains 0.15h. Model/runtime/state/hosting inputs are budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "持久人审、状态、工具重试、语言迁移、数据出站和运维可能主导成本；固定预算非规模价格，未测质量、恢复SLA或模型延迟。",
+      "en": "Persistent review, state, retries, language migration, egress and operations may dominate. Fixed budgets are not scaling prices; quality, recovery SLA and latency are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工审核基线",
+          "en": "Manual review baseline"
+        },
+        "human_hours_per_task": 0.35,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建ADK应用情景",
+          "en": "Owned ADK application"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 28,
+        "setup_hours": 240,
+        "runtime_usd": 550,
+        "model_usd": 900,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管容器/运行时情景",
+          "en": "Managed compute/runtime"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 750,
+        "model_usd": 900,
+        "license_usd": 600
+      },
+      {
+        "label": {
+          "zh": "既有工作流复用情景",
+          "en": "Existing workflow reuse"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 750,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "工具确认可用即假设持久人审可恢复",
+        "en": "Tool confirmation assumed durable-review compatible"
+      },
+      "expected": {
+        "zh": "按具体机制、语言和会话后端核已知限制并跨重启验收，不支持则HOLD。",
+        "en": "Review mechanism/language/backend limits and test restart recovery; HOLD unsupported combinations."
+      }
+    },
+    {
+      "name": {
+        "zh": "API列表首个1.x标签与2.x图文档混用",
+        "en": "First-listed 1.x tag mixed with 2.x graph docs"
+      },
+      "expected": {
+        "zh": "固定SDK、依赖、模型与部署接口，逐业务能力验收版本兼容。",
+        "en": "Pin SDK/deps/model/hosting API and accept compatibility by capability."
+      }
+    },
+    {
+      "name": {
+        "zh": "前端会话标签或协议连接被当业务身份",
+        "en": "Session label/protocol connection treated as business identity"
+      },
+      "expected": {
+        "zh": "企业后端真实认证与资源授权，再绑定调用/审批/外部回执。",
+        "en": "Authenticate/authorize in the backend and bind calls/approval/receipts."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "当前固定源与adk.dev明确2.0图工作流、模型/部署可替换与工具确认限制；API存在1.x/2.x并行记录，不把示例、语言支持或历史发布日期包装成今日已测突破。",
+    "en": "Pinned source/adk.dev describe 2.0 graphs, model/hosting choices and confirmation limits. The API lists 1.x/2.x releases; examples, language support and historical dates are not today's measured breakthrough."
+  },
+  "checklist": [
+    {
+      "zh": "实际场景需要Agent/状态图而非普通API。",
+      "en": "Confirm an agent/graph need beyond a simple API."
+    },
+    {
+      "zh": "SDK主版本、语言、依赖与文档固定。",
+      "en": "Pin major/language/deps/docs."
+    },
+    {
+      "zh": "真实主体、租户和会话映射先授权。",
+      "en": "Authorize actor/tenant/session mapping."
+    },
+    {
+      "zh": "会话、记忆与产物分别持久化和保留。",
+      "en": "Persist/retain sessions/memory/artifacts separately."
+    },
+    {
+      "zh": "人审机制与会话后端组合真实支持。",
+      "en": "Verify review-mechanism/backend support."
+    },
+    {
+      "zh": "批准对象、调用、执行实例与时效绑定。",
+      "en": "Bind approval to object/call/invocation/expiry."
+    },
+    {
+      "zh": "模型/工具出站、幂等和恢复分别验收。",
+      "en": "Accept egress/idempotency/recovery separately."
+    },
+    {
+      "zh": "自建/托管责任与同质量TCO核清。",
+      "en": "Review owned/managed duties and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Google ADK source · 22d9bd6995aa37098a691673ee372e928aae64a2",
+      "url": "https://github.com/google/adk-python/blob/22d9bd6995aa37098a691673ee372e928aae64a2/README.md"
+    },
+    {
+      "label": "ADK concepts and lifecycle",
+      "url": "https://adk.dev/get-started/about/"
+    },
+    {
+      "label": "Graph-based workflow version support",
+      "url": "https://adk.dev/graphs/"
+    },
+    {
+      "label": "Session identity, events and service lifecycle",
+      "url": "https://adk.dev/sessions/session/"
+    },
+    {
+      "label": "Tool Confirmation language and persistence limitations",
+      "url": "https://adk.dev/tools-custom/confirmation/"
+    },
+    {
+      "label": "Owned containers versus managed deployment",
+      "url": "https://adk.dev/deploy/"
+    },
+    {
+      "label": "Agent Runtime deployment payload and paid-service boundary",
+      "url": "https://adk.dev/deploy/agent-runtime/"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工审核基线",
+        "en": "Manual review baseline"
+      },
+      "human_hours_per_task": 0.35,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 420,
+      "monthly_total_usd": 42000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建ADK应用情景",
+        "en": "Owned ADK application"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 28,
+      "setup_hours": 240,
+      "runtime_usd": 550,
+      "model_usd": 900,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 24250,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管容器/运行时情景",
+        "en": "Managed compute/runtime"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 750,
+      "model_usd": 900,
+      "license_usd": 600,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 22650,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有工作流复用情景",
+        "en": "Existing workflow reuse"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 750,
+      "license_usd": 300,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 27150,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6250,
+    "variable_first": 35,
+    "variable_second": 15,
+    "equal_cost_volume": 312.5,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "google/adk-python",
+    "stars_displayed": 22899,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:06:46.591+08:00",
+    "source_url": "https://api.github.com/repos/google/adk-python",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "e44056211961373e3d3d590a2bf945d004c9169b46e571735dd1711518bdf2ad",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

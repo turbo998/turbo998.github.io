@@ -17,6 +17,11 @@ Top15是三张GitHub日榜中筛选的企业应用观察池，V1–V8按同页�
 - [R4: MinerU企业文档知识库 FAQ：复杂版面、引用与Docling/Unstructured/托管解析怎么选](r4-mineru-document-ingestion.html)
 - [R5: DeerFlow企业长任务 FAQ：调研工作台、Deep Agents与托管Agent如何选型](r5-deerflow-enterprise-research.html)
 - [R6: Hermes企业助理 FAQ：消息入口、持久记忆与OpenClaw/托管业务Agent怎么选](r6-hermes-enterprise-assistant.html)
+- [R7: raea企业内容生产 FAQ：可编辑视频模板、OpenMotion与托管剪辑怎么选](r7-raea-content-production.html)
+- [R8: Agent Sprite Forge企业培训原型 FAQ：游戏化素材、人工编辑与托管图像API怎么选](r8-sprite-enterprise-training.html)
+- [R9: last30days企业情报 FAQ：市场信号、一手证据与研究/搜索平台怎么选](r9-public-signal-enterprise-research.html)
+- [R10: OpenIDEA企业研发入口 FAQ：IDE、Agent工具与云执行环境怎么选](r10-openidea-development-workspace.html)
+- [R11: FounderOS企业经营工作台 FAQ：业务壳、Appsmith、Power Apps与现有系统怎么选](r11-founderos-business-workspace.html)
 - [日徽标高清SVG](summary.svg) · [新仓实测窗口SVG](observed-velocity.svg)
 - [7-Card](r1-cursor-plugin-governance.cards.html)
 
@@ -31,5 +36,5 @@ Top15是三张GitHub日榜中筛选的企业应用观察池，V1–V8按同页�
 
 ## 同仓选型补充
 
-[23个企业应用、平台与参考验收专题](../../../radar-enterprise-patterns-2026-12-31/index.html)。
+[42个企业应用、平台与参考验收专题](../../../radar-enterprise-patterns-2026-12-31/increment-r37-r42.html)。
 补充比较不冒充新增热榜席位；合成参考lab不代表上游产品测试。

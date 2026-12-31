@@ -1,0 +1,64 @@
+{
+  "shift_date":"2026-12-31","round":31,"slug":"r31-langflow-authoring-runtime-boundaries","repo":"langflow-ai/langflow","evidence_file":"visual-workflow-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Langflow企业应用：开发画布、生产运行时与MCP治理选型FAQ","en":"Langflow enterprise apps: authoring, production runtime and MCP governance FAQ"},
+  "card_headline":{"zh":"开发画布与生产运行时分开，登录、RBAC与外部工具权限也分开","en":"Separate authoring from runtime, and login from RBAC and external-tool rights"},
+  "conclusion":{"zh":"Python团队要快速可视化组合模型、检索与工具并通过API/MCP嵌入自有应用，可评估Langflow；业务知识运营或既有企业渠道可比较Dify/RAGFlow/Copilot Studio。生产不要直接照搬开发IDE：固定流与依赖，分开开发/生产、真实用户权限、执行身份和数据底座，按目标版本验收。","en":"Evaluate Langflow for visually composing models, retrieval and tools and embedding them through API/MCP in owned Python applications. Compare Dify/RAGFlow/Copilot Studio for knowledge operation or existing enterprise channels. Do not copy the development IDE directly into production: pin flows/dependencies and separate environments, user rights, execution identity and data foundations."},
+  "business":{"zh":"适合支持助手、文档分析、内容草稿及有边界的Agent原型。画布让业务与开发者更容易共同检查步骤，但自定义组件仍是可执行代码，生产调用仍会消耗模型与工具权限。价值应以从已验收原型到可运营服务的总周期衡量，而不是只算拖拽演示耗时或可连接组件数。","en":"Use for bounded support assistants, document analysis, content drafts and agent prototypes. A canvas helps business/developer review, but custom components remain executable code and production calls consume model/tool authority. Measure time to an accepted operated service, not just drag-and-drop demos or integration count."},
+  "qa":[
+    {"question":{"zh":"Langflow IDE、headless运行时与其他应用平台怎么选？","en":"How should I choose Langflow IDE, headless runtime or another platform?"},"answer":{"zh":"IDE用于开发者构建和调试；官方生产架构建议独立headless运行时服务已发布流，开发和生产分环境。固定流、组件依赖、配置和凭据引用后通过受控流水线发布，不让任意终端用户编辑生产代码。主要缺口是知识运营可比较RAGFlow，业务画布比较Dify，现有企业连接器/渠道可比较Copilot Studio；需要特殊代码级控制比较Haystack/其他SDK。MIT主仓不包含所有外部模型、存储和集成许可。","en":"IDE supports authoring/debugging; official production guidance separates headless runtime and development environments. Pin flows, components, config and credential references for controlled promotion, not end-user production-code editing. Compare RAGFlow for knowledge operation, Dify for app canvases, Copilot Studio for existing channels/connectors and code frameworks for custom control. MIT core rights do not cover every model/store/integration."}},
+    {"question":{"zh":"账户登录、API Key、RBAC、MCP与组件凭据如何分层？","en":"How should login, API keys, RBAC, MCP and component credentials be separated?"},"answer":{"zh":"企业后端验证真实用户，再选择允许的流和凭据；Langflow API Key继承创建者权限，不等于每个终端用户身份。组件Key访问模型/数据库，是另一种权限和账单，删除本地变量不等于撤销提供方Key。当前授权文档明确RBAC策略执行需要注册插件，只有角色表/API或开启变量不等于强制执行；基础账户/所有权规则也应分别核。MCP服务端暴露自己的流，MCP客户端连接外部工具，登录UI不自动认证外部MCP客户端。明确实际调用身份，最小化工具、出站和生产权限。","en":"Authenticate end users in the enterprise backend before choosing allowed flows/credentials. Langflow API keys inherit creators' privileges, not every end-user identity. Component keys reach models/databases with separate rights/bills; deleting a local variable does not revoke a provider key. Current docs require a registered plugin for RBAC enforcement: role tables/APIs or a flag alone do not enforce policy, and account/ownership rules need separate review. MCP serving exposes flows; MCP clients reach external tools; UI login does not authenticate external clients. Define execution identity and minimize tools/egress/production rights."}},
+    {"question":{"zh":"当前发布默认、生产预检与指标该如何理解？","en":"How should release defaults, production preflight and metrics be interpreted?"},"answer":{"zh":"固定源说明正式release包/标签关闭自动登录，开发分支默认不同；已有环境覆盖值也可能保留旧行为，不能仅按版本号判断实际配置。当前生产预检区分fail与warn，数据库、对象存储、共享状态等须按目标版核实，预检通过不是业务验收或授权插件证明。多副本还需共享持久层、文件与队列策略。后台任务指标可含排队和人审等待，不是模型推理延迟；共享数据库的多副本快照不能简单相加。当前1.14.x文档与选定release能力要对齐，本研究未部署或运行Langflow/模型。","en":"Pinned source distinguishes release/tag auto-login defaults from development branches; explicit old overrides can persist. Inspect effective config rather than version alone. Current production preflight has fail/warn classes; verify DB/object/shared-state requirements for the selected version, not preflight as business or plugin certification. Replicas need shared persistence/files/queue strategy. Background durations may include queue/review waits rather than model latency; do not sum duplicate database-wide snapshots. Align 1.14.x docs with the selected release. No Langflow/model was deployed or run."}}
+  ],
+  "flow":[
+    {"zh":"开发控制面 / IDE、可信作者和受控组件","en":"Authoring plane / IDE, trusted authors, components"},
+    {"zh":"发布门禁 / 固定流、依赖、配置与批准","en":"Release gate / Pinned flow, deps, config, approval"},
+    {"zh":"企业入口 / 登录、租户、流范围和预算","en":"Entry / Login, tenant, flow scope, budget"},
+    {"zh":"生产运行时 / Headless API与明确执行身份","en":"Runtime / Headless API and execution identity"},
+    {"zh":"工具边界 / 模型、数据库、MCP与凭据","en":"Tools / Models, databases, MCP, credentials"},
+    {"zh":"持久底座 / 状态、文件、队列与版本","en":"Persistence / State, files, queue, versions"},
+    {"zh":"结果验收 / 证据、异常与授权动作","en":"Acceptance / Evidence, exceptions, authorized effects"},
+    {"zh":"服务运营 / 预检、指标、备份与恢复","en":"Operations / Preflight, metrics, backup, recovery"}
+  ],
+  "matrix":[
+    ["Langflow IDE + runtime",{"zh":"可视化Python AI开发与API/MCP服务","en":"Visual Python AI and API/MCP service"},{"zh":"流、身份、插件、持久层，高","en":"Flows/identity/plugins/persistence; high"},{"zh":"开发与生产服务分别运营","en":"Operate authoring/runtime separately"},{"zh":"固定主仓MIT；外部依赖另核","en":"Pinned MIT core; dependencies separate"},{"zh":"原型快不免生产平台工程","en":"Fast prototype retains production engineering"}],
+    ["Dify / RAGFlow",{"zh":"业务应用画布或知识运营","en":"Business app canvas/knowledge operation"},{"zh":"按应用/知识缺口选对应产品","en":"Choose app/knowledge product by gap"},{"zh":"自建或托管按层分工","en":"Self-host/managed by layer"},{"zh":"固定版本、插件和产品条款","en":"Version/plugin/product rights"},{"zh":"平台便利性与治理成本一起算","en":"Convenience plus governance costs"}],
+    ["Code-first framework",{"zh":"特殊流程、测试与部署控制","en":"Custom flow/testing/hosting control"},{"zh":"界面、工具、身份、存储，高","en":"UI/tools/identity/storage; high"},{"zh":"团队负责端到端工程","en":"Team owns end-to-end engineering"},{"zh":"SDK、模型与组件许可","en":"SDK/model/component rights"},{"zh":"减少画布限制，增加代码维护","en":"Less canvas constraint, more maintenance"}],
+    ["Copilot Studio / existing platform",{"zh":"既有渠道、连接器和治理复用","en":"Reuse channels/connectors/governance"},{"zh":"按harness/环境/身份核","en":"Harness/environment/identity review"},{"zh":"托管底座加企业流程责任","en":"Managed foundation plus business duty"},{"zh":"计划、连接器和服务条款","en":"Plan/connector/service terms"},{"zh":"只有真实缺口值得再建运行时","en":"Build another runtime only for real gaps"}]
+  ],
+  "tradeoff":{"zh":"可视化编排是开发体验，生产能力取决于身份、授权执行、共享状态和受控发布。不要把UI标签、运行Key或MCP连接成功当完整企业治理。","en":"Visual orchestration is a developer experience; production depends on identity, enforcement, shared state and controlled release. UI labels, run keys or successful MCP connection are not complete governance."},
+  "tco":{"volume":1500,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月1500项同验收支持/分析任务；人工0.25h，辅助保留0.10h。模型、运行、插件/平台费用均为预算，不是产品报价。","en":"Synthetic: 1500 equally accepted support/analysis tasks/month; manual 0.25h, assisted retains 0.10h. Model/runtime/plugin/platform inputs are budgets, not prices."},
+    "caveat":{"zh":"开发与生产隔离、权限插件、持久层、排队/人审、失败与组件更新影响全成本；固定预算不是规模价格，未测质量、并发或SLA。","en":"Environment separation, auth plugins, persistence, queue/review waits, failures and component updates affect TCO. Fixed budgets are not scaling prices; quality, concurrency and SLA are unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工处理基线","en":"Manual processing baseline"},"human_hours_per_task":0.25,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建画布与运行时情景","en":"Owned canvas and runtime"},"human_hours_per_task":0.10,"ops_hours":28,"setup_hours":240,"runtime_usd":600,"model_usd":900,"license_usd":0},
+      {"label":{"zh":"受支持平台情景","en":"Supported platform"},"human_hours_per_task":0.10,"ops_hours":12,"setup_hours":144,"runtime_usd":700,"model_usd":900,"license_usd":700},
+      {"label":{"zh":"既有企业平台复用情景","en":"Existing enterprise-platform reuse"},"human_hours_per_task":0.13,"ops_hours":10,"setup_hours":96,"runtime_usd":300,"model_usd":750,"license_usd":400}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"角色表/开关被当已执行RBAC","en":"Role tables/flag mistaken for enforced RBAC"},"expected":{"zh":"核目标版本实际插件与有效策略，用允许/拒绝场景独立验收。","en":"Verify installed plugin/effective policy with allowed/denied cases."}},
+    {"name":{"zh":"共享数据库指标按副本累加","en":"Database-wide snapshots summed across replicas"},"expected":{"zh":"固定指标分母/时窗并去重，任务等待与模型延迟分开。","en":"Define denominator/window, deduplicate replicas and separate waits from model latency."}},
+    {"name":{"zh":"开发Key/组件Key直接传给所有用户","en":"Author/component keys shared with all users"},"expected":{"zh":"后端映射真实身份与范围，区分运行、模型、MCP和业务授权。","en":"Backend-map identity/scope and separate run/model/MCP/business rights."}}
+  ],
+  "capability_news":{"zh":"当前来源明确IDE/生产Runtime、MCP认证、RBAC插件与生产预检/指标边界；v1.14.1为12月15日。未将当前主分支/文档全部外推至该release，也未测吞吐或推理延迟。","en":"Current sources clarify IDE/runtime, MCP auth, RBAC plugins and preflight/metrics. v1.14.1 is December 15. Current branch/docs are not blanket release parity; throughput/model latency are unmeasured."},
+  "checklist":[
+    {"zh":"开发IDE与生产headless环境分离。","en":"Separate development IDE and production headless."},
+    {"zh":"流、组件、依赖与配置固定和批准。","en":"Pin/approve flows, components, deps and config."},
+    {"zh":"真实用户、运行Key和组件凭据分层。","en":"Separate users, run keys and component credentials."},
+    {"zh":"基础账户规则与插件RBAC执行分别验证。","en":"Verify account rules and plugin RBAC separately."},
+    {"zh":"MCP暴露、客户端与实际身份明确。","en":"Define MCP serving/client/execution identity."},
+    {"zh":"多副本持久层、文件和队列可恢复。","en":"Recover multi-replica state/files/queues."},
+    {"zh":"预检fail/warn与业务验收不混同。","en":"Separate preflight fail/warn from acceptance."},
+    {"zh":"指标分母、排队人审与完整TCO核清。","en":"Review metric denominators, waits and full TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned Langflow source · f34206cffebd6b63451631dd6329fe91d1ca3a6f","url":"https://github.com/langflow-ai/langflow/blob/f34206cffebd6b63451631dd6329fe91d1ca3a6f/README.md"},
+    {"label":"IDE/runtime architecture and environment isolation","url":"https://docs.langflow.org/deployment-architecture"},
+    {"label":"Current production preflight, persistence and metric boundaries","url":"https://docs.langflow.org/deployment-prod-best-practices"},
+    {"label":"Account, run-key and component-key boundaries","url":"https://docs.langflow.org/api-keys-and-authentication"},
+    {"label":"Authorization plugin requirement and execution principal","url":"https://docs.langflow.org/authorization"},
+    {"label":"MCP serving, exposure and client authentication","url":"https://docs.langflow.org/mcp-server"},
+    {"label":"API/application integration and versioned surfaces","url":"https://docs.langflow.org/concepts-publish"},
+    {"label":"Microsoft official Copilot Studio product/harness boundaries","url":"https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio"}
+  ]
+}

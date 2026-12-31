@@ -1,0 +1,441 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 30,
+  "slug": "r30-llamaindex-data-framework-platform-boundaries",
+  "repo": "run-llama/llama_index",
+  "evidence_file": "rag-framework-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "LlamaIndex企业数据链路：开源框架、解析平台与数据保留选型FAQ",
+    "en": "LlamaIndex enterprise data paths: OSS framework, parsing platform and retention FAQ"
+  },
+  "card_headline": {
+    "zh": "解析缓存48小时不等于索引48小时删除，开源库也不等于本地数据链",
+    "en": "A 48-hour parse cache is not index expiry; OSS does not mean every data path is local"
+  },
+  "conclusion": {
+    "zh": "已有Python应用和数据团队，希望组合连接器、索引、检索与Agent，可评估LlamaIndex Framework；复杂文档解析/结构化抽取应另行比较LlamaParse或本地解析器，托管索引也单独选型。当前固定README明确公司重心转向文档产品，但不能据此把仍可用的OSS框架称为已归档。产品、SDK和数据生命周期必须分层评审。",
+    "en": "Evaluate LlamaIndex Framework for composing connectors, indexes, retrieval and agents in an existing Python/data team. Compare LlamaParse/local parsers separately for hard documents/extraction, and select managed indexing independently. The pinned README states a company focus shift toward document products, not that the available OSS framework is archived. Review products, SDKs and data lifecycles as separate layers."
+  },
+  "business": {
+    "zh": "适合把内部资料、数据库和业务API变成有依据的客服/员工助手，也可将合同、订单等文档转成待核验结构化信息。收益取决于资料质量与业务集成，不是几行索引代码或模型输出结构合法。先测版面/字段/召回与权限，再决定是否引入Agent或更昂贵解析档位；抽取结果不直接触发支付、签署等业务动作。",
+    "en": "Build grounded employee/support assistants over documents, databases and APIs, or extract candidate structured information from contracts/orders. Benefit depends on corpus quality and integration, not short indexing code or valid output schemas. Accept layout/fields/retrieval/rights before adding agents or premium parsing; extraction does not authorize payments or signatures."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Framework、LlamaParse、托管Index和现有检索怎么选？",
+        "en": "How should I choose Framework, LlamaParse, managed Index or existing search?"
+      },
+      "answer": {
+        "zh": "Framework是组合应用组件的MIT工具包，核心和模型/存储等集成包分别固定；LlamaParse是独立文档平台，Parse、Extract、Index及部署产品不是都包含在主仓许可内。官网已将原LlamaCloud平台更名为LlamaParse，但SDK/接口与部署版本仍要匹配。若已有可靠解析与托管搜索，不必重建全栈；若主要是业务画布/知识运营，比较Dify/RAGFlow。按文档难度、数据出站、权限、支持和全成本分层选，不按公司品牌打包推导功能。",
+        "en": "Framework is an MIT composition toolkit; pin core and integration packages separately. LlamaParse is an independent document platform, and Parse, Extract, Index and deployment products are not all covered by the main-repo license. The former LlamaCloud platform is now named LlamaParse, but SDK/API/deployment compatibility still matters. Reuse adequate parsing/managed search; compare Dify/RAGFlow for business canvases/knowledge operation. Select by documents, egress, rights, support and TCO, not brand-level feature assumptions."
+      }
+    },
+    {
+      "question": {
+        "zh": "从源资料到检索/Agent，哪些数据与权限必须显式设计？",
+        "en": "Which data and authorization boundaries must be explicit from source to agent?"
+      },
+      "answer": {
+        "zh": "企业后端验证身份并确定允许的资料范围，摄取链保留文档ID、版本、源权限和出处；解析、Embedding、重排和生成可分别使用不同远端，逐项核出站。Framework默认示例可使用托管Embedding/模型，安装在本地不等于内容不出网；全本地需显式配置并核依赖/遥测。Docstore、向量、索引、聊天与摄取缓存是不同存储责任，不是一次persist就涵盖全部外部组件。命中摄取缓存、跳过重复文档不是用户获权或源删除同步证明。",
+        "en": "Authenticate in the backend, determine allowed corpus and preserve IDs, revisions, source rights and provenance through ingestion. Parsing, embedding, reranking and generation may use different remote endpoints. Framework examples can use hosted defaults; local installation does not make the path local. Explicitly configure local services and audit dependencies/telemetry. Document/vector/index/chat stores and ingestion caches have different persistence duties. Cache hits or duplicate skipping do not prove authorization or source-deletion sync."
+      }
+    },
+    {
+      "question": {
+        "zh": "解析缓存、索引保留、训练政策与升级有哪些具体限制？",
+        "en": "What differs between parse cache, index retention, training policy and upgrades?"
+      },
+      "answer": {
+        "zh": "官方平台隐私页说明Parse/Extract上传文件通常缓存48小时，可请求不缓存或按需删除；索引中的解析内容、向量与元数据另行长期保留，不能套用48小时删除口径。默认不训练也不等于组织管理员永不能选择参加数据共享，必须核当前组织设置和合同。删除源文件不自动证明所有索引、缓存、聊天或备份已清理。摄取文档管理、Embedding配置、存储和工作流包要分别做变更/恢复验收；OSS框架、当前文档与平台能力不能跨版混合。本文未上传文档、运行平台/模型或引用解析Benchmark分数。",
+        "en": "Official platform privacy docs describe a usual 48-hour Parse/Extract upload cache with opt-out/on-demand deletion, while indexed parsed content/vectors/metadata have separate longer retention. Default no-training does not exclude an administrator's optional data-sharing enrollment: check organization settings/contracts. Source deletion does not prove all indexes/caches/chat/backups are removed. Accept ingestion management, embedding config, storage and workflow package changes/recovery separately; do not mix framework versions, current docs and platform capabilities. No upload, platform/model execution or parsing benchmark score was adopted."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务来源 / 文档、数据库、API与源权限",
+      "en": "Sources / Documents, databases, APIs, source rights"
+    },
+    {
+      "zh": "摄取边界 / 文档ID、版本、范围与同步",
+      "en": "Ingestion / IDs, revisions, scope, sync"
+    },
+    {
+      "zh": "解析/抽取 / 本地或明确授权的平台",
+      "en": "Parse-extract / Local or explicitly approved platform"
+    },
+    {
+      "zh": "知识存储 / Docstore、向量、索引与缓存",
+      "en": "Knowledge / Docstore, vectors, index, cache"
+    },
+    {
+      "zh": "企业查询 / 登录、租户与检索过滤",
+      "en": "Query / Login, tenant, retrieval filters"
+    },
+    {
+      "zh": "模型/工作流 / 工具、出站、人审与预算",
+      "en": "Model-workflow / Tools, egress, review, budget"
+    },
+    {
+      "zh": "结果验收 / 字段、引用与真实业务批准",
+      "en": "Acceptance / Fields, citations, business approval"
+    },
+    {
+      "zh": "生命周期 / 保留、删除、备份与版本升级",
+      "en": "Lifecycle / Retention, deletion, backup, upgrades"
+    }
+  ],
+  "matrix": [
+    [
+      "LlamaIndex Framework",
+      {
+        "zh": "自有应用中的RAG/Agent组件",
+        "en": "RAG/agent components in owned apps"
+      },
+      {
+        "zh": "连接器、模型、存储、UI与身份，高",
+        "en": "Connectors/models/stores/UI/auth; high"
+      },
+      {
+        "zh": "团队负责应用与依赖升级",
+        "en": "Team owns app/dependency upgrades"
+      },
+      {
+        "zh": "固定主仓MIT；集成和模型另核",
+        "en": "Pinned MIT core; integrations/models separate"
+      },
+      {
+        "zh": "灵活性换完整工程责任",
+        "en": "Control with full engineering duty"
+      }
+    ],
+    [
+      "LlamaParse document platform",
+      {
+        "zh": "托管解析、抽取或索引产品",
+        "en": "Managed parsing/extraction/indexing"
+      },
+      {
+        "zh": "按产品、档位、SDK和数据路径核",
+        "en": "Product/tier/SDK/data-path review"
+      },
+      {
+        "zh": "服务与企业数据/保留责任分开",
+        "en": "Provider and data/retention duties"
+      },
+      {
+        "zh": "商业平台与模型/合同条款",
+        "en": "Commercial platform/model/contract"
+      },
+      {
+        "zh": "按文档和返工，非接口数量比较",
+        "en": "Compare documents/rework, not API count"
+      }
+    ],
+    [
+      "Local parser plus owned retrieval",
+      {
+        "zh": "明确本地处理/自有存储需求",
+        "en": "Local processing/owned storage"
+      },
+      {
+        "zh": "解析器、模型、搜索与权限，高",
+        "en": "Parser/model/search/auth; high"
+      },
+      {
+        "zh": "容量、模型、升级和支持自负责",
+        "en": "Own capacity/models/upgrades/support"
+      },
+      {
+        "zh": "每个独立组件和权重许可核验",
+        "en": "Check component/model rights"
+      },
+      {
+        "zh": "省远端依赖，增设施和运维成本",
+        "en": "Less remote dependence, more operation"
+      }
+    ],
+    [
+      "Existing managed search / workbench",
+      {
+        "zh": "复用既有应用、检索或业务画布",
+        "en": "Reuse app/search/business workbench"
+      },
+      {
+        "zh": "按解析/业务缺口集成",
+        "en": "Integrate actual parsing/business gaps"
+      },
+      {
+        "zh": "复用现有平台团队与服务",
+        "en": "Reuse platform team/services"
+      },
+      {
+        "zh": "产品、连接器和服务条款",
+        "en": "Product/connector/service terms"
+      },
+      {
+        "zh": "先算切换成本及数据保留责任",
+        "en": "Include switching/retention costs"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "先决定每份资料在哪里被解析、Embedding、存储和生成，再选对应组件。自建框架可以调用云端，托管解析也不免企业授权和保留责任。",
+    "en": "Decide where content is parsed, embedded, stored and generated before selecting components. Self-hosted frameworks can call clouds, and hosted parsing retains enterprise authorization/retention duties."
+  },
+  "tco": {
+    "volume": 1800,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1800项同验收文档知识任务；人工0.25h，辅助保留0.10h。模型/解析/存储和商业费用为预算，不是LlamaParse或云报价。",
+      "en": "Synthetic: 1800 equally accepted document-knowledge tasks/month; manual 0.25h, assisted retains 0.10h. Model/parsing/storage/commercial amounts are budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "初次/增量文档页数、解析档位、返工、重Embedding、保留和人工字段验收可能主导成本；固定预算不代表规模价格，未测质量、页耗时或吞吐。",
+      "en": "Initial/incremental pages, parsing tiers, rework, re-embedding, retention and field review can dominate. Fixed budgets are not scaling prices; quality, page latency and throughput are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工文档处理基线",
+          "en": "Manual document baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自有组件链情景",
+          "en": "Owned component chain"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 28,
+        "setup_hours": 240,
+        "runtime_usd": 600,
+        "model_usd": 1200,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管文档能力情景",
+          "en": "Managed document capabilities"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 700,
+        "model_usd": 1200,
+        "license_usd": 800
+      },
+      {
+        "label": {
+          "zh": "既有解析/搜索复用情景",
+          "en": "Existing parsing/search reuse"
+        },
+        "human_hours_per_task": 0.13,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 900,
+        "license_usd": 400
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "本地框架被当全部数据本地",
+        "en": "Local framework mistaken for a fully local path"
+      },
+      "expected": {
+        "zh": "逐项核解析、Embedding、重排、生成、追踪与存储的真实端点。",
+        "en": "Inspect actual parsing/embedding/rerank/generation/trace/storage endpoints."
+      }
+    },
+    {
+      "name": {
+        "zh": "48小时缓存口径套到长期索引",
+        "en": "48-hour cache policy applied to persistent indexes"
+      },
+      "expected": {
+        "zh": "按上传缓存、索引、聊天和备份分别验证合同、删除与保留。",
+        "en": "Verify contracts/deletion/retention separately for upload cache/index/chat/backups."
+      }
+    },
+    {
+      "name": {
+        "zh": "去重/持久化被当完整权限和恢复",
+        "en": "Deduplication/persistence treated as full access/recovery"
+      },
+      "expected": {
+        "zh": "分别验收源ACL、变更、删除、各存储恢复和Embedding版本。",
+        "en": "Accept source ACL, changes/deletion, each store's recovery and embedding version."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "当前固定源明确Framework与文档平台的重心/产品边界；官方现行文档说明更名、解析与索引不同保留政策。最新列出框架v0.14.26为11月13日，不把平台当前能力全部套入它，也不声称今日新发或已归档。",
+    "en": "Pinned sources clarify framework/document-platform focus and boundaries; current docs explain renaming and separate parse/index retention. Listed framework v0.14.26 is November 13, not every current platform feature, today's launch or an archival notice."
+  },
+  "checklist": [
+    {
+      "zh": "框架、Parse/Extract/Index和工作流分层。",
+      "en": "Separate framework, Parse/Extract/Index and workflows."
+    },
+    {
+      "zh": "核心、集成、模型和SDK版本固定。",
+      "en": "Pin core, integrations, models and SDKs."
+    },
+    {
+      "zh": "文档ID、版本、源权限与出处保留。",
+      "en": "Preserve IDs, revisions, source rights and provenance."
+    },
+    {
+      "zh": "解析、Embedding、生成与日志出站逐项核。",
+      "en": "Review parsing/embedding/generation/log egress."
+    },
+    {
+      "zh": "摄取缓存与用户授权、源删除分清。",
+      "en": "Separate ingestion cache from rights/deletion."
+    },
+    {
+      "zh": "上传缓存、索引、聊天和备份分别保留。",
+      "en": "Review upload-cache/index/chat/backup retention."
+    },
+    {
+      "zh": "组织数据共享设置与合同真实核验。",
+      "en": "Verify organization data-sharing settings/contracts."
+    },
+    {
+      "zh": "同质量核解析、返工、升级与TCO。",
+      "en": "Include parsing, rework, upgrades and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned LlamaIndex source · 84453fa82764fb8053e4ab9e32d68be486f1230d",
+      "url": "https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/README.md"
+    },
+    {
+      "label": "Framework/product boundaries and hosted-default note",
+      "url": "https://developers.llamaindex.ai/python/framework/"
+    },
+    {
+      "label": "Ingestion pipeline, cache and document management",
+      "url": "https://developers.llamaindex.ai/python/framework/module_guides/loading/ingestion_pipeline/"
+    },
+    {
+      "label": "Storage component responsibility",
+      "url": "https://developers.llamaindex.ai/python/framework/module_guides/storing/"
+    },
+    {
+      "label": "Explicit local-model/embedding configuration",
+      "url": "https://developers.llamaindex.ai/python/framework/getting_started/starter_example_local/"
+    },
+    {
+      "label": "LlamaAgents/workflow deployment boundaries",
+      "url": "https://developers.llamaindex.ai/python/llamaagents/overview/"
+    },
+    {
+      "label": "Parse product, tiers and versioned processing",
+      "url": "https://developers.llamaindex.ai/llamaparse/parse/"
+    },
+    {
+      "label": "Official data privacy, opt-in and separate index retention",
+      "url": "https://developers.llamaindex.ai/llamaparse/general/enterprise-readiness/data-privacy-security/"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工文档处理基线",
+        "en": "Manual document baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 450,
+      "monthly_total_usd": 45000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自有组件链情景",
+        "en": "Owned component chain"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 28,
+      "setup_hours": 240,
+      "runtime_usd": 600,
+      "model_usd": 1200,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 24600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管文档能力情景",
+        "en": "Managed document capabilities"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 700,
+      "model_usd": 1200,
+      "license_usd": 800,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 23100,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有解析/搜索复用情景",
+        "en": "Existing parsing/search reuse"
+      },
+      "human_hours_per_task": 0.13,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 900,
+      "license_usd": 400,
+      "retained_human_hours": 234,
+      "monthly_total_usd": 26800,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6600,
+    "variable_first": 25,
+    "variable_second": 10,
+    "equal_cost_volume": 440,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "run-llama/llama_index",
+    "stars_displayed": 53421,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T01:30:55.534+08:00",
+    "source_url": "https://api.github.com/repos/run-llama/llama_index",
+    "growth_24h_pct": null,
+    "api_license_spdx": "MIT"
+  },
+  "evidence_sha256": "8619ec2c9b2f73d37bcd06e2f0a85195081aabde400521f6b45a2482ca8e6742",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

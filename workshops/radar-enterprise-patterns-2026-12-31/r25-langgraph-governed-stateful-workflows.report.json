@@ -1,0 +1,432 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 25,
+  "slug": "r25-langgraph-governed-stateful-workflows",
+  "repo": "langchain-ai/langgraph",
+  "evidence_file": "orchestration-rag-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "LangGraph企业流程：持久状态、人审恢复与托管运行时选型FAQ",
+    "en": "LangGraph enterprise workflows: state, approval recovery and managed-runtime selection FAQ"
+  },
+  "card_headline": {
+    "zh": "检查点恢复的是流程状态，不是外部业务事务",
+    "en": "Checkpoints recover workflow state, not external transactions"
+  },
+  "conclusion": {
+    "zh": "客服升级、理赔审核或研发协作需要明确分支、状态、人审和失败恢复，可评估LangGraph；普通问答或固定短流程不必先搭状态图。开源运行时、长期记忆存储、业务事务和LangSmith Agent Server是不同层次。先确定状态/权限/运维责任，再决定自建图运行时还是托管服务。",
+    "en": "Evaluate LangGraph for explicit state, branches, review and recovery in support escalation, claims review or engineering collaboration. Simple Q&A need not start with a state graph. The OSS runtime, long-term store, business transaction and LangSmith Agent Server are distinct layers. Assign state, authorization and operations ownership before choosing self-hosted orchestration or managed services."
+  },
+  "business": {
+    "zh": "典型业务是收集资料、调用知识库、拟定决定、等待有权限的人审，再更新业务系统。价值是流程可解释与长任务衔接，而不是让模型自由接管所有步骤；把确定规则留在业务代码。收益要以同一验收结果计算，并纳入数据库、状态清理、人审等待、重复动作和平台运维。",
+    "en": "Collect information, retrieve evidence, draft a decision, wait for an authorized reviewer and update the business system. Value comes from explicit process and long-task continuity, not handing every step to a model. Keep deterministic rules in business code and compare equal accepted outcomes, including databases, retention, review waits, repeated effects and operations."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "LangGraph、较高层框架、现有工作流与Agent Server怎么选？",
+        "en": "How should I choose LangGraph, a higher-level framework, existing workflows or Agent Server?"
+      },
+      "answer": {
+        "zh": "要精确控制状态和分支时用LangGraph；需要现成Agent循环时先比较LangChain/Deep Agents或已用的Mastra/Agent Framework，不因图可画就增加编排层。LangGraph不强依赖LangChain。LangSmith Agent Server是部署产品，可选Cloud、Hybrid或自有设施/Standalone，基础设施与许可分别核；OSS MIT不是Server托管权。已有持久工作流也应比较复用，先验证人审和恢复的真实缺口。",
+        "en": "Choose LangGraph for explicit state/control flow. Compare higher-level LangChain/Deep Agents or existing Mastra/Agent Framework for ready agent loops; a drawable graph is not a reason for another layer. LangGraph does not require LangChain. LangSmith Agent Server is a deployment product with Cloud, Hybrid and owned/Standalone choices and separate infrastructure/license duties. OSS MIT is not hosted-server entitlement. Compare existing durable workflows against real review/recovery gaps."
+      }
+    },
+    {
+      "question": {
+        "zh": "线程ID、检查点与长期Store怎样进入企业架构？",
+        "en": "How do thread IDs, checkpoints and long-term stores fit enterprise architecture?"
+      },
+      "answer": {
+        "zh": "企业入口先验证用户与租户，再把允许的会话映射到线程ID；ID是状态定位，不是身份凭据。Checkpointer存线程图状态，Store存跨线程应用数据，两者生命周期与访问边界分别设计。内存Saver重启会丢，生产需真实持久层及备份、容量和保留策略。把模型、检索、人工回调和业务API分权，日志/追踪不要默认复制全部客户内容。Server自动管理持久层也不替代数据治理。",
+        "en": "Authenticate user/tenant and map only authorized sessions to thread IDs; IDs locate state rather than authenticate callers. Checkpointers hold thread state, while stores hold cross-thread application data, requiring separate access/lifecycle design. In-memory savers lose data on restart; provision durable storage, backup, capacity and retention. Separate model, retrieval, reviewer callbacks and business APIs, minimizing copied content in traces. Server-managed persistence does not replace governance."
+      }
+    },
+    {
+      "question": {
+        "zh": "暂停后恢复、回放和清理有哪些容易混淆的边界？",
+        "en": "What differs between resume, replay and retention?"
+      },
+      "answer": {
+        "zh": "人审恢复需要相同线程，但被中断节点会从头执行，interrupt之前的动作可能重做；外部写入必须独立幂等/对账，不能把检查点当跨系统exactly-once。普通新输入、错误恢复、人审响应和历史回放不是同一种调用，回放可能再次调用模型与API。当前typed人审Schema有包版本要求，数据格式合法仍不是审批者获权。保留清理会减少可回放历史；Postgres插件3.3.1与DeltaChannel兼容条件需连同所有工作进程核验，不可只看主包版本。",
+        "en": "Approval resume uses the same thread, but the interrupted node restarts and pre-interrupt effects may repeat. External writes need independent idempotency/reconciliation; checkpoints do not create cross-system exactly-once. New input, error continuation, review responses and history replay differ; replay may repeat model/API calls. Typed response schemas require compatible versions and validate data, not reviewer authority. Retention pruning removes replay history; check Postgres 3.3.1/DeltaChannel compatibility across every worker, not just the main package."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 用户、租户与请求范围",
+      "en": "Business entry / User, tenant, request scope"
+    },
+    {
+      "zh": "策略网关 / 会话映射、预算和出站",
+      "en": "Policy gateway / Session mapping, budget, egress"
+    },
+    {
+      "zh": "图编排 / 确定步骤与模型分支",
+      "en": "Graph / Deterministic steps and model branches"
+    },
+    {
+      "zh": "状态底座 / 持久检查点与跨线程Store",
+      "en": "State / Durable checkpoints and cross-thread store"
+    },
+    {
+      "zh": "人审回调 / 审批者、对象、时效和版本",
+      "en": "Review callback / Actor, object, expiry, version"
+    },
+    {
+      "zh": "业务适配 / 最小凭据、幂等与对账",
+      "en": "Business adapter / Least privilege, reconciliation"
+    },
+    {
+      "zh": "结果交付 / 真实业务回执与异常接管",
+      "en": "Delivery / Business receipt and exception handling"
+    },
+    {
+      "zh": "运营治理 / 追踪、备份、清理与升级",
+      "en": "Operations / Traces, backup, pruning, upgrade"
+    }
+  ],
+  "matrix": [
+    [
+      "LangGraph OSS",
+      {
+        "zh": "显式状态、分支、人审编排",
+        "en": "Explicit state/branches/review"
+      },
+      {
+        "zh": "应用、持久层、权限与部署，高",
+        "en": "App, persistence, auth, hosting; high"
+      },
+      {
+        "zh": "自有数据库、版本与值守",
+        "en": "Owned database/version/on-call"
+      },
+      {
+        "zh": "固定主仓MIT；存储依赖另核",
+        "en": "Pinned MIT main repo; storage separately"
+      },
+      {
+        "zh": "控制细，平台工程成本高",
+        "en": "Fine control, platform engineering cost"
+      }
+    ],
+    [
+      "Higher-level agent SDK",
+      {
+        "zh": "标准Agent循环与业务工具",
+        "en": "Standard loops and business tools"
+      },
+      {
+        "zh": "按既有语言/框架复用，中",
+        "en": "Reuse language/framework; medium"
+      },
+      {
+        "zh": "仍需应用和状态责任",
+        "en": "App/state ownership remains"
+      },
+      {
+        "zh": "SDK、模型与商业功能分别核",
+        "en": "SDK/model/commercial rights"
+      },
+      {
+        "zh": "少自定义流程可能更省集成",
+        "en": "Less custom flow may reduce integration"
+      }
+    ],
+    [
+      "LangSmith Agent Server",
+      {
+        "zh": "Agent部署、线程/运行和服务运营",
+        "en": "Deployment, threads/runs, service operation"
+      },
+      {
+        "zh": "Cloud/Hybrid/自建形态分别核",
+        "en": "Review Cloud/Hybrid/owned form"
+      },
+      {
+        "zh": "控制面与数据面按形态分工",
+        "en": "Control/data-plane responsibility"
+      },
+      {
+        "zh": "Server许可、计划与设施另计",
+        "en": "Server license/plan/infrastructure"
+      },
+      {
+        "zh": "自动持久化不等于免治理",
+        "en": "Managed state is not governance-free"
+      }
+    ],
+    [
+      "Existing workflow platform",
+      {
+        "zh": "确定长流程与已有业务集成",
+        "en": "Existing durable business workflows"
+      },
+      {
+        "zh": "复用连接、身份和运维",
+        "en": "Reuse integrations/identity/operation"
+      },
+      {
+        "zh": "现有团队与托管责任",
+        "en": "Existing team/provider ownership"
+      },
+      {
+        "zh": "平台、模型和托管条款",
+        "en": "Platform/model/hosting terms"
+      },
+      {
+        "zh": "只有缺口值得再引入图运行时",
+        "en": "Add graph runtime only for a real gap"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "把可恢复状态、审批身份和外部业务一致性拆开设计，比增加节点数量更重要。可视化/Typed Schema让流程更可理解，但不自动授予业务动作。",
+    "en": "Separating recoverable state, reviewer identity and external consistency matters more than adding nodes. Visualization and typed schemas improve clarity, not business authority."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1200项同验收审核流程；人工0.35h，Agent辅助仍保留0.15h。模型、数据库/执行和许可是预算情景，不是LangSmith或云报价。",
+      "en": "Synthetic: 1200 equally accepted review cases/month; manual 0.35h, assisted retains 0.15h. Model/database/runtime/license values are planning budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "固定预算未表示真实规模价格；未测准确率、人审尾部、DB吞吐、恢复SLA或模型延迟，跨团队运维与清理成本需试点实测。",
+      "en": "Fixed budgets are not real scaling prices. Accuracy, review tails, DB throughput, recovery SLA and model latency are unmeasured; pilot operations/retention costs."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工审核基线",
+          "en": "Manual review baseline"
+        },
+        "human_hours_per_task": 0.35,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建图运行时情景",
+          "en": "Owned graph runtime"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 28,
+        "setup_hours": 240,
+        "runtime_usd": 600,
+        "model_usd": 900,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受支持Agent服务情景",
+          "en": "Supported agent service"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 800,
+        "model_usd": 900,
+        "license_usd": 700
+      },
+      {
+        "label": {
+          "zh": "既有工作流复用情景",
+          "en": "Existing workflow reuse"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 350,
+        "model_usd": 700,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "节点在人审前写订单后恢复",
+        "en": "Node writes an order before approval interruption"
+      },
+      "expected": {
+        "zh": "验收重入、业务幂等与不确定回执对账，不依赖图状态防重。",
+        "en": "Accept re-entry, business idempotency and uncertain-receipt reconciliation."
+      }
+    },
+    {
+      "name": {
+        "zh": "更换线程被当继续原流程",
+        "en": "New thread mistaken for continuing a prior run"
+      },
+      "expected": {
+        "zh": "区分新输入、错误恢复、人审响应和历史回放，身份先于状态映射。",
+        "en": "Distinguish new input, error recovery, review response and replay; authorize mapping."
+      }
+    },
+    {
+      "name": {
+        "zh": "清理后仍承诺完整回放",
+        "en": "Promising full replay after pruning"
+      },
+      "expected": {
+        "zh": "固定保留范围、插件版本和所有Worker，验证清理前后可恢复边界。",
+        "en": "Pin retention, plugin and all workers; verify remaining recovery/replay."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "当前文档明确线程检查点与跨线程Store、Typed人审Schema及清理兼容要求；12月29日Postgres插件3.3.1与12月22日主包1.3.6是不同组件发布，不标成元旦统一新发。",
+    "en": "Current docs distinguish checkpoints/stores, typed review schemas and pruning compatibility. December 29 Postgres 3.3.1 and December 22 main package 1.3.6 are separate releases, not one New Year launch."
+  },
+  "checklist": [
+    {
+      "zh": "真实需求需要状态图，而非普通问答。",
+      "en": "Confirm a state-graph need beyond basic Q&A."
+    },
+    {
+      "zh": "线程与租户映射先鉴权再访问状态。",
+      "en": "Authorize thread/tenant mapping before state access."
+    },
+    {
+      "zh": "检查点与长期Store分别限权和保留。",
+      "en": "Separate checkpoint/store access and retention."
+    },
+    {
+      "zh": "生产持久层、备份和恢复实际演练。",
+      "en": "Exercise durable storage, backup and recovery."
+    },
+    {
+      "zh": "人审对象、版本、时效与审批者绑定。",
+      "en": "Bind review to object, version, expiry and actor."
+    },
+    {
+      "zh": "节点重入、外部幂等与对账验收。",
+      "en": "Accept node re-entry and external reconciliation."
+    },
+    {
+      "zh": "主包、插件与所有Worker版本兼容。",
+      "en": "Align main package, plugins and every worker."
+    },
+    {
+      "zh": "Server许可、数据面和同质量TCO核清。",
+      "en": "Review Server rights, data plane and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned LangGraph source · 72319860b86fce92239489bb278d7f775cb6d9af",
+      "url": "https://github.com/langchain-ai/langgraph/blob/72319860b86fce92239489bb278d7f775cb6d9af/README.md"
+    },
+    {
+      "label": "Official runtime/framework/product boundaries",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+    },
+    {
+      "label": "Checkpointer versus store and production persistence",
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+    },
+    {
+      "label": "Checkpoints, recovery invocation and replay",
+      "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers"
+    },
+    {
+      "label": "Interrupt restart, typed schemas and approval boundaries",
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+    },
+    {
+      "label": "Agent Server Cloud/Hybrid/owned deployment and rights",
+      "url": "https://docs.langchain.com/langsmith/deploy-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工审核基线",
+        "en": "Manual review baseline"
+      },
+      "human_hours_per_task": 0.35,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 420,
+      "monthly_total_usd": 42000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建图运行时情景",
+        "en": "Owned graph runtime"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 28,
+      "setup_hours": 240,
+      "runtime_usd": 600,
+      "model_usd": 900,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 24300,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受支持Agent服务情景",
+        "en": "Supported agent service"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 800,
+      "model_usd": 900,
+      "license_usd": 700,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 22800,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有工作流复用情景",
+        "en": "Existing workflow reuse"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 350,
+      "model_usd": 700,
+      "license_usd": 300,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 27150,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6300,
+    "variable_first": 35,
+    "variable_second": 15,
+    "equal_cost_volume": 315,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "langchain-ai/langgraph",
+    "stars_displayed": 47060,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T01:20:32.676+08:00",
+    "source_url": "https://api.github.com/repos/langchain-ai/langgraph",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "ccb141d9c6a54bba3a9fc3b7bb0bf78bee9fdefb00b75ee140f643a913384a8c",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

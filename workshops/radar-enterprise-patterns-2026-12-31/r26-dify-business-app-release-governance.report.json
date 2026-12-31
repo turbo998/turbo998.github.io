@@ -1,0 +1,444 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 26,
+  "slug": "r26-dify-business-app-release-governance",
+  "repo": "langgenius/dify",
+  "evidence_file": "orchestration-rag-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Dify企业应用：可视化工作流、知识权限与发布治理选型FAQ",
+    "en": "Dify enterprise apps: visual workflows, knowledge rights and release governance FAQ"
+  },
+  "card_headline": {
+    "zh": "发布应用不等于验证用户，替换配置也不等于可回滚升级",
+    "en": "Publishing does not authenticate users; config replacement is not rollback"
+  },
+  "conclusion": {
+    "zh": "业务团队需要把模型、检索、工具与明确流程做成Web/API应用，可评估Dify；已有Microsoft 365/Power Platform治理先比较Copilot Studio，已有开发团队和特殊流程则比较代码框架。分别核Cloud、自建Community与Enterprise。可视化降低搭建门槛，不免企业身份、知识权限、插件供应链、数据出站和生产发布责任。",
+    "en": "Evaluate Dify for business-facing Web/API apps combining models, retrieval, tools and explicit flows. Compare Copilot Studio when existing Microsoft governance fits, or code frameworks for custom requirements. Distinguish Cloud, self-hosted Community and Enterprise. Visual authoring reduces setup friction, not identity, knowledge authorization, plugin, egress or release responsibility."
+  },
+  "business": {
+    "zh": "客服草稿、知识问答、报告生成和审批辅助适合先做窄范围试点。Workflow处理一次任务，Chatflow增加多轮会话，两者不应被当完全相同的任务生命周期。用业务正确率、可核验来源、异常接管和审查耗时衡量价值，不能把画布运行成功或Token可见当客户问题已解决。",
+    "en": "Pilot bounded support drafting, Q&A, reporting and review assistance. Workflow processes a task, while Chatflow adds a conversation layer; they do not have identical lifecycles. Measure business correctness, evidence, escalation and review time, not canvas completion or visible token usage as resolution."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "自建Dify、Cloud、Enterprise、代码框架与Copilot Studio怎么选？",
+        "en": "How should I choose self-hosted Dify, Cloud, Enterprise, code or Copilot Studio?"
+      },
+      "answer": {
+        "zh": "自建适合要控制运行/数据位置且能承担数据库、模型、插件、升级和值守的团队；Cloud减少运行设施但需核计划、数据和费用。Enterprise的SSO、角色治理、支持和环境能力应按合同/版本核，不把主仓功能默认等同商业产品。当前固定fb80c51c…的LICENSE全文和README都是Apache-2.0，不能沿用旧版许可印象，也不能据此覆盖模型/插件/托管条款。Copilot Studio适合复用已有渠道/连接器/治理，但其功能与计费依harness、计划和预览状态不同。",
+        "en": "Self-host for runtime/data control when the team can operate databases, models, plugins, upgrades and on-call. Cloud reduces infrastructure work with plan/data/cost review. Validate Enterprise SSO, roles, support and environments by contract/version rather than OSS parity. Pinned fb80c51c… LICENSE and README explicitly use Apache-2.0; do not apply historical assumptions or extend those rights to models/plugins/hosting. Compare Copilot Studio for existing channels/connectors/governance, checking harness, plan and preview differences."
+      }
+    },
+    {
+      "question": {
+        "zh": "应用API、终端用户、模型共享凭据与企业知识如何分权？",
+        "en": "How should app APIs, users, shared model keys and knowledge access be separated?"
+      },
+      "answer": {
+        "zh": "浏览器只访问自己的企业后端；Dify应用Key保留服务端，不能放前端。官方API说明一个应用Key可服务多个用户，user字段由调用方提供且Dify不替你认证，所以后端应从真实登录身份映射稳定用户/租户，而非照收客户端字符串。会话、文件和恢复要保持一致身份。模型凭据可在工作区共享并向提供方计费，需按环境和预算治理；知识文档、切块、向量、日志及模型出站分别审核，工作区可见不能替代源系统业务ACL。",
+        "en": "Browsers call an enterprise backend that retains Dify app keys. One app key serves many users; Dify does not authenticate caller-supplied user values, so derive stable user/tenant mapping from real login rather than client strings. Keep identity consistent across sessions, files and resume. Workspace model credentials can be shared and incur provider bills; govern environments/budgets separately. Review documents, chunks, vectors, logs and model egress; workspace visibility does not replace source-system ACLs."
+      }
+    },
+    {
+      "question": {
+        "zh": "从知识上传、发布到升级回滚，哪些不是一键完成？",
+        "en": "What is not solved by upload, publish and an image rollback?"
+      },
+      "answer": {
+        "zh": "知识流水线包含采集、提取、处理和存储，上传成功不代表解析完整、召回正确或答案有依据。先用有权限/无权限、过期/删除文档和无答案问题验收。Cloud发布说明会将当前配置立即替换到在线应用/API，不能默认有独立staging；环境能力按所选产品核。自建升级需固定release、保留配置/数据库/文件和依赖备份，官方说明迁移只前进，换回旧镜像不会逆转数据库。健康HTTP或运行容器也不等于真实流程成功。本研究未部署Dify或调用模型。",
+        "en": "Knowledge pipelines ingest, extract, process and store; upload success proves neither extraction, retrieval nor grounded answers. Accept allowed/denied users, stale/deleted documents and unanswerable questions. Cloud publish docs say current config replaces the live app/API; do not assume staging without the appropriate product. Self-host upgrades require pinned releases and config/database/file/dependency backups; forward-only migrations are not reversed by old images. Healthy HTTP/containers do not prove workflows. No Dify deployment or model was executed."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务渠道 / 客服、员工与应用前端",
+      "en": "Channels / Support, employees, application UI"
+    },
+    {
+      "zh": "企业后端 / 登录、租户、稳定用户映射",
+      "en": "Enterprise backend / Login, tenant, user mapping"
+    },
+    {
+      "zh": "应用网关 / 服务端Key、预算与版本",
+      "en": "App gateway / Server-side key, budget, version"
+    },
+    {
+      "zh": "Dify编排 / Workflow、Chatflow与工具",
+      "en": "Dify / Workflow, Chatflow and tools"
+    },
+    {
+      "zh": "知识底座 / 源ACL、切块、索引与删除",
+      "en": "Knowledge / Source ACL, chunks, index, deletion"
+    },
+    {
+      "zh": "模型与插件 / 共享凭据、出站和账单",
+      "en": "Models-plugins / Shared keys, egress, billing"
+    },
+    {
+      "zh": "业务结果 / 证据、人审和授权动作",
+      "en": "Outcome / Evidence, review, authorized effects"
+    },
+    {
+      "zh": "生产运营 / 发布、备份、观测与回滚",
+      "en": "Operations / Release, backup, traces, rollback"
+    }
+  ],
+  "matrix": [
+    [
+      "Dify self-hosted Community",
+      {
+        "zh": "自有数据/运行位置的可视化AI应用",
+        "en": "Visual apps on owned runtime/data"
+      },
+      {
+        "zh": "身份、知识、数据库、插件，中高",
+        "en": "Identity, knowledge, DB, plugins; medium-high"
+      },
+      {
+        "zh": "自行升级、备份和故障接管",
+        "en": "Owned upgrade/backup/incident"
+      },
+      {
+        "zh": "固定主仓Apache-2.0，依赖另核",
+        "en": "Pinned Apache-2.0; dependencies separate"
+      },
+      {
+        "zh": "搭建快不代表长期运维免费",
+        "en": "Fast setup is not free operation"
+      }
+    ],
+    [
+      "Dify Cloud / Enterprise",
+      {
+        "zh": "托管应用或组织治理产品",
+        "en": "Managed apps or organization governance"
+      },
+      {
+        "zh": "按数据、SSO、环境和合同核",
+        "en": "Data/SSO/environment/contract review"
+      },
+      {
+        "zh": "按产品分工，业务仍自负责",
+        "en": "Product duties; business responsibility remains"
+      },
+      {
+        "zh": "计划、商业能力和提供方条款",
+        "en": "Plan/commercial/provider terms"
+      },
+      {
+        "zh": "采购、共享凭据和用量一起算",
+        "en": "Include purchase, shared keys and use"
+      }
+    ],
+    [
+      "Code-first agent framework",
+      {
+        "zh": "特殊流程、测试与部署控制",
+        "en": "Custom flow/testing/deployment control"
+      },
+      {
+        "zh": "UI、持久层、身份、工具，高",
+        "en": "UI, persistence, auth, tools; high"
+      },
+      {
+        "zh": "平台工程责任完整",
+        "en": "Full platform engineering"
+      },
+      {
+        "zh": "框架、组件与模型分别核",
+        "en": "Framework/component/model rights"
+      },
+      {
+        "zh": "自由度换开发和维护成本",
+        "en": "Control trades for engineering cost"
+      }
+    ],
+    [
+      "Copilot Studio",
+      {
+        "zh": "现有企业渠道、连接器和治理",
+        "en": "Existing channels/connectors/governance"
+      },
+      {
+        "zh": "按harness/环境/连接器核",
+        "en": "By harness/environment/connectors"
+      },
+      {
+        "zh": "托管平台加企业治理职责",
+        "en": "Managed platform plus enterprise governance"
+      },
+      {
+        "zh": "计划、harness和服务条款",
+        "en": "Plan/harness/service terms"
+      },
+      {
+        "zh": "复用现有投资并核用量口径",
+        "en": "Reuse investment; check billing units"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "选择可视化平台时，最重要的不是节点多，而是谁负责真实身份、知识边界、共享模型支出和生产变更。按同一已验收流程比较自建与托管。",
+    "en": "Visual-platform selection is about identity, knowledge boundaries, shared model spend and production changes, not node count. Compare self-hosting and managed options on the same accepted workflow."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：3000项同验收客服/知识辅助/月；纯人工0.15h，平台辅助仍保留0.06h。托管费、模型与基础设施均为预算，不是Dify/Microsoft报价。",
+      "en": "Synthetic: 3000 equally accepted support/knowledge tasks/month; manual 0.15h and assisted retains 0.06h. Hosting/model/platform figures are budgets, not Dify/Microsoft prices."
+    },
+    "caveat": {
+      "zh": "未测答案质量、权限拒绝、解析耗时或并发；文档变更、知识维护、插件升级、失败与计费harness会改变实际拐点，固定预算非规模报价。",
+      "en": "Quality, denial behavior, parsing time and concurrency are unmeasured. Corpus updates, knowledge maintenance, plugin upgrades, failures and billing harness change crossover; fixed inputs are not scaling prices."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工服务基线",
+          "en": "Manual service baseline"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建可视化平台情景",
+          "en": "Owned visual platform"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 24,
+        "setup_hours": 192,
+        "runtime_usd": 500,
+        "model_usd": 1000,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管/治理产品情景",
+          "en": "Managed/governed product"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 10,
+        "setup_hours": 120,
+        "runtime_usd": 400,
+        "model_usd": 1000,
+        "license_usd": 800
+      },
+      {
+        "label": {
+          "zh": "既有企业平台复用情景",
+          "en": "Existing enterprise-platform reuse"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 900,
+        "license_usd": 500
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "客户端传user即被当真实身份",
+        "en": "Client user string treated as identity"
+      },
+      "expected": {
+        "zh": "由服务端登录映射用户/租户，贯穿会话、文件与恢复；应用Key仅服务端。",
+        "en": "Derive user/tenant from backend login across sessions/files/resume; keep app key server-side."
+      }
+    },
+    {
+      "name": {
+        "zh": "发布草稿立即影响在线客户",
+        "en": "Draft publication changes the live app"
+      },
+      "expected": {
+        "zh": "核目标产品的环境/版本能力，预检、批准、回退配置再发布。",
+        "en": "Verify environment/version support, acceptance, approval and rollback configuration."
+      }
+    },
+    {
+      "name": {
+        "zh": "换回镜像被当数据库回滚",
+        "en": "Old image mistaken for database rollback"
+      },
+      "expected": {
+        "zh": "验证数据库/持久文件/配置整套恢复，不以HTTP健康替代业务验收。",
+        "en": "Restore database/files/config as a set; health is not business acceptance."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "当前来源明确新的Agent/知识流水线、API用户映射、Cloud发布替换及自建升级责任。最新列出1.21.1为12月25日；当前主仓Apache许可单独固定，不把文档新能力全部外推到旧release或标成今日新发。",
+    "en": "Current sources clarify Agent/knowledge pipelines, API user mapping, live publication and self-host upgrades. Listed 1.21.1 is December 25; pin the current Apache license separately and do not assign every current-doc feature to an old release or today's launch."
+  },
+  "checklist": [
+    {
+      "zh": "场景与Workflow/Chatflow生命周期匹配。",
+      "en": "Match use case to Workflow/Chatflow lifecycle."
+    },
+    {
+      "zh": "Cloud、自建、Enterprise和固定版本分清。",
+      "en": "Separate Cloud, self-host, Enterprise and versions."
+    },
+    {
+      "zh": "应用Key保留后端，真实身份映射user。",
+      "en": "Keep keys backend-side; map authenticated users."
+    },
+    {
+      "zh": "源ACL、知识更新/删除和无答案验收。",
+      "en": "Accept source ACL, updates/deletion and no-answer cases."
+    },
+    {
+      "zh": "工作区模型凭据、费用与出站分权。",
+      "en": "Govern workspace keys, billing and egress."
+    },
+    {
+      "zh": "插件、模型与依赖许可分别核验。",
+      "en": "Check plugin/model/dependency rights."
+    },
+    {
+      "zh": "发布环境、配置和数据库回滚演练。",
+      "en": "Exercise environment, config and DB rollback."
+    },
+    {
+      "zh": "同质量核知识维护、人审与全TCO。",
+      "en": "Include knowledge upkeep, review and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Dify source · fb80c51c13c98d4cfe8633a3cfaa1cd8967867dc",
+      "url": "https://github.com/langgenius/dify/blob/fb80c51c13c98d4cfe8633a3cfaa1cd8967867dc/README.md"
+    },
+    {
+      "label": "Pinned current Apache-2.0 license text",
+      "url": "https://github.com/langgenius/dify/blob/fb80c51c13c98d4cfe8633a3cfaa1cd8967867dc/LICENSE"
+    },
+    {
+      "label": "Official API key/backend boundary",
+      "url": "https://docs.dify.ai/en/api-reference/guides/get-started"
+    },
+    {
+      "label": "End-user identity and session/file scope",
+      "url": "https://docs.dify.ai/en/api-reference/guides/end-user-identity"
+    },
+    {
+      "label": "Knowledge pipeline responsibilities",
+      "url": "https://docs.dify.ai/en/self-host/use-dify/knowledge/knowledge-pipeline/readme"
+    },
+    {
+      "label": "Self-host model-provider shared credentials",
+      "url": "https://docs.dify.ai/en/self-host/use-dify/workspace/model-providers"
+    },
+    {
+      "label": "Cloud publishing and environment distinction",
+      "url": "https://docs.dify.ai/en/cloud/use-dify/publish/README"
+    },
+    {
+      "label": "Self-host release, backup and rollback",
+      "url": "https://docs.dify.ai/en/self-host/deploy/quick-start/docker-compose"
+    },
+    {
+      "label": "Microsoft official Copilot Studio overview and harness boundaries",
+      "url": "https://learn.microsoft.com/en-us/microsoft-copilot-studio/fundamentals-what-is-copilot-studio"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工服务基线",
+        "en": "Manual service baseline"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 450,
+      "monthly_total_usd": 45000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建可视化平台情景",
+        "en": "Owned visual platform"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 24,
+      "setup_hours": 192,
+      "runtime_usd": 500,
+      "model_usd": 1000,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 23500,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管/治理产品情景",
+        "en": "Managed/governed product"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 10,
+      "setup_hours": 120,
+      "runtime_usd": 400,
+      "model_usd": 1000,
+      "license_usd": 800,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 22200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有企业平台复用情景",
+        "en": "Existing enterprise-platform reuse"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 900,
+      "license_usd": 500,
+      "retained_human_hours": 210.00000000000003,
+      "monthly_total_usd": 24500.000000000004,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 5500,
+    "variable_first": 15,
+    "variable_second": 6,
+    "equal_cost_volume": 611.1111111111111,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "langgenius/dify",
+    "stars_displayed": 164036,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T01:20:37.548+08:00",
+    "source_url": "https://api.github.com/repos/langgenius/dify",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "ccb141d9c6a54bba3a9fc3b7bb0bf78bee9fdefb00b75ee140f643a913384a8c",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}
