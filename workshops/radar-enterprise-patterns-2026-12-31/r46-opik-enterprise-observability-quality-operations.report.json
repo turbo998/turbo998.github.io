@@ -1,0 +1,448 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 46,
+  "slug": "r46-opik-enterprise-observability-quality-operations",
+  "repo": "comet-ml/opik",
+  "evidence_file": "llmops-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Opik企业质量运营：追踪、评审、数据出站与托管选型FAQ",
+    "en": "Opik enterprise quality operations: tracing, review, data egress and hosting FAQ"
+  },
+  "card_headline": {
+    "zh": "评委分数不是业务回执，读取时遮罩也不等于原文没有入库",
+    "en": "Judge scores are not business receipts; read-time masking does not prevent raw storage"
+  },
+  "conclusion": {
+    "zh": "企业要把Agent故障追踪、回归用例、提示版本与线上质量信号串起来，可评估Opik；已有Langfuse/Phoenix或Foundry观测能力时先比较复用。Opik是质量运营平台，不是Agent执行器或业务批准系统。自建、托管/Enterprise的身份治理、数据路径与运行责任分开，先定义验收合约与去敏边界再上线采集。",
+    "en": "Evaluate Opik to connect agent traces, regression cases, prompt versions and production quality signals. Reuse an adequate Langfuse/Phoenix/Foundry foundation first. It is quality operations, not agent execution/business approval. Separate self-host/managed identity, data paths and operation, defining acceptance/redaction before ingest."
+  },
+  "business": {
+    "zh": "适合支持助手、知识问答、工具型Agent的缺陷定位与持续回归。把真实失败转为经去敏/授权的测试数据，比较相同输入和版本，再由业务负责人决定发布。价值在缩短定位与返工，不是Judge打分越多越可靠；本专题只讨论架构选型，未执行模型评测或引用模型成绩。",
+    "en": "Use for support/RAG/tool-agent debugging and regression. Turn authorized redacted failures into test data, compare equal inputs/versions and retain business release ownership. Value is less diagnosis/rework, not more judge scores as reliability. This is architecture selection, not an executed model benchmark."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Opik自建、托管/Enterprise、既有平台与轻量CI测试怎么选？",
+        "en": "How should I choose self-hosted Opik, managed/Enterprise, existing platforms or light CI?"
+      },
+      "answer": {
+        "zh": "需要追踪、数据集/实验、提示版本和线上规则协同可评估Opik。官方自建文档明确本地安装适合试用非生产，自建可用质量功能但不含同等用户管理，生产身份/网络与存储另做；Enterprise还需核合同/部署说明。主仓Apache-2.0不代表商业身份与支持条款同样免费。仅做少量确定规则回归可先用现有测试/CI，已有LLMOps/Foundry时先比较数据、权限和成本缺口，不因界面多再搭一套。",
+        "en": "Evaluate for integrated traces/datasets/experiments/prompts/online rules. Official self-host docs make local install evaluation-only and distinguish quality features from user management; production needs identity/network/storage design and Enterprise contract review. Apache-2.0 does not make commercial access/support free. Use existing CI for small deterministic regression, or compare data/access/cost gaps before another LLMOps platform."
+      }
+    },
+    {
+      "question": {
+        "zh": "应用、Collector、观测库和评委模型怎样形成数据边界？",
+        "en": "How should apps, collectors, stores and judge models form boundaries?"
+      },
+      "answer": {
+        "zh": "应用先决定最小字段、附件和采样，再由SDK或OTel Collector在发出前去敏，保留无敏感内容的关联ID。读取时Data Anonymization是Enterprise预览：原文已存储，默认角色仍可看原文，需实际角色配置；不能当数据从未离开应用。Python anonymizer与TypeScript/OTel覆盖不同，名称、Tag、附件和错误等逐项验收。Judge/优化任务可能把Trace/文件再发给模型，也会执行代码，必须明确提供方、资料范围、预算和隔离，不以自托管观测库推导全部处理本地。",
+        "en": "Choose minimal fields/attachments/sampling and redact in SDK/OTel Collector before egress, using non-sensitive correlation IDs. Enterprise-preview read-time anonymization stores originals and default roles still see them until configured; it is not pre-egress removal. Python/TypeScript/OTel coverage differs, so test names/tags/attachments/errors. Judges/optimization can resend traces/files to models and run code: scope providers/data/budget/isolation. Self-hosting telemetry does not localize every operation."
+      }
+    },
+    {
+      "question": {
+        "zh": "采样分母、预算中止、缺失Token与“成功”有哪些限制？",
+        "en": "What limits apply to sampling, budget stops, missing tokens and success?"
+      },
+      "answer": {
+        "zh": "区分Trace、Span与整段对话，生产过滤/采样和实验不一定同口径；新规则不自动代表所有历史数据已评分。超长、失败、跳过、预算耗尽与未标注应单列，缺失不填0；Judge预算中止可只返回已收集部分分数，不能当全部通过。2.5.27真实发布修正未知提供方的非有限Token记为缺失及网关自有价格口径，估价仍不等真实账单。Trace/评分完成不是外部业务回执或发布批准。固定SDK/Server/图表版本并做人审校准；未运行Opik、Judge或模型。",
+        "en": "Separate traces/spans/conversations and production sampling from experiments; a new rule does not score all history. Report failures/skips/budget stops/unlabeled data separately, never missing as zero. A stopped judge can return partial scores, not universal pass. Actual 2.5.27 fixes missing/nonfinite provider tokens and gateway-specific pricing; estimates remain different from invoices. Trace/scoring completion is not a business receipt/release approval. Pin SDK/server/charts and calibrate with review; no Opik/judge/model ran."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务应用 / 任务、真实回执和版本",
+      "en": "Application / Task, receipt, version"
+    },
+    {
+      "zh": "采集策略 / 最小字段、附件与采样分母",
+      "en": "Capture policy / Fields, attachments, sample denominator"
+    },
+    {
+      "zh": "出站去敏 / SDK或OTel Collector",
+      "en": "Pre-egress redaction / SDK or OTel Collector"
+    },
+    {
+      "zh": "观测存储 / Trace、Span、线程与保留",
+      "en": "Observation store / Trace, span, thread, retention"
+    },
+    {
+      "zh": "质量任务 / 确定验证、Judge与授权数据集",
+      "en": "Quality task / Deterministic check, judge, scoped data"
+    },
+    {
+      "zh": "结果解释 / 失败、跳过、缺失与部分覆盖",
+      "en": "Interpretation / Failure, skip, missing, partial coverage"
+    },
+    {
+      "zh": "发布门禁 / 同标准回归、人审与批准",
+      "en": "Release gate / Regression, review, approval"
+    },
+    {
+      "zh": "平台运营 / 身份、评委出站、成本与恢复",
+      "en": "Operations / Identity, judge egress, cost, recovery"
+    }
+  ],
+  "matrix": [
+    [
+      "Opik self-hosted",
+      {
+        "zh": "追踪与质量运营自有底座",
+        "en": "Owned trace/quality-ops foundation"
+      },
+      {
+        "zh": "采集、身份、存储、执行与模型，高",
+        "en": "Capture/auth/storage/execution/models; high"
+      },
+      {
+        "zh": "平台、数据库、升级和恢复",
+        "en": "Platform/database/upgrades/recovery"
+      },
+      {
+        "zh": "固定主仓Apache-2.0；依赖另核",
+        "en": "Pinned Apache-2.0; dependencies separate"
+      },
+      {
+        "zh": "本地试用不等生产用户管理",
+        "en": "Local trial is not production user management"
+      }
+    ],
+    [
+      "Opik managed / Enterprise",
+      {
+        "zh": "托管质量平台与组织治理",
+        "en": "Managed quality/org governance"
+      },
+      {
+        "zh": "数据、身份、角色和合同核验",
+        "en": "Data/identity/roles/contract"
+      },
+      {
+        "zh": "提供方与企业数据责任",
+        "en": "Provider/enterprise data duties"
+      },
+      {
+        "zh": "商业功能、服务和评委模型条款",
+        "en": "Commercial/service/judge-model terms"
+      },
+      {
+        "zh": "读取遮罩与存储原文必须分算",
+        "en": "Separate read masking/raw retention"
+      }
+    ],
+    [
+      "Existing LLMOps / Foundry",
+      {
+        "zh": "已有追踪、评估与云观测",
+        "en": "Existing trace/evaluation/cloud observation"
+      },
+      {
+        "zh": "按数据、语义、SDK和权限缺口核",
+        "en": "Data/semantics/SDK/access gaps"
+      },
+      {
+        "zh": "复用既有托管与平台团队",
+        "en": "Reuse managed/platform team"
+      },
+      {
+        "zh": "平台、评委、地区和云服务条款",
+        "en": "Platform/judge/region/cloud terms"
+      },
+      {
+        "zh": "减少第二套数据/成本治理",
+        "en": "Avoid duplicate data/cost governance"
+      }
+    ],
+    [
+      "Existing CI / deterministic tests",
+      {
+        "zh": "少量明确合同与格式回归",
+        "en": "Small explicit contract/format regression"
+      },
+      {
+        "zh": "数据夹具、判定和发布门禁",
+        "en": "Fixtures/assertions/release gates"
+      },
+      {
+        "zh": "复用测试与CI流程",
+        "en": "Reuse tests/CI"
+      },
+      {
+        "zh": "工具、模型与API条款",
+        "en": "Tool/model/API rights"
+      },
+      {
+        "zh": "简单需要不先上完整观测平台",
+        "en": "Do not overbuild for simple needs"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "质量运营需要业务真值、数据合约和正确分母。模型Judge、线上评分与仪表盘能帮助审查，但不替企业承担批准、隐私和真实费用责任。",
+    "en": "Quality operations need business truth, data contracts and valid denominators. Judges/scores/dashboards support review, not transferred approval/privacy/billing responsibility."
+  },
+  "tco": {
+    "volume": 2000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月2000项同验收Agent问题定位/质量审查任务；人工0.25h，平台辅助保留0.10h。观测、评委模型、存储和商业费用为预算，不是Opik/Azure报价。",
+      "en": "Synthetic: 2000 equally accepted diagnosis/review tasks/month; manual 0.25h, assisted retains 0.10h. Observation/judge/storage/commercial figures are budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "Trace量、附件、保留、Judge抽样、代码隔离、人工校准和缺失账单影响成本；固定预算非规模价格，未测质量、准确率、Token或时延。",
+      "en": "Trace volume/attachments/retention/judge sampling/isolation/calibration/missing billing affect cost. Fixed budgets are not scaling prices; quality, accuracy, tokens and latency are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工排查基线",
+          "en": "Manual diagnosis baseline"
+        },
+        "human_hours_per_task": 0.25,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建质量运营情景",
+          "en": "Owned quality operations"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 28,
+        "setup_hours": 240,
+        "runtime_usd": 650,
+        "model_usd": 900,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管质量/治理情景",
+          "en": "Managed quality/governance"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 750,
+        "model_usd": 900,
+        "license_usd": 800
+      },
+      {
+        "label": {
+          "zh": "既有观测/CI复用情景",
+          "en": "Existing observation/CI reuse"
+        },
+        "human_hours_per_task": 0.13,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 650,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "读取时已遮罩被当原文未出应用",
+        "en": "Read masking mistaken for no raw-data egress"
+      },
+      "expected": {
+        "zh": "按出站前、Collector和读取三个阶段验实际版别/角色/附件覆盖。",
+        "en": "Accept pre-egress/collector/read stages by edition/roles/attachment coverage."
+      }
+    },
+    {
+      "name": {
+        "zh": "采样/预算部分结果被当全量通过",
+        "en": "Sample/partial-budget result treated as universal pass"
+      },
+      "expected": {
+        "zh": "列计划/已评分/失败/跳过/缺失分母，部分覆盖单独解释。",
+        "en": "Report planned/scored/failed/skipped/missing denominators and partial coverage."
+      }
+    },
+    {
+      "name": {
+        "zh": "Token估价或Trace完成被当账单/业务成功",
+        "en": "Token estimate/trace completion treated as invoice/business success"
+      },
+      "expected": {
+        "zh": "核提供方/网关价格、未知值与外部业务回执，不默认0或成功。",
+        "en": "Review provider/gateway prices, unknowns and receipts, not default zero/success."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "12月31日14:35:59 UTC（22:35:59 BJT）2.5.27真实发布，包含缺失Token与网关价格口径修正；当前文档区分出站前去敏与Enterprise预览读取遮罩。没有执行模型评测或性能比较。",
+    "en": "Actual 2.5.27 release at December 31 14:35:59 UTC/22:35:59 BJT fixes missing tokens/gateway pricing. Docs distinguish pre-egress redaction from Enterprise-preview read masking. No model evaluation/performance comparison ran."
+  },
+  "checklist": [
+    {
+      "zh": "先定义业务真值、回归与发布责任。",
+      "en": "Define business truth/regression/release ownership."
+    },
+    {
+      "zh": "自建本地试用与生产身份治理分清。",
+      "en": "Separate local trial from production identity."
+    },
+    {
+      "zh": "采集字段、附件和去敏发生阶段核清。",
+      "en": "Review fields/attachments/redaction stage."
+    },
+    {
+      "zh": "观测存储与Judge/代码执行出站分别授权。",
+      "en": "Authorize store/judge/code paths separately."
+    },
+    {
+      "zh": "Trace、Span、线程和实验分母可解释。",
+      "en": "Explain trace/span/thread/experiment denominators."
+    },
+    {
+      "zh": "失败、跳过、缺失、预算中止不填0/通过。",
+      "en": "Do not impute failure/skip/missing/budget stops as zero/pass."
+    },
+    {
+      "zh": "Server、SDK、图表与模型价格版本匹配。",
+      "en": "Align server/SDK/charts/model-price versions."
+    },
+    {
+      "zh": "保留、删除、人审校准与同质量TCO验收。",
+      "en": "Accept retention/deletion/calibration/equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Opik source · 29c2c736c0b26480fab6d9d15773a8788debbc05",
+      "url": "https://github.com/comet-ml/opik/blob/29c2c736c0b26480fab6d9d15773a8788debbc05/README.md"
+    },
+    {
+      "label": "Self-hosting and missing user-management boundary",
+      "url": "https://www.comet.com/docs/opik/self-host/overview"
+    },
+    {
+      "label": "Production deployment, code evaluator and storage responsibilities",
+      "url": "https://www.comet.com/docs/opik/self-host/kubernetes"
+    },
+    {
+      "label": "Evaluation workflow, not a result of this study",
+      "url": "https://www.comet.com/docs/opik/evaluation/overview"
+    },
+    {
+      "label": "Online scope, sampling, skips and partial-budget behavior",
+      "url": "https://www.comet.com/docs/opik/production/online-evaluation/rules"
+    },
+    {
+      "label": "Three redaction stages and edition differences",
+      "url": "https://www.comet.com/docs/opik/production/pii-redaction/overview"
+    },
+    {
+      "label": "Python SDK field and attachment coverage limits",
+      "url": "https://www.comet.com/docs/opik/production/pii-redaction/sdk-anonymizers"
+    },
+    {
+      "label": "Enterprise-preview read masking and default roles",
+      "url": "https://www.comet.com/docs/opik/production/pii-redaction/data-anonymization"
+    },
+    {
+      "label": "Actual December 31 release fixes",
+      "url": "https://github.com/comet-ml/opik/releases/tag/2.5.27"
+    },
+    {
+      "label": "Microsoft official Foundry observability/evaluation comparison",
+      "url": "https://learn.microsoft.com/en-us/azure/foundry/concepts/observability"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工排查基线",
+        "en": "Manual diagnosis baseline"
+      },
+      "human_hours_per_task": 0.25,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 500,
+      "monthly_total_usd": 50000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建质量运营情景",
+        "en": "Owned quality operations"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 28,
+      "setup_hours": 240,
+      "runtime_usd": 650,
+      "model_usd": 900,
+      "license_usd": 0,
+      "retained_human_hours": 200,
+      "monthly_total_usd": 26350,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管质量/治理情景",
+        "en": "Managed quality/governance"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 750,
+      "model_usd": 900,
+      "license_usd": 800,
+      "retained_human_hours": 200,
+      "monthly_total_usd": 24850,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有观测/CI复用情景",
+        "en": "Existing observation/CI reuse"
+      },
+      "human_hours_per_task": 0.13,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 650,
+      "license_usd": 300,
+      "retained_human_hours": 260,
+      "monthly_total_usd": 29050,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6350,
+    "variable_first": 25,
+    "variable_second": 10,
+    "equal_cost_volume": 423.3333333333333,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "comet-ml/opik",
+    "stars_displayed": 23749,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:50:27.207+08:00",
+    "source_url": "https://api.github.com/repos/comet-ml/opik",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "9be449ce375ee1c43f37996bfcd9cf97c4de38f39c42640858881e42f0d2b80b",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

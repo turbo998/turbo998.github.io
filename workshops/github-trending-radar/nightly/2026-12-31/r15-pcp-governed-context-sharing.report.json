@@ -1,0 +1,363 @@
+{
+  "shift_date": "2026-12-31",
+  "sources_verified_on": "2027-01-01",
+  "round": 15,
+  "slug": "r15-pcp-governed-context-sharing",
+  "repo": "thom-heinrich/piratecontextprotocol",
+  "title": {
+    "zh": "PCP企业上下文分享 FAQ：可撤销快照、MCP工具与API网关分层",
+    "en": "PCP enterprise context-sharing FAQ: revocable snapshots, MCP tools and gateway boundaries"
+  },
+  "card_headline": {
+    "zh": "0.5.10 MCP适配器分享固定快照，不是可实时调用的MCP隧道",
+    "en": "The 0.5.10 MCP adapter shares fixed snapshots, not a live MCP tunnel"
+  },
+  "conclusion": {
+    "zh": "业务负责人想把经过筛选的上下文交给获准访问外部链接的Web Agent时，可评估PCP的限范围、可撤销分享。持续调用工具、企业身份/业务写入治理仍优先比较MCP宿主、服务端和API网关。当前MCP适配器由主人批准一次读取后分享选中字段；实时桥仍是提案，不能当已交付的“任意Webchat直接调用企业MCP”。",
+    "en": "Assess scoped/revocable PCP sharing for owner-selected context consumed by web agents permitted to access external links. Continuous tools/enterprise identity/business-write governance belong to MCP hosts/servers/gateways. The current adapter shares selected fields after one owner-approved read; the live bridge remains proposed, not delivered arbitrary-webchat access to enterprise MCP."
+  },
+  "business": {
+    "zh": "适用试点是负责人把已批准的库存摘要、项目状态或支持材料摘录交给Web Agent做解释、草拟与汇总，不向聊天方开放完整业务系统。价值是减少重复整理与粘贴，同时保持明确来源和时间点；实时交易、自动审批或跨组织长期共享需要另行设计。",
+    "en": "Owners share approved inventory summaries/project status/support extracts for web-agent explanation/drafting/consolidation without exposing whole business systems. Reduce repeated preparation/copying while retaining source/time boundaries. Live transactions/automatic approval/long-term cross-organization sharing require separate design."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "PCP、MCP、普通文件分享和API Management怎么选？",
+        "en": "How should I choose PCP, MCP, ordinary file sharing or API Management?"
+      },
+      "answer": {
+        "zh": "一次性、低频、已脱敏摘要，用现有文件/知识分享可能最简单；想让获准Web Agent按受限链接读取应用上下文，可试PCP。MCP面向宿主与工具/数据服务集成，适合持续、结构化调用，但权限与业务批准仍由宿主/服务端负责。Azure API Management可把受管REST操作暴露为MCP工具，或治理现有远端MCP服务；它是网关层，不负责替业务筛选快照、完成Agent任务或自动批准写入。PCP的URL访问能力也不能绕过宿主出网、来源批准或企业分享政策。",
+        "en": "Existing file/knowledge sharing may be simplest for occasional minimized extracts; assess PCP for permitted web agents reading scoped application context. MCP integrates hosts/tools/data for ongoing structured calls, with access/approval still owned by host/server. APIM can expose managed REST operations as MCP tools or govern existing remote MCP services; it is a gateway, not snapshot selection/task execution/write approval. URL access does not bypass host egress/origin approval/enterprise sharing policy."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业如何设计从业务数据到Web Agent的可控分享链路？",
+        "en": "How should enterprises govern the path from business data to web agents?"
+      },
+      "answer": {
+        "zh": "先确定数据主人、获准用途、最小字段、有效期与撤销责任。主人使用受限身份读取业务系统，在受信任的节点筛选并预览结果，再发布获准快照和访问grant；聊天方只见允许字段与采集时间。PCP节点会接收上游MCP认证材料和结果，不能当作完全看不见数据的中转；使用临时交付relay时还要核验其可见内容。企业网关、身份、数据政策与审计属于控制平面；读取、选择、快照、分享和消费属于执行面。变更建议回到业务系统独立批准，不能把分享摘要的权限升级为下单或写库。",
+        "en": "Define owner/purpose/minimum fields/expiry/revocation first. Owners read through scoped identity, select/preview on a trusted node, then publish an approved snapshot/grant; consumers receive only allowed fields/capture time. The PCP node receives upstream MCP credentials/results and is not a blind intermediary; assess temporary-relay visibility separately. Gateway/identity/policy/audit form governance; read/select/snapshot/share/consume form execution. Proposed changes return to independently approved business APIs rather than upgrading extract access into transaction authority."
+      }
+    },
+    {
+      "question": {
+        "zh": "当前版本与链接生命周期有哪些必须说明的边界？",
+        "en": "Which current-version and link-lifecycle boundaries must be explicit?"
+      },
+      "answer": {
+        "zh": "固定0.5.10文档区分mapping、一次read、snapshot application和grant：保存映射不发链接，旧链接继续读旧快照，刷新要重新批准读取并创建新application；删除映射不会撤销已发链接。撤销grant终止该链接访问，删除application才删除保存快照，已经被聊天方复制的数据也不会因撤销自动消失。MCP适配器没有stdio启动器、交互式登录或后台作业；readOnlyHint来自工具自身，不能代替主人确认实际效果。APIM当前仅支持MCP tools、不支持resources/prompts，其MCP能力也不支持workspaces；远端服务治理不能自动补齐这些边界。本班没有运行PCP、接入业务MCP或验证撤销/隔离/SLA。",
+        "en": "Pinned 0.5.10 separates mapping/read/snapshot application/grant: saving mappings issues no link, old links keep old snapshots, refresh needs a new approved read/application, and deleting mappings does not revoke links. Grant revocation ends link access; deleting the application removes stored snapshots, not copies already taken by consumers. The adapter lacks stdio launching/interactive login/background jobs; tool-supplied readOnlyHint does not replace owner review of effects. APIM currently supports MCP tools, not resources/prompts, and not MCP in workspaces. No PCP/business-MCP/revocation/isolation/SLA was executed or verified here."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务授权 / 数据主人、用途、字段与有效期",
+      "en": "Business authorization / Owner, purpose, fields, expiry"
+    },
+    {
+      "zh": "受限读取 / 当前身份访问原业务系统",
+      "en": "Scoped read / Current identity, source business system"
+    },
+    {
+      "zh": "筛选预览 / 受信任节点核对结果与敏感字段",
+      "en": "Select and preview / Trusted node reviews results"
+    },
+    {
+      "zh": "固定快照 / 版本、采集时间与明确缺失",
+      "en": "Fixed snapshot / Version, capture time, explicit gaps"
+    },
+    {
+      "zh": "访问分享 / 有范围的grant与撤销责任",
+      "en": "Access sharing / Scoped grants and revocation ownership"
+    },
+    {
+      "zh": "Web Agent / 获准读取、解释与变更建议",
+      "en": "Web agent / Approved reads, explanation, proposals"
+    },
+    {
+      "zh": "业务执行 / 独立批准后由业务API处理",
+      "en": "Business execution / Independent approval, business API"
+    },
+    {
+      "zh": "生命周期 / 撤销、删除、接收方副本与审计",
+      "en": "Lifecycle / Revoke, delete, recipient copies, audit"
+    }
+  ],
+  "matrix": [
+    [
+      "PCP",
+      {
+        "zh": "Web Agent可读取的应用上下文与受限分享",
+        "en": "Web-readable application context and scoped sharing"
+      },
+      {
+        "zh": "需可信节点、字段选择、宿主可访问来源",
+        "en": "Trusted node/field selection/permitted host access"
+      },
+      {
+        "zh": "自管节点、grant、快照、删除与审计",
+        "en": "Own nodes/grants/snapshots/deletion/audit"
+      },
+      {
+        "zh": "根仓MIT；节点/relay/业务源条款另核",
+        "en": "Root MIT; node/relay/source terms separate"
+      },
+      {
+        "zh": "MCP适配器是固定快照，实时桥仍是提案",
+        "en": "MCP adapter serves snapshots; live bridge remains proposed"
+      }
+    ],
+    [
+      "MCP host + business server",
+      {
+        "zh": "宿主内持续调用工具与业务数据",
+        "en": "Ongoing tools/data inside an MCP host"
+      },
+      {
+        "zh": "客户端、服务端、身份与Schema集成",
+        "en": "Client/server/identity/schema integration"
+      },
+      {
+        "zh": "服务生命周期、授权、状态和批准需明确",
+        "en": "Own service lifecycle/access/state/approval"
+      },
+      {
+        "zh": "规范和具体实现/托管产品分别核许可",
+        "en": "Review specification/implementation/hosting terms"
+      },
+      {
+        "zh": "协议成功不等于业务许可或事务成功",
+        "en": "Protocol success is not business authorization/transaction success"
+      }
+    ],
+    [
+      "Existing approved file/knowledge sharing",
+      {
+        "zh": "低频、固定字段的只读材料交付",
+        "en": "Occasional read-only fixed-field extracts"
+      },
+      {
+        "zh": "低；优先复用现有分享、DLP与身份策略",
+        "en": "Low; reuse sharing/DLP/identity policies"
+      },
+      {
+        "zh": "治理版本、分享对象、有效期与副本",
+        "en": "Govern versions/recipients/expiry/copies"
+      },
+      {
+        "zh": "既有平台与内容权利按合同核",
+        "en": "Existing platform/content contracts"
+      },
+      {
+        "zh": "简单需求无需新协议或新持久节点",
+        "en": "Simple needs may not justify a new protocol/node"
+      }
+    ],
+    [
+      "Azure API Management MCP",
+      {
+        "zh": "现有REST/MCP工具的企业网关治理",
+        "en": "Enterprise gateway governance for REST/MCP tools"
+      },
+      {
+        "zh": "复用API能力；业务授权与客户端另接",
+        "en": "Reuse API estate; integrate authorization/clients"
+      },
+      {
+        "zh": "平台托管选项；后端、政策与审计仍治理",
+        "en": "Managed options; govern backends/policies/audit"
+      },
+      {
+        "zh": "商业云服务；层级、区域与权益现查",
+        "en": "Verify commercial tiers/regions/entitlements"
+      },
+      {
+        "zh": "远端tools层；不是快照产品，也不补resources/prompts",
+        "en": "Remote tools layer, not snapshots or resources/prompts support"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "“能把链接交给Agent”解决入口可达性，不自动解决接收方身份、业务权限、数据副本或交易批准。分享当前快照与开放实时工具是两种不同的架构决策。",
+    "en": "A link solves reachability, not recipient identity/business authority/copies/transaction approval. Sharing a current snapshot and exposing live tools are different architecture decisions."
+  },
+  "tco": {
+    "volume": 30,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成预算：每月30次经批准、固定字段的只读摘要交付。各路径只比较相同用途，均保留人工检查；网关路径仍含自建业务快照逻辑，金额不是产品或云服务报价。",
+      "en": "Synthetic budget: 30 approved fixed-field read-only extract deliveries monthly. Equal-purpose paths retain human review; the gateway path still needs owned snapshot logic. Amounts are not product/cloud quotes."
+    },
+    "caveat": {
+      "zh": "补测连接与身份接入、字段筛选、人工审批、数据刷新、撤销/删除、托管节点与接收方约束。若需要实时写入，须另定义验收和成本，不能把本只读情景外推为自动交易ROI。",
+      "en": "Measure connections/identity/field selection/approval/refresh/revoke-delete/hosting/recipient controls. Live writes need separate acceptance/cost; do not extend read-only assumptions into transaction ROI."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工摘录与既有分享基线",
+          "en": "Manual extract/existing-sharing baseline"
+        },
+        "human_hours_per_task": 0.5,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "受限快照分享情景",
+          "en": "Scoped snapshot-sharing scenario"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 4,
+        "runtime_usd": 30,
+        "model_usd": 40,
+        "license_usd": 0,
+        "setup_hours": 16
+      },
+      {
+        "label": {
+          "zh": "自管MCP应用情景",
+          "en": "Owned MCP-application scenario"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 6,
+        "runtime_usd": 80,
+        "model_usd": 40,
+        "license_usd": 0,
+        "setup_hours": 32
+      },
+      {
+        "label": {
+          "zh": "托管网关加业务快照情景",
+          "en": "Managed gateway plus snapshot-application scenario"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 3,
+        "runtime_usd": 180,
+        "model_usd": 40,
+        "license_usd": 0,
+        "setup_hours": 24
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "明确只读快照还是实时工具，分别定义业务边界。",
+      "en": "Distinguish read-only snapshots and live tools."
+    },
+    {
+      "zh": "先比较现有文件/知识分享是否已满足低频需求。",
+      "en": "Check current file/knowledge sharing for occasional needs."
+    },
+    {
+      "zh": "数据主人核对字段、用途、有效期和接收方政策。",
+      "en": "Have owners review fields/purpose/expiry/recipient policy."
+    },
+    {
+      "zh": "核验PCP节点与relay实际可见的凭据和数据。",
+      "en": "Review actual node/relay credential and data visibility."
+    },
+    {
+      "zh": "保存映射、批准读取、发布快照与发grant分开管理。",
+      "en": "Separate mappings/read approvals/snapshots/grants."
+    },
+    {
+      "zh": "验证旧链接仍读旧快照，刷新需要新批准与版本。",
+      "en": "Verify old snapshots and approved/versioned refresh."
+    },
+    {
+      "zh": "撤销、删除和接收方副本处理分别验收。",
+      "en": "Accept revocation/deletion/recipient-copy handling separately."
+    },
+    {
+      "zh": "确认宿主/API网关能力边界，写入与交易保留独立批准。",
+      "en": "Confirm host/gateway limits and independently approve writes/transactions."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned PCP versus MCP, current implementation and proposed live bridge",
+      "url": "https://github.com/thom-heinrich/piratecontextprotocol/blob/13ac050cc8adc87f0727a1283727bb7f42153d6e/README.md"
+    },
+    {
+      "label": "Pinned 0.5.10 MCP adapter: owner-approved reads, fixed snapshots, lifecycle and actual limitations",
+      "url": "https://github.com/thom-heinrich/piratecontextprotocol/blob/13ac050cc8adc87f0727a1283727bb7f42153d6e/docs/applications/mcp.md"
+    },
+    {
+      "label": "Microsoft official remote MCP governance, tools-only and workspace limitations; accessed 2027-01-01",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/mcp-server-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工摘录与既有分享基线",
+        "en": "Manual extract/existing-sharing baseline"
+      },
+      "human_hours_per_task": 0.5,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 15,
+      "monthly_total_usd": 1200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受限快照分享情景",
+        "en": "Scoped snapshot-sharing scenario"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 4,
+      "runtime_usd": 30,
+      "model_usd": 40,
+      "license_usd": 0,
+      "setup_hours": 16,
+      "retained_human_hours": 4.5,
+      "monthly_total_usd": 856.6666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自管MCP应用情景",
+        "en": "Owned MCP-application scenario"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 6,
+      "runtime_usd": 80,
+      "model_usd": 40,
+      "license_usd": 0,
+      "setup_hours": 32,
+      "retained_human_hours": 4.5,
+      "monthly_total_usd": 1173.3333333333333,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管网关加业务快照情景",
+        "en": "Managed gateway plus snapshot-application scenario"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 3,
+      "runtime_usd": 180,
+      "model_usd": 40,
+      "license_usd": 0,
+      "setup_hours": 24,
+      "retained_human_hours": 4.5,
+      "monthly_total_usd": 980,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

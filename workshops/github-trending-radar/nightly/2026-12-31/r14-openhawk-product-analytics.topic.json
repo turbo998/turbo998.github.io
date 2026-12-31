@@ -1,0 +1,58 @@
+{
+  "shift_date":"2026-12-31","sources_verified_on":"2027-01-01","round":14,"slug":"r14-openhawk-product-analytics","repo":"every-app/openhawk",
+  "title":{"zh":"OpenHawk企业产品分析 FAQ：兼容埋点不等于完整替换PostHog","en":"OpenHawk enterprise product analytics FAQ: SDK compatibility is not complete PostHog replacement"},
+  "card_headline":{"zh":"当前不支持内置漏斗、留存与特性开关；先查迁移缺口","en":"Built-in funnels, retention and feature flags are absent: inventory migration gaps first"},
+  "conclusion":{"zh":"只需已支持的事件、回放、错误与基础查询，且愿意运营自有Cloudflare账户中的分析链路，可评估OpenHawk。依赖PostHog漏斗、留存、实验、特性开关或OpenTelemetry时，不能因“换两行”迁移口号而认定完整兼容。已有Azure应用监控可复用时，先比较Application Insights的诊断和使用分析能力；不要为重复看板新增一套敏感数据副本。","en":"Assess OpenHawk for supported events/replays/errors/basic queries when willing to operate the analytics chain in your Cloudflare account. Dependence on PostHog funnels/retention/experiments/flags/OpenTelemetry invalidates a blanket two-line migration assumption. Compare existing Application Insights diagnostics/usage capabilities before adding duplicate dashboards and sensitive-data copies."},
+  "business":{"zh":"适用场景是产品与研发团队关联用户页面操作、前端异常和会话回放，定位注册、使用或体验问题。ROI看同口径问题定位、数据完整与人工返工，而非只看事件单价；个人标识、页面内容、回放和源码映射都会扩大数据治理责任。","en":"Product/engineering teams correlate page interactions, frontend errors and session replays to investigate onboarding/usage/experience issues. Evaluate comparable diagnosis/data completeness/rework, not only event unit prices. Person identifiers/page contents/replays/source maps expand governance responsibilities."},
+  "qa":[
+    {"question":{"zh":"什么时候选OpenHawk、PostHog或Application Insights？","en":"When should I choose OpenHawk, PostHog or Application Insights?"},"answer":{"zh":"先列出实际在用的SDK版本、事件、查询、图表与业务功能，再看替代覆盖。固定API文档明确：OpenHawk当前没有feature flags、experiments、cohorts、funnels、retention、logs、OpenTelemetry等功能，HawkQL也不是全部HogQL函数的实现；不能只验证初始化能发事件。PostHog当前覆盖更广的产品与数据能力，但开源、ee目录和托管服务权益必须分开核。Application Insights是Azure Monitor的APM能力，也提供用户/会话/事件、漏斗与用户流；服务端OTel与浏览器JavaScript SDK是不同采集路线，并非所有前端遥测都走OTel。按产品分析缺口和既有平台复用选择，不把这些产品视为逐功能相等。","en":"Inventory actual SDK versions/events/queries/charts/business features first. Pinned OpenHawk API docs exclude feature flags/experiments/cohorts/funnels/retention/logs/OpenTelemetry and do not implement every HogQL function; successful initialization is insufficient. PostHog has broader product/data scope but separate open source/ee/hosting rights. Application Insights is Azure Monitor APM with users/sessions/events/funnels/flows; server OTel and browser JavaScript SDK collection differ. Select by product-analysis gap and platform reuse, not assumed feature equality."}},
+    {"question":{"zh":"它的数据与Agent分析架构怎样嵌入企业系统？","en":"How should its data and agent-analysis architecture fit enterprise systems?"},"answer":{"zh":"获准SDK先按最小化与同意策略采集；Worker校验项目标识，经Pipelines进入R2数据湖，处理任务更新应用数据库，再由查询与看板读取。固定架构支持D1或PlanetScale Postgres；EveryApp是默认身份/接入路径，另有不使用EveryApp的部署文档，不应说成唯一运行前提。企业控制平面治理项目、身份、角色、查询/模型预算与留存，执行面采集、处理、查询和回放。Agent只读获准项目的必要聚合，敏感明细/回放单独授权；生成代码或产品变更仍走评审和发布批准。埋点、查询、数据库与文件存储的链路质量都要监测。","en":"Approved SDKs minimize/consent-gate capture. A Worker checks project identifiers, Pipelines writes the R2 lake, processors update application DB state, and queries/dashboards read it. Pinned architecture supports D1 or PlanetScale Postgres; EveryApp is the default identity/ingress route, not mandatory given standalone deployment docs. Governance owns projects/identity/roles/query-model budgets/retention; execution captures/processes/queries/replays. Agents read necessary authorized project aggregates, with separate access to sensitive details/replays; proposed changes still require review/release approval. Monitor capture/query/DB/object-storage quality."}},
+    {"question":{"zh":"自有云账户、删除按钮和上游价格表为什么仍要验收？","en":"Why do account ownership, deletion buttons and upstream price tables still need acceptance?"},"answer":{"zh":"自有Cloudflare账户不等于无运维、自动合规或所有数据立即删除。固定API与维护文档说明人物删除的事件/回放选项有不同效果，某些关联标识、特定事件或记录仍可能保留；恢复数据库还可能恢复之前撤销或删除的状态。应按业务要求验证事件、回放、标识、备份与恢复后的清理闭环，不以人物卡片消失代替数据生命周期验收。README价格表是特定事件类型、录制/错误与存储假设的来源估算，不是本班实测或采购报价；查询、维护、数据副本与身份平台成本须另算。OpenHawk MIT并保留第三方通知；PostHog REST为NOASSERTION，固定README说明MIT主体与ee例外，不能整体标成纯MIT。","en":"Your Cloudflare account does not mean zero operations/compliance or immediate full deletion. Pinned API/maintenance docs distinguish event/replay deletion options and retained identifiers/some events/records; DB restoration may restore revoked/deleted state. Verify lifecycle across events/replays/identifiers/backups/post-restore cleanup rather than a vanished person card. README prices are source estimates for specified event/recording/error/storage assumptions, not measured quotes. Include queries/maintenance/copies/identity-platform costs. OpenHawk is MIT with notices; PostHog REST NOASSERTION plus pinned README MIT/ee exception is not blanket MIT."}}
+  ],
+  "flow":[
+    {"zh":"采集规则 / 同意、最小化、事件定义与版本","en":"Capture policy / Consent, minimization, event definitions"},
+    {"zh":"应用SDK / 获准事件、错误与会话回放","en":"Application SDK / Approved events, errors, replays"},
+    {"zh":"接入Worker / 项目标识与数据入口","en":"Ingress Worker / Project identifiers and capture"},
+    {"zh":"数据处理 / Pipelines、R2与应用数据库","en":"Data processing / Pipelines, R2, application database"},
+    {"zh":"查询分析 / 受限SQL、看板与质量检查","en":"Analysis / Scoped SQL, dashboards, quality checks"},
+    {"zh":"Agent入口 / 当前用户、项目与明细边界","en":"Agent access / Current user, project, detail boundaries"},
+    {"zh":"业务闭环 / 人工复核、变更建议与批准","en":"Business loop / Human review, proposals, approval"},
+    {"zh":"数据运营 / 留存、删除、备份恢复与成本","en":"Data operations / Retention, deletion, recovery, cost"}
+  ],
+  "matrix":[
+    ["OpenHawk",{"zh":"自有Cloudflare账户的已支持事件/回放/错误分析","en":"Supported event/replay/error analytics in your Cloudflare account"},{"zh":"埋点兼容只是起点；功能、SQL与迁移逐项验","en":"Check features/SQL/migration beyond SDK capture"},{"zh":"Worker、数据湖、数据库、身份和升级需运营","en":"Own Worker/lake/DB/identity/upgrades"},{"zh":"MIT与第三方通知；云/数据库另核","en":"MIT/notices; cloud/DB terms separate"},{"zh":"缺漏斗/留存/特性开关等；不套用来源低价倍数","en":"Missing funnels/retention/flags; do not assume advertised savings"}],
+    ["PostHog open-source deployment",{"zh":"较广产品分析与数据能力，按实际版别核验","en":"Broader product/data capabilities by actual edition"},{"zh":"保留既有SDK/功能可减少迁移，但自管需能力","en":"Reuse current features, but self-hosting needs skills"},{"zh":"多组件、升级与数据运营由自己承担","en":"Own components/upgrades/data operations"},{"zh":"固定README MIT主体+ee例外；API NOASSERTION","en":"Pinned README MIT/ee exception; API NOASSERTION"},{"zh":"同功能比完整运营成本，非只比事件账单","en":"Compare equal-feature full operations, not only events"}],
+    ["PostHog Cloud",{"zh":"托管产品分析、回放和更广产品数据能力","en":"Managed analytics/replays/broader product data"},{"zh":"可减少底座搭建；数据、身份与功能权益另核","en":"Less platform setup; verify data/identity/entitlements"},{"zh":"厂商托管，组织仍负责采集与数据治理","en":"Vendor operated; own capture/data governance"},{"zh":"商业服务，区域、保留和合同现查","en":"Verify commercial regions/retention/contracts"},{"zh":"按实际事件类型、查询、保留与全功能需求报价","en":"Quote actual event types/queries/retention/features"}],
+    ["Azure Monitor Application Insights",{"zh":"APM、应用诊断与使用分析，可复用Azure监控","en":"APM/diagnostics/usage analysis in existing Azure monitoring"},{"zh":"服务端OTel与浏览器JS SDK分开设计","en":"Separate server OTel and browser JS instrumentation"},{"zh":"平台托管，采集、数据、查询和告警仍治理","en":"Managed platform; govern capture/data/queries/alerts"},{"zh":"商业云服务；采集和保留计费现查","en":"Verify current commercial ingestion/retention charges"},{"zh":"优先比较既有能力复用，不假定回放/功能完全等价","en":"Assess reuse, not assumed replay/feature equivalence"}]
+  ],
+  "tradeoff":{"zh":"兼容SDK可以降低埋点迁移成本，却不会自动补齐产品分析功能、SQL语义、身份或数据生命周期。先验证必需功能和可删数据，再比较完整月成本。","en":"SDK compatibility may ease instrumentation migration, not fill feature/SQL/identity/lifecycle gaps. Verify mandatory functions and deletion first, then compare full monthly cost."},
+  "tco":{
+    "volume":20,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成预算：每月20次基础事件/错误分析交付，假定不需要OpenHawk未支持功能；所有自动化情景保留0.75h人工核对。金额不是百万事件报价，也没有采用README价格坐标。","en":"Synthetic budget: 20 basic event/error-analysis deliveries monthly without unsupported mandatory features; automated paths retain 0.75 review hours. Amounts are not million-event quotes or README price coordinates."},
+    "caveat":{"zh":"事件类型/数量、回放体积、查询、保留、区域、数据库、身份平台和删除/恢复运营决定实际费用。必需功能缺失时该路径不合格，不能因示例便宜而入选；没有真实分析质量或吞吐实测。","en":"Actual charges depend on event types/volume/replays/queries/retention/regions/DB/identity/deletion-recovery. A missing mandatory feature disqualifies a path regardless of budget. No actual analysis-quality/throughput measurements."},
+    "paths":[
+      {"label":{"zh":"人工分析既有合规数据基线","en":"Manual analysis of existing approved data"},"human_hours_per_task":3,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"自管分析应用情景","en":"Owned analytics-application scenario"},"human_hours_per_task":0.75,"ops_hours":12,"runtime_usd":150,"model_usd":80,"license_usd":0,"setup_hours":40},
+      {"label":{"zh":"托管产品分析情景","en":"Managed product-analytics scenario"},"human_hours_per_task":0.75,"ops_hours":4,"runtime_usd":350,"model_usd":80,"license_usd":0,"setup_hours":24},
+      {"label":{"zh":"复用既有APM与分析情景","en":"Existing APM/analysis reuse scenario"},"human_hours_per_task":0.75,"ops_hours":3,"runtime_usd":200,"model_usd":80,"license_usd":0,"setup_hours":16}
+    ]
+  },
+  "checklist":[
+    {"zh":"盘点必需的漏斗、留存、实验、特性开关与SDK版本。","en":"Inventory mandatory funnels/retention/experiments/flags/SDK versions."},
+    {"zh":"按固定API差异逐项验证，不把两行配置当完整迁移。","en":"Test pinned API differences, not only two configuration lines."},
+    {"zh":"先复用既有产品分析/APM，避免无用的数据副本。","en":"Reuse current analytics/APM and avoid unnecessary data copies."},
+    {"zh":"将公开采集项目标识与私有查询/管理授权分开。","en":"Separate public capture identifiers from private query/admin authorization."},
+    {"zh":"明确Cloudflare、数据库、EveryApp或独立身份路径的责任。","en":"Own Cloudflare/DB/EveryApp-or-standalone identity responsibilities."},
+    {"zh":"Agent只读必要项目聚合；回放和明细另授权。","en":"Restrict agents to necessary project aggregates; authorize details/replays separately."},
+    {"zh":"删除、关联标识、备份与恢复后清理逐项验收。","en":"Accept deletion/identifiers/backups/post-restore cleanup separately."},
+    {"zh":"同功能核完整TCO，不把来源估价或未知合同当实测零成本。","en":"Compare equal-function full TCO, not source estimates or unknown zero-priced contracts."}
+  ],
+  "sources":[
+    {"label":"Pinned OpenHawk SDK coverage, deployment options and source-estimate boundaries","url":"https://github.com/every-app/openhawk/blob/be3a3f675655b48e2fefb433c3f204dc9d810ecc/README.md"},
+    {"label":"Pinned unsupported PostHog features, query differences and deletion options","url":"https://github.com/every-app/openhawk/blob/be3a3f675655b48e2fefb433c3f204dc9d810ecc/docs/api.md"},
+    {"label":"Pinned actual R2/Pipelines/database processing architecture","url":"https://github.com/every-app/openhawk/blob/be3a3f675655b48e2fefb433c3f204dc9d810ecc/docs/architecture.md"},
+    {"label":"Pinned retained-data and database-recovery boundaries","url":"https://github.com/every-app/openhawk/blob/be3a3f675655b48e2fefb433c3f204dc9d810ecc/docs/maintenance.md"},
+    {"label":"Pinned PostHog product scope and MIT/ee license exception","url":"https://github.com/PostHog/posthog/blob/91bf421c3992a75773e7b2a5194978f76b57fa22/README.md"},
+    {"label":"Microsoft official Application Insights APM, usage and server/browser instrumentation boundaries; accessed 2027-01-01","url":"https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview"}
+  ]
+}

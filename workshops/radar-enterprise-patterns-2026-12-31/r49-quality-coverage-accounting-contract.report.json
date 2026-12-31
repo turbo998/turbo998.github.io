@@ -1,0 +1,436 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 49,
+  "slug": "r49-quality-coverage-accounting-contract",
+  "repo": "promptfoo/promptfoo",
+  "evidence_file": "llmops-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "质量证据验收合约：计划覆盖、未知账单、缓存与版本参考实验FAQ",
+    "en": "Quality-evidence acceptance: planned coverage, unknown billing, cache and version reference FAQ"
+  },
+  "card_headline": {
+    "zh": "10个合成账本夹具：1项待人审、7项HOLD、2项拒绝，不是模型成绩",
+    "en": "Ten synthetic ledger fixtures: one review-ready, seven HOLD, two reject; not model scores"
+  },
+  "conclusion": {
+    "zh": "引入promptfoo、Opik或LangWatch前，先规定怎样核对计划用例、判定覆盖、失败/错误、版本、缓存和账单。本轮原创离线参考合约实际执行10个合成结果账本与3个非法输入检查。只验证后验账本资格，不运行模型、产品或CI，不做业务批准，也不提供事前花费限制。",
+    "en": "Before adopting promptfoo/Opik/LangWatch, define reconciliation for planned cases/checks/failures/errors/version/cache/billing. This original offline contract executes ten synthetic ledgers and three malformed-input guards. It checks post-run ledger eligibility, not models/products/CI, business approval or pre-call spending control."
+  },
+  "business": {
+    "zh": "企业不应只问“通过率多少”，还要问“计划哪些检查、实际哪些有结论、钱是否对齐、能否进入人工发布评审”。先用同一合约验收候选平台可减少工具更换时口径漂移。10个夹具是人为编写的状态与金额，不是模型输出、Provider账单、真实覆盖率、准确率或投资回报测量。",
+    "en": "Ask what was planned, actually judged and billed before asking pass rate. A shared acceptance contract reduces measurement drift between tools. Ten fixtures use authored states/amounts, not model outputs/provider bills or measured coverage/accuracy/ROI."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "这个合约补什么，和平台内置通过率有什么区别？",
+        "en": "What does the contract add beyond a platform pass rate?"
+      },
+      "answer": {
+        "zh": "先由可信业务/测试负责人列出用例与必需检查，结果逐项对齐。参考实现区分pass、fail、error、ungraded、skipped、旧合同和缺失，拒绝重复用例/重复检查/空计划；额外或未知检查不会静默计入。确定失败或已知费用超过预算拒绝，未知/不完整HOLD，只有完整且符合新鲜度的已知账本成为READY_FOR_REVIEW。它不判断样本代表性、业务判定正确性或模型是否诚实，也不是promptfoo原生功能声明。",
+        "en": "Trusted owners declare cases/required checks before reconciling records. The reference separates pass/fail/error/ungraded/skipped/stale/missing, rejects duplicates/empty plans and does not silently count unexpected checks. Explicit failure/known overspend rejects; incomplete/unknown data HOLDs; complete eligible fresh data is only READY_FOR_REVIEW. It does not validate representativeness/check truth/model honesty and is not a native promptfoo claim."
+      }
+    },
+    {
+      "question": {
+        "zh": "10个已执行夹具具体输出是什么？",
+        "en": "What did the ten executed fixtures return?"
+      },
+      "answer": {
+        "zh": "完整已知且新鲜账本1案准备进入评审；部分判定、全未评分、Judge错误、未知费用、要求新鲜却用缓存、旧合同、空执行共7案HOLD；明确业务检查失败和已知预算超限2案拒绝。空执行的总账单保持null，未知费用不补0；已知子合计另列，不冒充总额。旧合同的2项检查列stale，不算当前pass。3个额外输入检查确认重复用例、重复检查和空计划会显式报错。10项断言都通过仅证明本地参考逻辑符合这些人为期望。",
+        "en": "One complete/known/fresh ledger is review-ready. Partial grading, all-ungraded, grader error, unknown cost, prohibited cached replay, stale contract and empty execution are seven HOLDs. Explicit failure/known overspend are two rejects. Empty/unknown total bills stay null; known subtotals are separate. Two old-contract checks are stale, not current passes. Three guards reject duplicate cases/checks/empty plans. Passing fixture assertions proves only this authored reference logic."
+      }
+    },
+    {
+      "question": {
+        "zh": "怎样对接真实系统，哪些边界仍必须另验？",
+        "en": "How should a real adapter be accepted, and what remains?"
+      },
+      "answer": {
+        "zh": "为每个平台建立明确适配，把真实测试ID、判定版本、完成状态、缓存来源和费用账本映射到合约；不可由待测输出自己宣布检查通过。Judge失败、超时、部分执行和遗漏调用仍需源系统收据。本实现只看传入账本，发现不了未上报的调用/费用；缓存费用也是合成输入，不是新计费证明。金额用整数分防止此参考中的小数汇总误差，不是通用计费引擎。预算只是后验拒绝规则，真实调用前预算预留、并发、取消、重试、持久化和最终人审均未实现。",
+        "en": "Map real case IDs/check versions/completion/cache/billing via explicit adapters; tested output must not authorize its own pass. Require source receipts for judge errors/timeouts/partial runs/omissions. Unreported calls/costs cannot be discovered and cached fixture costs prove no new billing. Integer cents avoid decimal aggregation in this reference, not a general billing engine. Budget is post-hoc rejection; reservations/concurrency/cancellation/retries/persistence/final review remain unimplemented."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "可信计划 / 用例、必需检查与合同版本",
+      "en": "Trusted plan / Cases, required checks, contract version"
+    },
+    {
+      "zh": "真实适配 / 结果、缓存与费用源收据",
+      "en": "Real adapter / Result, cache and billing receipts"
+    },
+    {
+      "zh": "结构核对 / 重复、额外与非法记录显式报错",
+      "en": "Structural checks / Explicit duplicate/unexpected errors"
+    },
+    {
+      "zh": "覆盖核对 / 当前判定、旧版与缺失分开",
+      "en": "Coverage / Current, stale and missing checks"
+    },
+    {
+      "zh": "费用解释 / 已知子合计与未知总额",
+      "en": "Billing / Known subtotal versus unknown total"
+    },
+    {
+      "zh": "后验判定 / 明确失败拒绝，不完整HOLD",
+      "en": "Post-run decision / Failure rejects, incomplete HOLDs"
+    },
+    {
+      "zh": "人工评审 / 准备就绪不是批准",
+      "en": "Human review / Readiness is not approval"
+    },
+    {
+      "zh": "生产能力 / 前置预算、持久化与取消另建",
+      "en": "Production / Separate reservations, persistence, cancel"
+    }
+  ],
+  "matrix": [
+    [
+      "Original local reference",
+      {
+        "zh": "澄清后验覆盖/账本合约",
+        "en": "Clarify post-run coverage/ledger contract"
+      },
+      {
+        "zh": "合成记录，无平台适配",
+        "en": "Synthetic records; no platform adapter"
+      },
+      {
+        "zh": "无网络、持久库与模型",
+        "en": "No network/store/models"
+      },
+      {
+        "zh": "原创参考，不是上游代码",
+        "en": "Original, not copied upstream"
+      },
+      {
+        "zh": "10夹具不等生产覆盖/质量",
+        "en": "Ten fixtures do not establish production quality"
+      }
+    ],
+    [
+      "promptfoo functional CI pilot",
+      {
+        "zh": "数据驱动回归与报告",
+        "en": "Data-driven regression/reporting"
+      },
+      {
+        "zh": "按固定版用例/断言/错误映射",
+        "en": "Pin case/assertion/error mapping"
+      },
+      {
+        "zh": "可信CI、缓存、模型与Judge",
+        "en": "Trusted CI/cache/models/judges"
+      },
+      {
+        "zh": "主仓MIT与Provider条款另核",
+        "en": "MIT/provider terms separate"
+      },
+      {
+        "zh": "阈值与计划覆盖分别验",
+        "en": "Accept threshold and planned coverage separately"
+      }
+    ],
+    [
+      "Opik / LangWatch pilot",
+      {
+        "zh": "线上质量、Trace与实验协作",
+        "en": "Online quality/traces/experiments"
+      },
+      {
+        "zh": "采样、状态、版本与预算适配",
+        "en": "Sampling/state/version/budget adapters"
+      },
+      {
+        "zh": "观测存储与组织流程",
+        "en": "Observation stores/org workflow"
+      },
+      {
+        "zh": "核心、Enterprise与服务分层",
+        "en": "Core/Enterprise/services separate"
+      },
+      {
+        "zh": "部分Judge结果不能当全量",
+        "en": "Partial judge output is not full coverage"
+      }
+    ],
+    [
+      "Existing tests / managed evaluation",
+      {
+        "zh": "已有回归或托管评估底座",
+        "en": "Existing tests/managed evaluation"
+      },
+      {
+        "zh": "复用判定与源收据",
+        "en": "Reuse checks/source receipts"
+      },
+      {
+        "zh": "既有平台与业务批准责任",
+        "en": "Existing platform/business approval"
+      },
+      {
+        "zh": "工具、模型与云条款",
+        "en": "Tool/model/cloud terms"
+      },
+      {
+        "zh": "统一合同而非统一所有平台内部对象",
+        "en": "Unify contract, not all platform internals"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "先规定什么证据才够，再决定用哪个平台收集。拒绝不完整账本有助于可解释评审，但该参考既不发现所有真实遗漏，也不替代模型质量评估或生产预算服务。",
+    "en": "Define sufficient evidence before choosing collection tools. Incomplete-ledger rejection supports explainable review, but this reference neither discovers every omission nor replaces model evaluation/production budgeting."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成上线规划：每月1200项同验收质量证据核对任务；人工0.18h，辅助保留0.08h。预算与10夹具执行耗时/金额无关，不是产品报价。",
+      "en": "Synthetic production planning: 1200 equally accepted evidence reviews/month; manual 0.18h, assisted 0.08h. Budgets are unrelated to fixture runtime/ledger amounts and are not prices."
+    },
+    "caveat": {
+      "zh": "真实适配、遗漏对账、人工判定、前置预算、并发与持久化需另行成本估算；未测试产品、模型、吞吐或时延。",
+      "en": "Estimate real adapters/reconciliation/review/reservations/concurrency/persistence separately. Products/models/throughput/latency are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工证据核对基线",
+          "en": "Manual evidence-review baseline"
+        },
+        "human_hours_per_task": 0.18,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建合同/适配情景",
+          "en": "Owned contract/adapter scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 16,
+        "setup_hours": 168,
+        "runtime_usd": 180,
+        "model_usd": 650,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管底座加核对情景",
+          "en": "Managed foundation plus reconciliation"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 10,
+        "setup_hours": 120,
+        "runtime_usd": 450,
+        "model_usd": 650,
+        "license_usd": 500
+      },
+      {
+        "label": {
+          "zh": "既有CI/账本复用情景",
+          "en": "Existing CI/ledger reuse"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 8,
+        "setup_hours": 96,
+        "runtime_usd": 120,
+        "model_usd": 450,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "来源未报告调用或费用",
+        "en": "Source omits calls or billing"
+      },
+      "expected": {
+        "zh": "接真实源系统收据并独立对账，不声称本合约能凭空发现。",
+        "en": "Reconcile source receipts independently; the contract cannot discover absent records."
+      }
+    },
+    {
+      "name": {
+        "zh": "Judge完成或缓存被当全量新鲜通过",
+        "en": "Judge completion/cache treated as full fresh pass"
+      },
+      "expected": {
+        "zh": "计划、实际、当前版本、缓存与缺失分别对齐。",
+        "en": "Reconcile planned/actual/current/cache/missing evidence."
+      }
+    },
+    {
+      "name": {
+        "zh": "后验预算拒绝被当调用前硬限制",
+        "en": "Post-run budget rejection treated as pre-call limit"
+      },
+      "expected": {
+        "zh": "单独验预留、并发、取消、重试和最终账单。",
+        "en": "Separately test reservations/concurrency/cancellation/retries/final bills."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本轮新增原创离线证据核对参考并实际封存10夹具/3输入检查；是应用验收补充，不冒充开源发布、热榜资格或模型Benchmark。",
+    "en": "Adds an original offline reference with ten executed/sealed fixtures and three input guards. Application acceptance, not an upstream release, Trending qualification or model benchmark."
+  },
+  "checklist": [
+    {
+      "zh": "可信计划先于结果，非空用例/检查有版本。",
+      "en": "Version nonempty trusted plans before results."
+    },
+    {
+      "zh": "重复/额外/非法记录显式失败。",
+      "en": "Fail explicitly on duplicate/unexpected/invalid records."
+    },
+    {
+      "zh": "通过、失败、错误、未评、跳过与缺失分开。",
+      "en": "Separate pass/fail/error/ungraded/skip/missing."
+    },
+    {
+      "zh": "旧合同与缓存不冒充当前新鲜证据。",
+      "en": "Do not treat stale/cache as current fresh evidence."
+    },
+    {
+      "zh": "未知总额保留null，子合计明确标注。",
+      "en": "Keep unknown totals null; label subtotals."
+    },
+    {
+      "zh": "平台适配与独立源对账真实执行。",
+      "en": "Execute real adapters and independent reconciliation."
+    },
+    {
+      "zh": "前置预算/并发/取消不由后验合约代替。",
+      "en": "Do not replace reservations/concurrency/cancel with post-hoc checks."
+    },
+    {
+      "zh": "参考准备就绪不等业务批准或模型质量。",
+      "en": "Reference readiness is not approval/model quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Original offline coverage/accounting reference",
+      "url": "quality-coverage-lab.cjs"
+    },
+    {
+      "label": "Sealed actual ten-fixture results and explicit scope",
+      "url": "quality-coverage-lab.report.json"
+    },
+    {
+      "label": "promptfoo assertion scope and pass-rate limitations",
+      "url": "https://www.promptfoo.dev/docs/configuration/expected-outputs/"
+    },
+    {
+      "label": "Functional CI planned coverage and baseline responsibilities",
+      "url": "https://www.promptfoo.dev/docs/integrations/github-action/"
+    },
+    {
+      "label": "Cache/repeat distinction",
+      "url": "https://www.promptfoo.dev/docs/configuration/caching/"
+    },
+    {
+      "label": "Opik online partial-budget and missing-state boundaries",
+      "url": "https://www.comet.com/docs/opik/production/online-evaluation/rules"
+    },
+    {
+      "label": "LangWatch dataset/online/request evaluation surfaces",
+      "url": "https://langwatch.ai/docs/evaluations/overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工证据核对基线",
+        "en": "Manual evidence-review baseline"
+      },
+      "human_hours_per_task": 0.18,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 216,
+      "monthly_total_usd": 21600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建合同/适配情景",
+        "en": "Owned contract/adapter scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 16,
+      "setup_hours": 168,
+      "runtime_usd": 180,
+      "model_usd": 650,
+      "license_usd": 0,
+      "retained_human_hours": 96,
+      "monthly_total_usd": 13430,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管底座加核对情景",
+        "en": "Managed foundation plus reconciliation"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 10,
+      "setup_hours": 120,
+      "runtime_usd": 450,
+      "model_usd": 650,
+      "license_usd": 500,
+      "retained_human_hours": 96,
+      "monthly_total_usd": 13200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有CI/账本复用情景",
+        "en": "Existing CI/ledger reuse"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 8,
+      "setup_hours": 96,
+      "runtime_usd": 120,
+      "model_usd": 450,
+      "license_usd": 0,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 14170,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 3830,
+    "variable_first": 18,
+    "variable_second": 8,
+    "equal_cost_volume": 383,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "promptfoo/promptfoo",
+    "stars_displayed": 29089,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:50:38.881+08:00",
+    "source_url": "https://api.github.com/repos/promptfoo/promptfoo",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "9be449ce375ee1c43f37996bfcd9cf97c4de38f39c42640858881e42f0d2b80b",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

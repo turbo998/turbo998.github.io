@@ -1,0 +1,63 @@
+{
+  "shift_date":"2026-12-31","round":50,"slug":"r50-temporal-durable-agent-business-workflows","repo":"temporalio/temporal","evidence_file":"durable-typed-agent-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Temporal企业Agent流程：跨天审批、执行恢复与托管选型FAQ","en":"Temporal enterprise agents: multi-day approvals, recovery and managed selection FAQ"},
+  "card_headline":{"zh":"历史回放不重做已完成步骤，但未回报Activity仍可能重复执行","en":"Replay reuses completed results, but an unreported Activity can still execute again"},
+  "conclusion":{"zh":"跨天客服工单、资料处理和人工批准流程需要在进程故障后继续，可评估Temporal耐久执行底座；短请求先用现有框架，Azure Functions团队先比较Durable Functions/Task托管路径。Temporal不是LLM推理器、低代码业务界面或外部系统恰好一次保证。自建/Cloud调度服务与自有Worker、模型、审批和业务回执分开核。","en":"Evaluate Temporal for multi-day cases/document pipelines/approvals that must survive process failure. Reuse frameworks for short requests and compare Durable Functions/Task for Azure teams. It is not inference, low-code UI or external exactly-once behavior. Separate self-host/Cloud service from owned workers/models/approvals/receipts."},
+  "business":{"zh":"典型业务是“取资料→模型分析→等待有权人批准→更新企业系统→核对回执”，中途故障不希望从头手工接续。价值是减少丢单和恢复开发，而非提高模型答案质量或取消系统间对账。本文仅应用/架构选型，未执行Temporal、Worker、云资源、外部业务写入或模型。","en":"A typical flow gathers data, analyzes it, waits for authorized approval, updates systems and verifies receipts without manual restart after faults. Value is less lost-work/recovery engineering, not better model answers or eliminated reconciliation. No Temporal/worker/cloud/business write/model was run."},
+  "qa":[
+    {"question":{"zh":"Temporal、自建/Cloud、Durable Functions与已有工作流怎么选？","en":"How should I choose Temporal self-host/Cloud, Durable Functions or an existing workflow?"},"answer":{"zh":"长寿命代码流程、异步人审、多语言Activity与自有Worker集成可评估Temporal。自建承担服务、持久库、可见性、升级和恢复；Cloud托管Temporal Service，不替企业执行全部Worker/模型/工具。固定Server主仓MIT不等云合同、SDK/集成与模型权利相同。Azure既有应用可比较Durable Functions的状态/检查点/重试托管和Standalone Durable Task SDK路径；已有Restate/Hatchet/Inngest则用相同故障/审批/账本案例比较，不必为每个Agent再建调度层。","en":"Evaluate long-lived code flows/async review/polyglot activities/owned workers. Self-host operates service/persistence/visibility/upgrades/recovery; Cloud hosts the service, not every worker/model/tool. Server MIT is separate from cloud/SDK/integration/model terms. Compare Durable Functions checkpoint/retry management and standalone Durable Task SDK hosting for Azure, or existing workflow tools against equal fault/approval/receipt cases."}},
+    {"question":{"zh":"端到端怎样拆分Workflow、Worker、模型调用与人工批准？","en":"How should workflows, workers, model calls and approval be separated?"},"answer":{"zh":"前端/API网关认证用户并建立业务任务；Workflow持久记录顺序、等待和状态，Worker执行代码，外部API/数据库/模型IO放在Activity等受支持边界。恢复主要按历史回放重建状态，不是把进程内存原样存回；已完成Activity结果重用，不能把LLM非确定调用直接放入要求可回放的流程代码。审批入口验证真实身份、对象版本、范围与时效后传Signal/Update等消息；消息里的姓名/approved字段本身不构成授权。历史保存参数/结果，Worker自有不等于状态数据从未出站。","en":"Authenticate tasks at the API boundary. Persist order/waits/state in workflows while workers execute code and activities handle external API/database/model IO. Recovery replays history rather than restoring arbitrary process memory; completed activity results are reused. Keep nondeterministic model calls out of replay-constrained code. Authenticate/scope/version/expire approval before signals/updates; a name/approved field is not authorization. Arguments/results enter history, so owned workers do not imply no state egress."}},
+    {"question":{"zh":"耐久、重试、取消与恰好一次有哪些真实边界？","en":"What limits apply to durability, retries, cancellation and exactly-once claims?"},"answer":{"zh":"官方区分观察到一次完成与Activity实际可能多次/部分执行；业务已写成功但Worker未回报时可被重试。收款/发券/变更等必须由接收系统支持稳定业务操作ID、去重与真实回执；未知先对账，不盲重放。重试/超时与模型SDK、网关策略要避免叠加，取消不自动撤回已提交业务。长流程还要验代码升级兼容、历史增长、数据保留、租户权限、审批迟到和恢复演练。Cloud降低服务运维但Worker、模型预算和业务补偿仍归企业；地域/预览准入与合同重新核实。","en":"Observed completion differs from potentially repeated/partial activity execution, especially after business success but before worker reporting. Receivers need stable operation IDs/dedup/receipts; reconcile unknowns before replay. Align activity/model/gateway retry/timeouts; cancellation does not undo committed business writes. Accept code upgrades/history growth/retention/tenant rights/late approval/recovery. Cloud reduces service operations, not worker/model/compensation duties; recheck regions/preview access/contracts."}}
+  ],
+  "flow":[
+    {"zh":"业务入口 / 认证主体与稳定任务ID","en":"Business entry / Authenticated actor and stable task ID"},
+    {"zh":"耐久服务 / 历史、状态、队列与调度","en":"Durable service / History, state, queues, scheduling"},
+    {"zh":"自有Worker / 流程代码与兼容升级","en":"Owned workers / Workflow code and compatible upgrades"},
+    {"zh":"Activity边界 / 模型、企业API与资料","en":"Activity boundary / Models, enterprise APIs, data"},
+    {"zh":"有权审批 / 身份、范围、版本与时效","en":"Authorized review / Identity, scope, revision, expiry"},
+    {"zh":"外部副作用 / 接收端去重与业务回执","en":"External effects / Receiver dedup and business receipt"},
+    {"zh":"异常对账 / 未知、重试、取消与补偿","en":"Reconciliation / Unknown, retry, cancel, compensation"},
+    {"zh":"运营责任 / 存储、模型费用与恢复演练","en":"Operations / Storage, model cost, recovery drills"}
+  ],
+  "matrix":[
+    ["Temporal self-hosted",{"zh":"自有长流程与跨语言Activity","en":"Owned long flows/polyglot activities"},{"zh":"Worker、服务、存储和版本，高","en":"Workers/service/storage/versions; high"},{"zh":"服务/库/Worker/升级恢复","en":"Service/stores/workers/upgrades/recovery"},{"zh":"固定Server MIT；SDK/依赖另核","en":"Pinned server MIT; SDK/dependencies separate"},{"zh":"定制控制换平台运维责任","en":"Customization trades for platform operation"}],
+    ["Temporal Cloud + owned Workers",{"zh":"托管耐久服务，自有业务执行","en":"Managed durability/owned execution"},{"zh":"连接、Worker、身份、数据与合同","en":"Connection/workers/identity/data/contract"},{"zh":"提供方服务与自有执行分工","en":"Provider service/owned execution"},{"zh":"云合同、Action/存储与Worker预算","en":"Cloud/actions/storage/worker budget"},{"zh":"托管不免模型、业务回执和补偿","en":"Managed service retains receipt/compensation duties"}],
+    ["Azure Durable Functions / Task",{"zh":"Azure既有应用的状态编排","en":"Stateful orchestration for Azure apps"},{"zh":"按Functions或Standalone模型选","en":"Choose Functions/standalone hosting"},{"zh":"所选后端、应用与云运营","en":"Chosen backend/app/cloud operations"},{"zh":"Azure服务、SDK、模型条款","en":"Azure service/SDK/model terms"},{"zh":"先复用既有托管与团队能力","en":"Reuse existing hosting/team expertise first"}],
+    ["Existing workflow foundation",{"zh":"Restate/Hatchet/Inngest等已有底座","en":"Existing workflow foundation"},{"zh":"用相同故障/审批案例验缺口","en":"Compare equal fault/approval cases"},{"zh":"按当前自建/托管责任","en":"Current owned/managed responsibility"},{"zh":"逐产品和版本核许可","en":"Review each product/version"},{"zh":"避免重复调度层、重试和状态源","en":"Avoid duplicate schedulers/retries/state authorities"}]
+  ],
+  "tradeoff":{"zh":"耐久执行解决流程恢复，不替代语义质量、接收端幂等或有权批准。长寿命流程把恢复开发换成历史、版本和平台运营责任。","en":"Durability solves continuation, not semantic quality/receiver idempotency/authorized approval. Long-lived flows trade recovery code for history/version/platform responsibility."},
+  "tco":{"volume":1800,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月1800项同验收跨系统工单；人工0.35h，辅助保留0.12h。服务、Worker、模型和合同费用为预算，不是Temporal/Azure报价。","en":"Synthetic: 1800 equally accepted cross-system cases/month; manual 0.35h, assisted 0.12h. Service/worker/model/contract amounts are budgets, not prices."},
+    "caveat":{"zh":"业务步骤数、等待、重试、历史保留、Action/存储、接收方对账和Worker峰值需单独估；未测吞吐、恢复时间、质量或时延。","en":"Estimate steps/waits/retries/history/actions/storage/reconciliation/worker peaks separately. Throughput/recovery time/quality/latency unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工接续工单基线","en":"Manual case-continuation baseline"},"human_hours_per_task":0.35,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建耐久流程情景","en":"Owned durable-workflow scenario"},"human_hours_per_task":0.12,"ops_hours":30,"setup_hours":288,"runtime_usd":850,"model_usd":1000,"license_usd":0},
+      {"label":{"zh":"托管服务/自有Worker情景","en":"Managed service/owned-worker scenario"},"human_hours_per_task":0.12,"ops_hours":15,"setup_hours":180,"runtime_usd":1050,"model_usd":1000,"license_usd":650},
+      {"label":{"zh":"既有云编排复用情景","en":"Existing cloud-orchestration reuse"},"human_hours_per_task":0.15,"ops_hours":11,"setup_hours":120,"runtime_usd":650,"model_usd":850,"license_usd":300}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"业务成功但Activity完成回报丢失","en":"Business success before lost activity completion"},"expected":{"zh":"接收方去重并核真实回执，不凭重试成功推定未重复。","en":"Deduplicate at receiver and verify receipts; retry success proves no nonduplication."}},
+    {"name":{"zh":"跨天审批遇到版本变化/超时","en":"Multi-day approval meets revision/timeout"},"expected":{"zh":"按真实身份、当前对象版本和时效处理迟到消息。","en":"Validate real actor/current revision/expiry for late decisions."}},
+    {"name":{"zh":"Worker故障与长流程代码升级","en":"Worker failure and long-lived code upgrade"},"expected":{"zh":"实际验历史兼容恢复、模型边界和未知费用，不用文档当复现。","en":"Execute history-compatible recovery/model-boundary/billing tests; docs are not reproduction."}}
+  ],
+  "capability_news":{"zh":"本班所见Server v1.33.0在12月17发布，不冒充当日新增；当前官方Durable AI页列多框架集成，须逐SDK/版本试点，不据目录声称兼容性已复现。","en":"Observed server v1.33.0 is a December 17 release, not today's news. Current Durable AI docs list framework integrations; test each SDK/version rather than treating a catalog as reproduced compatibility."},
+  "checklist":[
+    {"zh":"先确认业务确需长流程与故障后继续。","en":"Justify long-lived continuation requirements."},
+    {"zh":"Workflow、Activity、Worker与托管服务分清。","en":"Separate workflows/activities/workers/service."},
+    {"zh":"模型/外部IO走受支持耐久边界。","en":"Use supported durable boundaries for model/external IO."},
+    {"zh":"接收方稳定操作ID、去重和回执实测。","en":"Test receiver operation IDs/dedup/receipts."},
+    {"zh":"审批身份、范围、版本与迟到超时验收。","en":"Accept approval identity/scope/version/late timeout."},
+    {"zh":"重试、取消、未知对账与补偿明确。","en":"Define retry/cancel/unknown reconciliation/compensation."},
+    {"zh":"历史数据、代码升级与恢复责任闭合。","en":"Close history/upgrade/recovery ownership."},
+    {"zh":"自建/Cloud/Azure按同任务和费用口径比较。","en":"Compare hosting on equal tasks/cost scope."}
+  ],
+  "sources":[
+    {"label":"Pinned Temporal Server · 3d5633b060526deb3c357ed5158a7518b1004c45","url":"https://github.com/temporalio/temporal/blob/3d5633b060526deb3c357ed5158a7518b1004c45/README.md"},
+    {"label":"Durable AI application patterns and per-framework integrations","url":"https://docs.temporal.io/ai"},
+    {"label":"History replay and external IO boundaries","url":"https://docs.temporal.io/workflows"},
+    {"label":"Activity execution, retries, receiver idempotency and history payloads","url":"https://docs.temporal.io/activity-definition"},
+    {"label":"Approval and timeout pattern; application identity still required","url":"https://docs.temporal.io/design-patterns/approval"},
+    {"label":"Cloud Service versus owned Worker responsibilities","url":"https://docs.temporal.io/evaluate/cloud"},
+    {"label":"Microsoft official Durable Functions/Task hosting distinction","url":"https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-overview"}
+  ]
+}

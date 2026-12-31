@@ -22,6 +22,14 @@ Top15是三张GitHub日榜中筛选的企业应用观察池，V1–V8按同页�
 - [R9: last30days企业情报 FAQ：市场信号、一手证据与研究/搜索平台怎么选](r9-public-signal-enterprise-research.html)
 - [R10: OpenIDEA企业研发入口 FAQ：IDE、Agent工具与云执行环境怎么选](r10-openidea-development-workspace.html)
 - [R11: FounderOS企业经营工作台 FAQ：业务壳、Appsmith、Power Apps与现有系统怎么选](r11-founderos-business-workspace.html)
+- [R12: Ruflo企业Agent协作 FAQ：先验收任务，再增加编排层](r12-ruflo-agent-task-orchestration.html)
+- [R13: Bob企业3D素材工作流 FAQ：Agent草稿、Blender交接与云渲染怎么选](r13-bob-agent-asset-workflow.html)
+- [R14: OpenHawk企业产品分析 FAQ：兼容埋点不等于完整替换PostHog](r14-openhawk-product-analytics.html)
+- [R15: PCP企业上下文分享 FAQ：可撤销快照、MCP工具与API网关分层](r15-pcp-governed-context-sharing.html)
+- [R16: GFlow4AI企业创作工作台 FAQ：个人Flow会话与官方生成API怎么选](r16-gflow4ai-creative-workspace.html)
+- [R17: Bungee企业桌面自动化 FAQ：真人批准、撤销边界与Windows选型](r17-bungee-desktop-workflow.html)
+- [R18: Headroom企业上下文治理 FAQ：先减少无用数据，再比较压缩与原生缓存](r18-headroom-context-governance.html)
+- [R19: OpenMotion企业视频工作台 FAQ：云MCP、自管Worker与Microsoft 365怎么选](r19-openmotion-enterprise-video-studio.html)
 - [日徽标高清SVG](summary.svg) · [新仓实测窗口SVG](observed-velocity.svg)
 - [7-Card](r1-cursor-plugin-governance.cards.html)
 
@@ -36,5 +44,6 @@ Top15是三张GitHub日榜中筛选的企业应用观察池，V1–V8按同页�
 
 ## 同仓选型补充
 
-[42个企业应用、平台与参考验收专题](../../../radar-enterprise-patterns-2026-12-31/increment-r37-r42.html)。
+[52个企业应用、平台与参考验收专题](../../../radar-enterprise-patterns-2026-12-31/increment-r49-r52.html)。
+先按业务问题选择：[8条路线与前50专题固定学习快照](../../../radar-enterprise-patterns-2026-12-31/learning-guide-r1-r50.html)；完整52题见前一入口。
 补充比较不冒充新增热榜席位；合成参考lab不代表上游产品测试。

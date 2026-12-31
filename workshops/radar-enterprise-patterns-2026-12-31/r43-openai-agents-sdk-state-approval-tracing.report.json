@@ -1,0 +1,428 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 43,
+  "slug": "r43-openai-agents-sdk-state-approval-tracing",
+  "repo": "openai/openai-agents-python",
+  "evidence_file": "agent-memory-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "OpenAI Agents SDK企业集成：会话、人审、执行与追踪选型FAQ",
+    "en": "OpenAI Agents SDK enterprise integration: sessions, approval, execution and tracing FAQ"
+  },
+  "card_headline": {
+    "zh": "聊天历史不等于暂停运行状态，增加去敏处理器也不自动替换默认导出",
+    "en": "Chat history is not paused-run state; adding redaction does not replace default export"
+  },
+  "conclusion": {
+    "zh": "Python团队需要内置Agent循环、工具、人审、委派和会话，可评估OpenAI Agents SDK；短流程或愿意自行管理循环可直接调用模型API，已有框架先比较复用。SDK、模型服务、服务端对话存储和沙箱执行是不同层次；MIT库不等于全部运行免费、全部状态本地或所有工具默认需批准。",
+    "en": "Evaluate the SDK for built-in loops, tools, review, delegation and sessions. Use direct model APIs for short workflows/owned loops or reuse an existing framework. Separate SDK, model service, server-side conversations and sandbox execution: MIT does not mean free operation, all-local state or default approval for every tool."
+  },
+  "business": {
+    "zh": "适合支持升级、内部工具助手、文档/数据任务和有人审的业务更新。价值是减少循环/状态胶水代码，但不能把结构化参数、模型宣告完成或工具调用ID当业务正确和幂等。先以可验证的小任务上线，分别接受输入权限、工具执行、产物、外部回执和故障接管。",
+    "en": "Use for escalation, internal tools, documents/data and reviewed updates. Value is less loop/state glue, not structured parameters, model completion or call IDs as correctness/idempotency. Start with verifiable tasks and accept input rights, execution, artifacts, receipts and failure handling separately."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Agents SDK、直接Responses API、Sandbox Agent与已有框架怎么选？",
+        "en": "How should I choose SDK, direct Responses API, sandbox agents or existing frameworks?"
+      },
+      "answer": {
+        "zh": "只需模型响应或自己维护循环/工具/状态时可直接API；要SDK管理多轮、工具、人审、委派与会话时用SDK。Sandbox Agent另需明确沙箱客户端、文件清单、凭据和生命周期，不把普通Python函数自动当隔离执行。官方Unix本地客户端有平台限制，Windows需对应Docker或受支持托管路径。可用其他模型提供方不等于所有托管工具/语音/API语义相同；已有LangGraph/ADK/Agent Framework时先比较实际缺口。",
+        "en": "Use direct APIs for responses/owned loops, dispatch and state; use SDK-managed turns/tools/approval/delegation/sessions where needed. Sandbox agents additionally require selected clients, file manifests, credentials and lifecycle: ordinary Python tools are not automatically isolated. The Unix local client has platform limits; Windows needs Docker/a supported hosted path. Alternative providers do not imply hosted-tool/voice/API parity. Compare existing framework gaps first."
+      }
+    },
+    {
+      "question": {
+        "zh": "会话、人审状态、终端用户和外部业务回执怎样衔接？",
+        "en": "How should sessions, approval state, end users and business receipts connect?"
+      },
+      "answer": {
+        "zh": "企业后端验证真实身份/租户并映射允许会话，ID本身不是认证。SDK会话保存聊天历史，暂停运行状态记录待批准调用和继续位置，两者都需按机制持久化；客户端会话与服务端对话续接不能随意同时叠加。逐次批准高风险操作，权限不同的执行器不要共享长期批准状态，恢复状态也可能保留旧决定。审批等待期间避免对同一会话另开并发运行。取消/崩溃后缺工具结果，不表示外部动作没发生；先核业务幂等键与回执，无法确定则HOLD人工对账。",
+        "en": "Authenticate user/tenant in the backend and map allowed sessions; IDs are not credentials. SDK sessions hold history while paused-run state holds pending calls/continuation, requiring appropriate persistence for both. Do not arbitrarily combine client memory and server conversation continuation. Prefer per-call high-risk review; avoid sticky approval sharing across differently privileged executors/restored state. Avoid another concurrent run in a session awaiting approval. Missing results after crash/cancel do not prove no effect: check business idempotency/receipts or HOLD for reconciliation."
+      }
+    },
+    {
+      "question": {
+        "zh": "追踪默认、去敏导出、Guardrails与版本有哪些边界？",
+        "en": "What limits apply to traces, redaction/export, guardrails and versions?"
+      },
+      "answer": {
+        "zh": "当前追踪默认开启且可捕获模型/函数输入输出，是模型请求之外的数据出站。添加第三方/去敏处理器不会自动替换默认OpenAI导出；处理器异常也不能当去敏失败即阻断其他导出的保证，需用应用拥有的去敏+交付合约并核默认导出是否真的替换。关闭追踪不清掉已缓冲数据，flush返回也不是业务成功回执。不同工具审批/安全回调机制有差异，普通Shell/文件审批应显式配置；输入/输出检查不替代业务权限。固定版本与当前文档分别验收；未运行SDK、工具、沙箱或模型。",
+        "en": "Tracing is currently on by default and can capture model/function inputs/outputs, a separate egress path. Adding a third-party/redaction processor does not replace OpenAI's default export; processor failure does not guarantee blocking other exporters. Use an owned redaction/delivery contract and verify replacement. Disabling traces leaves buffered data, and flush return is not a business receipt. Tool approvals/safety callbacks differ; explicitly configure shell/file review. Validation does not replace rights. Pin versions versus current docs; no SDK/tool/sandbox/model ran."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 认证用户、租户和目标",
+      "en": "Entry / Authenticated user, tenant, goal"
+    },
+    {
+      "zh": "应用控制 / 会话映射、工具范围与预算",
+      "en": "App control / Session mapping, tools, budget"
+    },
+    {
+      "zh": "SDK编排 / 模型循环、委派与Guardrails",
+      "en": "SDK / Model loop, delegation, guardrails"
+    },
+    {
+      "zh": "人审路径 / 精确调用、审批者与时效",
+      "en": "Review / Exact call, reviewer, expiry"
+    },
+    {
+      "zh": "执行边界 / 函数、MCP或受控沙箱",
+      "en": "Execution / Function, MCP or governed sandbox"
+    },
+    {
+      "zh": "状态数据 / 历史、暂停状态和业务回执",
+      "en": "State / History, paused run, business receipt"
+    },
+    {
+      "zh": "数据出站 / 模型、工具、追踪与去敏",
+      "en": "Egress / Models, tools, traces, redaction"
+    },
+    {
+      "zh": "运营恢复 / 幂等、对账、保留和TCO",
+      "en": "Recovery / Idempotency, reconciliation, retention, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Direct model API",
+      {
+        "zh": "短流程或自有循环/状态",
+        "en": "Short workflow/owned loop and state"
+      },
+      {
+        "zh": "循环、工具、人审和持久层自写",
+        "en": "Own loop/tools/review/persistence"
+      },
+      {
+        "zh": "应用与模型服务责任分开",
+        "en": "App/model-service duties"
+      },
+      {
+        "zh": "API/模型与相关服务条款",
+        "en": "API/model/service terms"
+      },
+      {
+        "zh": "抽象少但胶水代码可能增加",
+        "en": "Fewer abstractions, potentially more glue"
+      }
+    ],
+    [
+      "OpenAI Agents SDK",
+      {
+        "zh": "内置循环、委派、人审与会话",
+        "en": "Built-in loop/delegation/review/sessions"
+      },
+      {
+        "zh": "身份、工具、状态和追踪，高",
+        "en": "Identity/tools/state/traces; high"
+      },
+      {
+        "zh": "应用、存储、恢复与版本",
+        "en": "App/storage/recovery/versions"
+      },
+      {
+        "zh": "固定主仓MIT；提供方/工具另核",
+        "en": "Pinned MIT core; providers/tools separate"
+      },
+      {
+        "zh": "省循环逻辑，不免业务门禁",
+        "en": "Less loop logic, business gates remain"
+      }
+    ],
+    [
+      "SDK sandbox agents",
+      {
+        "zh": "需要真实文件/执行工作区的任务",
+        "en": "Tasks requiring files/execution workspace"
+      },
+      {
+        "zh": "沙箱客户端、清单、身份和资源",
+        "en": "Client/manifest/identity/resources"
+      },
+      {
+        "zh": "执行设施、文件与生命周期",
+        "en": "Execution/files/lifecycle"
+      },
+      {
+        "zh": "SDK、沙箱和模型条款",
+        "en": "SDK/sandbox/model terms"
+      },
+      {
+        "zh": "普通工具与沙箱隔离不可混同",
+        "en": "Ordinary tools are not sandbox isolation"
+      }
+    ],
+    [
+      "Existing framework / platform",
+      {
+        "zh": "已有Agent SDK、状态图或业务流程",
+        "en": "Existing SDK/graph/business process"
+      },
+      {
+        "zh": "按人审、状态和工具缺口核",
+        "en": "Review/state/tool gaps"
+      },
+      {
+        "zh": "复用既有团队和托管服务",
+        "en": "Reuse team/services"
+      },
+      {
+        "zh": "框架、组件与服务条款",
+        "en": "Framework/component/service terms"
+      },
+      {
+        "zh": "真实缺口不足时不另加SDK",
+        "en": "No additional SDK without a real gap"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "内置循环能省开发，但身份、暂停运行恢复、业务副作用与追踪出站仍需架构设计。把SDK的成功返回与企业已验收交付分开。",
+    "en": "Built-in loops save code, not identity, paused-run recovery, effects or trace-egress design. SDK completion and accepted enterprise delivery remain distinct."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1200项同验收支持/工具任务；人工0.30h，辅助保留0.12h。模型、执行、状态和观测费用为预算，不是OpenAI或沙箱报价。",
+      "en": "Synthetic: 1200 equally accepted support/tool tasks/month; manual 0.30h, assisted retains 0.12h. Model/execution/state/observation inputs are budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "模型循环、委派、人审、沙箱、追踪、存储和对账影响全成本；固定预算非规模价格，未测质量、Token、吞吐或恢复SLA。",
+      "en": "Loops/delegation/review/sandbox/traces/storage/reconciliation affect TCO. Fixed budgets are not scaling prices; quality, tokens, throughput and recovery SLA are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工处理基线",
+          "en": "Manual processing baseline"
+        },
+        "human_hours_per_task": 0.3,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建SDK应用情景",
+          "en": "Owned SDK application"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 24,
+        "setup_hours": 216,
+        "runtime_usd": 500,
+        "model_usd": 1000,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "沙箱/多服务执行情景",
+          "en": "Sandbox/multi-service execution"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 32,
+        "setup_hours": 288,
+        "runtime_usd": 850,
+        "model_usd": 1000,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "既有框架复用情景",
+          "en": "Existing framework reuse"
+        },
+        "human_hours_per_task": 0.16,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 800,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "会话历史存在即认为暂停状态完整恢复",
+        "en": "History presence mistaken for paused-run recovery"
+      },
+      "expected": {
+        "zh": "独立持久化并匹配会话与运行状态，崩溃后核外部回执和未完成工具。",
+        "en": "Persist/match session/run state and reconcile effects/incomplete tools after crash."
+      }
+    },
+    {
+      "name": {
+        "zh": "添加去敏处理器即认为默认导出已关",
+        "en": "Redaction processor mistaken for replaced default export"
+      },
+      "expected": {
+        "zh": "明确替换/去敏/交付合约并实测失败不外发，日志不含原文。",
+        "en": "Verify replacement/redaction/delivery and fail-without-export behavior, without raw logs."
+      }
+    },
+    {
+      "name": {
+        "zh": "执行权限变更后沿用长期批准",
+        "en": "Sticky approval reused after execution-right changes"
+      },
+      "expected": {
+        "zh": "逐调用审批敏感动作，重新建立相应授权上下文并核恢复状态决定。",
+        "en": "Use per-call sensitive approvals and review fresh context/restored decisions."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "当前固定源与文档提供Sandbox/会话/人审/追踪分层；v0.30.0为12月24日UTC。未把提供方兼容数、演示和当前主分支能力当今日已测性能或商业SLA。",
+    "en": "Pinned/current sources describe sandbox/session/review/tracing layers; v0.30.0 is December 24 UTC. Provider counts/demos/current-main features are not today's measured performance or SLA."
+  },
+  "checklist": [
+    {
+      "zh": "短流程API与需要SDK循环的真实缺口明确。",
+      "en": "Identify direct-API versus SDK-loop needs."
+    },
+    {
+      "zh": "固定SDK、模型、工具和沙箱版本。",
+      "en": "Pin SDK/model/tool/sandbox versions."
+    },
+    {
+      "zh": "真实身份、租户和会话映射先授权。",
+      "en": "Authorize identity/tenant/session mapping."
+    },
+    {
+      "zh": "会话历史与暂停运行状态分别持久化。",
+      "en": "Persist history and paused-run state separately."
+    },
+    {
+      "zh": "敏感动作逐次审批，权限变动不继承旧授权。",
+      "en": "Use per-call review; do not inherit stale approval."
+    },
+    {
+      "zh": "取消/崩溃、幂等键与未知回执对账。",
+      "en": "Reconcile cancellation/crash/idempotency/unknown receipts."
+    },
+    {
+      "zh": "模型、工具、默认追踪与缓冲数据逐项核。",
+      "en": "Review model/tool/default trace/buffer paths."
+    },
+    {
+      "zh": "业务门禁、恢复与同质量TCO真实验收。",
+      "en": "Accept business gates/recovery/equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned OpenAI Agents SDK source · cbd64444f9a92c7b757eb0dd238295ffb19d6044",
+      "url": "https://github.com/openai/openai-agents-python/blob/cbd64444f9a92c7b757eb0dd238295ffb19d6044/README.md"
+    },
+    {
+      "label": "SDK versus direct API and execution modes",
+      "url": "https://openai.github.io/openai-agents-python/"
+    },
+    {
+      "label": "Sessions, run state, cancellation and reconciliation",
+      "url": "https://openai.github.io/openai-agents-python/sessions/"
+    },
+    {
+      "label": "Approval scope, persistence and execution-right boundaries",
+      "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+    },
+    {
+      "label": "Default tracing, redaction processors and export failure behavior",
+      "url": "https://openai.github.io/openai-agents-python/tracing/"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工处理基线",
+        "en": "Manual processing baseline"
+      },
+      "human_hours_per_task": 0.3,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 360,
+      "monthly_total_usd": 36000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建SDK应用情景",
+        "en": "Owned SDK application"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 24,
+      "setup_hours": 216,
+      "runtime_usd": 500,
+      "model_usd": 1000,
+      "license_usd": 0,
+      "retained_human_hours": 144,
+      "monthly_total_usd": 20100,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "沙箱/多服务执行情景",
+        "en": "Sandbox/multi-service execution"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 32,
+      "setup_hours": 288,
+      "runtime_usd": 850,
+      "model_usd": 1000,
+      "license_usd": 0,
+      "retained_human_hours": 144,
+      "monthly_total_usd": 21850,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有框架复用情景",
+        "en": "Existing framework reuse"
+      },
+      "human_hours_per_task": 0.16,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 800,
+      "license_usd": 300,
+      "retained_human_hours": 192,
+      "monthly_total_usd": 22400,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 5700,
+    "variable_first": 30,
+    "variable_second": 12,
+    "equal_cost_volume": 316.6666666666667,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "openai/openai-agents-python",
+    "stars_displayed": 31714,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:37:29.450+08:00",
+    "source_url": "https://api.github.com/repos/openai/openai-agents-python",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "33f64fb3d348c00dab3614f28921221f2409e4089db03f07d1ccf00db4348ed5",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

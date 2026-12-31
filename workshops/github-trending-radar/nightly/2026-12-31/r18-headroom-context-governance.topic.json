@@ -1,0 +1,54 @@
+{
+  "shift_date":"2026-12-31","sources_verified_on":"2027-01-01","round":18,"slug":"r18-headroom-context-governance","repo":"headroomlabs-ai/headroom",
+  "title":{"zh":"Headroom企业上下文治理 FAQ：先减少无用数据，再比较压缩与原生缓存","en":"Headroom enterprise context governance FAQ: reduce irrelevant data before comparing compression and native caching"},
+  "card_headline":{"zh":"原文可取回不等于答案保真；少传token也不必然降低总成本","en":"Retrievable originals do not prove answer fidelity; fewer tokens do not guarantee lower total cost"},
+  "conclusion":{"zh":"工具返回长日志、数据库行或检索片段确实造成上下文与费用压力时，可评估Headroom的库、代理或MCP接入；先比较源端字段筛选、检索与提供商原生缓存。短对话、已有原生能力足够或质量/隔离无法验收时，不为上游节省百分比再加一层。压缩、原文缓存、跨Agent记忆与长期指令回写是不同治理决定。","en":"Assess Headroom library/proxy/MCP integration when long tool logs/rows/retrieval results demonstrably pressure context/cost. Compare source-side projection/retrieval/native provider caching first. Skip an extra layer for short conversations, adequate native features or unaccepted quality/isolation. Compression/original caches/cross-agent memory/persistent instruction updates are different governance decisions."},
+  "business":{"zh":"场景是企业研发或知识助手读取大量工具结果，需要控制信息量、账单与返工。业务价值看同质量合格任务的总成本和关键事实保留，而不是压缩比例最大；政策、金额、权限、来源与异常不能因“摘要更短”失去可核验性。","en":"Development/knowledge assistants consume large tool results and need bounded information/bills/rework. Evaluate total cost and critical-fact preservation per equally accepted task, not maximum compression. Policy/amounts/access/source/exceptions must remain verifiable despite shorter summaries."},
+  "qa":[
+    {"question":{"zh":"应用层筛选、Headroom、原生prompt cache与AI网关分别解决什么？","en":"What do application filtering, Headroom, native prompt caches and gateways solve?"},"answer":{"zh":"源端只查询必要字段、检索获准相关片段，通常最容易解释为什么不把整份数据发给模型。Headroom在已形成消息后提供压缩/代理/原文取回等接入选择，可用于自己能改代码的应用或需改客户端路径的场景。提供商prompt cache复用相同前缀的处理，不等于筛选任意新工具数据，也不等于跨用户答案缓存。AI网关治理身份、路由、配额与观测，不自动保证上下文压缩后的答案正确。这些能力可组合，先确认哪一层真的缺失。","en":"Query only necessary fields/retrieve authorized relevant passages first: the omission is easier to explain. Headroom processes formed messages through library/proxy/original retrieval paths, for owned apps or changed client routes. Provider prompt caches reuse identical-prefix processing, not arbitrary fresh-tool filtering or cross-user answer caching. Gateways govern identity/routing/quota/observation, not compressed-answer correctness. Compose only demonstrated missing layers."}},
+    {"question":{"zh":"压缩和原文取回怎样接进企业数据权限与Agent架构？","en":"How should compression and original retrieval fit enterprise data access and agents?"},"answer":{"zh":"请求先绑定当前用户、租户、用途和源版本；源系统按权限提供必要结果，再在可选上下文处理层变换消息，最后交给模型。原文缓存必须有与当前请求一致的访问边界、留存、撤权和审计；不能因为模型拿到一个取回标识就跨项目读取原始日志或客户资料。长期记忆和失败学习回写AGENTS等指令文件属于额外配置/数据变更，应可审查、回滚且不混客户。控制平面治理身份、策略版本、模型/工具与预算；执行面进行查询、处理、调用与获准原文取回。按业务核验关键事实、完整性、重试、取回频次和实际计费。","en":"Bind current user/tenant/purpose/source revision, obtain authorized necessary results, optionally transform context, then invoke models. Original caches need current-request access/retention/revocation/audit; a retrieval ID is not cross-project access to raw logs/customer data. Long-term memory and learned changes to agent-instruction files are separate reviewable/reversible configuration/data changes, isolated by customer. Governance owns identity/policy versions/models-tools/budgets; execution queries/processes/invokes/retrieves approved originals. Accept critical facts/completeness/retries/retrieval frequency/actual billing."}},
+    {"question":{"zh":"可逆、共享代理和原生缓存的哪些边界会影响选型？","en":"Which reversibility, shared-proxy and native-cache boundaries affect selection?"},"answer":{"zh":"固定README中的可逆是原文在配置TTL内可按需取回，不是模型必然取回，也不是每次回答与原始上下文等效。输出简洁模式会追加提示；相关动态设置在共享代理上为全局覆盖，不能误当按请求或租户隔离的策略。自动学习或持久包裹客户端会改变指令/配置，需显式治理。Azure官方文档当前区分模型和部署的缓存机制，新模型缓存写入可能另收费，某些TTL设置是最短保留时间而非删除截止；不能沿用旧模型“总是自动且写入免费”的假设。输出节省反事实估算、输入token减少、缓存命中与真实账单差额须分栏。本班未运行Headroom、调用模型、测质量/时延/节省率或验证隔离。","en":"Pinned README reversibility means originals are retrievable within configured TTL, not guaranteed model retrieval/equivalent answers. Output verbosity shaping appends instructions, and related runtime overrides are global on shared proxies, not per-request/tenant policy. Persistent wrapping/learning changes client instructions/configuration and needs governance. Current Azure docs distinguish model/deployment cache behavior, possible cache-write charges and TTLs that are minimum lifetimes rather than deletion deadlines; avoid obsolete blanket automatic/free-write assumptions. Separate counterfactual output estimates/input reductions/cache hits/actual bills. No Headroom/model/quality/latency/savings/isolation was executed or measured."}}
+  ],
+  "flow":[
+    {"zh":"业务请求 / 当前用户、租户、用途与验收","en":"Business request / Current user, tenant, purpose, acceptance"},
+    {"zh":"源端筛选 / 授权后的字段、查询和相关片段","en":"Source selection / Authorized fields, queries, passages"},
+    {"zh":"上下文处理 / 可选库或代理，策略和版本明确","en":"Context processing / Optional library/proxy, policy/version"},
+    {"zh":"原文缓存 / 同范围访问、留存与撤权","en":"Original cache / Scoped access, retention, revocation"},
+    {"zh":"模型调用 / 获准提供商与原生缓存策略","en":"Model invocation / Approved provider, native cache policy"},
+    {"zh":"按需取回 / 重新核验当前权限和源版本","en":"On-demand retrieval / Recheck access/source revision"},
+    {"zh":"业务验收 / 关键事实、完整性与人工返工","en":"Business acceptance / Critical facts, completeness, rework"},
+    {"zh":"成本观测 / 计费输入、缓存写读、输出与运营","en":"Cost observation / Billable input, cache reads-writes, output, operations"}
+  ],
+  "matrix":[
+    ["Headroom",{"zh":"消息上下文处理、代理与原文取回","en":"Message processing/proxy/original retrieval"},{"zh":"库/客户端路径、缓存、取回与身份需接入","en":"Integrate library/client routes/cache/retrieval/identity"},{"zh":"自管代理、原文、记忆、配置和升级","en":"Own proxy/originals/memory/configuration/upgrades"},{"zh":"根仓Apache-2.0；模型/依赖/提供商另核","en":"Root Apache-2.0; models/dependencies/providers separate"},{"zh":"按同质量总成本验收，不照搬token节省百分比","en":"Accept equal-quality total cost, not advertised token percentages"}],
+    ["Application-side projection + retrieval",{"zh":"从源头减少无关字段和无权限资料","en":"Reduce irrelevant fields/unauthorized material at source"},{"zh":"需业务查询与数据接口配合，中","en":"Medium business-query/data-interface work"},{"zh":"复用既有应用、权限与检索运营","en":"Reuse app/access/retrieval operations"},{"zh":"数据源、检索与应用组件分别核","en":"Review source/retrieval/app terms"},{"zh":"可解释性较直接，通常应先做","en":"Directly explainable; usually do this first"}],
+    ["Azure OpenAI native prompt caching",{"zh":"复用相同提示前缀的服务端处理","en":"Reuse service-side processing of identical prefixes"},{"zh":"按模型、API与部署核缓存参数和计费","en":"Verify model/API/deployment settings/billing"},{"zh":"服务托管；前缀、保留、写读费用仍治理","en":"Managed service; govern prefixes/retention/read-write charges"},{"zh":"商业模型服务；当前权益与价格现查","en":"Verify commercial entitlements/current rates"},{"zh":"不是新内容筛选，也不是跨用户答案缓存","en":"Not fresh-content selection or cross-user answer caching"}],
+    ["Existing AI gateway + unmodified context",{"zh":"复用入口治理，作为同任务质量/费用基线","en":"Reuse governance as equal-task quality/cost baseline"},{"zh":"低；保留现有客户端与消息协议","en":"Low; retain clients/message protocols"},{"zh":"继续运营身份、预算、路由与观测","en":"Own identity/budgets/routing/observation"},{"zh":"既有网关和模型合同分别核","en":"Review existing gateway/model contracts"},{"zh":"压力不足或质量收益未证实时可不新增处理层","en":"Skip added processing without demonstrated pressure or accepted quality"}]
+  ],
+  "tradeoff":{"zh":"删掉输入、复用缓存与减少人工返工会改变不同的成本项。只有业务质量、数据权限与实际计费都对齐，少传token才可能转化为真实ROI；示例中额外运营可以抵消模型预算下降。","en":"Removing input/reusing caches/reducing rework affect different costs. Only aligned quality/access/actual billing can turn fewer tokens into ROI; extra operations may offset lower model budgets."},
+  "tco":{
+    "volume":1000,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成预算：每月1000次同质量问答/工具任务，各路径保留相同0.05h人工复核。模型金额是假设月预算，不是token单价或节省率实测；原生缓存情景应含写入与读取等实际计费项。","en":"Synthetic budget: 1,000 equally accepted answer/tool tasks monthly, retaining 0.05 review hours. Model amounts are assumed monthly budgets, not token rates/measured savings; native-cache budgets must include applicable writes/reads."},
+    "caveat":{"zh":"补测实际计费输入/输出/缓存读写、取回调用、遗漏返工、上下文处理CPU与存储、记忆/配置治理。保持同模型、同任务和同验收；没有质量保持率、延迟或token减少的实测坐标。","en":"Measure billed input/output/cache writes-reads/retrieval/omission rework/processing CPU-storage/memory-config governance. Hold model/tasks/acceptance equal; no fidelity/latency/token-reduction measurements."},
+    "paths":[
+      {"label":{"zh":"既有模型调用基线","en":"Existing model-invocation baseline"},"human_hours_per_task":0.05,"ops_hours":4,"runtime_usd":50,"model_usd":800,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"新增上下文处理层情景","en":"Additional context-processing-layer scenario"},"human_hours_per_task":0.05,"ops_hours":8,"runtime_usd":100,"model_usd":480,"license_usd":0,"setup_hours":24},
+      {"label":{"zh":"应用字段筛选与检索情景","en":"App projection/retrieval scenario"},"human_hours_per_task":0.05,"ops_hours":6,"runtime_usd":50,"model_usd":520,"license_usd":0,"setup_hours":16},
+      {"label":{"zh":"原生提示缓存情景","en":"Native prompt-cache scenario"},"human_hours_per_task":0.05,"ops_hours":4,"runtime_usd":50,"model_usd":560,"license_usd":0,"setup_hours":8}
+    ]
+  },
+  "checklist":[
+    {"zh":"先测上下文压力，优先删除源端无用或无权字段。","en":"Measure pressure and remove irrelevant/unauthorized fields at source."},
+    {"zh":"以同模型、同任务、关键事实与完整性建立质量基线。","en":"Baseline equal model/tasks/critical facts/completeness."},
+    {"zh":"区分压缩、原文缓存、跨Agent记忆和长期指令回写。","en":"Separate compression/original caches/memory/instruction updates."},
+    {"zh":"原文取回执行当前身份、租户、版本与撤权策略。","en":"Enforce current identity/tenant/revision/revocation on retrieval."},
+    {"zh":"共享代理动态配置不冒充按租户隔离的策略。","en":"Do not treat shared runtime overrides as tenant-isolated policy."},
+    {"zh":"客户端包裹、学习回写、配置和模型出站都可审查回滚。","en":"Review/revert wrapping/learning/configuration/model egress."},
+    {"zh":"按具体模型核原生缓存支持、保留与写读费用。","en":"Verify per-model native-cache support/retention/read-write charges."},
+    {"zh":"实际账单、估算节省与人工返工分栏，完整TCO决定采用。","en":"Separate actual bills/estimated savings/rework; decide on full TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned Headroom integration modes, retrievable originals, shared runtime overrides and reported-evidence limitations","url":"https://github.com/headroomlabs-ai/headroom/blob/47de06c77c78b2604b3e9dcd1092381fcffaaeb3/README.md"},
+    {"label":"Microsoft official model/deployment-specific prompt caching, write/read billing and retention semantics; accessed 2027-01-01","url":"https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/prompt-caching"}
+  ]
+}

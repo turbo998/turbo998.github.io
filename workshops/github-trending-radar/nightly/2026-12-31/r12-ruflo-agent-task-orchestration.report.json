@@ -1,0 +1,367 @@
+{
+  "shift_date": "2026-12-31",
+  "sources_verified_on": "2027-01-01",
+  "round": 12,
+  "slug": "r12-ruflo-agent-task-orchestration",
+  "repo": "ruvnet/ruflo",
+  "title": {
+    "zh": "Ruflo企业Agent协作 FAQ：先验收任务，再增加编排层",
+    "en": "Ruflo enterprise agent collaboration FAQ: accept outcomes before adding orchestration"
+  },
+  "card_headline": {
+    "zh": "v3.88.9修复模板空操作；exit 0仍不是业务完成回执",
+    "en": "v3.88.9 fixes no-op templates; exit zero is still not an outcome receipt"
+  },
+  "conclusion": {
+    "zh": "已有Claude Code/Codex任务需要重复的工具、记忆、流程与协作约束时，可评估Ruflo执行编排层；单Agent已能稳定完成的工作，不因Agent数量或功能清单更长而加一层。企业跨系统固定流程优先比较Logic Apps等工作流服务；需要代码定义状态、暂停与恢复时再比较LangGraph。它们可以组合，但不是同一层产品。",
+    "en": "Assess Ruflo's execution/orchestration layer when Claude Code/Codex work needs repeatable tools/memory/flows/collaboration controls. Do not add a layer for agent counts when one agent works reliably. Compare Logic Apps for enterprise integration workflows and LangGraph for code-defined state/interrupt/resumption; these are composable layers, not identical products."
+  },
+  "business": {
+    "zh": "适用试点是研发需求澄清、代码变更建议、测试准备与交付文档等多步骤任务。业务价值来自同质量任务减少人工接力和返工，不是并行面板更热闹。企业发布、合并、采购和客户承诺仍需各自业务权限与批准，不能把编排器的“任务完成”当成系统已达成目标。",
+    "en": "Pilot requirements clarification, proposed code changes, test preparation and delivery documentation. Value comes from less handoff/rework for equally accepted tasks, not busier dashboards. Releases/merges/procurement/customer commitments retain their own authorization/approval; orchestrator completion is not proof of the system outcome."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Ruflo、原生编码Agent、LangGraph和云工作流怎么选？",
+        "en": "How should I choose Ruflo, native coding agents, LangGraph or cloud workflows?"
+      },
+      "answer": {
+        "zh": "先用原生编码Agent跑一个边界明确、有测试与复核的任务。若多个项目反复需要同样的Agent工具、记忆、hooks与协作流程，Ruflo可作为现有客户端周围的执行层；当前README区分插件安装与CLI初始化，安装一个插件不自动等于启用全部运行能力。LangGraph适合开发者明确建模状态、持久化和人审的Agent应用。Azure Logic Apps面向跨云/本地系统的连接与业务流程，Azure托管和混合部署的运营责任不同；不要把它当另一个本地编码Agent插件。先按缺口选层，再决定是否组合。",
+        "en": "Start with one bounded native-agent task plus tests/review. Ruflo may supply recurring tools/memory/hooks/collaboration around existing clients; its current README distinguishes plugin installation from CLI initialization, so one plugin is not the whole runtime. LangGraph fits explicitly modeled state/persistence/human-review applications. Logic Apps connects cloud/on-prem systems and business processes; Azure-hosted versus hybrid operation differs. It is not another local coding-agent plugin. Select the missing layer before combining products."
+      }
+    },
+    {
+      "question": {
+        "zh": "研发协作怎样接入代码平台、企业数据和交付审批？",
+        "en": "How should development collaboration connect code platforms, enterprise data and release approvals?"
+      },
+      "answer": {
+        "zh": "任务入口先绑定请求人、目标仓库、允许修改范围与验收标准；API/AI网关按任务限定模型和企业工具预算。隔离工作区执行读取、建议变更和测试，协调者负责依赖与结果汇总，不能靠多个Agent共享同一可写目录碰运气。工具接入以受限身份访问代码/工单/知识，长期记忆按项目与用途治理。生成变更进入正常review/CI，业务发布由独立批准和部署系统负责。控制平面治理版本、工具、身份、预算与发布策略；执行面产生补丁、测试和可核验结果。日志关联任务、工具调用、批准与最终目标状态。",
+        "en": "Bind requester/repository/change scope/acceptance first; gateway limits models/tools/budgets by task. Isolated workspaces produce reads/proposals/tests while a coordinator owns dependencies/results, rather than multiple agents sharing one writable directory. Scoped identities access code/tickets/knowledge; govern memory by project/purpose. Changes enter normal review/CI; independent approval/deployment systems own release. Governance owns versions/tools/identity/budgets/release policy; execution produces patches/tests/verifiable results. Correlate task/tool/approval/final-state records."
+      }
+    },
+    {
+      "question": {
+        "zh": "今日版本修复说明了什么，哪些指标不能直接当成采购依据？",
+        "en": "What does today's fix demonstrate, and which claims are not procurement evidence?"
+      },
+      "answer": {
+        "zh": "v3.88.9于12月31日23:04:30 BJT发布。官方说明：旧初始化模板调用了不存在的ruv-swarm子命令，它们打印帮助并exit 0，导致Agent误以为步骤成功；此次把模板改用实际gh/ruflo命令并增加防回归检查。它不是宣称所有未知命令或所有业务验收已统一修复。企业仍须核对产物、测试结果和目标系统回执，而非只看进程退出码。README的大量Agent/工具/性能/自动治理描述是上游报告，本班未安装运行，也未复现成功率、延迟、token节省、隔离或企业治理效果；源码MIT不覆盖模型、客户端、外部插件和托管服务条款。",
+        "en": "v3.88.9 was released December 31 at 23:04:30 BJT. Official notes say old initialization templates invoked nonexistent ruv-swarm subcommands that printed help and exited zero, misleading agents; templates now use actual gh/ruflo commands with a regression check. This does not claim universal unknown-command handling or business acceptance is solved. Verify artifacts/tests/target-system receipts, not only exit codes. Agent/tool/performance/automatic-governance claims are upstream-reported, not independently installed or measured here. Root MIT does not cover model/client/external-plugin/hosted-service terms."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "任务入口 / 请求人、仓库、范围与验收",
+      "en": "Task intake / Requester, repository, scope, acceptance"
+    },
+    {
+      "zh": "访问治理 / 企业身份、工具权限与预算",
+      "en": "Access governance / Identity, tool scope, budget"
+    },
+    {
+      "zh": "任务编排 / 状态、依赖、暂停与责任",
+      "en": "Task orchestration / State, dependencies, pause, ownership"
+    },
+    {
+      "zh": "隔离执行 / 工作区、工具、模型与记忆",
+      "en": "Isolated execution / Workspace, tools, models, memory"
+    },
+    {
+      "zh": "独立验收 / 产物、测试与目标状态",
+      "en": "Independent acceptance / Artifacts, tests, target state"
+    },
+    {
+      "zh": "交付批准 / 代码评审、CI和独立发布",
+      "en": "Delivery approval / Code review, CI, independent release"
+    },
+    {
+      "zh": "结果回执 / 实际变更、部署和业务结果",
+      "en": "Outcome receipts / Actual changes, deployment, results"
+    },
+    {
+      "zh": "运营复盘 / 失败、返工、成本与回滚",
+      "en": "Operations review / Failures, rework, cost, rollback"
+    }
+  ],
+  "matrix": [
+    [
+      "Ruflo",
+      {
+        "zh": "现有编码Agent周围的执行与协作层",
+        "en": "Execution/collaboration layer around coding agents"
+      },
+      {
+        "zh": "客户端、插件、工具、工作区集成，中高",
+        "en": "Medium–high client/plugin/tool/workspace integration"
+      },
+      {
+        "zh": "自管依赖、版本、状态、权限与运维",
+        "en": "Own dependencies/versions/state/access/operations"
+      },
+      {
+        "zh": "根仓MIT；模型/外部插件/托管另核",
+        "en": "Root MIT; model/external-plugin/hosting separate"
+      },
+      {
+        "zh": "按合格任务验收，不以Agent数或功能数替代价值",
+        "en": "Accept qualified tasks, not agent/feature counts"
+      }
+    ],
+    [
+      "Native coding agent + existing CI",
+      {
+        "zh": "少量边界清晰的研发任务",
+        "en": "Bounded development tasks with current CI"
+      },
+      {
+        "zh": "低；优先复用现有工具与验收",
+        "en": "Low; reuse current tools and acceptance"
+      },
+      {
+        "zh": "客户端/工作区仍需权限和发布治理",
+        "en": "Govern clients/workspaces/access/release"
+      },
+      {
+        "zh": "客户端、模型和代码平台各自条款",
+        "en": "Client/model/code-platform terms"
+      },
+      {
+        "zh": "先证明单Agent；需求简单时不新增编排层",
+        "en": "Prove one agent before adding orchestration"
+      }
+    ],
+    [
+      "LangGraph",
+      {
+        "zh": "显式状态、持久化与人审的Agent应用",
+        "en": "Agent apps with explicit state/persistence/review"
+      },
+      {
+        "zh": "代码定义状态和生产数据接入，中高",
+        "en": "Medium–high state/data integration in code"
+      },
+      {
+        "zh": "开源库与运行服务分层核查",
+        "en": "Separate library from runtime-service ownership"
+      },
+      {
+        "zh": "库MIT；持久层/服务产品另核",
+        "en": "Library MIT; storage/service products separate"
+      },
+      {
+        "zh": "灵活性换开发与运行责任，不是完整编码工作台",
+        "en": "Flexibility adds engineering/operations, not a complete coding desk"
+      }
+    ],
+    [
+      "Azure Logic Apps",
+      {
+        "zh": "跨系统业务集成与自动化工作流",
+        "en": "Cross-system integration/business workflows"
+      },
+      {
+        "zh": "连接器可复用；具体身份/接口另核",
+        "en": "Reuse connectors; verify identity/API specifics"
+      },
+      {
+        "zh": "Azure托管可减少底座运营，混合部署自管基础设施",
+        "en": "Azure hosting reduces platform work; hybrid owns infrastructure"
+      },
+      {
+        "zh": "商业云服务；托管模型和连接器权益现查",
+        "en": "Commercial service; verify hosting/connector entitlements"
+      },
+      {
+        "zh": "标准业务连接优先评估；不是本地Agent插件替身",
+        "en": "Evaluate for standard integration, not as a local-plugin substitute"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "协作框架管理任务的过程，目标系统决定业务是否真的完成。最小可用编排、受限工具与独立验收通常比更多Agent更值得优先投入。",
+    "en": "Orchestration manages task process; target systems determine business completion. Minimal sufficient orchestration/scoped tools/independent acceptance deserve investment before agent counts."
+  },
+  "tco": {
+    "volume": 120,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成预算：每月120个相同验收标准的研发辅助任务，自动化路径一律保留0.5h人工复核。运行、模型和初始化数字为规划假设，不是Ruflo或云产品报价。",
+      "en": "Synthetic budget: 120 equally accepted development-assistance tasks monthly; every automated path retains 0.5 human-review hours. Runtime/model/setup values are planning assumptions, not product quotes."
+    },
+    "caveat": {
+      "zh": "补测失败重跑、Agent间接力、上下文与模型调用、插件升级、状态存储和批准成本。并行数增加不保证成本或工期下降；本班没有产品成功率、延迟或token实测。",
+      "en": "Measure reruns/handoffs/context/model calls/plugin upgrades/state/approval costs. More concurrency does not guarantee lower cost/elapsed time; product success/latency/tokens were not measured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工基线",
+          "en": "Manual baseline"
+        },
+        "human_hours_per_task": 1,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "原生Agent加既有CI情景",
+          "en": "Native agent plus existing CI scenario"
+        },
+        "human_hours_per_task": 0.5,
+        "ops_hours": 6,
+        "runtime_usd": 40,
+        "model_usd": 240,
+        "license_usd": 0,
+        "setup_hours": 16
+      },
+      {
+        "label": {
+          "zh": "增加协作执行层情景",
+          "en": "Additional collaboration-layer scenario"
+        },
+        "human_hours_per_task": 0.5,
+        "ops_hours": 12,
+        "runtime_usd": 100,
+        "model_usd": 480,
+        "license_usd": 0,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "托管业务流程情景",
+          "en": "Managed-business-workflow scenario"
+        },
+        "human_hours_per_task": 0.5,
+        "ops_hours": 8,
+        "runtime_usd": 300,
+        "model_usd": 240,
+        "license_usd": 0,
+        "setup_hours": 24
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "以一个边界明确的单Agent任务建立同质量基线。",
+      "en": "Establish an equally accepted single-agent baseline."
+    },
+    {
+      "zh": "按客户端、插件、CLI和运行层核验实际安装能力。",
+      "en": "Verify actual client/plugin/CLI/runtime installation scope."
+    },
+    {
+      "zh": "固定框架/模板版本，确认旧模板是否需要重新生成。",
+      "en": "Pin framework/template versions and assess template regeneration."
+    },
+    {
+      "zh": "任务绑定仓库、修改范围、身份与模型/工具预算。",
+      "en": "Bind repository/change scope/identity/model-tool budgets."
+    },
+    {
+      "zh": "隔离并行工作区，明确依赖、合并与状态恢复责任。",
+      "en": "Isolate parallel workspaces and own dependencies/merges/recovery."
+    },
+    {
+      "zh": "产物、测试与目标回执独立验收，不以exit 0结案。",
+      "en": "Independently accept artifacts/tests/target receipts, not exit zero."
+    },
+    {
+      "zh": "业务写入、合并和发布保持独立批准。",
+      "en": "Retain independent approval for writes/merges/releases."
+    },
+    {
+      "zh": "按合格任务实测总成本，分别核模型/插件/托管条款。",
+      "en": "Measure accepted-task total cost and separate model/plugin/hosting terms."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Ruflo harness, plugin versus CLI setup and client integration; accessed 2027-01-01",
+      "url": "https://github.com/ruvnet/ruflo/blob/1f75821187dd9b17c28ae43f642a41f19fa02e55/README.md"
+    },
+    {
+      "label": "Official v3.88.9 release: init-template no-op commands; published 2026-12-31 23:04:30 BJT",
+      "url": "https://github.com/ruvnet/ruflo/releases/tag/v3.88.9"
+    },
+    {
+      "label": "LangGraph official state/persistence/human-review overview; source-review comparison, not deployment test",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+    },
+    {
+      "label": "Microsoft official Logic Apps integration, managed connectors and hosting boundaries; accessed 2027-01-01",
+      "url": "https://learn.microsoft.com/en-us/azure/logic-apps/logic-apps-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工基线",
+        "en": "Manual baseline"
+      },
+      "human_hours_per_task": 1,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 9600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "原生Agent加既有CI情景",
+        "en": "Native agent plus existing CI scenario"
+      },
+      "human_hours_per_task": 0.5,
+      "ops_hours": 6,
+      "runtime_usd": 40,
+      "model_usd": 240,
+      "license_usd": 0,
+      "setup_hours": 16,
+      "retained_human_hours": 60,
+      "monthly_total_usd": 5666.666666666666,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "增加协作执行层情景",
+        "en": "Additional collaboration-layer scenario"
+      },
+      "human_hours_per_task": 0.5,
+      "ops_hours": 12,
+      "runtime_usd": 100,
+      "model_usd": 480,
+      "license_usd": 0,
+      "setup_hours": 40,
+      "retained_human_hours": 60,
+      "monthly_total_usd": 6606.666666666666,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管业务流程情景",
+        "en": "Managed-business-workflow scenario"
+      },
+      "human_hours_per_task": 0.5,
+      "ops_hours": 8,
+      "runtime_usd": 300,
+      "model_usd": 240,
+      "license_usd": 0,
+      "setup_hours": 24,
+      "retained_human_hours": 60,
+      "monthly_total_usd": 6140,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

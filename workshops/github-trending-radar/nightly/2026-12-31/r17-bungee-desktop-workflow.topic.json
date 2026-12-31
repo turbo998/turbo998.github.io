@@ -1,0 +1,55 @@
+{
+  "shift_date":"2026-12-31","sources_verified_on":"2027-01-01","round":17,"slug":"r17-bungee-desktop-workflow","repo":"sherwinvishesh/bungee",
+  "title":{"zh":"Bungee企业桌面自动化 FAQ：真人批准、撤销边界与Windows选型","en":"Bungee enterprise desktop automation FAQ: human approval, undo limits and Windows selection"},
+  "card_headline":{"zh":"当前以macOS为支持平台；Windows打包不等于真实桌面验收","en":"macOS is the supported platform; Windows packaging is not real-desktop acceptance"},
+  "conclusion":{"zh":"已有API不能满足、必须操作Mac桌面且可以保留人在环时，可评估Bungee的小范围辅助任务。Windows企业桌面需求先比较Power Automate桌面流，纯Web任务先比较Playwright，业务系统已有API时优先不用屏幕自动化。Bungee的回退与真人批准是上游设计说明，不是本班已验证的企业安全或无人值守承诺。","en":"Assess bounded Bungee assistance for Mac desktop tasks that lack adequate APIs and retain human oversight. Compare Power Automate desktop flows for Windows, Playwright for web-only tasks, and use existing business APIs first. Bungee's undo/human-approval descriptions are source-reported designs, not independently verified enterprise safety or unattended-operation commitments."},
+  "business":{"zh":"场景是整理获准文件、准备表单或跨应用草稿，减少旧软件间重复操作。真正价值是合格任务的人工接力和返工减少；发送、支付、发布、授权与永久删除有外部后果，不能靠“稍后撤销”替代事前批准。","en":"Organize approved files or prepare forms/cross-app drafts, reducing repetitive work in legacy software. Measure accepted-task handoff/rework. Sending/paying/publishing/access grants/permanent deletion have external effects that later undo cannot replace prior approval for."},
+  "qa":[
+    {"question":{"zh":"桌面Agent、传统RPA、浏览器自动化与业务API怎么选？","en":"How should I choose desktop agents, RPA, browser automation or business APIs?"},"answer":{"zh":"先问目标系统是否有获准API，能直接操作稳定业务对象就不要先模拟屏幕。只涉及Web页面时，Playwright可用结构化页面状态、断言和浏览器上下文；不等于控制所有桌面软件。Windows上的既定规则流程可比较Power Automate桌面流，它支持现代/遗留应用、Excel与文件等，但账户、许可和运行方式需另核。需要Mac跨应用、模型理解界面并保留真人批准时再评估Bungee。平台和业务边界不匹配的方案不进入成本比较，不能因MCP可连接就称跨平台成熟。","en":"Prefer approved APIs over screen simulation when they operate stable business objects. For web-only work, Playwright offers structured page state/assertions/browser contexts, not all desktop apps. Compare Power Automate desktop flows for rule-based Windows workflows across modern/legacy apps/Excel/files, verifying accounts/licenses/run modes. Assess Bungee for model-guided Mac cross-app work with real human approval. Disqualify mismatched platforms/scopes before cost comparison; MCP connectivity is not cross-platform maturity."}},
+    {"question":{"zh":"怎样把桌面执行放在企业身份、审批和可观测架构里？","en":"How should desktop execution fit enterprise identity, approval and observability?"},"answer":{"zh":"业务入口绑定请求人、机器、允许应用、数据范围和完成条件；使用专用受控桌面与最小身份，而不是给Agent整个员工环境。Agent宿主只向获准模型发送必要屏幕/上下文，工具执行经过本地策略与真实批准，业务结果由独立状态或回执核对。一个桌面的写入所有权要明确，防止人工和多个Agent同时操作同一目标；用户中断、应用切换与异常后均重新确认状态。控制平面治理应用名单、身份、模型出站、批准与日志保留；执行面处理观察、点击、填写和有限回退。日志关联业务任务、批准对象、操作与真实结果，敏感屏幕不应无差别归档。","en":"Bind requester/machine/apps/data/acceptance; use a controlled dedicated desktop and least privilege, not an employee's whole environment. Hosts send only necessary screen/context to approved models; local policy/real approval gate actions and independent state/receipts confirm outcomes. Assign desktop write ownership to avoid human/multi-agent collisions; reobserve after interruption/app changes/failures. Governance owns app allowlists/identity/model egress/approval/retention; execution observes/clicks/fills/undoes limited changes. Correlate task/approved target/action/outcome without indiscriminate sensitive-screen storage."}},
+    {"question":{"zh":"Snap back、批准窗口与来源测试到底证明了什么？","en":"What do snap back, approval prompts and source tests actually establish?"},"answer":{"zh":"固定README说明不可撤销的发送、支付、发布与永久删除仍需真人批准；Agent、命令行或合成输入不能替用户批准。它不会承诺撤回已经发送的内容，也不会把无法确认的回退标成成功。此设计仍须按目标应用与真实任务验收，而不是把操作日志等同业务事务回滚。当前支持平台是macOS；Linux/Windows构建或分发记录不等于真实Windows电脑已验证。上游还区分替身桌面与真实桌面的运行结果，本班没有复制其模型成绩、安装运行或执行任何桌面业务任务。编码Agent代为推理时，屏幕仍发往其模型提供商，不能称完全本地处理。","en":"Pinned README retains real human approval for irreversible sends/payments/publications/deletion; agents/CLI/synthetic input cannot approve for the user. It does not promise unsending or label uncertain undo as successful. Accept these designs per actual app/task; journals are not transaction rollback. macOS is supported; Linux/Windows builds/distribution do not establish verified Windows machines. Upstream distinguishes stand-in and real desktops; no model scores/installations/desktop jobs were reproduced here. With coding agents doing inference, screens still go to their model provider, not necessarily local-only processing."}}
+  ],
+  "flow":[
+    {"zh":"业务入口 / 请求人、应用、机器与完成条件","en":"Business intake / Requester, apps, machine, acceptance"},
+    {"zh":"治理策略 / 身份、应用范围和模型出站","en":"Governance / Identity, app scope, model egress"},
+    {"zh":"执行环境 / 受控桌面与明确写入所有权","en":"Execution environment / Controlled desktop, write owner"},
+    {"zh":"观察计划 / 当前屏幕、目标与可逆步骤","en":"Observe and plan / Current screen, target, reversible steps"},
+    {"zh":"真人批准 / 绑定实际对象的高影响操作","en":"Human approval / Consequential actions, actual targets"},
+    {"zh":"工具执行 / 点击、填写、暂停与有限回退","en":"Tool execution / Click, fill, pause, limited undo"},
+    {"zh":"独立核验 / 目标系统状态与业务回执","en":"Independent verification / Target state, business receipts"},
+    {"zh":"运营复盘 / 异常、返工、日志与完整TCO","en":"Operations review / Failures, rework, logs, full TCO"}
+  ],
+  "matrix":[
+    ["Bungee",{"zh":"有人在环的Mac跨应用桌面辅助","en":"Human-supervised Mac cross-app assistance"},{"zh":"应用、屏幕、模型、批准与状态核验，中高","en":"Medium–high apps/screens/models/approval/state work"},{"zh":"自管桌面、模型、权限、升级和状态变化","en":"Own desktop/models/access/upgrades/state changes"},{"zh":"根仓Apache-2.0；模型/客户端另核","en":"Root Apache-2.0; models/clients separate"},{"zh":"Windows需求先HOLD；来源设计不是企业认证","en":"Hold for Windows needs; source design is not enterprise certification"}],
+    ["Playwright",{"zh":"结构化Web页面自动化与测试","en":"Structured web automation/testing"},{"zh":"页面、身份和断言需适配；不覆盖全部桌面","en":"Adapt pages/identity/assertions, not all desktop apps"},{"zh":"自管浏览器、认证状态、脚本与运行环境","en":"Own browsers/auth state/scripts/runtime"},{"zh":"根仓Apache-2.0；目标站点条款另核","en":"Root Apache-2.0; target-site terms separate"},{"zh":"纯Web任务优先比较，不依赖模型理解每个像素","en":"Compare for web-only tasks without pixel inference at every step"}],
+    ["Power Automate desktop flows",{"zh":"Windows规则式桌面流程与企业系统操作","en":"Rule-based Windows desktop/system workflows"},{"zh":"复用动作/录制；账户、应用与异常仍验","en":"Reuse actions/recording; accept accounts/apps/failures"},{"zh":"机器、会话、运行方式、连接和发布仍治理","en":"Govern machines/sessions/run modes/connections/releases"},{"zh":"商业平台；账户能力与许可现查","en":"Commercial platform; verify accounts/entitlements"},{"zh":"已有Windows治理时先评估，不默认无人值守免费","en":"Assess existing Windows governance; no blanket-free unattended claim"}],
+    ["Business API + existing workflow",{"zh":"直接操作获准业务对象与状态","en":"Operate authorized business objects/state directly"},{"zh":"已有接口合用时低，补状态与批准","en":"Low with adequate APIs; add state/approval"},{"zh":"复用服务身份、审计和事务边界","en":"Reuse service identity/audit/transaction boundaries"},{"zh":"接口、连接器与平台各自合同","en":"API/connector/platform contracts"},{"zh":"通常先于屏幕自动化，减少界面变化依赖","en":"Prefer before screens to reduce UI-change dependence"}]
+  ],
+  "tradeoff":{"zh":"桌面Agent覆盖没有好API的操作入口，却继承了界面变化、会话和数据出站责任。把不可逆业务动作交给真人批准、独立核对结果，比宣传“能撤销全部操作”更重要。","en":"Desktop agents reach UI-only tasks but inherit interface/session/egress responsibilities. Real approval for irreversible effects and independent outcomes matter more than broad undo promises."},
+  "tco":{
+    "volume":60,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成预算：每月60个相同验收要求的简单任务，自动化路径都保留0.15h人工复核。仅当平台与任务匹配时才比较；金额不是Bungee成绩或RPA许可报价。","en":"Synthetic budget: 60 equally accepted simple tasks monthly with 0.15 review hours per automated task. Compare only matching platforms/scopes; amounts are not Bungee results or RPA quotes."},
+    "caveat":{"zh":"补测真人批准、焦点/状态变化、失败返工、专用机器、模型截图处理、许可和恢复成本。不可逆操作不能靠重跑或回退冲销；没有无人值守成功率与真实桌面时延实测。","en":"Measure approvals/focus-state changes/rework/dedicated machines/model screen processing/licenses/recovery. Reruns/undo do not cancel irreversible actions; unattended success/real-desktop latency were not measured."},
+    "paths":[
+      {"label":{"zh":"人工操作基线","en":"Manual operation baseline"},"human_hours_per_task":0.5,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"有人在环桌面Agent情景","en":"Human-supervised desktop-agent scenario"},"human_hours_per_task":0.15,"ops_hours":6,"runtime_usd":60,"model_usd":90,"license_usd":0,"setup_hours":16},
+      {"label":{"zh":"企业桌面RPA情景","en":"Enterprise desktop-RPA scenario"},"human_hours_per_task":0.15,"ops_hours":4,"runtime_usd":150,"model_usd":60,"license_usd":200,"setup_hours":24},
+      {"label":{"zh":"纯Web自动化情景","en":"Web-only automation scenario"},"human_hours_per_task":0.15,"ops_hours":4,"runtime_usd":80,"model_usd":60,"license_usd":0,"setup_hours":20}
+    ]
+  },
+  "checklist":[
+    {"zh":"先比较获准业务API与纯Web自动化，避免不必要桌面层。","en":"Compare approved business APIs/web automation before desktops."},
+    {"zh":"核实际支持平台，不以Windows安装包代替验收。","en":"Verify supported platforms, not just Windows packages."},
+    {"zh":"用受控专用桌面与最小应用/数据身份。","en":"Use dedicated controlled desktops with minimum app/data access."},
+    {"zh":"确认屏幕与上下文发往哪些模型/客户端。","en":"Identify model/client destinations for screens/context."},
+    {"zh":"发送、支付、发布、授权与永久删除由真人独立批准。","en":"Require real human approval for consequential sends/payments/releases/access/deletion."},
+    {"zh":"明确单桌面写入所有者、中断与目标变化处理。","en":"Assign desktop write ownership/interruption/target-change handling."},
+    {"zh":"把可逆操作日志与不可逆业务结果分开验收。","en":"Separate reversible journals from irreversible business outcomes."},
+    {"zh":"在真实目标应用测同质量TCO，不照搬替身桌面或模型成绩。","en":"Measure equal-quality TCO on real target apps, not stand-in/model scores."}
+  ],
+  "sources":[
+    {"label":"Pinned Bungee platform status, real human approval, undo limits and stand-in versus real-desktop evidence","url":"https://github.com/sherwinvishesh/bungee/blob/cbd90c025628c5c47e902bbb77b8e592e11d0941/README.md"},
+    {"label":"Pinned Playwright browser contexts, web assertions, CLI/MCP and Apache-2.0 source","url":"https://github.com/microsoft/playwright/blob/b9dd2262a6182174ae56cfea5b7fd6c008f79da6/README.md"},
+    {"label":"Microsoft official desktop-flow Windows application scope and account boundaries; accessed 2027-01-01","url":"https://learn.microsoft.com/en-us/power-automate/desktop-flows/introduction"}
+  ]
+}

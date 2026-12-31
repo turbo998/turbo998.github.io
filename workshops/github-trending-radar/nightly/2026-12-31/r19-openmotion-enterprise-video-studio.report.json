@@ -1,0 +1,371 @@
+{
+  "shift_date": "2026-12-31",
+  "sources_verified_on": "2027-01-01",
+  "round": 19,
+  "slug": "r19-openmotion-enterprise-video-studio",
+  "repo": "nexu-io/openmotion",
+  "title": {
+    "zh": "OpenMotion企业视频工作台 FAQ：云MCP、自管Worker与Microsoft 365怎么选",
+    "en": "OpenMotion enterprise video-studio FAQ: cloud MCP, owned workers and Microsoft 365"
+  },
+  "card_headline": {
+    "zh": "默认Agent路径是云MCP；自管部署分离API、媒体与渲染角色",
+    "en": "Default agent access is cloud MCP; owned deployments separate API, media and rendering"
+  },
+  "conclusion": {
+    "zh": "需要Agent与可视化编辑共同制作可修改的产品演示、培训视频或品牌内容时，可评估OpenMotion。当前默认接入是托管Cloud MCP，不是默认全部本地；自管源码是另一条部署路径，需要承担队列、数据库、对象存储与渲染运营。已有Microsoft 365编辑、分享和内容治理能满足需求时，先比较Clipchamp，不为少量视频新建制作平台。",
+    "en": "Assess OpenMotion for agent-plus-visual editing of editable product/training/brand videos. Current default connectivity is hosted cloud MCP, not entirely local; owned source deployment separately requires queues/DB/object storage/render operations. Compare existing Microsoft 365 Clipchamp editing/sharing/governance before building a platform for occasional videos."
+  },
+  "business": {
+    "zh": "业务场景是用自有或已获许可的素材、品牌规范和产品事实，反复调整字幕、镜头、演示顺序与配音，并保留可编辑项目。价值是合格内容的改稿与交付周期，而不是按某个参考片一键复刻；参考作品、音乐、音色、肖像、字体与模板的权利必须分别确认。",
+    "en": "Use owned/licensed footage/brand rules/product facts to revise captions/shots/demo sequence/narration while retaining editable projects. Value is accepted-content revision/delivery, not one-click copying of references. Review reference/music/voice/likeness/font/template rights separately."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "OpenMotion、raea、Clipchamp与生成API如何分层选型？",
+        "en": "How should I select among OpenMotion, raea, Clipchamp and generation APIs?"
+      },
+      "answer": {
+        "zh": "需要Agent修改项目源并在Studio继续编辑，可评估OpenMotion；更偏命令行、可编辑内容工作流时比较raea，但其固定版本是FSL-1.1-ALv2，不是当前直接Apache。Microsoft 365已负责文件、身份、共享和保留时，Clipchamp可复用OneDrive/SharePoint中的视频与编辑项目管理；具体许可和AI功能仍须核验。官方媒体生成API提供素材，不自动交付完整剪辑、项目版本、品牌审核或企业分发。按真正缺少的编辑/生成/发布层选择，不把这些能力合成一个默认免费的产品。",
+        "en": "Assess OpenMotion for agent-edited source plus Studio refinement; compare raea for command-oriented editable workflows, noting pinned FSL-1.1-ALv2 rather than immediate Apache. Clipchamp can reuse Microsoft 365 OneDrive/SharePoint video/project identity/sharing/retention, with licenses/AI functions verified separately. Official generation APIs produce assets, not complete editing/versioning/brand review/distribution. Select missing editing/generation/release layers rather than assuming a free bundled product."
+      }
+    },
+    {
+      "question": {
+        "zh": "自管企业视频平台怎样拆分控制面和媒体执行面？",
+        "en": "How should an owned video platform separate governance and media execution?"
+      },
+      "answer": {
+        "zh": "业务入口绑定素材权利、品牌事实、身份与预算；API/Studio/MCP负责会话和项目请求，媒体处理与最终渲染通过队列交给独立Worker。固定部署文档将API、媒体Worker、渲染Worker和目录同步分开：浏览器与FFmpeg不放进API角色，项目元数据、任务与媒体文件分别使用数据库、Redis队列和对象存储。企业按租户/项目约束输入、模型调用、字体/模板依赖与资产保留，渲染任务隔离临时文件与资源。控制平面治理身份、预算、版本、素材权利与发布批准；执行面处理素材摄取、生成、预览与导出。最终MP4和可编辑项目都要验收、归档并可回滚。",
+        "en": "Bind rights/brand facts/identity/budget. API/Studio/MCP handles sessions/projects while separate queued media/render workers execute. Pinned deployment separates API/media worker/render worker/catalog sync, keeping browser/FFmpeg out of the API role and metadata/queues/files in DB/Redis/object storage. Scope inputs/models/fonts-templates/retention by tenant/project and isolate render scratch/resources. Governance owns identity/budgets/versions/rights/release; execution ingests/generates/previews/exports. Accept/archive/version both MP4 and editable projects."
+      }
+    },
+    {
+      "question": {
+        "zh": "安装Skill、容器启动和资源监控为什么不等于生产验收？",
+        "en": "Why do skills, booted containers and resource metrics not establish production acceptance?"
+      },
+      "answer": {
+        "zh": "固定README说明安装Skill只是复制指引，不等于已建立Cloud MCP连接；默认云连接经OAuth，云端数据与本地源码部署必须分别核可见范围和合同。自管Compose文档使用dev身份和mock模型网关，启动成功不能证明真实模型、生产权限或多租户隔离已运行。部分渲染临时空间策略默认为观测，阈值存在不代表执行强制限额；要按自身容量批准并演练。模板包验证、实际导入、预览与最终渲染保真也不是同一个结果。本班未运行Studio、连接云服务、生成媒体或验证这些生产属性。根仓Apache-2.0不替代模型、字体、素材、插件与托管服务条款。",
+        "en": "Pinned README says skills copy instructions, not establish Cloud MCP connectivity; OAuth cloud connections and local source deployments need separate visibility/contracts. Compose uses dev identity/mock models, so boot does not prove live models/production access/multitenancy. Some render-scratch policies default to observation, not enforced limits; approve/test actual capacity controls. Package validation/import/preview/final fidelity are separate outcomes. No Studio/cloud/media/production properties were executed here. Root Apache-2.0 does not cover model/font/asset/plugin/hosting terms."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务简报 / 获准素材、品牌事实与用途",
+      "en": "Business brief / Licensed assets, brand facts, purpose"
+    },
+    {
+      "zh": "项目治理 / 身份、权利、版本与预算",
+      "en": "Project governance / Identity, rights, versions, budgets"
+    },
+    {
+      "zh": "交互入口 / Studio、Agent、API与MCP",
+      "en": "Interaction / Studio, agents, API, MCP"
+    },
+    {
+      "zh": "任务队列 / 摄取、生成、渲染与状态回执",
+      "en": "Job queues / Ingest, generate, render, state receipts"
+    },
+    {
+      "zh": "隔离Worker / 媒体处理与最终渲染分离",
+      "en": "Isolated workers / Separate media processing and rendering"
+    },
+    {
+      "zh": "资产底座 / 项目数据库、对象存储与依赖版本",
+      "en": "Asset foundation / Project DB, object storage, dependency versions"
+    },
+    {
+      "zh": "人工验收 / 字幕、品牌、音画、权利与成片",
+      "en": "Human acceptance / Captions, brand, audiovisuals, rights, final"
+    },
+    {
+      "zh": "企业分发 / 批准、归档、共享、保留与回滚",
+      "en": "Enterprise distribution / Approval, archive, sharing, retention, rollback"
+    }
+  ],
+  "matrix": [
+    [
+      "OpenMotion",
+      {
+        "zh": "Agent+可视编辑的视频项目与制作工作台",
+        "en": "Agent-plus-visual video projects/production studio"
+      },
+      {
+        "zh": "云连接或自管应用/媒体链路，中高",
+        "en": "Medium–high cloud connection or owned app/media pipeline"
+      },
+      {
+        "zh": "自管时需数据库、队列、存储、Worker与升级",
+        "en": "Owned mode operates DB/queues/storage/workers/upgrades"
+      },
+      {
+        "zh": "根仓Apache-2.0；托管、素材与模型另核",
+        "en": "Root Apache-2.0; hosting/assets/models separate"
+      },
+      {
+        "zh": "明确默认云MCP与自管路径，不能混报本地性",
+        "en": "Distinguish default cloud MCP from owned deployment"
+      }
+    ],
+    [
+      "raea",
+      {
+        "zh": "命令驱动的可编辑内容生产工作流",
+        "en": "Command-driven editable content workflows"
+      },
+      {
+        "zh": "素材、模型、编辑与执行环境需接入",
+        "en": "Integrate assets/models/editing/runtime"
+      },
+      {
+        "zh": "按平台与模型运营，不沿用GPU速度宣传",
+        "en": "Own platform/model operations, not advertised GPU multipliers"
+      },
+      {
+        "zh": "固定FSL-1.1-ALv2；竞争托管与未来转许可分开",
+        "en": "Pinned FSL-1.1-ALv2; competing hosting/future relicensing distinct"
+      },
+      {
+        "zh": "适用内容工作流与发行权利先确认",
+        "en": "Confirm workflow fit/distribution rights first"
+      }
+    ],
+    [
+      "Microsoft Clipchamp in Microsoft 365",
+      {
+        "zh": "企业视频编辑、文件共享与内容治理复用",
+        "en": "Enterprise editing/sharing/content-governance reuse"
+      },
+      {
+        "zh": "已有Microsoft 365时较低，需求/权益另核",
+        "en": "Lower with existing Microsoft 365; verify needs/entitlements"
+      },
+      {
+        "zh": "复用OneDrive/SharePoint文件与项目生命周期",
+        "en": "Reuse OneDrive/SharePoint file/project lifecycle"
+      },
+      {
+        "zh": "商业平台；编辑、AI与素材权益现查",
+        "en": "Verify commercial editing/AI/asset entitlements"
+      },
+      {
+        "zh": "简单企业制作与分享优先比较既有平台",
+        "en": "Compare existing platforms for straightforward production/sharing"
+      }
+    ],
+    [
+      "Official media API + existing editor",
+      {
+        "zh": "补充生成素材，保留已有剪辑与分发流程",
+        "en": "Add generated assets to current editing/distribution"
+      },
+      {
+        "zh": "业务任务、资产回传与审核需接入",
+        "en": "Integrate jobs/assets/review"
+      },
+      {
+        "zh": "模型服务托管，应用状态与内容仍运营",
+        "en": "Managed model service; own app state/content"
+      },
+      {
+        "zh": "模型、编辑器、素材和分发合同分开",
+        "en": "Separate model/editor/assets/distribution contracts"
+      },
+      {
+        "zh": "只缺少量素材时，不必新建完整Studio",
+        "en": "A small asset gap may not justify a full studio"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "自管代码可控并不等于云端路径不会发送数据，也不等于无需媒体运营。先明确编辑、生成、渲染与企业分发各自责任，再决定买服务、复用Microsoft 365或自建工作台。",
+    "en": "Owned source does not make cloud routes local or eliminate media operations. Assign editing/generation/rendering/distribution responsibilities before buying services/reusing Microsoft 365/building studios."
+  },
+  "tco": {
+    "volume": 12,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成预算：每月12条同验收标准的企业短视频，保留编辑审核。各路径运行、模型、托管/许可数字是规划假设，不是OpenMotion Cloud、Clipchamp或提供商报价。",
+      "en": "Synthetic budget: 12 equally accepted enterprise shorts monthly with editorial review. Runtime/model/hosting-license amounts are assumptions, not cloud-studio/Clipchamp/provider quotes."
+    },
+    "caveat": {
+      "zh": "补测并发、字体/素材依赖、分辨率、帧数、临时空间、失败重渲、音画审核、版权与归档。自有基础设施、托管合同和生成API的未报价部分不能填零；没有成片速度或质量实测。",
+      "en": "Measure concurrency/fonts-assets/resolution/frames/scratch/rerenders/audiovisual review/rights/archive. Unquoted infrastructure/hosting/generation is not zero; final-output speed/quality remain unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工制作基线",
+          "en": "Manual production baseline"
+        },
+        "human_hours_per_task": 3,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "自管Agent视频Studio情景",
+          "en": "Owned agent-video-studio scenario"
+        },
+        "human_hours_per_task": 0.75,
+        "ops_hours": 12,
+        "runtime_usd": 180,
+        "model_usd": 120,
+        "license_usd": 0,
+        "setup_hours": 40
+      },
+      {
+        "label": {
+          "zh": "托管创作Studio情景",
+          "en": "Managed creative-studio scenario"
+        },
+        "human_hours_per_task": 0.75,
+        "ops_hours": 4,
+        "runtime_usd": 120,
+        "model_usd": 200,
+        "license_usd": 150,
+        "setup_hours": 16
+      },
+      {
+        "label": {
+          "zh": "复用企业编辑与分发情景",
+          "en": "Enterprise editing/distribution reuse scenario"
+        },
+        "human_hours_per_task": 1,
+        "ops_hours": 3,
+        "runtime_usd": 30,
+        "model_usd": 80,
+        "license_usd": 100,
+        "setup_hours": 8
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "只使用自有或获许可参考、素材、音色、字体和肖像。",
+      "en": "Use owned/licensed references/assets/voices/fonts/likenesses."
+    },
+    {
+      "zh": "明确需要编辑、生成、渲染还是分发，先复用既有平台。",
+      "en": "Identify editing/generation/rendering/distribution gaps and reuse first."
+    },
+    {
+      "zh": "区分默认Cloud MCP、Skill说明与自管真实运行环境。",
+      "en": "Separate default cloud MCP/skill instructions/owned runtime."
+    },
+    {
+      "zh": "身份、项目、模型密钥和存储按租户与用途治理。",
+      "en": "Govern identities/projects/model keys/storage by tenant/purpose."
+    },
+    {
+      "zh": "API、媒体与渲染分离，队列和真实回执明确。",
+      "en": "Separate API/media/rendering with queues/real receipts."
+    },
+    {
+      "zh": "开发mock与观测阈值不冒充生产模型或强制资源限制。",
+      "en": "Do not treat development mocks/observed thresholds as production/enforced limits."
+    },
+    {
+      "zh": "可编辑项目、预览与最终MP4分别验收和归档。",
+      "en": "Accept/archive editable projects/previews/final MP4 separately."
+    },
+    {
+      "zh": "品牌、权利和合格成片TCO决定发布，不按渲染次数结案。",
+      "en": "Release on brand/rights/accepted-output TCO, not render counts."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned OpenMotion default cloud MCP, editable projects, local source and Apache-2.0 boundaries",
+      "url": "https://github.com/nexu-io/openmotion/blob/7390abc9237e80bf1846d5975f00a532c5c5466c/README.md"
+    },
+    {
+      "label": "Pinned deployment roles, storage/queues, development mocks and observe-versus-enforce resource policy",
+      "url": "https://github.com/nexu-io/openmotion/blob/7390abc9237e80bf1846d5975f00a532c5c5466c/deploy/README.md"
+    },
+    {
+      "label": "Pinned hosted MCP connection versus instruction-installation scope",
+      "url": "https://github.com/nexu-io/openmotion/blob/7390abc9237e80bf1846d5975f00a532c5c5466c/docs/install.md"
+    },
+    {
+      "label": "Microsoft official Clipchamp video/project storage and Microsoft 365 governance; accessed 2027-01-01",
+      "url": "https://learn.microsoft.com/en-us/clipchamp/"
+    },
+    {
+      "label": "Official raea source and license boundary; pinned details in R7 of this collection",
+      "url": "https://github.com/shinyobjectz/raea"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工制作基线",
+        "en": "Manual production baseline"
+      },
+      "human_hours_per_task": 3,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 36,
+      "monthly_total_usd": 2880,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自管Agent视频Studio情景",
+        "en": "Owned agent-video-studio scenario"
+      },
+      "human_hours_per_task": 0.75,
+      "ops_hours": 12,
+      "runtime_usd": 180,
+      "model_usd": 120,
+      "license_usd": 0,
+      "setup_hours": 40,
+      "retained_human_hours": 9,
+      "monthly_total_usd": 2246.6666666666665,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管创作Studio情景",
+        "en": "Managed creative-studio scenario"
+      },
+      "human_hours_per_task": 0.75,
+      "ops_hours": 4,
+      "runtime_usd": 120,
+      "model_usd": 200,
+      "license_usd": 150,
+      "setup_hours": 16,
+      "retained_human_hours": 9,
+      "monthly_total_usd": 1616.6666666666667,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "复用企业编辑与分发情景",
+        "en": "Enterprise editing/distribution reuse scenario"
+      },
+      "human_hours_per_task": 1,
+      "ops_hours": 3,
+      "runtime_usd": 30,
+      "model_usd": 80,
+      "license_usd": 100,
+      "setup_hours": 8,
+      "retained_human_hours": 12,
+      "monthly_total_usd": 1463.3333333333333,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

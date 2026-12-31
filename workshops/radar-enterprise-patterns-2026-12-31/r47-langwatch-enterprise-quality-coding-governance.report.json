@@ -1,0 +1,448 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 47,
+  "slug": "r47-langwatch-enterprise-quality-coding-governance",
+  "repo": "langwatch/langwatch",
+  "evidence_file": "llmops-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "LangWatch企业选型：产品质量、研发助手成本、网关与治理先拆开",
+    "en": "LangWatch selection: separate product quality, coding cost, gateway and governance"
+  },
+  "card_headline": {
+    "zh": "四个产品面不等于一个验收面，自建存储也不等于零出站",
+    "en": "Four product surfaces need separate acceptance; self-hosted storage is not zero egress"
+  },
+  "conclusion": {
+    "zh": "需要把产品Agent质量运营、Coding Agent使用成本、模型网关与AI工具目录关联时，可评估LangWatch；只缺其中一环先复用既有平台。它是open-core：核心、SDK和Enterprise模块许可不同；自建不限自有数据量不等于企业身份/治理全免费。先界定采集授权、原文可见性、网关是否在请求路径，再谈整合价值。",
+    "en": "Evaluate LangWatch to connect product-agent quality, coding-agent cost, model gateway and tool inventory. Reuse an adequate existing layer first. Core/SDK/Enterprise licenses differ; uncapped self-host data does not make enterprise identity/governance free. Define collection consent, content visibility and in-path routing before integration value."
+  },
+  "business": {
+    "zh": "面向平台团队：定位产品助手故障、把经授权的失败整理为回归数据、归集研发工具支出，并提供获批工具入口。目录不是自动发现一切，成本不是生产率，PR数量也不是质量。避免把README的省费/闲置示例移作本企业ROI；本专题未运行LangWatch、工具监控、模型或评测。",
+    "en": "Platform teams can debug assistants, curate authorized failures for regression, account for coding-tool spend and publish approved tools. Catalogs do not discover everything; cost/PR counts are not productivity/quality. Do not copy vendor savings/utilization examples into client ROI. No LangWatch, tool monitoring, model or evaluation ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "什么时候选整合平台，而不是Opik/Langfuse、现有APM或单独网关？",
+        "en": "When choose the integrated platform over LLMOps/APM or a separate gateway?"
+      },
+      "answer": {
+        "zh": "只有产品Trace、研发工具、请求网关和多源治理确实要关联，才承担平台集成成本。LangWatch主仓包含Apache-2.0核心、部分MIT SDK与商业Enterprise模块；当前文档把SSO、细粒度自定义角色、SCIM、审计和多源治理等划入Enterprise，不能凭API许可证字段推断全部可用。核心工具目录/个人Key/路由与Enterprise能力另分。已有Opik/Langfuse/Phoenix时比较质量运营缺口；只需限额路由可保留原网关；只有少量确定规则则复用APM/CI。",
+        "en": "Integrate only when traces/coding tools/routing/multi-source governance need linkage. Apache-2.0 core, some MIT SDKs and commercial Enterprise modules coexist. Docs license SSO/custom roles/SCIM/audit/multi-source governance separately; an API license field is not entitlement. Compare gaps against existing LLMOps, retain an adequate gateway, or reuse APM/CI for small deterministic needs."
+      }
+    },
+    {
+      "question": {
+        "zh": "端到端如何接，哪些数据与请求真正经过平台？",
+        "en": "How should the integration show actual data and request paths?"
+      },
+      "answer": {
+        "zh": "业务应用先做字段最小化与来源标记，OTel/SDK把允许的Trace送入观测面；模型请求只有配置经过AI Gateway才受该路径治理。Coding Agent监控须独立征得企业与使用者授权，按工具配置内容采集。目录、同步源、网关和Trace四条证据不能混成全量流量。自建App/Worker、分析库、配置库、队列/对象存储仍需运维；Judge、模型提供方与可选托管服务可能出站。存储本地、Hybrid控制面、评委处理原文分别验数据流，不能只看部署地点。",
+        "en": "Minimize/label fields before SDK/OTel ingest. Only configured gateway traffic follows its enforcement path. Coding telemetry needs separate enterprise/user authorization and tool capture settings. Catalog/sync/gateway/trace evidence is not universal traffic. Operate apps/workers/stores/queues and review judges/providers/optional hosted egress. Separate local storage, hybrid control plane and judge content processing."
+      }
+    },
+    {
+      "question": {
+        "zh": "个人项目隐私、版本升级与费用解释有哪些边界？",
+        "en": "What limits apply to personal projects, upgrades and cost interpretation?"
+      },
+      "answer": {
+        "zh": "官方区分个人项目、团队项目、汇总用量与单独开启的overseer访问，不能假设普通管理员默认能看所有个人原文。源端不采、入库前Drop与保留后Restrict可见性是三个不同阶段；自建的可选托管服务、许可证同步和可关闭用量报告也不是同一通道。旧版SSO部署升级前要核许可证和身份可用性，平台、SDK与组件版本不能混报。线上评估/数据集实验/请求内验证分别验口径，失败/缺失不填0；成本与覆盖率不能直接变生产率或业务成功。",
+        "en": "Separate personal/team projects, usage rollups and separately enabled overseer access; ordinary admins do not automatically read every personal transcript. Source omission, ingestion Drop and retained-content Restrict differ. Optional hosted services/license sync/optional usage reports are distinct channels. Review license/identity before upgrading old SSO installs; platform/SDK/component versions differ. Separate online/dataset/in-request checks and unknowns; spend/coverage do not prove productivity/business success."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务助手 / 获批研发工具与责任人",
+      "en": "Product agents / Approved coding tools and owners"
+    },
+    {
+      "zh": "采集策略 / 同意、最小化与源端内容控制",
+      "en": "Collection policy / Consent, minimization, source control"
+    },
+    {
+      "zh": "观测面 / OTel、项目归属与保留",
+      "en": "Observation plane / OTel, project, retention"
+    },
+    {
+      "zh": "请求面 / 可选网关、Key与预算",
+      "en": "Request plane / Optional gateway, keys, budgets"
+    },
+    {
+      "zh": "质量面 / 数据集、线上信号与人工校准",
+      "en": "Quality plane / Datasets, online signals, review"
+    },
+    {
+      "zh": "治理面 / 目录、接入源与许可证范围",
+      "en": "Governance plane / Catalog, sources, entitlement"
+    },
+    {
+      "zh": "数据边界 / 原文、元数据与模型出站",
+      "en": "Data boundary / Content, metadata, model egress"
+    },
+    {
+      "zh": "运营责任 / 数据库、升级、计费与身份",
+      "en": "Operations / Stores, upgrades, billing, identity"
+    }
+  ],
+  "matrix": [
+    [
+      "LangWatch self-hosted core",
+      {
+        "zh": "质量运营、核心目录与网关",
+        "en": "Quality operations/core catalog/gateway"
+      },
+      {
+        "zh": "SDK/OTel、存储、预算、版本，高",
+        "en": "SDK/OTel/storage/budget/versions; high"
+      },
+      {
+        "zh": "平台、存储、升级与提供方",
+        "en": "Platform/stores/upgrades/providers"
+      },
+      {
+        "zh": "Apache核心、部分SDK MIT；逐模块核",
+        "en": "Apache core/some MIT SDKs; module review"
+      },
+      {
+        "zh": "无限自有量不等企业身份/治理免费",
+        "en": "Uncapped owned data is not free enterprise governance"
+      }
+    ],
+    [
+      "LangWatch managed / Enterprise",
+      {
+        "zh": "组织身份与跨源治理",
+        "en": "Org identity/multi-source governance"
+      },
+      {
+        "zh": "许可、数据流、角色和人员隐私",
+        "en": "Entitlement/data/roles/personnel privacy"
+      },
+      {
+        "zh": "合同内托管与企业边界",
+        "en": "Contracted hosting/enterprise boundaries"
+      },
+      {
+        "zh": "Enterprise、席位与托管服务条款",
+        "en": "Enterprise/seats/hosted terms"
+      },
+      {
+        "zh": "托管、Hybrid、自建责任分别核",
+        "en": "Separate managed/hybrid/self-managed duties"
+      }
+    ],
+    [
+      "Existing Opik / Langfuse / Phoenix",
+      {
+        "zh": "已有产品Trace与质量流程",
+        "en": "Existing product traces/quality"
+      },
+      {
+        "zh": "比较数据、评估与权限缺口",
+        "en": "Compare data/evaluation/access gaps"
+      },
+      {
+        "zh": "复用既有平台团队",
+        "en": "Reuse platform ownership"
+      },
+      {
+        "zh": "各项目核心与商业条款另核",
+        "en": "Review each core/commercial license"
+      },
+      {
+        "zh": "不因新目录另复制整套数据",
+        "en": "Do not duplicate data just for catalog UI"
+      }
+    ],
+    [
+      "Existing APM / gateway / CI",
+      {
+        "zh": "原有观测、路由与确定回归",
+        "en": "Existing observability/routing/regression"
+      },
+      {
+        "zh": "补最小LLM字段/合同",
+        "en": "Add minimal LLM fields/contracts"
+      },
+      {
+        "zh": "复用既有运维与门禁",
+        "en": "Reuse operations/release gates"
+      },
+      {
+        "zh": "现有服务与提供方条款",
+        "en": "Existing service/provider terms"
+      },
+      {
+        "zh": "需求局部先复用，避免重叠治理",
+        "en": "Reuse for partial needs; avoid duplicate governance"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "整合价值来自可解释的跨面关联，不是功能菜单总数。采集更多个人内容、再建一个模型请求入口、维护多类存储都会增加成本和治理责任。",
+    "en": "Integration value is explainable cross-plane linkage, not menu count. More personal-content capture, another model endpoint and multiple stores add cost/governance."
+  },
+  "tco": {
+    "volume": 1800,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1800项同验收平台问题定位/质量治理工单；人工0.27h，整合辅助保留0.11h。所有基础设施、Judge与商业费用均预算。",
+      "en": "Synthetic: 1800 equally accepted platform diagnosis/quality-governance tasks/month; manual 0.27h, integrated assistance retains 0.11h. Infrastructure/judge/commercial values are budgets."
+    },
+    "caveat": {
+      "zh": "不是LangWatch报价、员工效能成绩或降本承诺；真实数据量、席位、采集同意、评委与运维需重估。未测模型质量、Token或时延。",
+      "en": "Not LangWatch prices, worker-productivity results or promised savings. Re-estimate volume/seats/consent/judges/operations. Model quality/tokens/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工平台排查基线",
+          "en": "Manual platform-review baseline"
+        },
+        "human_hours_per_task": 0.27,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建整合平台情景",
+          "en": "Owned integrated-platform scenario"
+        },
+        "human_hours_per_task": 0.11,
+        "ops_hours": 30,
+        "setup_hours": 264,
+        "runtime_usd": 800,
+        "model_usd": 850,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管/企业治理情景",
+          "en": "Managed/enterprise-governance scenario"
+        },
+        "human_hours_per_task": 0.11,
+        "ops_hours": 13,
+        "setup_hours": 156,
+        "runtime_usd": 850,
+        "model_usd": 850,
+        "license_usd": 1100
+      },
+      {
+        "label": {
+          "zh": "复用原有平台情景",
+          "en": "Existing-platform reuse scenario"
+        },
+        "human_hours_per_task": 0.14,
+        "ops_hours": 11,
+        "setup_hours": 108,
+        "runtime_usd": 400,
+        "model_usd": 600,
+        "license_usd": 350
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "目录与已接入源被当全司所有AI使用",
+        "en": "Catalog/ingested sources treated as all company usage"
+      },
+      "expected": {
+        "zh": "公布覆盖来源、时间窗、接入状态及未知部分。",
+        "en": "Publish covered sources/windows/states and unknown coverage."
+      }
+    },
+    {
+      "name": {
+        "zh": "存储本地被当所有模型/报告都不出站",
+        "en": "Local storage treated as no model/report egress"
+      },
+      "expected": {
+        "zh": "逐审模型、Judge、托管服务、元数据与用量报告通道。",
+        "en": "Review model/judge/hosted/metadata/usage-report channels separately."
+      }
+    },
+    {
+      "name": {
+        "zh": "核心许可、个人项目与企业SSO被混用",
+        "en": "Core rights/personal projects/enterprise SSO conflated"
+      },
+      "expected": {
+        "zh": "核目标版本许可与真实角色，不把汇总用量当原文访问。",
+        "en": "Verify release entitlements/roles; rollups are not transcript access."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班固定主分支核验四个产品面与open-core边界，当前官方文档有不同代际升级提示；平台、SDK、组件发布不可混报为12月31单一新版本，也未把厂商示例当实测。",
+    "en": "This shift pins four product surfaces/open-core boundaries. Docs contain different-generation upgrade notes; platform/SDK/component releases are not one December 31 platform release. Vendor examples are not measured results."
+  },
+  "checklist": [
+    {
+      "zh": "四个产品面逐一证明业务需要，不只看菜单。",
+      "en": "Justify each of the four surfaces."
+    },
+    {
+      "zh": "主仓核心、SDK、Enterprise与服务条款分清。",
+      "en": "Separate core/SDK/Enterprise/service rights."
+    },
+    {
+      "zh": "Coding工具采集经授权，内容默认范围可说明。",
+      "en": "Authorize coding telemetry and explain content scope."
+    },
+    {
+      "zh": "源端不采、Drop、Restrict与角色访问分别验。",
+      "en": "Accept source omission/Drop/Restrict/access separately."
+    },
+    {
+      "zh": "只对实际网关/同步/Trace覆盖作结论。",
+      "en": "Conclude only for actual gateway/sync/trace coverage."
+    },
+    {
+      "zh": "存储、控制面、模型和用量报告出站逐项核。",
+      "en": "Review storage/control/model/usage egress."
+    },
+    {
+      "zh": "升级前核许可证、SSO和数据库恢复。",
+      "en": "Review entitlement/SSO/database recovery before upgrade."
+    },
+    {
+      "zh": "成本、质量、用量和业务回执保持独立。",
+      "en": "Keep spend/quality/usage/business receipts separate."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned LangWatch source · c0e19aac67ffaa23c162f7175a7b4e9cf6bbaa38",
+      "url": "https://github.com/langwatch/langwatch/blob/c0e19aac67ffaa23c162f7175a7b4e9cf6bbaa38/README.md"
+    },
+    {
+      "label": "Self-hosting components and deployment responsibility",
+      "url": "https://langwatch.ai/docs/self-hosting/overview"
+    },
+    {
+      "label": "Core/Enterprise entitlement, seats and SSO upgrade planning",
+      "url": "https://langwatch.ai/docs/self-hosting/licensing"
+    },
+    {
+      "label": "Module licensing and governance floor",
+      "url": "https://langwatch.ai/docs/ai-governance/open-core-licensing"
+    },
+    {
+      "label": "Tracing surface and integrations",
+      "url": "https://langwatch.ai/docs/observability/overview"
+    },
+    {
+      "label": "Dataset, online and request-time checks are distinct",
+      "url": "https://langwatch.ai/docs/evaluations/overview"
+    },
+    {
+      "label": "Catalog, source state and governance visibility",
+      "url": "https://langwatch.ai/docs/ai-governance/overview"
+    },
+    {
+      "label": "Coding-agent telemetry configuration is tool-dependent",
+      "url": "https://langwatch.ai/docs/coding-agents/overview"
+    },
+    {
+      "label": "Personal projects, overseer, Drop and Restrict",
+      "url": "https://langwatch.ai/docs/coding-agents/privacy"
+    },
+    {
+      "label": "Hosted services and separate outbound channels",
+      "url": "https://langwatch.ai/docs/self-hosting/connect"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工平台排查基线",
+        "en": "Manual platform-review baseline"
+      },
+      "human_hours_per_task": 0.27,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 486.00000000000006,
+      "monthly_total_usd": 48600.00000000001,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建整合平台情景",
+        "en": "Owned integrated-platform scenario"
+      },
+      "human_hours_per_task": 0.11,
+      "ops_hours": 30,
+      "setup_hours": 264,
+      "runtime_usd": 800,
+      "model_usd": 850,
+      "license_usd": 0,
+      "retained_human_hours": 198,
+      "monthly_total_usd": 26650,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管/企业治理情景",
+        "en": "Managed/enterprise-governance scenario"
+      },
+      "human_hours_per_task": 0.11,
+      "ops_hours": 13,
+      "setup_hours": 156,
+      "runtime_usd": 850,
+      "model_usd": 850,
+      "license_usd": 1100,
+      "retained_human_hours": 198,
+      "monthly_total_usd": 25200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "复用原有平台情景",
+        "en": "Existing-platform reuse scenario"
+      },
+      "human_hours_per_task": 0.14,
+      "ops_hours": 11,
+      "setup_hours": 108,
+      "runtime_usd": 400,
+      "model_usd": 600,
+      "license_usd": 350,
+      "retained_human_hours": 252.00000000000003,
+      "monthly_total_usd": 28550,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6850,
+    "variable_first": 27,
+    "variable_second": 11,
+    "equal_cost_volume": 428.125,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "langwatch/langwatch",
+    "stars_displayed": 5117,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:50:33.482+08:00",
+    "source_url": "https://api.github.com/repos/langwatch/langwatch",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "9be449ce375ee1c43f37996bfcd9cf97c4de38f39c42640858881e42f0d2b80b",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

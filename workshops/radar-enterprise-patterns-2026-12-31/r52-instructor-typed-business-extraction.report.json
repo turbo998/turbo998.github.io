@@ -1,0 +1,440 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 52,
+  "slug": "r52-instructor-typed-business-extraction",
+  "repo": "567-labs/instructor",
+  "evidence_file": "durable-typed-agent-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Instructor企业字段提取：Schema、局部预览、重问与业务验收FAQ",
+    "en": "Instructor business extraction: schema, partial previews, reasking and acceptance FAQ"
+  },
+  "card_headline": {
+    "zh": "类型正确不等于事实正确；局部流快照也不等于已通过完整验证",
+    "en": "Valid types do not prove facts; partial snapshots are not fully validated records"
+  },
+  "conclusion": {
+    "zh": "采购条目、客户工单等需要把授权文本转为Python类型对象，可评估Instructor的Schema、验证与重问封装。只需单一Provider原生结构化输出可先直接用SDK；需要工具编排/状态转Agent框架，需要OCR/版面先比较文档服务。Instructor不验证所有业务事实，也不授予写入ERP/工单系统的权限。",
+    "en": "Evaluate Instructor for authorized text-to-typed-record extraction using schema/validation/reasking. Use native provider SDKs for simple single-provider needs, agent frameworks for tools/state and document services for OCR/layout. It does not validate every business fact or authorize enterprise-system writes."
+  },
+  "business": {
+    "zh": "把供应条目描述或工单正文整理为明确字段，可减少手工复制和格式修正，但必须保留来源、缺失状态、单位/版本和人工复核。若原资料错误或缺字段，返回合法对象也不代表应下单、改客户记录或完成审批。本专题只做选型与接口边界研究，未运行Instructor、模型、提取任务或云文档分析。",
+    "en": "Typed procurement/support records can reduce copying/format repair while preserving sources/missing values/units/revisions/review. A valid object from wrong/incomplete source material is not permission to order/update/approve. No Instructor/model/extraction/cloud analysis ran."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Instructor、Provider原生输出、Agent框架与文档云服务怎么组合？",
+        "en": "How should Instructor, native output, agent frameworks and document services compose?"
+      },
+      "answer": {
+        "zh": "Instructor把Pydantic Schema、解析、验证失败后的重问与多Provider接口放在应用内。若原生JSON Schema已足够且无需统一验证/重问，直接SDK更简单；PydanticAI/Agno等解决更完整的Agent执行，不是同一层。扫描件/表格先看Azure Document Intelligence的OCR、版面、预构建/自定义提取，再决定是否加语义归一，不能把一个Schema库当OCR平台。固定主仓MIT与模型/云/依赖条款分开；canonical是567-labs/instructor，旧owner链接不当新项目。",
+        "en": "Instructor adds Pydantic parsing/validation/reasking/provider interfaces inside an app. Native schema SDKs may suffice; agent runtimes solve a different execution layer. For scans/tables, compare Document Intelligence OCR/layout/prebuilt/custom extraction before optional semantic normalization; a schema library is not an OCR platform. Separate MIT/model/cloud/dependency rights and use canonical 567-labs/instructor."
+      }
+    },
+    {
+      "question": {
+        "zh": "从资料到最终业务写入，哪些验证必须放在模型之外？",
+        "en": "Which checks belong outside the model before business writes?"
+      },
+      "answer": {
+        "zh": "应用先取得有权资料并最小化后送给选定Provider，回包先核结构、范围、必填字段，再核来源支持、单位、日期、主数据ID和业务规则。验证上下文与LLM辅助验证仍要审数据出口，错误信息被重问时也会再次发送；日志不要直接记录全部kwargs/原始响应。模型给出的客户ID、金额或approved字段不构成身份/权限。写入前核真实主体、当前版本、必要人审与幂等业务操作ID，未知数据明确保留，不补0或空串伪装合格。",
+        "en": "Authorize/minimize source data before provider egress, then validate structure/range/required fields and separately verify sources/units/dates/master IDs/business rules. Review validator-context/judge egress and feedback resent during reasking; do not dump all request/raw-response fields into logs. Model IDs/amounts/approved fields are not identity/permission. Check real actor/revision/review/idempotent operation before writes, retaining unknowns rather than fabricated zero/empty values."
+      }
+    },
+    {
+      "question": {
+        "zh": "Partial流、重试、超时和Token预算为什么要分别解释？",
+        "en": "Why separate partial streams, retries, deadlines and token budgets?"
+      },
+      "answer": {
+        "zh": "当前文档说明不完整快照可绕过原模型完整验证，必填字段仍可能None；只作UI预览，不在每个快照触发业务写。SDK传输重试与Instructor解析/验证重问是不同计数，Hook不涵盖每次SDK内部请求；上限乘积不是实际调用数。numeric timeout/停止条件在尝试之间检查，不等整个操作的硬截止；取消也不保证远端停止计费。token_budget限制后续验证重试，不是当前请求硬上限；需要兼容用量且当前不支持所有流式路径。最终对象、每次尝试与完整费用/耗时分别验，缺失保持unknown。",
+        "en": "Incomplete snapshots can skip full original-model validation and retain missing required fields, so preview only. SDK transport retries differ from parsing/validation reasks; hooks do not count every HTTP request and limit multiplication is not measured calls. Between-attempt stops/numeric timeouts are not whole-operation deadlines; cancellation may not stop provider work/billing. token_budget controls validation retries, not in-flight request cost, requiring compatible usage and supported nonstreaming paths. Accept final objects/attempts/whole cost/time separately; unknown stays unknown."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务资料 / 授权、来源、单位和版本",
+      "en": "Business source / Access, origin, units, revision"
+    },
+    {
+      "zh": "提取前处理 / OCR或文本与数据最小化",
+      "en": "Preprocess / OCR/text and minimization"
+    },
+    {
+      "zh": "Schema请求 / 选择兼容Provider与模式",
+      "en": "Schema request / Compatible provider and mode"
+    },
+    {
+      "zh": "局部预览 / 不完整字段不触发业务写",
+      "en": "Partial preview / No writes from incomplete fields"
+    },
+    {
+      "zh": "完整验证 / 结构、必填、范围与重问",
+      "en": "Full validation / Structure, required fields, reask"
+    },
+    {
+      "zh": "业务核对 / 来源、主数据与当前规则",
+      "en": "Business checks / Sources, master data, current rules"
+    },
+    {
+      "zh": "批准交付 / 真实身份、复核与幂等写",
+      "en": "Approved delivery / Real identity, review, idempotent write"
+    },
+    {
+      "zh": "证据运营 / 总尝试、未知用量与去敏日志",
+      "en": "Evidence / Whole attempts, unknown usage, redacted logs"
+    }
+  ],
+  "matrix": [
+    [
+      "Instructor in Python",
+      {
+        "zh": "Schema优先字段提取与验证重问",
+        "en": "Schema-first extraction/validation/reasking"
+      },
+      {
+        "zh": "Provider模式、验证与源事实核对",
+        "en": "Provider modes/validation/source checks"
+      },
+      {
+        "zh": "应用、模型、重试和日志",
+        "en": "Application/models/retries/logs"
+      },
+      {
+        "zh": "固定主仓MIT；Provider/依赖另核",
+        "en": "Pinned MIT; provider/dependencies separate"
+      },
+      {
+        "zh": "类型边界清晰，不承担完整Agent平台",
+        "en": "Typed boundary, not a full agent platform"
+      }
+    ],
+    [
+      "Native provider structured output",
+      {
+        "zh": "单Provider的直接Schema请求",
+        "en": "Direct schema requests to one provider"
+      },
+      {
+        "zh": "SDK、模式、解析和业务校验",
+        "en": "SDK/modes/parsing/business validation"
+      },
+      {
+        "zh": "原应用与模型生命周期",
+        "en": "Application/model lifecycle"
+      },
+      {
+        "zh": "Provider/API/模型条款",
+        "en": "Provider/API/model terms"
+      },
+      {
+        "zh": "简单需要少一层，仍要事实核对",
+        "en": "Fewer layers for simple needs; still check facts"
+      }
+    ],
+    [
+      "PydanticAI / Agno runtime",
+      {
+        "zh": "需要工具、状态和多步Agent",
+        "en": "Tools/state/multi-step agents"
+      },
+      {
+        "zh": "类型提取加完整执行治理",
+        "en": "Typed extraction plus execution governance"
+      },
+      {
+        "zh": "运行、状态、工具与观测",
+        "en": "Runtime/state/tools/observability"
+      },
+      {
+        "zh": "框架、托管与模型分别核",
+        "en": "Framework/hosting/models separate"
+      },
+      {
+        "zh": "只需提取时避免过度建设",
+        "en": "Avoid overbuilding extraction-only needs"
+      }
+    ],
+    [
+      "Azure Document Intelligence",
+      {
+        "zh": "OCR、版面与文档字段模型",
+        "en": "OCR/layout/document field models"
+      },
+      {
+        "zh": "源文件、API版本、字段和后处理",
+        "en": "Files/API version/fields/postprocessing"
+      },
+      {
+        "zh": "托管分析与应用数据治理",
+        "en": "Managed analysis/application governance"
+      },
+      {
+        "zh": "所选API/模型/地区服务条款",
+        "en": "Chosen API/model/region terms"
+      },
+      {
+        "zh": "可作前级，不与Schema库完全互斥",
+        "en": "Can be upstream, not mutually exclusive"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "Schema与重问减少格式工作，不把模型推断变成事实证明。更多重试可能增加费用与等待；流式预览提升交互感知，不应降低最终验证门槛。",
+    "en": "Schemas/reasking reduce format work, not turn inference into factual proof. Retries add cost/wait; partial previews improve interaction without weakening final acceptance."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月3000项同验收业务记录整理；人工0.12h，辅助保留0.04h。模型、OCR、运行和复核预算不是产品报价或提取成绩。",
+      "en": "Synthetic: 3000 equally accepted record-curation tasks/month; manual 0.12h, assisted 0.04h. Model/OCR/runtime/review budgets are not prices or extraction results."
+    },
+    "caveat": {
+      "zh": "真实文档版面、字段缺失、验证重问、SDK重试、OCR和人工复核决定成本；没测准确率、Token、质量或时延。",
+      "en": "Layout/missing fields/reasks/SDK retries/OCR/review determine cost. Accuracy/tokens/quality/latency unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工整理基线",
+          "en": "Manual curation baseline"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "类型提取集成情景",
+          "en": "Typed-extraction integration"
+        },
+        "human_hours_per_task": 0.04,
+        "ops_hours": 14,
+        "setup_hours": 120,
+        "runtime_usd": 180,
+        "model_usd": 800,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管文档/语义组合情景",
+          "en": "Managed document/semantic composition"
+        },
+        "human_hours_per_task": 0.04,
+        "ops_hours": 9,
+        "setup_hours": 96,
+        "runtime_usd": 650,
+        "model_usd": 800,
+        "license_usd": 350
+      },
+      {
+        "label": {
+          "zh": "既有SDK/规则复用情景",
+          "en": "Existing SDK/rule reuse"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 120,
+        "model_usd": 600,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "局部字段快照被当最终已验证记录",
+        "en": "Partial snapshot treated as a final validated record"
+      },
+      "expected": {
+        "zh": "UI明确预览状态，只在完整结构/业务核对后交付。",
+        "en": "Label previews; deliver only after full structural/business checks."
+      }
+    },
+    {
+      "name": {
+        "zh": "Schema通过但主数据/来源不支持",
+        "en": "Schema passes without source/master-data support"
+      },
+      "expected": {
+        "zh": "按当前资料与业务规则核实，缺失进入HOLD或人审。",
+        "en": "Verify current sources/rules; missing evidence HOLDs or goes to review."
+      }
+    },
+    {
+      "name": {
+        "zh": "重试上限被当实测请求/硬预算",
+        "en": "Retry limits treated as observed requests/hard budget"
+      },
+      "expected": {
+        "zh": "独立记录传输请求、解析尝试、整体时长与未知用量。",
+        "en": "Record HTTP calls/parse attempts/whole duration/unknown usage separately."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班所见v1.18.0发布于11月26日，不冒充12月31新增；当前官方文档明确局部流、双层重试和重问Token预算边界。本篇只做企业提取选型，不评测新增分类/评分模型。",
+    "en": "Observed 1.18.0 is a November 26 release, not December 31 news. Current docs clarify partial streams, two retry layers and validation-retry token budgets. This is extraction selection, not classification/scoring model evaluation."
+  },
+  "checklist": [
+    {
+      "zh": "先确定文本、OCR还是完整Agent问题。",
+      "en": "Identify text/OCR/full-agent requirements."
+    },
+    {
+      "zh": "固定Python库、SDK、Provider、模式与模型。",
+      "en": "Pin library/SDK/provider/mode/model."
+    },
+    {
+      "zh": "有权资料和错误反馈的数据出口可说明。",
+      "en": "Explain authorized source/error-feedback egress."
+    },
+    {
+      "zh": "Partial预览与最终结构验证明确分开。",
+      "en": "Separate partial preview/final validation."
+    },
+    {
+      "zh": "来源、单位、主数据和业务规则另验。",
+      "en": "Check sources/units/master data/business rules."
+    },
+    {
+      "zh": "重问、传输重试、截止与Token预算不混报。",
+      "en": "Separate reasks/transport retries/deadline/token budget."
+    },
+    {
+      "zh": "未知字段/用量不填0，原始日志去敏。",
+      "en": "Keep unknown fields/usage; redact raw logs."
+    },
+    {
+      "zh": "最终业务写入仍有身份、复核与回执。",
+      "en": "Retain identity/review/receipts for final writes."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned canonical Instructor · b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+      "url": "https://github.com/567-labs/instructor/blob/b01fff4e01ecab2bdcea6ad24e795bc3f549b89d/README.md"
+    },
+    {
+      "label": "Official extraction scope, not executed results",
+      "url": "https://python.useinstructor.com/"
+    },
+    {
+      "label": "Validation and reasking responsibilities",
+      "url": "https://python.useinstructor.com/concepts/reask_validation/"
+    },
+    {
+      "label": "Partial snapshots and final validation boundary",
+      "url": "https://python.useinstructor.com/concepts/partial/"
+    },
+    {
+      "label": "SDK requests, extraction attempts, timeout and token-budget scope",
+      "url": "https://python.useinstructor.com/concepts/retrying/"
+    },
+    {
+      "label": "Provider mode/API compatibility",
+      "url": "https://python.useinstructor.com/integrations/openai/"
+    },
+    {
+      "label": "Raw response and retained usage inspection",
+      "url": "https://python.useinstructor.com/concepts/raw_response/"
+    },
+    {
+      "label": "Microsoft official OCR/layout/document extraction comparison",
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/overview?view=doc-intel-4.0.0"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工整理基线",
+        "en": "Manual curation baseline"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 360,
+      "monthly_total_usd": 36000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "类型提取集成情景",
+        "en": "Typed-extraction integration"
+      },
+      "human_hours_per_task": 0.04,
+      "ops_hours": 14,
+      "setup_hours": 120,
+      "runtime_usd": 180,
+      "model_usd": 800,
+      "license_usd": 0,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 15380,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管文档/语义组合情景",
+        "en": "Managed document/semantic composition"
+      },
+      "human_hours_per_task": 0.04,
+      "ops_hours": 9,
+      "setup_hours": 96,
+      "runtime_usd": 650,
+      "model_usd": 800,
+      "license_usd": 350,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 15500,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有SDK/规则复用情景",
+        "en": "Existing SDK/rule reuse"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 120,
+      "model_usd": 600,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 20120,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 3380,
+    "variable_first": 12,
+    "variable_second": 4,
+    "equal_cost_volume": 422.5,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "567-labs/instructor",
+    "stars_displayed": 14236,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T03:10:40.751+08:00",
+    "source_url": "https://api.github.com/repos/567-labs/instructor",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "74dec7347e310c3769614df0e5fc3cbec18b70a58857542252c1e2f10232190c",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

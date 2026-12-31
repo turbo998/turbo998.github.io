@@ -1,0 +1,436 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 44,
+  "slug": "r44-mem0-enterprise-memory-governance",
+  "repo": "mem0ai/mem0",
+  "evidence_file": "agent-memory-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Mem0企业记忆：适用场景、租户范围、遗忘与托管选型FAQ",
+    "en": "Mem0 enterprise memory: fit, tenant scope, forgetting and managed selection FAQ"
+  },
+  "card_headline": {
+    "zh": "相关记忆不是业务真相，默认新增也不等于旧事实已更正或删除",
+    "en": "Relevant memory is not business truth; adding a fact does not correct or delete old facts"
+  },
+  "conclusion": {
+    "zh": "企业助手确实需要跨会话复用经批准的非敏感偏好/决策，可评估Mem0；结构明确的配置先用业务数据库，只需当前聊天历史先用会话存储。Mem0库、自托管Server和Platform是三种交付形态，记忆提取、范围过滤、身份授权与数据删除分别评审，不把记忆当长期无限制保存的聊天备份。",
+    "en": "Evaluate Mem0 for approved non-sensitive preferences/decisions reused across sessions. Use a business DB for structured configuration or session storage for current-chat history. Library, self-hosted Server and Platform are different forms; separate extraction, scoping, authorization and deletion, not an unlimited transcript archive."
+  },
+  "business": {
+    "zh": "适合支持助手记住已批准的产品配置、项目约定和回答偏好，减少用户重复说明。价值取决于事实是否值得长期保留、能否追溯/更正、是否仍有效以及是否可用于当前客户；不以宣传分数、Token节省或低延迟推导企业ROI。机密、密钥和敏感个人内容不应因SDK容易接入就自动写入记忆。",
+    "en": "Remember approved product settings, project decisions and response preferences to reduce repetition. Value depends on relevance, provenance/correction, freshness and authorization for the current customer, not advertised scores/token savings/latency. Easy SDK integration must not automatically persist secrets or sensitive personal material."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Mem0库、自托管Server、Platform与业务数据库怎么选？",
+        "en": "How should I choose library, self-hosted Server, Platform or a business DB?"
+      },
+      "answer": {
+        "zh": "库适合嵌入自有后端；自托管Server另带API、认证/仪表盘和审计等包装；Platform代管存储/模型与部分平台专属能力，不是三者全功能相同。官方当前对比页与自托管页对仪表盘/管理表述存在层次差异，按库和Server分别核，不简单认定OSS没有认证或UI。组织/应用范围、Graph、时间/衰减、导出等功能按版本/产品核；主仓Apache-2.0不许可所有云/模型服务。确定字段直接存业务DB更简单、可审计，不必先做模型抽取。",
+        "en": "Embed the library in an owned backend; Server adds API/auth/dashboard/audit wrapping; Platform manages stores/models and selected exclusive capabilities, not total parity. Current comparison/self-host docs describe management at different layers: verify library versus Server rather than declaring OSS has no auth/UI. Check org/app scope, graph/temporal/decay/export by product/version. Apache-2.0 core does not license cloud/models. A business DB is simpler/auditable for explicit fields without model extraction."
+      }
+    },
+    {
+      "question": {
+        "zh": "用户、Agent、应用与会话范围怎样进入企业架构？",
+        "en": "How should user, agent, app and run scopes enter enterprise architecture?"
+      },
+      "answer": {
+        "zh": "企业后端真实认证用户/租户，并对所有写入、搜索、更正、历史、导出/删除构造受信任范围，不照收前端标识。标识过滤不是认证，漏掉应用/租户条件不会自动补齐。Platform默认抽取按说话者归属，user与agent不一定同时存在一条记录；过紧组合可能找不到，不能为修结果盲目去掉租户条件。Platform有app维度，OSS库/Server的隔离能力要按选定版单独核。提取LLM、Embedding、主模型、存储和日志各有出站与许可；自托管不等于默认全部本地。",
+        "en": "Authenticate user/tenant in the backend and construct trusted scopes for writes/search/correction/history/export/deletion, not frontend labels. Filters do not authenticate or fill missing tenant/app constraints. Default Platform extraction attributes facts by speaker, so user/agent may not coexist; empty results are not permission to drop tenant scope. Platform app scope and selected OSS/Server isolation need separate review. Extraction/embedding/main model/stores/logs have different egress/rights; self-hosting is not fully local by default."
+      }
+    },
+    {
+      "question": {
+        "zh": "新增事实、遗忘、v3迁移与效果宣传有哪些边界？",
+        "en": "What limits apply to fact additions, forgetting, v3 migration and claims?"
+      },
+      "answer": {
+        "zh": "当前自动抽取采用仅新增，新旧事实可并存；显式更正/删除API仍需业务调用，检索衰减或过期不默认等同所有存储/历史/备份物理清除。保留出处、时间、用途和用户更正/删除入口，关键业务仍查权威系统。v3文档移除OSS外部图集成、改变过滤/默认参数与语言字段，不能从旧样例或API的v2.2.1标签推导新能力；Python/TS共用存储也需验证格式兼容。README宣传分数属于特定平台评测，未作为本报告数据；未运行Mem0、写记忆或调用模型。",
+        "en": "Current automatic extraction adds facts, potentially retaining old ones; explicit correction/deletion still needs app actions. Decay/expiry does not prove physical removal across stores/history/backups. Preserve provenance/time/purpose and correction/deletion controls, consulting authoritative systems for critical work. v3 docs remove OSS graph integration/change filters/defaults/language fields; old examples/API v2.2.1 tags do not establish new capabilities. Test cross-language storage formats. README benchmark claims were not adopted; no Mem0/memory write/model ran."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务选择 / 哪些非敏感事实值得复用",
+      "en": "Business selection / Reusable non-sensitive facts"
+    },
+    {
+      "zh": "身份边界 / 真实租户、用户、应用和用途",
+      "en": "Identity boundary / Tenant, user, app, purpose"
+    },
+    {
+      "zh": "写入治理 / 最小提取、来源、时间与批准",
+      "en": "Write governance / Minimal facts, source, time, approval"
+    },
+    {
+      "zh": "记忆底座 / 库、Server或托管Platform",
+      "en": "Memory / Library, Server or Platform"
+    },
+    {
+      "zh": "检索范围 / 当前主体、应用、会话和有效性",
+      "en": "Recall scope / Actor, app, run, validity"
+    },
+    {
+      "zh": "主模型 / 仅加入必要记忆，不当系统授权",
+      "en": "Main model / Necessary memory, not authorization"
+    },
+    {
+      "zh": "业务验收 / 权威数据、冲突、更正与回执",
+      "en": "Acceptance / Authoritative data, conflicts, correction"
+    },
+    {
+      "zh": "遗忘运营 / 过期、删除、历史、备份与审计",
+      "en": "Forgetting / Expiry, deletion, history, backups, audit"
+    }
+  ],
+  "matrix": [
+    [
+      "Mem0 library / self-hosted Server",
+      {
+        "zh": "自有后端的跨会话记忆",
+        "en": "Cross-session memory in owned apps"
+      },
+      {
+        "zh": "身份、范围、模型和存储，高",
+        "en": "Identity/scope/models/stores; high"
+      },
+      {
+        "zh": "库与Server运维包装分别核",
+        "en": "Review library/Server operation separately"
+      },
+      {
+        "zh": "固定主仓Apache-2.0；模型/依赖另核",
+        "en": "Pinned Apache-2.0; models/deps separate"
+      },
+      {
+        "zh": "记忆价值需覆盖提取/维护成本",
+        "en": "Benefit must cover extraction/upkeep"
+      }
+    ],
+    [
+      "Mem0 Platform",
+      {
+        "zh": "托管记忆及平台特有能力",
+        "en": "Managed memory/platform-specific features"
+      },
+      {
+        "zh": "应用/组织、数据与合同核验",
+        "en": "App/org/data/contract review"
+      },
+      {
+        "zh": "托管底座加企业记忆治理",
+        "en": "Managed stores plus memory governance"
+      },
+      {
+        "zh": "服务、模型与功能条款",
+        "en": "Service/model/feature terms"
+      },
+      {
+        "zh": "托管不等于已获合同SLA",
+        "en": "Managed is not assumed contractual SLA"
+      }
+    ],
+    [
+      "Business profile/config DB",
+      {
+        "zh": "明确结构、权威配置和状态",
+        "en": "Structured authoritative config/state"
+      },
+      {
+        "zh": "身份、字段、版本和CRUD",
+        "en": "Identity/fields/revisions/CRUD"
+      },
+      {
+        "zh": "复用既有业务数据库",
+        "en": "Reuse existing DB operation"
+      },
+      {
+        "zh": "数据库/应用/服务条款",
+        "en": "DB/app/service terms"
+      },
+      {
+        "zh": "规则清楚时最小可行方案",
+        "en": "Smallest solution for explicit rules"
+      }
+    ],
+    [
+      "Framework conversation session",
+      {
+        "zh": "当前对话历史与短期上下文",
+        "en": "Current conversation/history"
+      },
+      {
+        "zh": "会话、运行状态和存储核验",
+        "en": "Session/run-state/store review"
+      },
+      {
+        "zh": "应用会话与保留职责",
+        "en": "App sessions/retention"
+      },
+      {
+        "zh": "框架、后端和模型条款",
+        "en": "Framework/backend/model terms"
+      },
+      {
+        "zh": "不需跨会话事实则少加一层",
+        "en": "Avoid another layer without cross-session need"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "先问是否该记住、记住多久、谁可取回和如何遗忘，再选择自建或托管。相关性排序、ADD-only与统一API都不能替代企业身份、事实正确与删除合约。",
+    "en": "Decide what to remember, duration, readers and forgetting before hosting. Relevance, ADD-only and common APIs do not replace identity, truth or deletion contracts."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月3000项同验收支持/辅助任务；人工0.18h，带记忆辅助保留0.07h。提取/检索/主模型与存储费用为预算，不是Mem0或模型报价，也不是实测记忆增益。",
+      "en": "Synthetic: 3000 equally accepted support tasks/month; manual 0.18h, memory-assisted retains 0.07h. Extraction/retrieval/main-model/storage figures are budgets, not prices or measured memory gains."
+    },
+    "caveat": {
+      "zh": "无记忆对照、错误记忆、人工更正、删除/备份、Embedding、迁移与范围治理都会影响ROI；固定预算非规模价格，未测质量、Token节省或延迟。",
+      "en": "No-memory control, wrong facts, correction, deletion/backups, embeddings, migration and scoping affect ROI. Fixed budgets are not scaling prices; quality, token savings and latency are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工重复说明基线",
+          "en": "Manual repetition baseline"
+        },
+        "human_hours_per_task": 0.18,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建记忆链路情景",
+          "en": "Owned memory path"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 24,
+        "setup_hours": 216,
+        "runtime_usd": 500,
+        "model_usd": 1100,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管记忆服务情景",
+          "en": "Managed memory service"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 650,
+        "model_usd": 1100,
+        "license_usd": 700
+      },
+      {
+        "label": {
+          "zh": "既有配置/会话复用情景",
+          "en": "Existing config/session reuse"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 250,
+        "model_usd": 800,
+        "license_usd": 200
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "只传用户标识被当完整租户隔离",
+        "en": "User label treated as complete tenant isolation"
+      },
+      "expected": {
+        "zh": "后端注入每操作真实授权范围，跨应用、用户/Agent归属与删除都回归。",
+        "en": "Backend-enforce every operation scope and regress app/user/agent/deletion behavior."
+      }
+    },
+    {
+      "name": {
+        "zh": "新增/衰减/过期被当旧事实全部删除",
+        "en": "Add/decay/expiry treated as full deletion"
+      },
+      "expected": {
+        "zh": "独立核更正、失效、存储/历史/备份与权威业务查询。",
+        "en": "Accept correction/validity/store/history/backup and authoritative queries separately."
+      }
+    },
+    {
+      "name": {
+        "zh": "共享API或旧v2样例被当v3功能等价",
+        "en": "Common API/old v2 examples treated as v3 parity"
+      },
+      "expected": {
+        "zh": "固定库、Server、Platform及语言版本，功能/迁移与无记忆对照验收。",
+        "en": "Pin library/Server/Platform/language and test features/migration/no-memory control."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "当前固定源与v3迁移页明确ADD-only、OSS/Platform功能边界及库/Server包装差异；API列v2.2.1为9月25日UTC。未复制宣传评测分数，也不称全部v3当前文档能力为当日已验证发布。",
+    "en": "Pinned/current v3 guidance describes ADD-only, OSS/Platform boundaries and library/Server wrapping. API lists v2.2.1 on September 25 UTC. No benchmark scores are copied or all v3 docs claimed as today's verified release."
+  },
+  "checklist": [
+    {
+      "zh": "确需跨会话复用，结构化配置不盲加记忆。",
+      "en": "Justify cross-session memory versus structured config."
+    },
+    {
+      "zh": "只存经批准、必要且非敏感的事实。",
+      "en": "Store approved necessary non-sensitive facts only."
+    },
+    {
+      "zh": "真实主体/租户/应用范围由后端注入。",
+      "en": "Backend-derive actor/tenant/app scope."
+    },
+    {
+      "zh": "库、Server与Platform功能和版本分清。",
+      "en": "Separate library/Server/Platform/version."
+    },
+    {
+      "zh": "提取、Embedding、检索、主模型出站核验。",
+      "en": "Review extraction/embedding/retrieval/model egress."
+    },
+    {
+      "zh": "新旧事实、出处、时间、纠错和权威源验收。",
+      "en": "Accept facts/provenance/time/correction/authority."
+    },
+    {
+      "zh": "过期、衰减、删除、历史和备份分别验证。",
+      "en": "Verify expiry/decay/deletion/history/backups separately."
+    },
+    {
+      "zh": "与无记忆/业务DB基线同质量比较完整TCO。",
+      "en": "Compare no-memory/DB baselines at equal quality/full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Mem0 source · 01e71093f862b7a76d83384433f7be3a955da06e",
+      "url": "https://github.com/mem0ai/mem0/blob/01e71093f862b7a76d83384433f7be3a955da06e/README.md"
+    },
+    {
+      "label": "Current library and self-hosted Server distinction",
+      "url": "https://docs.mem0.ai/open-source/overview"
+    },
+    {
+      "label": "Self-hosted API/auth/dashboard wrapper and upgrade notes",
+      "url": "https://docs.mem0.ai/open-source/setup"
+    },
+    {
+      "label": "Platform versus OSS features; compare Server scope separately",
+      "url": "https://docs.mem0.ai/platform/platform-vs-oss"
+    },
+    {
+      "label": "Platform entity attribution and omitted-scope semantics",
+      "url": "https://docs.mem0.ai/platform/features/entity-scoped-memory"
+    },
+    {
+      "label": "ADD-only and explicit correction/deletion operations",
+      "url": "https://docs.mem0.ai/core-concepts/how-it-works"
+    },
+    {
+      "label": "v3 migration and feature removals; benchmark claims not adopted",
+      "url": "https://docs.mem0.ai/migration/oss-v2-to-v3"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工重复说明基线",
+        "en": "Manual repetition baseline"
+      },
+      "human_hours_per_task": 0.18,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 540,
+      "monthly_total_usd": 54000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建记忆链路情景",
+        "en": "Owned memory path"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 24,
+      "setup_hours": 216,
+      "runtime_usd": 500,
+      "model_usd": 1100,
+      "license_usd": 0,
+      "retained_human_hours": 210.00000000000003,
+      "monthly_total_usd": 26800.000000000004,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管记忆服务情景",
+        "en": "Managed memory service"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 650,
+      "model_usd": 1100,
+      "license_usd": 700,
+      "retained_human_hours": 210.00000000000003,
+      "monthly_total_usd": 25850.000000000004,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有配置/会话复用情景",
+        "en": "Existing config/session reuse"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 250,
+      "model_usd": 800,
+      "license_usd": 200,
+      "retained_human_hours": 300,
+      "monthly_total_usd": 33050,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 5800,
+    "variable_first": 18,
+    "variable_second": 7.000000000000001,
+    "equal_cost_volume": 527.2727272727273,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "mem0ai/mem0",
+    "stars_displayed": 71225,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:37:40.756+08:00",
+    "source_url": "https://api.github.com/repos/mem0ai/mem0",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "33f64fb3d348c00dab3614f28921221f2409e4089db03f07d1ccf00db4348ed5",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -24,6 +24,14 @@ planning, not vendor quotes or customer ROI.
 - [R9: last30days enterprise-intelligence FAQ: market signals, primary evidence and research/search selection](r9-public-signal-enterprise-research.en.html)
 - [R10: OpenIDEA enterprise development FAQ: IDEs, agent tools and cloud execution environments](r10-openidea-development-workspace.en.html)
 - [R11: FounderOS enterprise business-workspace FAQ: application shells, Appsmith, Power Apps and system reuse](r11-founderos-business-workspace.en.html)
+- [R12: Ruflo enterprise agent collaboration FAQ: accept outcomes before adding orchestration](r12-ruflo-agent-task-orchestration.en.html)
+- [R13: Bob enterprise 3D asset workflow FAQ: agent drafts, Blender handoff and cloud rendering](r13-bob-agent-asset-workflow.en.html)
+- [R14: OpenHawk enterprise product analytics FAQ: SDK compatibility is not complete PostHog replacement](r14-openhawk-product-analytics.en.html)
+- [R15: PCP enterprise context-sharing FAQ: revocable snapshots, MCP tools and gateway boundaries](r15-pcp-governed-context-sharing.en.html)
+- [R16: GFlow4AI enterprise creative workspace FAQ: personal Flow sessions versus official generation APIs](r16-gflow4ai-creative-workspace.en.html)
+- [R17: Bungee enterprise desktop automation FAQ: human approval, undo limits and Windows selection](r17-bungee-desktop-workflow.en.html)
+- [R18: Headroom enterprise context governance FAQ: reduce irrelevant data before comparing compression and native caching](r18-headroom-context-governance.en.html)
+- [R19: OpenMotion enterprise video-studio FAQ: cloud MCP, owned workers and Microsoft 365](r19-openmotion-enterprise-video-studio.en.html)
 - [Daily-badge HD SVG](summary.en.svg) · [Measured new-window SVG](observed-velocity.en.svg)
 - [7-Card](r1-cursor-plugin-governance.cards.en.html)
 
@@ -39,5 +47,6 @@ AI-assisted synthesis; the customer team owns selection and production approval.
 
 ## Same-repository supplements
 
-[42 enterprise application, platform and reference-acceptance studies](../../../radar-enterprise-patterns-2026-12-31/increment-r37-r42.en.html).
+[52 enterprise application, platform and reference-acceptance studies](../../../radar-enterprise-patterns-2026-12-31/increment-r49-r52.en.html).
+Start with the business problem: [eight routes and a fixed first-50 learning snapshot](../../../radar-enterprise-patterns-2026-12-31/learning-guide-r1-r50.en.html); the preceding entry contains all 52.
 Supplemental comparisons are not additional Trending ranks; synthetic reference fixtures are not upstream product tests.

@@ -1,0 +1,436 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 45,
+  "slug": "r45-letta-stateful-agent-deployment-migration",
+  "repo": "letta-ai/letta-code",
+  "evidence_file": "letta-current-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Letta企业有状态Agent：执行/状态位置、App Server与旧API迁移FAQ",
+    "en": "Letta stateful enterprise agents: execution/state placement, App Server and legacy migration FAQ"
+  },
+  "card_headline": {
+    "zh": "本地执行可以配云端记忆，关闭连接也不等于沙箱和后台任务已结束",
+    "en": "Local execution can use cloud memory; closing a connection does not prove sandbox/job termination"
+  },
+  "conclusion": {
+    "zh": "企业需要跨会话记忆、真实工作区和可嵌入的有状态Agent，可评估当前Letta Code/Agent SDK/App Server；只需记忆检索可比较Mem0或业务数据库，已有Agent平台则先比较复用。状态存在哪里、命令在哪里执行、谁管理产品任务是不同问题；旧letta V1服务器资料不能当当前API部署指南。",
+    "en": "Evaluate current Letta Code/Agent SDK/App Server for stateful memory, real workspaces and embedded agents. Compare Mem0/business DB for memory-only needs and reuse an adequate agent platform. State location, command execution and product-task ownership differ; legacy Letta V1 docs are not current API deployment guidance."
+  },
+  "business": {
+    "zh": "适合内部工作助手、研发维护、资料分析和周期性内容草稿。价值是延续经批准的上下文和工作区，但记忆不是业务真相，Agent后台反思也不是人审。企业应先限制文件/工具/出站、明确哪些非敏感信息可长期保存，再以真实产物与业务验收决定是否扩大自主执行。",
+    "en": "Use for internal assistance, maintenance, analysis and recurring drafts. Value is approved continuity, not memory as business truth or background reflection as human review. Scope files/tools/egress and permitted non-sensitive retention before expanding autonomy against real artifact/business acceptance."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Cloud、BYO机器、本地与自托管App Server怎么选？",
+        "en": "How should I choose Cloud, BYO machine, local or self-hosted App Server?"
+      },
+      "answer": {
+        "zh": "Cloud可让状态在Letta Cloud、工具在托管沙箱；也可选择自有机器执行而状态仍在Cloud。本地后端将状态与执行放当前机器；remote客户端连接自己运营的App Server，其状态位置由Server后端决定。模型/工具仍可能出网，local不是所有模型离线承诺。只需要可检索事实，不一定要完整执行Harness；只有明确工具循环需求再比较这套平台、现有SDK或托管Agent服务。固定当前主仓Apache-2.0，Cloud/模型/机器和其他组件条款另核。",
+        "en": "Cloud can keep state in Letta Cloud and tools in managed sandboxes, or execute on your machine while retaining cloud state. Local backend keeps state/execution on the current machine; remote connects to an operated App Server whose backend determines state placement. Models/tools can still be remote: local is not a full offline promise. Memory-only needs may not justify a full execution harness. Compare existing SDKs/managed services for real loop needs. Apache-2.0 core does not cover Cloud/models/machines/components."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业应用、App Server、人审与任务状态如何集成？",
+        "en": "How should enterprise apps, App Server, review and task state integrate?"
+      },
+      "answer": {
+        "zh": "企业后端负责真实用户/租户、任务、业务结果和重试策略，再用SDK/受认证App Server管理Agent执行与事件；会话/运行标识不是认证。按实际工作区、进程身份、网络和最小工具配置执行，直接浏览器连接的认证限制要通过可信后端/代理解决，不把API Key放前端。传输确认、排队、运行、等待批准、完成和业务回执分开显示；requires_approval不是完成，断线重连须恢复订阅/外部工具，不能盲目重复已发送动作。",
+        "en": "The backend owns authentication/tenant/tasks/results/retry policy, while SDK/authenticated App Server manages execution/events; IDs do not authenticate. Scope workspaces, identity, network and tools. Use a trusted backend/proxy for browser-auth limitations, not frontend keys. Distinguish transport acknowledgment, queue, running, review, completion and receipts. requires_approval is incomplete; reconnect restores subscriptions/external tools, not permission to resend effects blindly."
+      }
+    },
+    {
+      "question": {
+        "zh": "V1迁移、Python集成、记忆回顾和沙箱保留有哪些限制？",
+        "en": "What limits apply to V1 migration, Python, memory reflection and sandbox retention?"
+      },
+      "answer": {
+        "zh": "固定旧仓README明确V1 API服务器已退休，当前实现转到letta-code；这不是整个Letta项目已归档。当前Agent SDK面向JS/TS，Python应用需按App Server协议集成，不能沿用旧Python客户端/REST假设。记忆Git历史、跨会话共享与后台dreaming需独立保留/审查；Agent reviews before applying是第二次模型审查，不是用户批准且增加Token。Cloud会话关闭默认不要求立刻销毁沙箱，TTL、独占归属、文件清理与历史分别验收；发送后失败先查会话，不把超时当从未执行。未运行Letta或模型。",
+        "en": "Pinned legacy README retires V1 and points to letta-code, not archival of all Letta. Current Agent SDK targets JS/TS and Python uses the App Server protocol, not old Python/REST assumptions. Govern Git memory history, cross-conversation sharing and dreaming separately. Agent reviews before applying is another model review, not human approval, with extra tokens. Cloud session close does not default to immediate sandbox destruction; accept TTL/ownership/files/history independently. Check history after send failures instead of treating timeouts as nonexecution. No Letta/model ran."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 认证主体、租户和目标",
+      "en": "Entry / Authenticated actor, tenant, goal"
+    },
+    {
+      "zh": "应用控制 / 产品任务、批准与重试策略",
+      "en": "App control / Tasks, approval, retry policy"
+    },
+    {
+      "zh": "接入接口 / Agent SDK或App Server协议",
+      "en": "Interface / Agent SDK or App Server protocol"
+    },
+    {
+      "zh": "执行位置 / 托管沙箱、自有机器或Server",
+      "en": "Execution / Managed sandbox, BYO machine, server"
+    },
+    {
+      "zh": "状态位置 / Cloud或明确本地后端",
+      "en": "State location / Cloud or selected local backend"
+    },
+    {
+      "zh": "工具与模型 / 最小身份、文件和出站",
+      "en": "Models-tools / Least privilege, files, egress"
+    },
+    {
+      "zh": "交付验收 / 事件、批准、产物与业务回执",
+      "en": "Acceptance / Events, approval, artifacts, receipts"
+    },
+    {
+      "zh": "生命周期 / 记忆历史、沙箱TTL、删除与恢复",
+      "en": "Lifecycle / Memory history, sandbox TTL, deletion, recovery"
+    }
+  ],
+  "matrix": [
+    [
+      "Letta Cloud / managed sandbox",
+      {
+        "zh": "托管状态与执行环境",
+        "en": "Managed state/execution"
+      },
+      {
+        "zh": "应用身份、模型和合同核验",
+        "en": "App identity/models/contract"
+      },
+      {
+        "zh": "托管底座加任务/数据治理",
+        "en": "Managed foundation plus task/data duty"
+      },
+      {
+        "zh": "Cloud、模型与功能条款",
+        "en": "Cloud/model/feature terms"
+      },
+      {
+        "zh": "会话关闭不等立即资源销毁",
+        "en": "Session close is not immediate cleanup"
+      }
+    ],
+    [
+      "Cloud state + own machine",
+      {
+        "zh": "本地工具执行，云端状态延续",
+        "en": "Local tools/cloud state continuity"
+      },
+      {
+        "zh": "机器、权限、连接和出站，高",
+        "en": "Machine/rights/connection/egress; high"
+      },
+      {
+        "zh": "机器与云端数据责任分开",
+        "en": "Machine/cloud-data duties separate"
+      },
+      {
+        "zh": "核心、Cloud、工具和模型条款",
+        "en": "Core/Cloud/tool/model terms"
+      },
+      {
+        "zh": "本机运行不表示消息/记忆本地",
+        "en": "Local execution is not local history"
+      }
+    ],
+    [
+      "Local / self-hosted App Server",
+      {
+        "zh": "明确本地状态或自有运行设施",
+        "en": "Local state/owned runtime"
+      },
+      {
+        "zh": "认证、状态、协议和工作区，高",
+        "en": "Auth/state/protocol/workspace; high"
+      },
+      {
+        "zh": "自有Server、文件、备份和升级",
+        "en": "Own server/files/backup/upgrades"
+      },
+      {
+        "zh": "固定主仓Apache-2.0；依赖另核",
+        "en": "Pinned Apache-2.0; dependencies separate"
+      },
+      {
+        "zh": "控制权换端到端运维责任",
+        "en": "Control trades for operation"
+      }
+    ],
+    [
+      "Memory-only / existing agent stack",
+      {
+        "zh": "仅事实记忆或已有Agent运行底座",
+        "en": "Memory-only/existing runtime"
+      },
+      {
+        "zh": "按状态/执行真实缺口核",
+        "en": "Actual state/execution gaps"
+      },
+      {
+        "zh": "复用既有业务与平台责任",
+        "en": "Reuse business/platform ownership"
+      },
+      {
+        "zh": "组件、模型和服务条款",
+        "en": "Component/model/service terms"
+      },
+      {
+        "zh": "不因记忆需求再引入完整机器执行",
+        "en": "Memory need alone does not justify machine execution"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "有状态Agent选型要同时画出状态路径和执行路径。持续记忆、共享文件与后台改写可提升体验，也扩大数据生命周期责任；不以品牌更名或旧API教程省略迁移验收。",
+    "en": "Draw state and execution paths separately. Memory, shared files and background rewrites improve continuity with added lifecycle duties; branding/old APIs do not replace migration acceptance."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：每月1200项同验收内部维护/分析任务；人工0.35h，辅助保留0.15h。模型、记忆、机器和托管费用为预算，不是Letta或沙箱报价。",
+      "en": "Synthetic: 1200 equally accepted maintenance/analysis tasks/month; manual 0.35h, assisted retains 0.15h. Model/memory/machine/hosting amounts are budgets, not provider prices."
+    },
+    "caveat": {
+      "zh": "记忆回顾、长任务、沙箱TTL、文件、模型重试、协议迁移和运维影响TCO；固定预算非规模价格，未测质量、长期学习收益、Token或时延。",
+      "en": "Reflection, long work, sandbox TTL, files, retries, migration and operation affect TCO. Fixed budgets are not scaling prices; quality, learning gains, tokens and latency are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工维护基线",
+          "en": "Manual maintenance baseline"
+        },
+        "human_hours_per_task": 0.35,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自托管状态/执行情景",
+          "en": "Owned state/execution"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 28,
+        "setup_hours": 240,
+        "runtime_usd": 650,
+        "model_usd": 1100,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管Agent/沙箱情景",
+          "en": "Managed agent/sandbox"
+        },
+        "human_hours_per_task": 0.15,
+        "ops_hours": 12,
+        "setup_hours": 144,
+        "runtime_usd": 850,
+        "model_usd": 1100,
+        "license_usd": 700
+      },
+      {
+        "label": {
+          "zh": "既有Agent/记忆复用情景",
+          "en": "Existing agent/memory reuse"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 300,
+        "model_usd": 800,
+        "license_usd": 300
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "本地执行被当消息/记忆无云存储",
+        "en": "Local execution mistaken for local history/memory"
+      },
+      "expected": {
+        "zh": "逐项核SDK、App Server backend、模型、机器与状态位置。",
+        "en": "Inspect SDK/App Server backend/model/machine/state locations."
+      }
+    },
+    {
+      "name": {
+        "zh": "旧V1客户端或PythonSDK直接套新接口",
+        "en": "Legacy V1/Python client reused on current interface"
+      },
+      "expected": {
+        "zh": "固定当前代码/SDK/协议并按业务迁移，旧新数据和回滚另验。",
+        "en": "Pin current code/SDK/protocol and migrate business/data/rollback explicitly."
+      }
+    },
+    {
+      "name": {
+        "zh": "自动记忆审查或会话关闭被当已批准/已清理",
+        "en": "Model memory review/session close treated as approval/cleanup"
+      },
+      "expected": {
+        "zh": "区分模型复核、人审、Git历史、沙箱TTL和实际删除回执。",
+        "en": "Separate model review/human approval/history/TTL/deletion receipts."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班从旧letta固定README定位当前letta-code与现行App Server/Agent SDK；固定源还说明原生Windows自动dreaming默认关闭，不能外推其他平台。v0.34.134发布为12月30日23:26 UTC（12月31日07:26 BJT），不是旧0.16.8能力自动延续或已测学习收益。",
+    "en": "Pinned legacy README points to current letta-code/App Server/Agent SDK; current source disables automatic dreaming on native Windows by default, not all platforms. v0.34.134 is December 30 23:26 UTC/December 31 07:26 BJT, not legacy 0.16.8 parity or measured learning gains."
+  },
+  "checklist": [
+    {
+      "zh": "当前letta-code与退休V1服务器分清。",
+      "en": "Separate current letta-code from retired V1."
+    },
+    {
+      "zh": "固定SDK语言、版本和App Server协议。",
+      "en": "Pin SDK language/version/App Server protocol."
+    },
+    {
+      "zh": "执行位置与状态位置分别画清。",
+      "en": "Map execution and state locations separately."
+    },
+    {
+      "zh": "真实主体、租户、工作区和最小工具身份。",
+      "en": "Scope actors/tenants/workspaces/tool identity."
+    },
+    {
+      "zh": "传输确认、等待审批、完成和业务回执分清。",
+      "en": "Separate transport/review/completion/receipts."
+    },
+    {
+      "zh": "断线、重放、重试和对账实际演练。",
+      "en": "Exercise reconnect/replay/retry/reconciliation."
+    },
+    {
+      "zh": "记忆Git历史、dreaming与人审/遗忘合约验收。",
+      "en": "Accept memory history/dreaming/review/forgetting."
+    },
+    {
+      "zh": "沙箱归属、TTL、文件清理与同质量TCO。",
+      "en": "Review sandbox ownership/TTL/files/equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned current Letta source · 2de875c64a1c1195ee50cb47c3d97990ffba8446",
+      "url": "https://github.com/letta-ai/letta-code/blob/2de875c64a1c1195ee50cb47c3d97990ffba8446/README.md"
+    },
+    {
+      "label": "Pinned old-repository lifecycle notice, not project-wide archival",
+      "url": "https://github.com/letta-ai/letta/blob/8816d3a8516893bfdc0fa14bfb1235226012e295/README.md"
+    },
+    {
+      "label": "Current JS/TS SDK and Python protocol requirement",
+      "url": "https://docs.letta.com/agent-sdk/quickstart"
+    },
+    {
+      "label": "State/execution deployment matrix and sandbox TTL",
+      "url": "https://docs.letta.com/agent-sdk/deployment"
+    },
+    {
+      "label": "App Server versus hosted computer connection",
+      "url": "https://docs.letta.com/self-hosting/app-server"
+    },
+    {
+      "label": "Protocol lifecycle, authentication and completion boundaries",
+      "url": "https://docs.letta.com/self-hosting/app-server/protocol-lifecycle"
+    },
+    {
+      "label": "Memory history and model-only background review",
+      "url": "https://docs.letta.com/configuration/memory"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工维护基线",
+        "en": "Manual maintenance baseline"
+      },
+      "human_hours_per_task": 0.35,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 420,
+      "monthly_total_usd": 42000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自托管状态/执行情景",
+        "en": "Owned state/execution"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 28,
+      "setup_hours": 240,
+      "runtime_usd": 650,
+      "model_usd": 1100,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 24550,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管Agent/沙箱情景",
+        "en": "Managed agent/sandbox"
+      },
+      "human_hours_per_task": 0.15,
+      "ops_hours": 12,
+      "setup_hours": 144,
+      "runtime_usd": 850,
+      "model_usd": 1100,
+      "license_usd": 700,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 23050,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有Agent/记忆复用情景",
+        "en": "Existing agent/memory reuse"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 300,
+      "model_usd": 800,
+      "license_usd": 300,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 27200,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 6550,
+    "variable_first": 35,
+    "variable_second": 15,
+    "equal_cost_volume": 327.5,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "letta-ai/letta-code",
+    "stars_displayed": 4113,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T02:46:45.242+08:00",
+    "source_url": "https://api.github.com/repos/letta-ai/letta-code",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "37bbc8ffe67c045480190b304f1ed72b34e2ad9bafb5ef0abc60a6f996cb8950",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

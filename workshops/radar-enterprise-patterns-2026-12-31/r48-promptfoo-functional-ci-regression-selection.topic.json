@@ -1,0 +1,64 @@
+{
+  "shift_date":"2026-12-31","round":48,"slug":"r48-promptfoo-functional-ci-regression-selection","repo":"promptfoo/promptfoo","evidence_file":"llmops-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"promptfoo功能回归选型：绿色CI、断言覆盖、缓存与数据出站FAQ","en":"promptfoo functional regression: green CI, assertion coverage, cache and egress FAQ"},
+  "card_headline":{"zh":"绿色CI不证明计划断言都跑过，成本断言也不是调用前预算闸门","en":"Green CI does not prove planned assertions ran; cost assertions are not pre-call budget gates"},
+  "conclusion":{"zh":"企业要将提示词、RAG回答合同与模型/API适配变更放进可重复CI回归，可评估promptfoo；已有测试只需少量格式/字段检查时先复用。它是测试工具，不是生产Agent编排、鉴权或自动发布批准。本文只做功能质量回归架构选型，不运行模型、攻击测试、自动分享或CI工作流，也不提供模型评测成绩。","en":"Evaluate promptfoo for repeatable CI of prompts/RAG contracts/model-API changes. Reuse existing tests for small field/format checks. It is testing, not runtime orchestration/auth/release approval. This is functional-regression architecture selection: no model, adversarial test, sharing or CI job ran, and no model scores are reported."},
+  "business":{"zh":"支持助手升级、知识问答提示调整和结构化业务输出是典型场景。业务负责人先定义同一批经授权输入的合格条件，平台团队固定配置与版本，再比较真实失败与缺失。能降低人工逐条核验的组织成本，但通过率只证明选定用例/断言，不是通用准确率、真实用户收益或生产可用性。","en":"Use for assistant upgrades, RAG prompt changes and structured outputs. Business owners define acceptance on authorized equal inputs; platform teams pin config/versions and inspect failures/missing data. Reduce review overhead, but pass rate covers selected cases/checks, not universal accuracy/user value/availability."},
+  "qa":[
+    {"question":{"zh":"什么时候选promptfoo、既有单元测试或完整LLMOps平台？","en":"When choose promptfoo, existing unit tests or a full LLMOps platform?"},"answer":{"zh":"多提示/多Provider、数据驱动用例与模型辅助判定适合评估promptfoo的声明式配置、CLI/库与CI接入。仅检查业务JSON字段可先用原测试框架；需要线上Trace、长期数据集协作与组织治理再比较Opik/Langfuse/LangWatch或既有Foundry能力。固定主仓MIT不等所有Provider、模型、托管协作与数据权利免费。主项目、Action和npm版本分别固定，不能把Action示例旧包号当本班最新发布。","en":"Evaluate declarative CLI/library/CI for multiple prompts/providers, datasets and assisted checks. Reuse unit tests for small JSON contracts; compare LLMOps/Foundry for online traces, collaboration and governance. Pinned MIT does not grant model/provider/hosted/data rights. Pin project/action/npm versions separately rather than treating an older action-example version as latest."}},
+    {"question":{"zh":"如何设计不把配置、数据与密钥混在一起的CI集成？","en":"How should CI separate trusted configuration, data and credentials?"},"answer":{"zh":"先审查配置、可执行Provider/断言与测试文件，再由受信工作流读取受保护环境中的Provider凭据。用去敏数据，分别标出目标模型、Judge/Embedding、报告、缓存和日志的数据接收方。Action不自动跑独立基线；要比较前后需自己安排相同输入/判定/版本和独立结果。明确禁用分享与评论，不能把no-share/no-cache解释成不调用Provider或不写本地结果/日志。本文未部署工作流、发评论、分享报告或调用Provider。","en":"Review executable providers/assertions/test files before a trusted workflow accesses protected credentials. Map targets/judges/embeddings/reports/cache/log recipients for redacted data. The action does not automatically run a separate baseline; arrange equal inputs/checks/versioned outputs. Disable share/comments deliberately, but no-share/no-cache do not suppress provider calls/local results/logs. No workflow/comment/share/provider call was executed here."}},
+    {"question":{"zh":"哪些“通过”“重复”“便宜/快速”最容易误读？","en":"Which pass/repeat/cost/latency conclusions are easy to misread?"},"answer":{"zh":"断言要放在实际测试或defaultTest.assert，当前官方说明suite根级assert不会自动应用；阈值通过不能证明计划检查均执行。错误、未评分和跳过单列，核计划/实际非零覆盖。缓存会保留完整响应；repeat每个索引有独立命名空间，但再次执行仍可能回用缓存，不能拿重放当新模型重复试验。成本/时延断言在响应后检查，不限制事前总预算，也不取消慢请求；并发、重试、Judge和失败调用另计。模型辅助评分不是业务真实回执。","en":"Put checks in actual tests/defaultTest.assert; docs warn root suite assert is not applied. Passing thresholds do not prove planned checks ran. Separate errors/ungraded/skips and verify planned/nonzero actual coverage. Full responses are cached; repeat indices differ but reruns may replay them, not fresh model trials. Post-response cost/latency checks neither cap total pre-call spend nor cancel slow calls; include concurrency/retries/judges/failures. Assisted scores are not business receipts."}}
+  ],
+  "flow":[
+    {"zh":"业务合同 / 经授权样本与合格条件","en":"Business contract / Authorized cases and acceptance"},
+    {"zh":"版本基线 / 提示、配置、Provider和判定","en":"Version baseline / Prompts, config, providers, checks"},
+    {"zh":"可信CI / 受保护凭据与最小权限","en":"Trusted CI / Protected credentials and minimal rights"},
+    {"zh":"执行路径 / 目标模型与独立Judge出站","en":"Execution / Target and separate judge egress"},
+    {"zh":"结果状态 / 通过、失败、错误与未评分","en":"Result states / Pass, fail, error, ungraded"},
+    {"zh":"覆盖核对 / 计划、实际与缓存来源","en":"Coverage / Planned, actual, cached origin"},
+    {"zh":"报告留存 / 缓存、日志、分享受众","en":"Retention / Cache, logs, sharing audience"},
+    {"zh":"发布评审 / 前后可比、费用与人工批准","en":"Release review / Comparable runs, cost, approval"}
+  ],
+  "matrix":[
+    ["promptfoo CLI / library + CI",{"zh":"多提示/Provider的数据驱动回归","en":"Data-driven prompt/provider regression"},{"zh":"可信配置、数据、凭据和判定","en":"Trusted config/data/credentials/checks"},{"zh":"CI、版本、缓存和模型调用","en":"CI/versions/cache/model calls"},{"zh":"固定主仓MIT；Provider/数据另核","en":"Pinned MIT; provider/data rights separate"},{"zh":"轻量测试不等线上治理平台","en":"Light testing is not production governance"}],
+    ["Existing unit tests / CI",{"zh":"字段、格式与明确业务合同","en":"Fields/formats/explicit contracts"},{"zh":"复用夹具和已有门禁","en":"Reuse fixtures/release gates"},{"zh":"已有测试与CI运维","en":"Existing test/CI operations"},{"zh":"已有工具/依赖条款","en":"Existing tool/dependency terms"},{"zh":"少量确定规则不必新增平台","en":"Avoid a platform for a few deterministic checks"}],
+    ["Existing LLMOps platform",{"zh":"长期Trace、数据集与人审协作","en":"Long-lived traces/datasets/review"},{"zh":"采集、身份、数据模型与评估","en":"Ingest/identity/data/evaluation"},{"zh":"观测存储与组织运营","en":"Observation stores/org operations"},{"zh":"核心、商业与模型条款","en":"Core/commercial/model terms"},{"zh":"与轻量CI按职责组合，避免复制","en":"Compose by responsibility without duplication"}],
+    ["Existing Foundry evaluation",{"zh":"既有云项目评估与观测流程","en":"Existing cloud evaluation/observation"},{"zh":"项目身份、数据出站和服务范围","en":"Project identity/egress/service scope"},{"zh":"云平台与应用团队","en":"Cloud/application teams"},{"zh":"所选云功能/地区/模型条款","en":"Chosen cloud feature/region/model terms"},{"zh":"先验既有能力缺口再新增","en":"Validate existing gaps before adding"}]
+  ],
+  "tradeoff":{"zh":"测试工具降低组织回归成本，但不能替代样本代表性、断言正确性、可信CI、费用硬限制与业务批准。缓存与模型辅助判定都必须进入实验解释。","en":"Testing reduces regression overhead, not the need for representative data/correct checks/trusted CI/hard budget controls/approval. Explain cache and assisted judging."},
+  "tco":{"volume":1200,"labor_usd_per_hour":100,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月1200项同验收业务回归案例审查；人工0.20h，CI辅助保留0.07h。模型/Judge/CI预算不是真实调用成本或报价。","en":"Synthetic: 1200 equally accepted regression-case reviews/month; manual 0.20h, CI-assisted retains 0.07h. Model/judge/CI budgets are not measured costs/prices."},
+    "caveat":{"zh":"矩阵规模、重复、缓存命中、Judge、重试和人工校准影响真实费用；没运行模型、测试工具或性能比较，不能由合成节省反推质量。","en":"Matrix size/repeats/cache/judges/retries/calibration affect cost. No model/tool/performance test ran; synthetic savings do not establish quality."},
+    "paths":[
+      {"label":{"zh":"人工逐案回归基线","en":"Manual case-review baseline"},"human_hours_per_task":0.20,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"轻量CI回归情景","en":"Lightweight CI regression"},"human_hours_per_task":0.07,"ops_hours":14,"setup_hours":144,"runtime_usd":180,"model_usd":650,"license_usd":0},
+      {"label":{"zh":"平台协作回归情景","en":"Collaborative-platform regression"},"human_hours_per_task":0.07,"ops_hours":10,"setup_hours":120,"runtime_usd":400,"model_usd":650,"license_usd":600},
+      {"label":{"zh":"原测试框架复用情景","en":"Existing test-framework reuse"},"human_hours_per_task":0.10,"ops_hours":9,"setup_hours":96,"runtime_usd":120,"model_usd":450,"license_usd":0}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"CI阈值通过但计划断言未覆盖","en":"Threshold passes without planned grading coverage"},"expected":{"zh":"核计划/实际用例与断言，错误和未评分不算合格。","en":"Reconcile planned/actual cases/checks; errors/ungraded are not accepted."}},
+    {"name":{"zh":"缓存重放被当独立新鲜重复","en":"Cached replay treated as independent fresh repetition"},"expected":{"zh":"记录缓存来源与重复策略，区分回放和新调用。","en":"Record cache/repeat policy; distinguish replay from fresh calls."}},
+    {"name":{"zh":"no-share或费用断言被当零出站/硬预算","en":"No-share/cost assertion mistaken for no egress/hard budget"},"expected":{"zh":"逐审Provider/Judge/日志；调用前独立预算与取消策略。","en":"Review provider/judge/log paths and separate pre-call budget/cancellation."}}
+  ],
+  "capability_news":{"zh":"本班API记录0.128.0为所见发布，不能把12月13发布说成12月31新增；本班核验的当前官方说明强调断言实际覆盖、Action不自动基线和成本/时延的事后判定。未采用任何模型成绩。","en":"API observed 0.128.0, not a new December 31 release. Current docs reviewed this shift emphasize actual grading coverage, no automatic action baseline and post-response cost/latency checks. No model scores are used."},
+  "checklist":[
+    {"zh":"定义同验收样本、判定、基线与业务负责人。","en":"Define equal-acceptance cases/checks/baseline/owner."},
+    {"zh":"配置和可执行扩展可信后才接入凭据。","en":"Trust config/executable extensions before credentials."},
+    {"zh":"主仓、Action与包版本分别固定。","en":"Pin repository/action/package independently."},
+    {"zh":"目标、Judge、Embedding与报告受众逐项授权。","en":"Authorize target/judge/embedding/report audience."},
+    {"zh":"计划/实际断言覆盖与错误分母单列。","en":"Report planned/actual checks and errors."},
+    {"zh":"缓存、重复和新鲜调用策略可复述。","en":"Explain cache/repeat/fresh-call policy."},
+    {"zh":"分享、评论、结果、缓存与日志分别控制。","en":"Control sharing/comments/results/cache/logs separately."},
+    {"zh":"预算/取消前置，不以事后断言替代批准。","en":"Budget/cancel before calls; post-hoc checks are not approval."}
+  ],
+  "sources":[
+    {"label":"Pinned promptfoo source · bf22ee9a08e8c25be5e89d33b63a2e9792b49918","url":"https://github.com/promptfoo/promptfoo/blob/bf22ee9a08e8c25be5e89d33b63a2e9792b49918/README.md"},
+    {"label":"Scope, local execution and provider calls","url":"https://www.promptfoo.dev/docs/intro/"},
+    {"label":"Functional workflow and post-response cost/latency checks","url":"https://www.promptfoo.dev/docs/getting-started/"},
+    {"label":"Assertions, coverage and pass-rate interpretation","url":"https://www.promptfoo.dev/docs/configuration/expected-outputs/"},
+    {"label":"Trusted CI, separate baseline, no-share and comment controls","url":"https://www.promptfoo.dev/docs/integrations/github-action/"},
+    {"label":"CLI controls and distinct data-retention options","url":"https://www.promptfoo.dev/docs/usage/command-line/"},
+    {"label":"Response caching and repeated-call freshness","url":"https://www.promptfoo.dev/docs/configuration/caching/"},
+    {"label":"Microsoft official Foundry comparison","url":"https://learn.microsoft.com/en-us/azure/foundry/concepts/observability"}
+  ]
+}
