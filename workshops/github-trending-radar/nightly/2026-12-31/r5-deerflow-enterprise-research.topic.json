@@ -1,0 +1,59 @@
+{
+  "shift_date":"2026-12-31","sources_verified_on":"2027-01-01","round":5,"slug":"r5-deerflow-enterprise-research","repo":"bytedance/deer-flow",
+  "title":{"zh":"DeerFlow企业长任务 FAQ：调研工作台、Deep Agents与托管Agent如何选型","en":"DeerFlow enterprise long-task FAQ: research workbenches, Deep Agents and managed-agent selection"},
+  "card_headline":{"zh":"工作台、Agent框架与托管运行层不是同一个产品层","en":"Workbenches, agent frameworks and managed runtimes are different product layers"},
+  "conclusion":{"zh":"售前调研、政策简报或多资料报告需要计划、文件、工具和人工复核时，可评估DeerFlow的整套工作台。已有应用只缺一组长任务能力，可比较Deep Agents SDK；需要精细控制状态和分支时比较LangGraph；希望减少运行维护时评估托管Agent。自动续跑和上下文保留帮助完成任务，但不保证事实正确、无限运行或业务授权。","en":"Assess DeerFlow's workbench for presales/policy/multisource reports needing plans, files, tools and review. Compare Deep Agents for long-task capabilities inside an existing app, LangGraph for explicit state/branches, and managed agents for reduced runtime ownership. Continuation/context retention helps progress, not factual correctness, unlimited execution or business authority."},
+  "business":{"zh":"场景是售前团队把获准的产品资料、客户需求和公开竞品文档整理成带出处的方案初稿。价值是减少搜集和重复整理，让架构师把时间留给选型与客户判断；合格报告必须区分事实/推断、保留引用、说明缺失，并由责任人批准对外分享。","en":"Presales teams combine authorized product material, customer requirements and public competitor documents into cited proposal drafts. Reduce collection/reformatting so architects focus on trade-offs/customer judgment. Accepted reports distinguish facts/inference, retain citations, expose gaps and require accountable external-sharing approval."},
+  "qa":[
+    {"question":{"zh":"什么时候选整套DeerFlow工作台，而不是SDK、显式状态图或托管Agent？","en":"When should I select DeerFlow's workbench instead of an SDK, explicit graphs or managed agents?"},"answer":{"zh":"希望直接评估聊天入口、任务上下文、文件产物和工具协作的整条体验时，工作台比从SDK组装更直观，但前端、服务、持久状态和执行环境都要运营。Deep Agents提供规划、文件、子Agent、上下文与可插拔运行环境等默认能力，适合嵌入自有产品；LangGraph让团队显式定义状态、分支与人工暂停，需自己补产品体验。Microsoft Foundry当前区分托管Prompt Agent、自带代码Hosted Agent及外部进程调用Responses API；调用托管模型API不等于代码已经被托管。简单资料问答可先用既有RAG/企业搜索，不必为了“长任务”引入多Agent。","en":"A workbench makes chat/task context/files/tool collaboration visible but adds frontend/services/state/execution ownership. Deep Agents supplies planning/files/subagents/context/pluggable environments for owned products; LangGraph exposes explicit state/branches/review pauses while leaving product UX to the team. Current Microsoft Foundry distinguishes managed prompt agents, own-code hosted agents and external processes calling Responses API: a hosted-model call does not host your code. Existing RAG/search may suffice for simple document Q&A without a multi-agent stack."}},
+    {"question":{"zh":"企业调研入口到带引用报告，端到端架构怎么搭？","en":"How should enterprise research intake connect to accepted, cited reports?"},"answer":{"zh":"业务入口接收用户身份、调研范围和交付标准；API策略核验租户、来源权限、预算和运行截止。编排层把任务拆成可检查步骤，读取已授权知识与公开资料；执行工具进入受限工作区，外部页面是证据而非命令。文件、记忆与持久状态按用户/项目划分命名空间，恢复时重新核验访问权。产物保存到受控对象存储，报告带来源URL/版本、事实与推断标记、缺失清单；架构师先验收，再由独立发布流程分享。控制平面负责身份、工具范围、预算和审批，数据平面负责模型请求、资料处理与文件生成。监控关联ID、失败步骤、成本和人工修订，不把文件写出或任务状态绿色当客户已收到合格报告。","en":"Intake captures identity/research scope/acceptance; API policy checks tenant/source rights/budget/deadline. Orchestration creates inspectable steps using authorized knowledge/public material; tools run in constrained workspaces and pages remain evidence, not commands. Scope files/memory/state by user/project and revalidate access after recovery. Controlled storage keeps reports with source URL/version/fact-inference labels/gaps; architects accept them before separate publication. The control plane governs identity/tools/budgets/approval; execution handles model requests/content/files. Observe correlation/failures/cost/human correction, not file creation or green task state as accepted delivery."}},
+    {"question":{"zh":"目标续跑、子Agent、沙箱与Trace有哪些边界？","en":"What boundaries apply to goal continuation, subagents, sandboxes and traces?"},"answer":{"zh":"固定源ef5af203…的文档说明目标状态会保留，续跑仍受缺失信息、外部等待、预算、无进展等停止条件影响；不能把它理解为一定在后台完成的SLA。子Agent的上下文分离不自动提供进程、网络或租户隔离，文件和执行后端也要分别配置。DeerFlow部署文档把模型资源与工作台本身分开定容，持久服务器与开发机不是同一部署承诺。Deep Agents生产文档同样要求设计用户/线程/Agent的存储与授权边界；LangSmith Cloud部署会自动发送Trace，采用时要审查正文、凭据、保留及数据去向，不能假设SDK本地就代表全部数据本地。代码MIT不覆盖模型、搜索/工具供应商和托管服务条款。本班未运行上游、生成客户报告或测质量/时延。","en":"Pinned ef5af203… documents persistent goals but continuation can stop for missing input/external waits/budget/no progress; it is not a guaranteed background-completion SLA. Isolated subagent context is not process/network/tenant isolation; storage and execution backends need separate decisions. DeerFlow sizes model resources separately from the workbench, distinguishing persistent servers from development machines. Deep Agents production guidance similarly separates user/thread/assistant storage and authorization. LangSmith Cloud deployments automatically send traces, requiring review of bodies/credentials/retention/destinations; local SDK use does not imply all-local data. MIT code does not cover model/search/tool/hosted terms. No upstream or customer-report quality/latency test was executed."}}
+  ],
+  "flow":[
+    {"zh":"调研入口 / 身份、范围与合格标准","en":"Research intake / Identity, scope, acceptance"},
+    {"zh":"任务策略 / 来源权限、预算与截止","en":"Task policy / Source rights, budget, deadline"},
+    {"zh":"任务编排 / 计划、工具与检查点","en":"Orchestration / Plan, tools, checkpoints"},
+    {"zh":"受限执行 / 工作区、网络与文件边界","en":"Bounded execution / Workspace, network, files"},
+    {"zh":"获准资料 / 企业知识与公开来源","en":"Authorized sources / Enterprise and public evidence"},
+    {"zh":"受控产物 / 报告、引用与缺失记录","en":"Governed artifacts / Reports, citations, gaps"},
+    {"zh":"架构师验收 / 事实、选型与分享批准","en":"Architect acceptance / Facts, choices, sharing"},
+    {"zh":"运营复盘 / 完成、返工、成本与留存","en":"Operations / Completion, rework, cost, retention"}
+  ],
+  "matrix":[
+    ["DeerFlow",{"zh":"含任务体验与产物的长任务工作台","en":"Long-task workbench with artifact-oriented UX"},{"zh":"界面/服务/存储/工具集成，中至高","en":"Medium–high UI/services/storage/tools integration"},{"zh":"自管工作台、状态、执行与升级","en":"Own workbench/state/execution/upgrades"},{"zh":"根仓MIT；模型/搜索/工具条款另核","en":"Root MIT; separate model/search/tool terms"},{"zh":"体验集成换维护；按合格报告成本验收","en":"Integrated UX adds maintenance; cost per accepted report"}],
+    ["Deep Agents SDK",{"zh":"嵌入应用的默认长任务能力","en":"Opinionated long-task capabilities embedded in apps"},{"zh":"自有产品前端、身份与执行需接入","en":"Integrate owned frontend/identity/execution"},{"zh":"自管SDK运行；托管产品另有合同","en":"Own SDK runtime; managed products separate"},{"zh":"SDK MIT；LangSmith服务与模型另核","en":"MIT SDK; LangSmith/model terms separate"},{"zh":"复用既有产品；不能把库当完整托管平台","en":"Reuse owned apps; a library is not a hosted platform"}],
+    ["LangGraph",{"zh":"显式AI状态、分支与人工暂停","en":"Explicit AI state/branches/human pauses"},{"zh":"图、工具、持久状态与产品体验，中高","en":"Medium–high graphs/tools/state/product UX"},{"zh":"状态迁移、恢复与运行自己负责","en":"Own migrations/recovery/runtime"},{"zh":"框架MIT；托管/观测服务另核","en":"MIT framework; hosted/observability terms separate"},{"zh":"细粒度控制须覆盖自建工程成本","en":"Fine-grained control must justify engineering cost"}],
+    ["Microsoft Foundry Agent Service",{"zh":"托管Agent或自带代码的托管运行","en":"Managed agents or managed hosting for own code"},{"zh":"模型、数据、工具、身份及发布，中","en":"Medium model/data/tools/identity/publishing setup"},{"zh":"少运行底座工作；业务验收仍自负","en":"Less runtime ownership; retain business acceptance"},{"zh":"商业服务；Agent类型/功能/区域现查","en":"Commercial; verify agent type/features/regions"},{"zh":"区分模型/工具消费与Hosted运行计算费用","en":"Separate model/tool usage from hosted compute"}]
+  ],
+  "tradeoff":{"zh":"先问是否需要完整工作台、可嵌入能力、显式流程或托管运行，再比较产品。持续执行不是无限执行，恢复状态不是事实核验，外部分享必须独立授权。","en":"Choose the needed layer—workbench, embedded capabilities, explicit flows or managed runtime—before products. Continued execution is not unlimited execution, state recovery is not fact verification, and sharing needs separate authority."},
+  "tco":{
+    "volume":100,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成预算：每月100篇同质量门槛的企业调研报告，自动化路径都保留1.2h人工核查/篇，不假设某框架更聪明。运行、模型、许可为固定预算假设，改变数量只调整人工部分，不是云报价。","en":"Synthetic budget: 100 equally accepted enterprise reports/month. All automated paths retain 1.2 human review hours/report, without assuming framework intelligence differences. Runtime/model/license amounts are fixed assumptions; volume adjusts labor only, not cloud quotes."},
+    "caveat":{"zh":"实际需补来源许可、搜索/工具调用、上下文、失败重做、文件存储、Trace、值守与审批等待；人工占用和端到端等待分开。未测模型质量、生成时延或客户ROI。","en":"Add source rights/search/tools/context/rework/storage/traces/on-call/approval waits. Separate labor from elapsed waiting. Model quality/generation latency/customer ROI remain unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工调研基线","en":"Manual research baseline"},"human_hours_per_task":2.5,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"完整工作台自管情景","en":"Owned full-workbench scenario"},"human_hours_per_task":1.2,"ops_hours":16,"runtime_usd":300,"model_usd":600,"license_usd":0,"setup_hours":80},
+      {"label":{"zh":"嵌入既有应用情景","en":"Embedded existing-app scenario"},"human_hours_per_task":1.2,"ops_hours":12,"runtime_usd":300,"model_usd":600,"license_usd":0,"setup_hours":64},
+      {"label":{"zh":"托管Agent运行情景","en":"Managed-agent-runtime scenario"},"human_hours_per_task":1.2,"ops_hours":6,"runtime_usd":500,"model_usd":600,"license_usd":300,"setup_hours":40}
+    ]
+  },
+  "checklist":[
+    {"zh":"定义调研范围、合格报告与负责验收的架构师。","en":"Define scope, accepted reports and accountable architect review."},
+    {"zh":"先确定需要工作台、SDK、显式图还是托管运行。","en":"Choose workbench/SDK/explicit graph/managed-runtime needs first."},
+    {"zh":"工具资料访问按当前身份授权，外部内容不作为命令。","en":"Authorize sources/tools by current identity; external content is not commands."},
+    {"zh":"分别隔离上下文、文件、执行和用户/项目持久状态。","en":"Separately scope context/files/execution/user-project persistence."},
+    {"zh":"设置预算、截止、暂停/取消和无进展的人工接管。","en":"Set budgets/deadlines/pause-cancel/no-progress human handoff."},
+    {"zh":"产物保留出处、版本、事实/推断标记及显式缺失。","en":"Retain citations/versions/fact-inference labels/explicit gaps."},
+    {"zh":"核查Trace与模型/搜索供应商数据流，分享独立审批。","en":"Review trace/model/search data flows and separately approve sharing."},
+    {"zh":"同质量度量人工核查、返工、等待与完整TCO。","en":"Measure review/rework/waiting/full TCO at equal quality."}
+  ],
+  "sources":[
+    {"label":"Pinned DeerFlow README, ef5af203ad024435dc9c93f85f310abac423a777","url":"https://github.com/bytedance/deer-flow/blob/ef5af203ad024435dc9c93f85f310abac423a777/README.md"},
+    {"label":"Pinned goals, context and explicit stopping boundaries","url":"https://github.com/bytedance/deer-flow/blob/ef5af203ad024435dc9c93f85f310abac423a777/docs/guide/context.md"},
+    {"label":"Pinned deployment ownership and separate model sizing","url":"https://github.com/bytedance/deer-flow/blob/ef5af203ad024435dc9c93f85f310abac423a777/docs/guide/deployment.md"},
+    {"label":"Pinned Deep Agents SDK README","url":"https://github.com/langchain-ai/deepagents/blob/86e79284bd2fe9dfa37463da2394714257206dd7/README.md"},
+    {"label":"Pinned LangGraph state orchestration and MIT source","url":"https://github.com/langchain-ai/langgraph/blob/72319860b86fce92239489bb278d7f775cb6d9af/README.md"},
+    {"label":"Official Deep Agents production boundaries and tracing; accessed 2027-01-01","url":"https://docs.langchain.com/oss/python/deepagents/going-to-production"},
+    {"label":"Microsoft official agent types and runtime responsibilities; accessed 2027-01-01","url":"https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview"}
+  ]
+}

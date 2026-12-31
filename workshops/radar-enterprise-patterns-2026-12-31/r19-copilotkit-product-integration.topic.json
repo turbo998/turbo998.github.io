@@ -1,0 +1,62 @@
+{
+  "shift_date":"2026-12-31","round":19,"slug":"r19-copilotkit-product-integration","repo":"CopilotKit/CopilotKit","evidence_file":"ui-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"CopilotKit企业产品集成：生成式UI、人审与会话平台分层FAQ","en":"CopilotKit enterprise integration: generative UI, review and conversation-platform boundaries FAQ"},
+  "card_headline":{"zh":"重连恢复界面不是服务崩溃恢复，MIT SDK也不是商业平台许可","en":"Replaying UI is not server-crash recovery; an MIT SDK is not a platform license"},
+  "conclusion":{"zh":"已有企业Web产品要接自己的Agent，并提供聊天、业务组件、共享状态和人审，可评估CopilotKit；它不是替换后端权限和持久工作流的捷径。开源SDK、AG-UI协议、Runtime、自选Agent与CopilotKit Intelligence分层选型，商业平台自建仍需相应许可和运营能力。","en":"Evaluate CopilotKit for embedding owned agents, chat, business components, shared state and review into existing products. It does not replace backend authority or durable execution. Select OSS SDK, AG-UI, Runtime, agent backend and CopilotKit Intelligence as separate layers; self-hosting the commercial platform retains licensing and operation requirements."},
+  "business":{"zh":"销售支持产品可让Agent展示客户摘要、生成可修改的方案卡片，并在员工确认后更新正式记录。价值是复用产品组件、让用户在原工作流内完成任务，而不是多一个孤立聊天页。UI消息、运行状态、实际后端写入和历史数据副本必须分别验收；不能因界面显示“已批准”就认为系统已提交。","en":"A sales-support product can render customer summaries and editable proposal cards, then update records after confirmation. Value is reusing product components inside the existing workflow, not another isolated chat page. Separately accept messages, runtime state, backend writes and stored history; an approved-looking card does not prove a committed transaction."},
+  "qa":[
+    {"question":{"zh":"CopilotKit、AG-UI、生成式UI规范与托管平台怎么选？","en":"How should I choose CopilotKit, AG-UI, generative UI specs or managed platforms?"},"answer":{"zh":"CopilotKit提供面向真实用户的组件/交互栈，AG-UI承载运行事件，A2UI和MCP Apps等描述或携带展示内容；模型、Agent执行和业务API仍在各自层。优先比较已写好的受控业务组件，再按需要选择声明式catalog或开放沙箱UI，后两者不自动具有品牌、可访问性和业务安全保证。Intelligence补会话交付、记忆、分析和渠道等产品能力，不应因SDK为MIT就默认都可免费自建。","en":"CopilotKit supplies user-facing interaction/components, AG-UI runtime events and A2UI/MCP Apps UI payloads. Models, execution and domain APIs remain separate. Prefer controlled existing components, then consider catalogs or sandboxed open UI where justified, retaining brand/accessibility/domain acceptance. Intelligence adds conversation delivery, memory, analytics and channels; MIT SDK rights do not mean every platform capability is freely self-hostable."}},
+    {"question":{"zh":"前端工具、人审和真实业务授权如何接起来？","en":"How should frontend tools, review and domain authority connect?"},"answer":{"zh":"后端确认用户/租户并给thread/run绑定资源，前端只注册允许组件和动作，模型不能自行扩大接口范围。区分模型选择调用的人审工具与Agent代码强制触发的中断：必须每次审批的业务门禁应在服务端流程和正式写接口中落实，不能依赖模型“记得问”。人审响应绑定计划摘要、资源版本、人员和期限，后端再核权限和幂等并保存回执。生成UI和state都按不可信输入处理，前端显示结果不当数据库真值。","en":"Authenticate owners and bind thread/run resources server-side, with a bounded frontend component/action set. Distinguish model-chosen human-input tools from agent-code-enforced interrupts: mandatory review belongs in backend flow/write gates, not the model remembering to ask. Bind decisions to plan digest, resource version, identity and expiry, then enforce rights/idempotency and retain receipts. Treat generated UI/state as untrusted; displayed results are not database truth."}},
+    {"question":{"zh":"线程恢复、Intelligence、自建和版本有哪些边界？","en":"What limits apply to replay, Intelligence, self-hosting and versions?"},"answer":{"zh":"当前AG-UI Streams文档明确：Intelligence记录并回放交互事件，原框架继续管理模型上下文和执行状态；浏览器断开后继续运行要求Runtime/Agent仍活着，不是服务器崩溃恢复。历史导入是一次采用步骤，不是两库持续复制；线程ID映射、删除留存和用户身份要统一。自建Intelligence文档要求许可证、PostgreSQL、Redis、OIDC及平台工程能力，与MIT源码仓不是同一交付。HITL/前端SDK v1/v2及具体后端中断支持需固定版本逐项验；未部署或运行官方客户端/模型。","en":"Current AG-UI Streams docs distinguish interaction replay from the framework's model context/execution state. Continuing after browser disconnect needs a live Runtime/agent, not server-crash recovery. Historical import is one-time adoption, not ongoing two-database replication; align IDs, identity, deletion and retention. Self-host Intelligence requires a license, PostgreSQL, Redis, OIDC and platform expertise, separate from the MIT repository. Pin SDK/backend versions and actual interrupt support. No official client/model deployment was run."}}
+  ],
+  "flow":[
+    {"zh":"企业产品 / 真实用户、资源与原有界面","en":"Enterprise product / User, resource, existing UI"},
+    {"zh":"服务端入口 / 身份、thread/run与预算","en":"Server entry / Identity, run mapping, budget"},
+    {"zh":"CopilotKit / 受控组件、交互和状态展示","en":"CopilotKit / Bounded components, interaction, state"},
+    {"zh":"AG-UI/Runtime / 事件、生命周期与错误","en":"AG-UI-runtime / Events, lifecycle, errors"},
+    {"zh":"自有Agent / 模型、工具与强制人审点","en":"Owned agent / Models, tools, mandatory review"},
+    {"zh":"业务写入 / 版本、权限、幂等与回执","en":"Domain write / Version, rights, dedupe, receipt"},
+    {"zh":"会话平台可选 / 事件副本、回放与用户映射","en":"Optional threads / Event copies, replay, identity"},
+    {"zh":"运营与采购 / 持久运行、数据、许可和TCO","en":"Operations / Durability, data, rights, TCO"}
+  ],
+  "matrix":[
+    ["CopilotKit OSS SDK",{"zh":"嵌入产品的Agent交互与UI","en":"In-product agent interaction/UI"},{"zh":"前端、Runtime、后端和权限，中","en":"Frontend, Runtime, backend, access; medium"},{"zh":"应用交付、升级和业务验收","en":"App delivery, upgrades, domain acceptance"},{"zh":"固定源码MIT；其他服务另核","en":"Pinned MIT source; other services separately"},{"zh":"复用组件，后端责任保留","en":"Reuse components, retain backend responsibility"}],
+    ["CopilotKit Intelligence",{"zh":"所选会话/记忆/分析/渠道平台能力","en":"Selected conversation/memory/analytics/channels"},{"zh":"身份、事件副本、存储和合同，中高","en":"Identity, event copies, storage, contract; medium-high"},{"zh":"Cloud或持证自建，各自运营分工","en":"Cloud/licensed self-host responsibilities"},{"zh":"相应商业许可与计划","en":"Applicable commercial license/plan"},{"zh":"自建平台不等于只加一个UI包","en":"Self-hosting is more than adding a UI package"}],
+    ["AG-UI + custom frontend",{"zh":"自有客户端与标准事件适配","en":"Owned client with standard events"},{"zh":"组件、人审、状态和可访问性，高","en":"Components, review, state, accessibility; high"},{"zh":"完整UI与适配运营","en":"Own UI/adapter operation"},{"zh":"协议、SDK、组件和模型条款","en":"Protocol, SDK, component, model rights"},{"zh":"自主控制换额外UI工程投入","en":"Control with extra UI engineering"}],
+    ["Managed agent product",{"zh":"标准化托管界面及业务渠道","en":"Standardized hosted UI/channels"},{"zh":"数据、身份、工具和迁移，中","en":"Data, identity, tools, migration; medium"},{"zh":"平台托管，业务验收保留","en":"Managed platform, retained domain acceptance"},{"zh":"服务、harness、渠道及模型条款","en":"Service/harness/channel/model terms"},{"zh":"需求标准时先比较已有平台复用","en":"Reuse existing platforms for standard needs"}]
+  ],
+  "tradeoff":{"zh":"选择UI工具应以产品体验和业务门禁为主，而不是认为有聊天、记忆和线程恢复就具备完整Agent平台。生成式界面、会话交付和持久执行互补，但不能互相冒充。","en":"Choose UI tooling for product experience and domain gates, not chat/memory/replay as a complete agent platform. Generative UI, conversation delivery and durable execution complement rather than replace each other."},
+  "tco":{"volume":1000,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成规划：1000项同界面/身份/业务结果验收的产品请求/月；人工/定制接线0.13h，受控UI栈保留0.045h。托管、许可和模型输入均是预算假设，不是CopilotKit报价。","en":"Synthetic: 1000 equally accepted product requests/month; manual/custom work 0.13h and governed UI stack 0.045h. Hosting/license/model inputs are budgets, not CopilotKit quotes."},
+    "caveat":{"zh":"线性拐点未含真实组件数量、跨端、附件/事件存储、商业许可、模型Token和可访问性；未实测官方UI互通、掉线恢复或ROI。","en":"Linear crossover omits components, clients, media/events, licensing, tokens and accessibility. Official interoperability, reconnect recovery and ROI were not measured."},
+    "paths":[
+      {"label":{"zh":"人工/定制UI基线","en":"Manual/custom UI baseline"},"human_hours_per_task":0.13,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":350,"license_usd":0},
+      {"label":{"zh":"受控开源UI情景","en":"Governed OSS UI scenario"},"human_hours_per_task":0.045,"ops_hours":10,"setup_hours":108,"runtime_usd":180,"model_usd":350,"license_usd":0},
+      {"label":{"zh":"商业会话平台情景","en":"Commercial conversation-platform scenario"},"human_hours_per_task":0.045,"ops_hours":5,"setup_hours":72,"runtime_usd":450,"model_usd":350,"license_usd":400},
+      {"label":{"zh":"自有前端/协议情景","en":"Custom frontend/protocol scenario"},"human_hours_per_task":0.055,"ops_hours":12,"setup_hours":156,"runtime_usd":150,"model_usd":350,"license_usd":0}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"模型没调用人审工具就到写入路径","en":"Model skips a human-input tool before a write"},"expected":{"zh":"后端强制审批仍阻止写入，不能只依赖可选前端交互。","en":"Mandatory backend approval still blocks the write."}},
+    {"name":{"zh":"浏览器重连演示被当服务器恢复证明","en":"Browser replay mistaken for server recovery"},"expected":{"zh":"分别测事件回放、活run连接和执行引擎故障恢复。","en":"Test replay, live-run connection and engine recovery separately."}},
+    {"name":{"zh":"框架会话与Intelligence数据副本删除不一致","en":"Framework and Intelligence data deletion diverge"},"expected":{"zh":"按身份映射/数据地图同步审查保留与删除，不把一个线程删除当全部擦除。","en":"Review retention/deletion across mapped stores, not one thread deletion as total erasure."}}
+  ],
+  "capability_news":{"zh":"本班当前文档核查区分模型发起HITL与代码中断、AG-UI Streams回放与执行持久化，以及商业Intelligence自建。列出的v1.93.2日期为12月26日，不伪称元旦新发或把MIT SDK当商业计划。","en":"Current docs distinguish model-initiated HITL/code interrupts, Streams replay/execution durability and licensed Intelligence hosting. Listed v1.93.2 is dated December 26, not a New Year launch or blanket platform license."},
+  "checklist":[
+    {"zh":"SDK、协议、Runtime、Agent与Intelligence分层。","en":"Separate SDK, protocol, Runtime, agent and Intelligence."},
+    {"zh":"优先受控业务组件，开放UI另作隔离验收。","en":"Prefer bounded components; accept open UI isolation separately."},
+    {"zh":"必须审批的步骤在后端强制落实。","en":"Enforce mandatory approval server-side."},
+    {"zh":"用户/资源/thread/run映射由真实身份驱动。","en":"Drive owner/resource/thread/run mapping from real identity."},
+    {"zh":"回放、重连和服务崩溃恢复分别测试。","en":"Test replay, reconnect and server recovery separately."},
+    {"zh":"框架状态和平台事件副本留存/删除一致。","en":"Align retention/deletion across framework state and event copies."},
+    {"zh":"MIT SDK与商业自建/Cloud合同分别核。","en":"Review MIT SDK and commercial hosting rights separately."},
+    {"zh":"同体验质量核工程、存储、模型和完整TCO。","en":"Compare engineering, storage, models and equal-quality TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned CopilotKit source · 019f143ba2b9b4e061b84427b85dd512de7318ef","url":"https://github.com/CopilotKit/CopilotKit/blob/019f143ba2b9b4e061b84427b85dd512de7318ef/README.md"},
+    {"label":"Generative UI patterns and bounded versus open surfaces","url":"https://docs.copilotkit.ai/concepts/generative-ui-overview"},
+    {"label":"Model-initiated human input versus agent-code interrupts","url":"https://docs.copilotkit.ai/human-in-the-loop"},
+    {"label":"AG-UI Streams are delivery/replay, not server-failure recovery","url":"https://docs.copilotkit.ai/threads"},
+    {"label":"Intelligence self-host license and infrastructure prerequisites","url":"https://docs.copilotkit.ai/intelligence/self-hosting"},
+    {"label":"AG-UI protocol scope and trust boundaries","url":"https://docs.ag-ui.com/spec/1.0"}
+  ]
+}

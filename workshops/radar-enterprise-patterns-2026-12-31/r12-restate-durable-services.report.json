@@ -1,0 +1,436 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 12,
+  "slug": "r12-restate-durable-services",
+  "repo": "restatedev/restate",
+  "evidence_file": "restate-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Restate企业持久服务：业务Key、Agent状态与Cloud/BYOC/自建FAQ",
+    "en": "Restate enterprise durable services: business keys, agent state and Cloud/BYOC/self-host FAQ"
+  },
+  "card_headline": {
+    "zh": "同Key单写者不是跨系统事务，BYOC不是全链路零出站",
+    "en": "One writer per key is not a cross-system transaction; BYOC is not zero egress"
+  },
+  "conclusion": {
+    "zh": "应用既要可恢复的Agent/后端步骤，又要按业务实体保存状态和串行处理，可评估Restate；已有Temporal、Hatchet或可靠数据库/队列平台先比较复用。业务服务运行环境与Restate协调环境分开部署，Cloud、BYOC和自建分配不同运营责任。服务端当前BSL许可和SDK许可也不能混为“全部Apache”。",
+    "en": "Evaluate Restate when agents/backends need recoverable steps plus entity-scoped state and serialized work. Compare reuse of Temporal, Hatchet or established database/queue infrastructure. Application services and the coordinating Restate environment run separately, with different Cloud/BYOC/self-host responsibilities. Current server BSL rights must not be conflated with SDK licensing or blanket Apache terms."
+  },
+  "business": {
+    "zh": "员工资源申请可先生成配置建议、等待负责人批准，再执行跨系统开通、通知和状态查询。每个申请需要稳定状态，进程中断后不能重复开通，多个请求也不能互相覆盖。价值在于减少手写重试、会话和状态接线，但真实身份、批准和外部资源操作契约仍由企业负责。",
+    "en": "An employee resource request proposes configuration, awaits approval, then provisions systems, notifies and exposes status. Each request needs stable state across restarts without duplicate provisioning or lost concurrent updates. Value comes from reducing retry/session/state plumbing, while identity, approval and external provisioning contracts remain enterprise responsibilities."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Restate与普通服务、队列及其他持久平台怎么选？",
+        "en": "How should I choose Restate, ordinary services/queues or another durable platform?"
+      },
+      "answer": {
+        "zh": "无状态服务适合独立请求，Virtual Object适合按实体Key保留状态并限制同Key写入并发，Workflow适合按实例ID运行的多步审批等流程。若只要少量短任务，现有数据库/队列可能足够；若已有成熟持久引擎，先比较迁移、可观测和团队经验，而不是叠加第二层恢复。Restate SDK服务是你自己的应用，不能把托管Restate环境当成自动代管所有业务服务。",
+        "en": "Use independent services for stateless calls, Virtual Objects for entity-key state with single-writer access, and Workflows for instance-scoped multistep processes. A database/queue may suffice for short bounded jobs; reuse an operated durable engine before stacking recovery layers. SDK services remain your applications; a managed Restate environment does not automatically operate every business service."
+      }
+    },
+    {
+      "question": {
+        "zh": "业务Key、状态、批准和外部副作用架构怎样划分？",
+        "en": "How should keys, state, approval and external effects be divided?"
+      },
+      "answer": {
+        "zh": "入口核租户/用户/资源范围后，选择稳定业务Key；Key隔离与串行执行不替代数据授权，也不提供跨不同Key、数据库和外部SaaS的一次原子提交。业务服务通过持久上下文记录步骤，非确定性I/O使用相应持久操作；外部写入仍需提供方支持的幂等键与独立对账。批准绑定申请、版本、参数摘要、人员和期限，恢复后重新核其有效性。Journal、对象状态、模型请求及Trace都可能含数据副本，应单独定义驻留、留存和删除。",
+        "en": "Authenticate tenant/user/resource scope before choosing stable business keys. Key-scoped serialization is not authorization or an atomic transaction across keys, databases and SaaS. Record steps through durable context and place nondeterministic I/O in supported durable operations. External writes still need provider-supported idempotency and reconciliation. Bind approval to request, version, digest, reviewer and expiry and validate on resume. Journals, object state, model requests and traces are separate data copies."
+      }
+    },
+    {
+      "question": {
+        "zh": "Cloud、BYOC、自建以及BSL有什么边界？",
+        "en": "What limits apply to Cloud, BYOC, self-hosting and BSL?"
+      },
+      "answer": {
+        "zh": "官方区分Restate运营的Cloud、在客户云账户/VPC里由Restate运营的BYOC、以及客户自己运营的自建；选择改变协调环境位置与责任，不改变业务服务仍需部署的事实。BYOC也不自动保证所连模型/SaaS或遥测都不出站。固定服务端04914aed…为BSL 1.1，附加条款允许部分生产/内部应用场景，但限制面向第三方直接注册/调用自有服务的Public Restate Platform Service；相应版本在约定变更日转Apache。TypeScript SDK当前MIT，其他组件逐项核。最新列出v1.8.2为12月17日，不伪称元旦新发或已测性能。",
+        "en": "Official options distinguish Restate-operated Cloud, Restate-operated BYOC in your account/VPC and self-operation. Hosting changes coordination location/responsibility, not the need to deploy business services. BYOC does not automatically constrain connected models/SaaS/telemetry. Pinned server 04914aed… uses BSL 1.1 with additional production/internal grants but restrictions on a Public Restate Platform Service letting third parties directly register/invoke their deployments; versions later change to Apache under the license. The TypeScript SDK is currently MIT; review other components separately. Listed v1.8.2 is dated December 17, not a New Year launch or measured performance claim."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 租户、用户、资源和稳定Key",
+      "en": "Business entry / Tenant, user, resource, key"
+    },
+    {
+      "zh": "身份/策略 / 真实权限与执行预算",
+      "en": "Identity-policy / Real authority and budget"
+    },
+    {
+      "zh": "Restate环境 / 调度、Journal和恢复",
+      "en": "Restate environment / Dispatch, journal, recovery"
+    },
+    {
+      "zh": "自有业务服务 / Agent、实体状态和步骤",
+      "en": "Owned service / Agent, entity state, steps"
+    },
+    {
+      "zh": "批准/等待 / 申请、摘要、版本和期限",
+      "en": "Approval-wait / Request, digest, version, expiry"
+    },
+    {
+      "zh": "外部系统 / 提供方幂等和真实回执",
+      "en": "External systems / Provider dedupe and receipts"
+    },
+    {
+      "zh": "数据边界 / Journal、对象状态与Trace",
+      "en": "Data boundary / Journal, state, traces"
+    },
+    {
+      "zh": "运营与许可 / Cloud、BYOC、自建和TCO",
+      "en": "Operations-rights / Cloud, BYOC, self-host, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Restate Cloud",
+      {
+        "zh": "托管协调环境，快速采用",
+        "en": "Managed coordination environment"
+      },
+      {
+        "zh": "服务连通、身份、数据合同，中",
+        "en": "Service connectivity, identity, data contract; medium"
+      },
+      {
+        "zh": "环境托管，自有服务仍负责",
+        "en": "Managed environment, retained services"
+      },
+      {
+        "zh": "Cloud合同、Server/SDK各自条款",
+        "en": "Cloud/server/SDK terms separately"
+      },
+      {
+        "zh": "设施成本减少不等于业务运维消失",
+        "en": "Less infrastructure, retained domain operation"
+      }
+    ],
+    [
+      "Restate BYOC",
+      {
+        "zh": "客户账户/VPC里的托管环境",
+        "en": "Managed environment in customer VPC"
+      },
+      {
+        "zh": "网络、账户权限及责任边界，中高",
+        "en": "Network, account rights, responsibility; medium-high"
+      },
+      {
+        "zh": "供应商运营环境，客户管外围服务",
+        "en": "Vendor environment, customer surrounding services"
+      },
+      {
+        "zh": "BYOC合同和支持约定",
+        "en": "BYOC/support agreement"
+      },
+      {
+        "zh": "驻留、云支出与托管费用一起核",
+        "en": "Review residency, cloud spend and managed fees"
+      }
+    ],
+    [
+      "Restate self-hosted",
+      {
+        "zh": "自主控制协调与持久状态",
+        "en": "Owned coordination and state"
+      },
+      {
+        "zh": "服务、集群、存储和恢复，中高",
+        "en": "Services, cluster, storage, recovery; medium-high"
+      },
+      {
+        "zh": "全部容量、升级、恢复和值守",
+        "en": "Capacity, upgrades, recovery, on-call"
+      },
+      {
+        "zh": "固定Server BSL；SDK另审",
+        "en": "Pinned BSL server; SDK separately"
+      },
+      {
+        "zh": "控制权高，固定运行成本保留",
+        "en": "Control with retained fixed operating cost"
+      }
+    ],
+    [
+      "Existing durable / queue stack",
+      {
+        "zh": "已有后端异步与持久能力",
+        "en": "Existing async/durable backend"
+      },
+      {
+        "zh": "复用多，补业务契约与可观测",
+        "en": "Reuse with domain/observation contracts"
+      },
+      {
+        "zh": "沿用现有平台团队",
+        "en": "Reuse platform ownership"
+      },
+      {
+        "zh": "对应组件、服务及提供方条款",
+        "en": "Component/service/provider terms"
+      },
+      {
+        "zh": "先比较迁移成本和实际缺口",
+        "en": "Compare migration cost and actual gaps"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "把恢复交给运行层不等于把业务一致性、授权或数据生命周期外包。按稳定业务Key建模很有价值，但仍要核外部系统、许可和运营边界。",
+    "en": "Delegating recovery does not outsource domain consistency, authority or data lifecycle. Stable-key modeling is valuable but retains external-system, licensing and operational boundaries."
+  },
+  "tco": {
+    "volume": 800,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：800项同权限/批准/开通结果验收的请求/月；人工0.22h，持久服务保留0.07h。Cloud/BYOC/许可输入均是假设预算，不是Restate报价。",
+      "en": "Synthetic: 800 equally authorized/approved/provisioned requests/month; manual 0.22h, durable service retains 0.07h. Cloud/BYOC/license inputs are budgets, not Restate quotes."
+    },
+    "caveat": {
+      "zh": "线性拐点假设固定费用和同质量，应补状态/Journal、服务宿主、网络、模型、运维与许可审查；未执行上游引擎或实测一致性/吞吐。",
+      "en": "Linear crossover assumes fixed costs/equal quality. Add state/journals, app hosting, networking, models, operation and license review. No upstream consistency/throughput benchmark was run."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工资源开通基线",
+          "en": "Manual provisioning baseline"
+        },
+        "human_hours_per_task": 0.22,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "自建持久服务情景",
+          "en": "Self-operated durable services"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 18,
+        "setup_hours": 132,
+        "runtime_usd": 300,
+        "model_usd": 350,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管协调环境情景",
+          "en": "Managed coordination environment"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 7,
+        "setup_hours": 84,
+        "runtime_usd": 550,
+        "model_usd": 350,
+        "license_usd": 250
+      },
+      {
+        "label": {
+          "zh": "复用现有后端情景",
+          "en": "Existing backend reuse"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 180,
+        "model_usd": 300,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "同Key串行被当跨系统原子提交",
+        "en": "Key serialization mistaken for cross-system commit"
+      },
+      "expected": {
+        "zh": "逐外部动作验幂等、回执和未知状态，不把状态更新当外部完成。",
+        "en": "Accept each external effect, receipt and unknown state separately."
+      }
+    },
+    {
+      "name": {
+        "zh": "更换Key或人工重新触发",
+        "en": "Changed key or manual retrigger"
+      },
+      "expected": {
+        "zh": "仍按业务操作粒度去重，不能用新Key绕开原意图对账。",
+        "en": "Deduplicate by business intent and reconcile the original operation."
+      }
+    },
+    {
+      "name": {
+        "zh": "BYOC接云模型或面向第三方开放平台",
+        "en": "BYOC with external models or public platform exposure"
+      },
+      "expected": {
+        "zh": "分别核数据出站和服务端许可/合同，不把VPC位置或SDK许可当全部许可。",
+        "en": "Review egress and server/contract rights, not VPC location or SDK license as blanket acceptance."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到当前Restate公开文档明确业务服务与协调环境分开、Cloud/BYOC/自建责任不同，以及按Key的服务类型。属于当前能力核查，不是元旦新功能或独立保证重现。",
+    "en": "Current docs distinguish business services from coordination, Cloud/BYOC/self-host responsibility and key-scoped service types. This is a current capability review, not a New Year feature launch or independent guarantee reproduction."
+  },
+  "checklist": [
+    {
+      "zh": "明确业务服务和协调环境各由谁运营。",
+      "en": "Assign business-service and environment ownership separately."
+    },
+    {
+      "zh": "稳定Key对应正确租户、实体和业务意图。",
+      "en": "Scope stable keys to tenant, entity and intent."
+    },
+    {
+      "zh": "同Key串行不替代权限或跨系统事务。",
+      "en": "Do not equate key serialization with authority/transactions."
+    },
+    {
+      "zh": "外部动作有提供方幂等、回执和对账。",
+      "en": "Require provider idempotency, receipts and reconciliation."
+    },
+    {
+      "zh": "恢复批准绑定原申请、版本和期限。",
+      "en": "Bind resumed approval to request, version and expiry."
+    },
+    {
+      "zh": "Journal、状态、模型和Trace数据地图完整。",
+      "en": "Map journal, state, model and trace data."
+    },
+    {
+      "zh": "Server BSL、SDK和公共平台交付分别审。",
+      "en": "Review BSL server, SDK and public-platform rights separately."
+    },
+    {
+      "zh": "同质量核宿主、持久、网络和完整TCO。",
+      "en": "Compare hosting, persistence, network and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Restate source · 04914aede5427db099ccb8adbad7601b5c077e5c",
+      "url": "https://github.com/restatedev/restate/blob/04914aede5427db099ccb8adbad7601b5c077e5c/README.md"
+    },
+    {
+      "label": "Pinned BSL 1.1 additional grants and future Apache change",
+      "url": "https://github.com/restatedev/restate/blob/04914aede5427db099ccb8adbad7601b5c077e5c/LICENSE"
+    },
+    {
+      "label": "Official service, object-key and workflow distinctions",
+      "url": "https://docs.restate.dev/foundations/services.md"
+    },
+    {
+      "label": "Official durable actions and retained state",
+      "url": "https://docs.restate.dev/foundations/actions.md"
+    },
+    {
+      "label": "Application services versus Restate environment",
+      "url": "https://docs.restate.dev/foundations/key-concepts.md"
+    },
+    {
+      "label": "Cloud, BYOC and self-host operational comparison",
+      "url": "https://docs.restate.dev/hosting/overview.md"
+    },
+    {
+      "label": "TypeScript SDK license separately reviewed",
+      "url": "https://github.com/restatedev/sdk-typescript/blob/main/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工资源开通基线",
+        "en": "Manual provisioning baseline"
+      },
+      "human_hours_per_task": 0.22,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 176,
+      "monthly_total_usd": 14080,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自建持久服务情景",
+        "en": "Self-operated durable services"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 18,
+      "setup_hours": 132,
+      "runtime_usd": 300,
+      "model_usd": 350,
+      "license_usd": 0,
+      "retained_human_hours": 56.00000000000001,
+      "monthly_total_usd": 7450,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管协调环境情景",
+        "en": "Managed coordination environment"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 7,
+      "setup_hours": 84,
+      "runtime_usd": 550,
+      "model_usd": 350,
+      "license_usd": 250,
+      "retained_human_hours": 56.00000000000001,
+      "monthly_total_usd": 6750,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "复用现有后端情景",
+        "en": "Existing backend reuse"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 180,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 72,
+      "monthly_total_usd": 7680,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 2970,
+    "variable_first": 17.6,
+    "variable_second": 5.6000000000000005,
+    "equal_cost_volume": 247.5,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "restatedev/restate",
+    "stars_displayed": 4903,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T00:11:03.147+08:00",
+    "source_url": "https://api.github.com/repos/restatedev/restate",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "29fbf063d245e7e6393e081621ece2af6f27f2f1adccc4227495984b85d862cd",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -1,0 +1,429 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 18,
+  "slug": "r18-agui-enterprise-interaction",
+  "repo": "ag-ui-protocol/ag-ui",
+  "evidence_file": "ui-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "AG-UI企业交互协议：运行状态、共享数据与MCP/A2A/A2UI分工FAQ",
+    "en": "AG-UI enterprise interaction: run states, shared data and MCP/A2A/A2UI boundaries FAQ"
+  },
+  "card_headline": {
+    "zh": "事件流结束不等于业务完成，兼容解析不等于语义完整",
+    "en": "An ended event stream is not business completion; parsing compatibility is not semantic parity"
+  },
+  "conclusion": {
+    "zh": "同一个Agent后端要接多种用户界面，并统一消息、工具、共享状态和人审事件，可评估AG-UI；它不是Agent执行引擎、身份系统或组件库。MCP接工具，A2A接其他Agent，A2UI等描述界面，AG-UI负责用户应用与Agent之间的运行交互。协议正确、UI渲染成功和业务批准是三种验收。",
+    "en": "Evaluate AG-UI when one agent backend needs interoperable user interfaces for messages, tools, shared state and review. It is not an execution engine, identity system or component library. MCP connects tools, A2A agents, A2UI describes UI and AG-UI carries app-agent interaction. Protocol conformance, rendering and business approval are different acceptances."
+  },
+  "business": {
+    "zh": "企业工单Copilot既要实时显示检索/工具进度，又要让员工修订计划、批准变更，并在断线后正确恢复展示。统一事件协议可减少每个Agent框架/前端之间的定制接线；但接收状态补丁、工具参数或一个“成功”事件不能自动更新正式工单或冒充员工批准。",
+    "en": "A case-management copilot streams retrieval/tool progress, lets staff revise plans and approve changes, and restores display after disconnects. Standard events reduce framework/frontend wiring, but patches, tool arguments or a success event do not automatically authorize formal case updates or represent staff approval."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "AG-UI、MCP、A2A、A2UI和SDK组件如何选？",
+        "en": "How should I choose AG-UI, MCP, A2A, A2UI and UI SDKs?"
+      },
+      "answer": {
+        "zh": "先画调用关系：用户界面到Agent是AG-UI类运行交互，Agent到工具/资料是MCP类能力接入，独立Agent之间是A2A类协作，A2UI/MCP Apps等定义具体展示载荷。CopilotKit等客户端SDK把协议接入实际产品，但协议不决定你的UI或业务工作流。已有单一后端且界面简单时，可以先保持现有受控API，只有跨端/跨框架互用收益覆盖适配和验收成本时再加协议层。",
+        "en": "Map relationships first: app-agent interaction, agent-tool/data access, agent-agent collaboration and UI payload specification are different layers. CopilotKit/client SDKs implement product integration, while the protocol chooses neither your UI nor domain workflow. Keep a bounded existing API for a simple single backend unless cross-client/framework benefits justify adapter/acceptance costs."
+      }
+    },
+    {
+      "question": {
+        "zh": "运行、状态和前端工具如何纳入企业权限？",
+        "en": "How do runs, shared state and frontend tools fit enterprise authority?"
+      },
+      "answer": {
+        "zh": "入口认证真实主体并绑定thread/run到租户与业务资源，服务端决定可用工具与资料。事件先做结构与顺序/生命周期校验，再交给UI；共享state是远端输入而非数据库可信事实，snapshot与delta需要按实际协议同步。前端工具调用只能使用允许组件/动作，真正写业务数据仍回后端核权、批准、版本和幂等。状态和消息会往返传输，不能放服务端秘密；取消、等待人审、失败、断流和业务已提交需分别展示。",
+        "en": "Authenticate owners and bind thread/run to tenant/resources, with tools/data selected server-side. Validate structure and event lifecycle before rendering. Shared state is remote input, not trusted database truth; synchronize snapshots/deltas under the selected protocol. Frontend tools use bounded components/actions; real writes return to backend authority, approval, version and idempotency checks. Messages/state round-trip, so keep secrets out and distinguish cancellation, review, failure, truncation and actual commit."
+      }
+    },
+    {
+      "question": {
+        "zh": "1.0兼容、结束事件和费用统计有什么边界？",
+        "en": "What limits apply to 1.0 compatibility, terminal events and usage?"
+      },
+      "answer": {
+        "zh": "当前1.0规范把Schema结构与行为规则分开，能解析事件不代表顺序、归属和降级正确。运行结束还包含中断/取消等情况，工具参数传完不代表工具执行成功；连接丢失不能由客户端伪造完成。新旧版本互通有损失时要按规范警告，不把“向后兼容”当所有新状态均被旧UI识别。usage中缓存/推理等是总量的组成部分而非自动额外相加；未收到用量应保留未知。本研究只读规范，未运行官方SDK、后端或协议互通测试。",
+        "en": "The 1.0 spec separates schema structure from behavior; parsing does not prove ordering, attribution or downgrade correctness. Terminal runs can be interrupted/cancelled; complete tool arguments are not executed tools, and a disconnected client cannot invent completion. Warn on semantic loss across versions rather than assuming old UIs understand every new state. Usage subsets such as cache/reasoning are not automatically additive totals; missing usage stays unknown. No official SDK/backend/interoperability run was performed."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业应用 / 真实员工、资源与业务意图",
+      "en": "Enterprise app / User, resource, business intent"
+    },
+    {
+      "zh": "后端入口 / 身份、thread/run所有权和配额",
+      "en": "Backend entry / Identity, run ownership, quota"
+    },
+    {
+      "zh": "AG-UI适配 / 版本、结构、顺序及错误",
+      "en": "AG-UI adapter / Version, structure, order, errors"
+    },
+    {
+      "zh": "Agent运行层 / 模型、检索与工具计划",
+      "en": "Agent runtime / Models, retrieval, tool plans"
+    },
+    {
+      "zh": "共享界面 / 消息、state和允许的组件",
+      "en": "Shared UI / Messages, state, bounded components"
+    },
+    {
+      "zh": "批准/工具 / 真实人员、版本与业务授权",
+      "en": "Review-tools / Identity, version, domain authority"
+    },
+    {
+      "zh": "业务提交 / 幂等、正式记录和回执",
+      "en": "Commit / Idempotency, domain record, receipt"
+    },
+    {
+      "zh": "验收运营 / 断流、兼容、数据和全TCO",
+      "en": "Acceptance / Truncation, compatibility, data, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "AG-UI",
+      {
+        "zh": "用户应用与Agent的运行事件协议",
+        "en": "App-agent runtime event protocol"
+      },
+      {
+        "zh": "客户端/服务端适配、状态与版本，中",
+        "en": "Client/server adapters, state, versions; medium"
+      },
+      {
+        "zh": "传输、错误、归属与恢复展示",
+        "en": "Transport, errors, ownership, recovery display"
+      },
+      {
+        "zh": "MIT协议/SDK；后端/模型另核",
+        "en": "MIT protocol/SDK; backend/models separately"
+      },
+      {
+        "zh": "少定制接线，互通测试保留",
+        "en": "Less custom wiring, retained interoperability work"
+      }
+    ],
+    [
+      "MCP / A2A",
+      {
+        "zh": "工具/上下文或Agent间协作",
+        "en": "Tools/context or agent collaboration"
+      },
+      {
+        "zh": "不同方向的身份、资源和协议，中",
+        "en": "Different identity/resource/protocol layers; medium"
+      },
+      {
+        "zh": "工具/远端Agent真实授权",
+        "en": "Actual tool/remote-agent authority"
+      },
+      {
+        "zh": "各实现、服务和协议条款",
+        "en": "Implementation/service/protocol terms"
+      },
+      {
+        "zh": "互补层次，不作为同类UI替换",
+        "en": "Complementary layers, not a UI substitute"
+      }
+    ],
+    [
+      "A2UI / UI payload specs",
+      {
+        "zh": "声明式界面及组件载荷",
+        "en": "Declarative UI/component payloads"
+      },
+      {
+        "zh": "catalog、renderer、事件与业务，中",
+        "en": "Catalog, renderer, events, domain; medium"
+      },
+      {
+        "zh": "展示与动作处理分别验收",
+        "en": "Accept display and action handling separately"
+      },
+      {
+        "zh": "对应规范、SDK和组件条款",
+        "en": "Spec, SDK and component terms"
+      },
+      {
+        "zh": "描述UI不等于运行/身份协议",
+        "en": "UI description is not runtime/identity"
+      }
+    ],
+    [
+      "Existing API / managed UI",
+      {
+        "zh": "单一产品受控交互或托管Agent渠道",
+        "en": "Bounded product API or managed channel"
+      },
+      {
+        "zh": "需求有限可少一层，迁移另核",
+        "en": "Fewer layers when bounded; review migration"
+      },
+      {
+        "zh": "按既有产品/服务职责运营",
+        "en": "Existing product/service operation"
+      },
+      {
+        "zh": "应用/托管及模型条款",
+        "en": "Application/hosting/model terms"
+      },
+      {
+        "zh": "互用收益不足时先复用",
+        "en": "Reuse when interoperability benefit is small"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "AG-UI降低的是用户交互适配成本，不替代Agent编排或业务事务。先确定状态、身份和失败语义，再谈协议兼容及生成式UI。",
+    "en": "AG-UI reduces interaction-adapter work, not orchestration or transaction responsibility. Define state, identity and failure semantics before compatibility and generative UI."
+  },
+  "tco": {
+    "volume": 1000,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：1000项同权限/状态/完成语义的交互请求/月；人工/定制接线0.12h，标准协议情景保留0.045h。协议没有此固定报价，输入只是教学预算。",
+      "en": "Synthetic: 1000 interactions/month at equal access/state/completion semantics; manual/custom work 0.12h and protocol path retains 0.045h. These are teaching budgets, not protocol prices."
+    },
+    "caveat": {
+      "zh": "线性拐点未含真实跨端开发、断线恢复、兼容矩阵、模型Token和可访问性；未实测协议延迟、浏览器产品或Agent成功率。",
+      "en": "Linear crossover omits client development, reconnects, compatibility matrices, tokens and accessibility. Protocol latency, product clients and agent success are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工/定制适配基线",
+          "en": "Manual/custom-adapter baseline"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 300,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "标准事件协议情景",
+          "en": "Standard event-protocol scenario"
+        },
+        "human_hours_per_task": 0.045,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 180,
+        "model_usd": 300,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管Agent交互情景",
+          "en": "Managed agent-interaction scenario"
+        },
+        "human_hours_per_task": 0.045,
+        "ops_hours": 4,
+        "setup_hours": 72,
+        "runtime_usd": 450,
+        "model_usd": 300,
+        "license_usd": 300
+      },
+      {
+        "label": {
+          "zh": "现有API受控复用",
+          "en": "Governed existing-API reuse"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 7,
+        "setup_hours": 60,
+        "runtime_usd": 120,
+        "model_usd": 300,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "断流被界面自动标为完成",
+        "en": "UI synthesizes completion after truncation"
+      },
+      "expected": {
+        "zh": "显示未知/失败的真实状态，不伪造终结事件或业务成功。",
+        "en": "Surface actual truncation/unknown state without invented terminal success."
+      }
+    },
+    {
+      "name": {
+        "zh": "state补丁或前端工具被当业务授权",
+        "en": "State patch/frontend tool treated as authority"
+      },
+      "expected": {
+        "zh": "后端独立核调用者、资源、批准和版本。",
+        "en": "Independently verify caller, resource, approval and version."
+      }
+    },
+    {
+      "name": {
+        "zh": "旧客户端丢失新状态或重复费用子项",
+        "en": "Old client loses state meaning or double-counts usage parts"
+      },
+      "expected": {
+        "zh": "按规范警告降级损失，按总量/子项规则计量，未知不填0。",
+        "en": "Warn on semantic loss, respect usage totals/subsets and preserve unknowns."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "当前公开1.0规范已冻结结构与行为，12月30日release可核；本报告不把1.0网页可访问等同官方SDK/所有框架互通已经实测，也不宣称元旦首发。",
+    "en": "The current public 1.0 specification freezes structure/behavior and a December 30 release is visible. Accessible specs are not proof every SDK/framework combination was tested, nor a New Year launch claim."
+  },
+  "checklist": [
+    {
+      "zh": "用户交互、工具、Agent协作和UI描述分层。",
+      "en": "Separate interaction, tools, agent collaboration and UI description."
+    },
+    {
+      "zh": "thread/run绑定真实主体和业务资源。",
+      "en": "Bind thread/run to real owner and resource."
+    },
+    {
+      "zh": "结构、顺序、生命周期与版本都验收。",
+      "en": "Accept structure, order, lifecycle and version."
+    },
+    {
+      "zh": "共享state和模型输出都视作外部输入。",
+      "en": "Treat shared state/model output as untrusted input."
+    },
+    {
+      "zh": "前端动作不替代后端授权和批准。",
+      "en": "Frontend actions do not replace backend authority/approval."
+    },
+    {
+      "zh": "取消、中断、失败、断流和提交结果分开显示。",
+      "en": "Distinguish cancel, interrupt, failure, truncation and commit."
+    },
+    {
+      "zh": "兼容损失可见，费用子项不重复累计。",
+      "en": "Expose compatibility loss and avoid usage double-counting."
+    },
+    {
+      "zh": "逐实际适配器核互通、数据和全TCO。",
+      "en": "Accept actual adapters, data paths and full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned AG-UI source · 84695706f7e8023fb50cf3015b6699edd9d291b7",
+      "url": "https://github.com/ag-ui-protocol/ag-ui/blob/84695706f7e8023fb50cf3015b6699edd9d291b7/README.md"
+    },
+    {
+      "label": "Frozen AG-UI 1.0 structural/behavioral scope",
+      "url": "https://docs.ag-ui.com/spec/1.0"
+    },
+    {
+      "label": "Run, cancellation, failure and usage semantics",
+      "url": "https://docs.ag-ui.com/spec/1.0/events/lifecycle.md"
+    },
+    {
+      "label": "State snapshots, deltas and trust boundary",
+      "url": "https://docs.ag-ui.com/spec/1.0/events/state.md"
+    },
+    {
+      "label": "Version negotiation and downgrade obligations",
+      "url": "https://docs.ag-ui.com/spec/1.0/basic/versioning.md"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工/定制适配基线",
+        "en": "Manual/custom-adapter baseline"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 9900,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "标准事件协议情景",
+        "en": "Standard event-protocol scenario"
+      },
+      "human_hours_per_task": 0.045,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 180,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5520,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管Agent交互情景",
+        "en": "Managed agent-interaction scenario"
+      },
+      "human_hours_per_task": 0.045,
+      "ops_hours": 4,
+      "setup_hours": 72,
+      "runtime_usd": 450,
+      "model_usd": 300,
+      "license_usd": 300,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 5450,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "现有API受控复用",
+        "en": "Governed existing-API reuse"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 7,
+      "setup_hours": 60,
+      "runtime_usd": 120,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 60,
+      "monthly_total_usd": 6180,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 300,
+    "fixed_second": 1920,
+    "variable_first": 9.6,
+    "variable_second": 3.5999999999999996,
+    "equal_cost_volume": 270,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "ag-ui-protocol/ag-ui",
+    "stars_displayed": 24144,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T00:37:38.710+08:00",
+    "source_url": "https://api.github.com/repos/ag-ui-protocol/ag-ui",
+    "growth_24h_pct": null,
+    "archived": false
+  },
+  "evidence_sha256": "ce46877f2df461e969d79eaab77dd97df8a9231090e9d16bcc0fd605c6797297",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

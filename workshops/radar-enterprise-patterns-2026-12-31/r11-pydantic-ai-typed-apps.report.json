@@ -1,0 +1,440 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 11,
+  "slug": "r11-pydantic-ai-typed-apps",
+  "repo": "pydantic/pydantic-ai",
+  "evidence_file": "agent-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Pydantic AI企业应用：结构化输出、延迟审批与持久运行选型FAQ",
+    "en": "Pydantic AI enterprise apps: typed output, deferred approval and durable runtime selection FAQ"
+  },
+  "card_headline": {
+    "zh": "类型合法不是事实正确，Gateway也不是Agent托管运行时",
+    "en": "Valid types are not true facts; a gateway is not a hosted agent runtime"
+  },
+  "conclusion": {
+    "zh": "Python团队要把文档字段提取、工具和业务计划组织为明确类型契约，可评估Pydantic AI；已有图工作流、Web服务或持久执行引擎时应优先复用。SDK、Harness、持久引擎、Logfire观测与AI Gateway是不同层次。结构验证、恢复快照和批准者标签均不替代事实证据、真实授权或外部业务回执。",
+    "en": "Evaluate Pydantic AI for Python apps needing typed extraction, tools and business plans, while reusing existing web/graph/durable infrastructure. SDK, Harness, durable engine, Logfire and AI Gateway are different layers. Schema validation, snapshots and approver labels do not replace factual evidence, authorization or external receipts."
+  },
+  "business": {
+    "zh": "供应商资料助手可从已授权文件提取公司名、条款和日期，形成带来源引用的候选记录，交业务人员批准后由后端写入主数据。收益是减少手工录入及格式错误，并使工具接口更易测试；不能把JSON符合类型当成来源真实、供应商合格或允许自动建档。",
+    "en": "A supplier-data assistant extracts names, clauses and dates from authorized files, proposes cited records and lets the backend write master data after approval. Value comes from reducing manual entry/format errors and testing tool contracts, not treating typed JSON as factual truth, supplier acceptance or permission to create records."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Pydantic AI、普通模型SDK、图工作流和托管服务如何选？",
+        "en": "How should I choose Pydantic AI, a model SDK, graph workflows or managed services?"
+      },
+      "answer": {
+        "zh": "一次受控提取若普通SDK加Schema已满足，不必引入完整Agent。Pydantic AI适合Python工具、依赖注入、验证与输出契约需要统一的应用。需要显式复杂分支/长期状态可比较图工作流，进程中断后必须继续则选已经运营的持久引擎。官方生产文档明确库运行在自己的进程，没有Pydantic托管Agent运行时；Logfire是观测、Gateway是模型访问和成本治理，不是替你部署业务Agent。是否托管应对比真实运行服务，而不是把这三个层次混着排名。",
+        "en": "A model SDK plus schema may suffice for one bounded extraction. Pydantic AI unifies Python tools, dependency injection, validation and output contracts. Compare graph control for complex branches and reuse an operated durable engine when crashes must not lose progress. Official production docs state the library runs in your process and there is no Pydantic-hosted agent runtime: Logfire is observation and Gateway model access/cost governance, not deployment of your business agent. Compare actual hosting services at the same layer."
+      }
+    },
+    {
+      "question": {
+        "zh": "结构化计划、工具依赖和人审如何接企业后台？",
+        "en": "How do typed plans, tool dependencies and review integrate with enterprise backends?"
+      },
+      "answer": {
+        "zh": "真实用户/租户由应用入口确定，服务端创建受限数据库/API客户端与上下文，不让模型参数决定所有者。提取输出除类型外还需核引用、原文一致性、必填字段和业务规则；重大变更可先只给只读工具、生成计划，批准后由确定性代码应用。延迟工具既可在同进程handler中解决，也可结束当前run、由外部收集结果后带原历史开启新run；无论方式，批准都绑定操作摘要、资源版本、人员和期限，不能仅信客户端附带的“谁批准”字段。",
+        "en": "Authenticate user/tenant in the application and construct scoped DB/API clients server-side; model arguments do not choose ownership. Validate citations, source consistency, required fields and domain rules beyond types. For consequential changes, prefer read-only tools and an approved plan applied by deterministic code. Deferred calls can resolve inline or end a run and resume through a new run with retained history. Either way bind approval to action digest, resource version, identity and expiry rather than trusting client-supplied approver labels."
+      }
+    },
+    {
+      "question": {
+        "zh": "持久化、重试、限额和观测有哪些不能外推？",
+        "en": "What limits apply to persistence, retries, limits and observation?"
+      },
+      "answer": {
+        "zh": "保存对话、保存已完成步骤快照和让运行中步骤跨崩溃恢复是不同要求。当前文档列多种持久引擎，但工具封装、流式输出、审批等待和能力兼容各不相同，有些实时连接不能重放；不能因“支持持久化”就承诺所有功能互通。重试会增加模型费用且可能重复副作用，仍需业务幂等/对账；运行额度和月度预算也不是同一层。默认本地workspace不是隔离沙箱；Trace可能包含业务数据，需单独核留存和去敏。未调用模型、安装框架或测类型提取准确率。",
+        "en": "Conversation storage, settled-step snapshots and recovering an in-flight step are different requirements. Current durable backends differ in tools, streaming, approval waits and capability compatibility; some live connections cannot replay. A durability label is not universal interoperability. Retries add cost and may repeat effects, retaining idempotency/reconciliation; per-run usage and monthly budgets are different layers. A local workspace is not an isolation sandbox. Traces may contain business data and need retention/redaction. No models, framework installation or extraction-accuracy benchmark was run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 真实用户、租户与资料范围",
+      "en": "Business entry / User, tenant, data scope"
+    },
+    {
+      "zh": "类型契约 / 提取字段、来源与业务规则",
+      "en": "Typed contract / Fields, sources, domain rules"
+    },
+    {
+      "zh": "Pydantic AI / 模型、工具与受限依赖",
+      "en": "Pydantic AI / Models, tools, scoped dependencies"
+    },
+    {
+      "zh": "状态/引擎 / 对话、快照或持久运行",
+      "en": "State-engine / Conversation, snapshots, durability"
+    },
+    {
+      "zh": "审批边界 / 计划、人员、版本与期限",
+      "en": "Approval / Plan, reviewer, version, expiry"
+    },
+    {
+      "zh": "确定性后台 / 真实授权、幂等和回执",
+      "en": "Backend / Authority, idempotency, receipts"
+    },
+    {
+      "zh": "模型/观测 / 直接或Gateway、Trace去敏",
+      "en": "Models-traces / Direct/gateway and redaction"
+    },
+    {
+      "zh": "企业验收 / 事实、兼容、成本与TCO",
+      "en": "Acceptance / Facts, compatibility, cost, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Pydantic AI SDK",
+      {
+        "zh": "Python类型化工具与Agent应用",
+        "en": "Typed Python tools/agent applications"
+      },
+      {
+        "zh": "应用、依赖、工具和验证，中",
+        "en": "App, dependencies, tools, validation; medium"
+      },
+      {
+        "zh": "自己的进程、状态、身份和运维",
+        "en": "Own process, state, identity, operations"
+      },
+      {
+        "zh": "MIT库；模型/引擎条款分开核",
+        "en": "MIT libraries; models/engines separate"
+      },
+      {
+        "zh": "减少接线，不免事实与业务验收",
+        "en": "Less integration, retained factual/domain acceptance"
+      }
+    ],
+    [
+      "Model SDK + schema",
+      {
+        "zh": "有限提取或单步生成",
+        "en": "Bounded extraction or one-step generation"
+      },
+      {
+        "zh": "较少依赖，工具/重试自己组织",
+        "en": "Fewer dependencies, custom tools/retry"
+      },
+      {
+        "zh": "应用与模型调用责任保留",
+        "en": "Retain application/model operations"
+      },
+      {
+        "zh": "SDK与模型服务许可",
+        "en": "SDK/model-service terms"
+      },
+      {
+        "zh": "需求简单时避免过度Agent化",
+        "en": "Avoid excessive agent abstraction for simple needs"
+      }
+    ],
+    [
+      "Graph / durable runtime",
+      {
+        "zh": "显式长期流程和恢复",
+        "en": "Explicit long flows and recovery"
+      },
+      {
+        "zh": "状态、重放、存储和版本，中高",
+        "en": "State, replay, storage, versions; medium-high"
+      },
+      {
+        "zh": "引擎与工具副作用仍需治理",
+        "en": "Govern engine and tool effects"
+      },
+      {
+        "zh": "各引擎/托管/能力条款",
+        "en": "Engine, hosting and capability terms"
+      },
+      {
+        "zh": "复用既有平台，不同时叠多套引擎",
+        "en": "Reuse a platform, avoid stacked durability engines"
+      }
+    ],
+    [
+      "Gateway / observation",
+      {
+        "zh": "模型访问、预算或Trace",
+        "en": "Model access, budgets or traces"
+      },
+      {
+        "zh": "选填服务集成、数据和权限，中",
+        "en": "Optional service integration/data/access; medium"
+      },
+      {
+        "zh": "不是Agent运行托管替代",
+        "en": "Not a hosted agent runtime substitute"
+      },
+      {
+        "zh": "Logfire/Gateway或自选服务条款",
+        "en": "Chosen telemetry/gateway service terms"
+      },
+      {
+        "zh": "与运行基础设施分开核成本",
+        "en": "Account separately from runtime infrastructure"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "类型系统减少接口错误，却不评判事实或赋予权限；持久引擎管理运行，Gateway管理模型访问，观测记录发生了什么。用最少、职责清晰的组合，而不是把所有产品叠加。",
+    "en": "Types reduce interface errors, not factual uncertainty or authorization. A durable engine manages execution, a gateway model access and observation evidence. Prefer the smallest combination with explicit responsibilities."
+  },
+  "tco": {
+    "volume": 2000,
+    "labor_usd_per_hour": 70,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：2000份同来源/字段/批准验收的资料/月；人工0.12h，类型化应用保留0.04h。模型/运行/观测费用是假设，不是Pydantic、Logfire或Gateway报价。",
+      "en": "Synthetic: 2000 equally sourced/validated/approved records/month; manual 0.12h and typed app retains 0.04h. Model/runtime/observation inputs are assumptions, not Pydantic/Logfire/Gateway prices."
+    },
+    "caveat": {
+      "zh": "线性拐点未含真实Token、验证失败率、重试、来源检索、人工审核差异、持久存储和支持；未测提取准确率、模型延迟或ROI。",
+      "en": "Linear crossover omits tokens, validation failures, retries, retrieval, variable review, durable storage and support. Extraction accuracy, latency and ROI remain unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工资料处理基线",
+          "en": "Manual record processing"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "类型化应用情景",
+          "en": "Typed application scenario"
+        },
+        "human_hours_per_task": 0.04,
+        "ops_hours": 10,
+        "setup_hours": 84,
+        "runtime_usd": 180,
+        "model_usd": 500,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "类型化加持久引擎",
+          "en": "Typed app with durable engine"
+        },
+        "human_hours_per_task": 0.04,
+        "ops_hours": 14,
+        "setup_hours": 120,
+        "runtime_usd": 300,
+        "model_usd": 500,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "既有SDK轻量集成",
+          "en": "Existing SDK integration"
+        },
+        "human_hours_per_task": 0.05,
+        "ops_hours": 7,
+        "setup_hours": 60,
+        "runtime_usd": 120,
+        "model_usd": 450,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "类型合法但来源不支持该字段",
+        "en": "Valid type with unsupported source value"
+      },
+      "expected": {
+        "zh": "事实/引用校验失败或转人审，不因Schema通过自动写入。",
+        "en": "Fail factual/citation validation or review; schema success does not authorize a write."
+      }
+    },
+    {
+      "name": {
+        "zh": "客户端给出批准者标签或新run",
+        "en": "Client-supplied approver label or resumed run"
+      },
+      "expected": {
+        "zh": "以真实后端身份、原操作和期限核验，不信标签或run ID本身。",
+        "en": "Validate real identity, original operation and expiry, not a label/run ID alone."
+      }
+    },
+    {
+      "name": {
+        "zh": "快照恢复被当作所有能力持久执行",
+        "en": "Snapshot recovery mistaken for universal durable execution"
+      },
+      "expected": {
+        "zh": "逐引擎验工具、流式、等待和不支持能力，未测即未知。",
+        "en": "Accept tools, streaming, waits and incompatibilities per engine; untested remains unknown."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到当前deferred工具支持内联或跨run解析，生产文档明确无Pydantic托管Agent运行时，并列出持久引擎兼容边界；v2.85.0稳定版日期为12月28日UTC，不冒称元旦新发或把旧bleeding预览当最新稳定版。",
+    "en": "Current docs distinguish inline/cross-run deferred calls, no Pydantic-hosted agent runtime and per-engine durability limits. Stable v2.85.0 is dated December 28 UTC, not a New Year launch or the older bleeding prerelease."
+  },
+  "checklist": [
+    {
+      "zh": "先确认普通SDK加Schema是否足够。",
+      "en": "First check whether an SDK plus schema suffices."
+    },
+    {
+      "zh": "事实/引用/业务规则与类型验证分开验。",
+      "en": "Accept facts, citations and domain rules beyond types."
+    },
+    {
+      "zh": "用户/租户和受限依赖由后端创建。",
+      "en": "Create owner identity and scoped dependencies server-side."
+    },
+    {
+      "zh": "批准绑定原计划、人员、版本和期限。",
+      "en": "Bind approval to plan, identity, version and expiry."
+    },
+    {
+      "zh": "区分对话存储、快照与持久执行。",
+      "en": "Separate conversation storage, snapshots and durable execution."
+    },
+    {
+      "zh": "所选引擎的工具/流式兼容已验证。",
+      "en": "Verify chosen-engine tool/stream compatibility."
+    },
+    {
+      "zh": "运行、模型、Gateway和Trace职责分开。",
+      "en": "Separate runtime, model, gateway and trace ownership."
+    },
+    {
+      "zh": "同质量核重试Token、人工与完整TCO。",
+      "en": "Compare retry tokens, labor and equal-quality full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Pydantic AI source · 89b3fac60bb227f6222f7f096e770dbc0b277875",
+      "url": "https://github.com/pydantic/pydantic-ai/blob/89b3fac60bb227f6222f7f096e770dbc0b277875/README.md"
+    },
+    {
+      "label": "Current production responsibilities and absence of hosted agent runtime",
+      "url": "https://pydantic.dev/docs/ai/production/"
+    },
+    {
+      "label": "Output schemas, validation and output modes",
+      "url": "https://pydantic.dev/docs/ai/core-concepts/output/"
+    },
+    {
+      "label": "Typed dependency injection",
+      "url": "https://pydantic.dev/docs/ai/core-concepts/dependencies/"
+    },
+    {
+      "label": "Deferred approval and external execution flows",
+      "url": "https://pydantic.dev/docs/ai/tools-toolsets/deferred-tools/"
+    },
+    {
+      "label": "Durable execution versus stored snapshots and capability limits",
+      "url": "https://pydantic.dev/docs/ai/capabilities/durable_execution/overview/"
+    },
+    {
+      "label": "Gateway responsibility, not agent hosting",
+      "url": "https://pydantic.dev/docs/ai/overview/gateway/"
+    },
+    {
+      "label": "Dated stable v2.85.0 release",
+      "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工资料处理基线",
+        "en": "Manual record processing"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 16800,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "类型化应用情景",
+        "en": "Typed application scenario"
+      },
+      "human_hours_per_task": 0.04,
+      "ops_hours": 10,
+      "setup_hours": 84,
+      "runtime_usd": 180,
+      "model_usd": 500,
+      "license_usd": 0,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 7470,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "类型化加持久引擎",
+        "en": "Typed app with durable engine"
+      },
+      "human_hours_per_task": 0.04,
+      "ops_hours": 14,
+      "setup_hours": 120,
+      "runtime_usd": 300,
+      "model_usd": 500,
+      "license_usd": 0,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 8080,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有SDK轻量集成",
+        "en": "Existing SDK integration"
+      },
+      "human_hours_per_task": 0.05,
+      "ops_hours": 7,
+      "setup_hours": 60,
+      "runtime_usd": 120,
+      "model_usd": 450,
+      "license_usd": 0,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 8410,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 1870,
+    "variable_first": 8.4,
+    "variable_second": 2.8000000000000003,
+    "equal_cost_volume": 333.92857142857144,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "pydantic/pydantic-ai",
+    "stars_displayed": 22034,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2026-12-31T23:57:31.438+08:00",
+    "source_url": "https://api.github.com/repos/pydantic/pydantic-ai",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "a14eefa7c3f80a2d6aaea989e6fda979bf3ca91cd9dac9e8e59fdd9b1dbc63b1",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

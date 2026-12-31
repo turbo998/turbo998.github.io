@@ -1,0 +1,63 @@
+{
+  "shift_date":"2026-12-31","round":5,"slug":"r5-trigger-media-workflows","repo":"triggerdotdev/trigger.dev","evidence_file":"workflow-evidence.json",
+  "title":{"zh":"Trigger.dev企业内容流水线：长任务、人审等待与Cloud/自建选型FAQ","en":"Trigger.dev enterprise content pipelines: long tasks, approval waits and Cloud/self-host selection FAQ"},
+  "card_headline":{"zh":"Cloud检查点能力不能直接当成自建版承诺","en":"Cloud checkpoint behavior is not a self-hosting guarantee"},
+  "conclusion":{"zh":"TypeScript团队要执行AI内容处理、浏览器/FFmpeg等长任务，并把状态流回业务应用，可评估Trigger.dev。先区分运行时长上限、实际执行时间、人审等待及部署版本；当前官方自建对照表把检查点、自动扩容等列为Cloud能力，不应因核心Apache许可就假设自建功能完全相同。","en":"Evaluate Trigger.dev for long AI/media/browser tasks and app-facing run state in TypeScript. Separate run lifetime, execution time, approval waits and deployment versions. Current self-host docs list checkpoints and autoscaling as Cloud capabilities; an Apache core license does not imply identical self-host behavior."},
+  "business":{"zh":"品牌内容流水线可生成文案草稿、处理有权使用的素材、渲染、等待审稿，再提交发布。痛点是长渲染占住Web请求、重试导致重复导出/通知、旧前端调用新任务，以及等待人审期间的资源成本。价值按每份已授权合格成品的人工时间、重做和等待资源核算，而非把任务状态当作品合格。","en":"A brand-content pipeline drafts text, processes licensed assets, renders, awaits review and submits publication. Problems include blocking web requests, duplicate exports/notifications on retry, application/task version skew and waiting-resource costs. Measure labor, rework and resources per authorized accepted deliverable, not task status as creative acceptance."},
+  "qa":[
+    {"question":{"zh":"Trigger.dev与Inngest、普通函数和自建worker怎么选？","en":"How should I choose Trigger.dev, Inngest, ordinary functions or custom workers?"},"answer":{"zh":"Trigger.dev偏完整任务运行环境、部署、依赖和实时状态，适合需要浏览器、媒体工具等系统依赖的长任务。Inngest偏在应用函数中组织step和事件；普通函数适合宿主时间/内存内的短工作；自建队列worker适合已有平台团队。比较时不要只看“无超时”：仍应配置执行预算、并发、模型调用和失败结局。Cloud减少平台运维，自建则要自己管理控制面、worker、数据库、Redis、更新和可靠性，且逐项核功能差异。","en":"Trigger.dev emphasizes task runtime, deployment, dependencies and real-time state, fitting browser/media workloads. Inngest organizes steps/events in application functions; ordinary functions fit short bounded work; existing queue workers can remain economical. Do not select on 'no timeout' alone: set execution budgets, concurrency, model limits and explicit failure outcomes. Cloud reduces platform work; self-hosting retains control plane, workers, databases, Redis and reliability, with feature differences checked individually."}},
+    {"question":{"zh":"渲染、审稿、凭据和业务发布怎样接起来？","en":"How do rendering, review, credentials and publication integrate?"},"answer":{"zh":"前端只提交已鉴权业务请求，后端生成任务并把租户、素材版本、授权范围和部署ID绑定。任务凭最小权限读素材和调用模型；输出写对象存储，返回摘要和受限引用，不把密钥或大文件塞进状态。审稿token只是暂停/恢复句柄，真正审批应在后端核审稿人、成品摘要、版本和期限。发布/导出操作使用稳定业务键并保存外部回执。长等待恢复后数据库连接应重新建立，应用与任务共同使用经过校验的非空部署标识。","en":"Authenticate business requests server-side and bind runs to tenant, licensed asset version, scope and deployment ID. Read assets/models with least privilege; store outputs externally and return bounded references, not secrets or large state payloads. A wait token is a pause/resume handle, not approval authority: validate reviewer, output digest, version and expiry at the backend. Use stable publication keys and receipts. Reconnect databases after checkpointed waits and give app/tasks the same validated nonempty release identifier."}},
+    {"question":{"zh":"等待省算力、幂等键和版本锁有哪些不能外推？","en":"What limits apply to compute-free waits, idempotency keys and version locking?"},"answer":{"zh":"当前Cloud文档说明wait.forToken等待时检查点释放计算，但这不代表整条流水线免费，也不能套用到自建版。maxDuration按单次尝试的执行时间计，普通网络等待/模型响应仍可计入，不能把总run寿命和计算预算混淆。触发幂等键返回原run，不让run内每次外部调用自动只发生一次。文档还明确因maxDuration中止时生命周期清理钩子不会执行，业务状态应由独立对账收敛。自建需锁镜像/CLI版本并核v3任务迁移；未部署或渲染实际素材。","en":"Cloud documentation describes checkpointed wait.forToken releasing compute, not a free entire pipeline or a self-host guarantee. maxDuration applies to execution time per attempt; ordinary network/model waits can count, unlike a paused wait. Trigger idempotency returns an existing run but does not deduplicate every external call inside run. Duration termination does not run lifecycle cleanup hooks, so independently reconcile business state. Pin self-host images/CLI and check v3 task migration. No deployment or real-asset rendering was performed."}}
+  ],
+  "flow":[
+    {"zh":"业务请求 / 租户、素材权利和成品标准","en":"Business request / Tenant, rights, acceptance"},
+    {"zh":"API/网关 / 身份、配额与任务版本","en":"API-gateway / Identity, quota, task version"},
+    {"zh":"Trigger任务 / 预算、依赖、并发与重试","en":"Trigger task / Budget, dependencies, retry"},
+    {"zh":"处理Worker / 模型、浏览器及媒体工具","en":"Workers / Models, browser, media tools"},
+    {"zh":"人审等待 / 成品摘要、人员、期限","en":"Approval wait / Output digest, reviewer, expiry"},
+    {"zh":"发布后端 / 业务键、对账和回执","en":"Publication / Business key, reconciliation"},
+    {"zh":"对象/状态 / 受限引用、日志与连接恢复","en":"Objects-state / Scoped refs, logs, reconnect"},
+    {"zh":"交付运营 / Cloud差异、版本和全TCO","en":"Operations / Cloud differences, versions, TCO"}
+  ],
+  "matrix":[
+    ["Trigger.dev Cloud",{"zh":"托管长任务与实时运行状态","en":"Managed long tasks and live run state"},{"zh":"SDK、任务依赖、版本与业务API，中","en":"SDK, dependencies, versions, APIs; medium"},{"zh":"平台托管；成品/权限/预算仍自管","en":"Managed platform, retained output/access/budget"},{"zh":"核心Apache；Cloud合同另审","en":"Apache core; separate Cloud contract"},{"zh":"按计算、计划、等待及人工核价","en":"Review compute, plan, waits and labor"}],
+    ["Trigger.dev self-hosted",{"zh":"自有控制面与worker环境","en":"Owned control plane and workers"},{"zh":"容器、数据库、Redis与网络，中高","en":"Containers, DB, Redis, networking; medium-high"},{"zh":"自己扩缩、升级、恢复与支持","en":"Own scaling, upgrades, recovery, support"},{"zh":"固定Apache源；实际依赖另核","en":"Pinned Apache source, dependencies separate"},{"zh":"检查点等能力需查实际自建表","en":"Verify checkpoint/feature parity explicitly"}],
+    ["Inngest",{"zh":"现有应用函数中的事件与step","en":"Events and steps in app functions"},{"zh":"SDK、事件、函数宿主与状态，中","en":"SDK, events, host, state; medium"},{"zh":"Cloud或自建，宿主仍负责","en":"Cloud/self-host with retained host work"},{"zh":"Server与SDK许可不同","en":"Server and SDK licenses differ"},{"zh":"按步骤、宿主和恢复契约比较","en":"Compare steps, host and recovery contract"}],
+    ["Existing media workers",{"zh":"现有队列/容器上的渲染任务","en":"Render jobs on existing queues/containers"},{"zh":"补审稿、状态、版本与重试，中高","en":"Add review, state, versions, retry; medium-high"},{"zh":"完整worker和资源值守","en":"Full worker/resource operation"},{"zh":"媒体工具、模型及素材权利另审","en":"Review tools, models and asset rights"},{"zh":"已有设施可复用时不必换平台","en":"Reuse established infrastructure where adequate"}]
+  ],
+  "tradeoff":{"zh":"长任务平台适合把执行从Web请求移出，但不是自动授权、内容质检或发布事务平台。Cloud与自建的等待/检查点行为必须分别验收，不能用一个演示的成本解释所有部署。","en":"A long-task platform moves execution out of web requests, not responsibility for rights, quality or publication transactions. Accept Cloud and self-host wait/checkpoint behavior separately; one demo's costs do not describe every deployment."},
+  "tco":{"volume":300,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成教学：300份同素材权利/审稿/质量的内容成品/月；人工0.35h，托管任务情景保留0.12h。输入中的计算/模型/许可都是预算假设，不是Trigger.dev报价。","en":"Synthetic: 300 deliverables/month at equal rights, review and quality; manual 0.35h, managed task path retains 0.12h. Compute/model/license inputs are budgets, not Trigger.dev prices."},
+    "caveat":{"zh":"固定费用线性情景未含真实分辨率、时长、渲染失败、模型Token、检查点存储/恢复与网络成本；等待不计计算不等于总TCO为零。","en":"Fixed-cost linear assumptions omit real resolution, duration, failed renders, tokens, checkpoint storage/recovery and networking. Compute-free waiting is not zero total TCO."},
+    "paths":[
+      {"label":{"zh":"人工内容生产基线","en":"Manual content baseline"},"human_hours_per_task":0.35,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"Trigger托管情景","en":"Managed Trigger scenario"},"human_hours_per_task":0.12,"ops_hours":6,"setup_hours":72,"runtime_usd":700,"model_usd":500,"license_usd":200},
+      {"label":{"zh":"Trigger自建情景","en":"Self-hosted Trigger scenario"},"human_hours_per_task":0.12,"ops_hours":18,"setup_hours":144,"runtime_usd":450,"model_usd":500,"license_usd":0},
+      {"label":{"zh":"复用媒体worker情景","en":"Existing media-worker reuse"},"human_hours_per_task":0.14,"ops_hours":10,"setup_hours":96,"runtime_usd":350,"model_usd":450,"license_usd":0}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"Cloud等待演示搬到自建","en":"Moving a Cloud wait demo to self-hosting"},"expected":{"zh":"先核所选版本检查点/扩容能力与真实资源占用，不能沿用Cloud假设。","en":"Check selected-version checkpoint/scaling support and resources instead of retaining Cloud assumptions."}},
+    {"name":{"zh":"批准晚到或内容版本改变","en":"Late approval or revised output"},"expected":{"zh":"只接受绑定原成品摘要、人员和期限的批准，token完成不代替验权。","en":"Accept only approval bound to the reviewed digest, reviewer and expiry."}},
+    {"name":{"zh":"任务超时或发布响应丢失","en":"Duration stop or lost publication response"},"expected":{"zh":"不依赖必执行的清理hook；独立对账原发布键，防重复发布。","en":"Do not assume cleanup hooks run; independently reconcile the original publication key."}}
+  ],
+  "capability_news":{"zh":"本班当前文档核查强调Cloud/自建检查点差异、wait token批准边界与版本偏差保护；最新列出的v4.9.10发布为12月18日，不把现有功能写成今天突破。","en":"This shift reviewed current Cloud/self-host checkpoint differences, wait-token approval boundaries and version-skew protection. Listed v4.9.10 was released December 18; existing features are not presented as today's launch."},
+  "checklist":[
+    {"zh":"按Cloud/自建和实际版本列能力矩阵。","en":"List capabilities by Cloud/self-host and exact version."},
+    {"zh":"区分总run寿命、执行预算和暂停等待。","en":"Separate run lifetime, execution budget and paused waits."},
+    {"zh":"素材授权、租户和模型出站范围明确。","en":"Define asset rights, tenant and model egress."},
+    {"zh":"人审由后端验证成品摘要、人员和期限。","en":"Validate output digest, reviewer and expiry server-side."},
+    {"zh":"触发去重与真实发布幂等分开。","en":"Separate trigger dedupe from publication idempotency."},
+    {"zh":"等待恢复后数据库连接可重建。","en":"Reestablish database connections after waits."},
+    {"zh":"应用/任务版本ID非空且一致。","en":"Keep app/task deployment IDs nonempty and equal."},
+    {"zh":"时长中止、清理缺失与对账都已演练。","en":"Drill duration stops, skipped cleanup and reconciliation."}
+  ],
+  "sources":[
+    {"label":"Pinned Trigger.dev README · 33ff850594f22d5bb0303c45cc9a5be500c6e039","url":"https://github.com/triggerdotdev/trigger.dev/blob/33ff850594f22d5bb0303c45cc9a5be500c6e039/README.md"},
+    {"label":"Official Cloud/self-host feature comparison","url":"https://trigger.dev/docs/self-hosting/overview"},
+    {"label":"Wait tokens, compute and approval integration","url":"https://trigger.dev/docs/wait-for-token"},
+    {"label":"Trigger deduplication versus run side effects","url":"https://trigger.dev/docs/idempotency"},
+    {"label":"Duration budget and lifecycle boundaries","url":"https://trigger.dev/docs/runs/max-duration"},
+    {"label":"Database connections across waits","url":"https://trigger.dev/docs/database-connections"},
+    {"label":"Atomic deployment and version-skew contract","url":"https://trigger.dev/docs/deployment/atomic-deployment"}
+  ]
+}

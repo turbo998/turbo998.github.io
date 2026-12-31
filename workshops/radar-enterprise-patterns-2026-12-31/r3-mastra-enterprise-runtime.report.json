@@ -1,0 +1,438 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 3,
+  "slug": "r3-mastra-enterprise-runtime",
+  "repo": "mastra-ai/mastra",
+  "title": {
+    "zh": "Mastra企业Agent应用：工作流恢复、双向MCP与托管运行层选型FAQ",
+    "en": "Mastra enterprise agents: workflow resume, two-way MCP and managed runtime selection FAQ"
+  },
+  "card_headline": {
+    "zh": "恢复数据不是业务批准，Studio登录不是API鉴权",
+    "en": "Resume data is not approval; Studio login is not API authentication"
+  },
+  "conclusion": {
+    "zh": "TypeScript团队希望把Agent、明确工作流、存储、工具与观测放进现有Node/React应用，可评估Mastra；需要更显式的状态图控制可比较LangGraph，已有独立运行底座时不要为界面重做编排。Mastra开源框架、托管Studio/Server/观测产品不是同一层；恢复能力、登录与MCP连通均不自动授予业务数据和写入权。",
+    "en": "Evaluate Mastra when a TypeScript team wants agents, explicit workflows, storage, tools and observability in its Node/React stack. Compare LangGraph for explicit state/control-flow needs and reuse an existing runtime where possible. The framework and hosted Studio, Server and Observability products are different layers. Resume, login and MCP connectivity do not grant data or write authority."
+  },
+  "business": {
+    "zh": "企业服务台助手需要按用户权限读工单和知识，生成修复建议，再由负责人批准工单状态变更。Mastra可降低模型/工具/流程与Web应用的接线工作；投入产出应看同质量合格工单的人工保留量、恢复正确性和运维成本，不能把类型合法、回复流结束或观测记录齐全当业务完成。",
+    "en": "An enterprise service-desk assistant reads scoped cases and knowledge, proposes remediation and obtains approval before changing a case. Mastra can reduce application integration work. Measure retained human effort, correct recovery and operating cost per accepted case; valid types, an ended stream or complete traces are not business completion."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Mastra、LangGraph和托管产品如何横向比较？",
+        "en": "How should I compare Mastra, LangGraph and managed products?"
+      },
+      "answer": {
+        "zh": "Mastra把Agent、工作流、存储和工具集中到TypeScript应用栈，适合业务API与前端团队共同维护。LangGraph是显式状态、节点和边的编排运行层，适合需要精细控制和已有Python/图执行经验的团队；两者都不是单纯聊天UI。Mastra平台的Studio用于交互开发/检查，Server运行生产API，Observability可单独接入；托管减少部分部署运营，不代替租户隔离、数据合同和业务验收。先画清现有入口、编排和基础设施，再决定SDK、Server或仅观测。",
+        "en": "Mastra groups agents, workflows, storage and tools in the TypeScript application stack. LangGraph is an explicit state/node/edge orchestration runtime suited to detailed control and existing graph/Python expertise; neither is only a chat UI. Hosted Studio is for interaction and inspection, Server runs production APIs and Observability can be used separately. Managed deployment reduces some operations, not tenant isolation, data contracts or acceptance. Map entry, orchestration and infrastructure before selecting an SDK, Server or observability alone."
+      }
+    },
+    {
+      "question": {
+        "zh": "如何设计身份、MCP工具和恢复审批的端到端架构？",
+        "en": "How do identity, MCP tools and resumed approval fit end to end?"
+      },
+      "answer": {
+        "zh": "企业入口确认真实用户与租户，API鉴权和资源授权在服务端完成；工作流存储按租户/用户/业务run绑定。调用外部MCP时，明确共享服务账号还是用户委派，并隔离每用户、每服务器、每issuer的连接和凭据；暴露自己的MCP时，另做入站身份与逐操作授权。人审记录绑定原操作、参数摘要、资源版本和期限，resume只接受经过后端校验的决策，不信前端任意approved=true。实际业务API仍以操作键和外部回执保证重试可对账。",
+        "en": "Authenticate real users/tenants, authorize server-side resources and bind stored runs to their owners. For outbound MCP distinguish shared service access from user delegation, isolating user/server/issuer state. Inbound MCP exposure needs its own authentication and per-operation authorization. Bind approval to the proposed action, argument digest, resource version and expiry. Resume only from a backend-verified decision, not an arbitrary frontend approved=true. Retain operation keys and external receipts for reconciled business retries."
+      }
+    },
+    {
+      "question": {
+        "zh": "快照、鉴权配置、许可和当前版本有哪些边界？",
+        "en": "What limits apply to snapshots, authentication, licensing and versions?"
+      },
+      "answer": {
+        "zh": "挂起把执行状态写到配置的存储，恢复路径可含嵌套/循环标识，应原样使用并重新读取剩余挂起，不把恢复一次等于全部完成。官方文档明确仅配Studio登录不会保护普通API；API前缀和自定义路由也要按部署配置验收。MCP工具发现/类型生成不执行工具，也不证明端到端授权。固定源ed523042…的核心多为Apache，但任何ee目录按Enterprise条款；不能把整个仓库或全部企业鉴权能力标为免费Apache。未安装、调用模型、恢复真实run或验证互通。",
+        "en": "Suspension persists snapshots in configured storage. Resume paths can contain nested/loop identifiers; pass them unchanged and re-read remaining suspensions instead of treating one resume as full completion. Official docs state Studio-only login does not secure ordinary APIs; accept the actual API prefix and custom route configuration. Tool discovery/type generation neither executes tools nor proves authorization. At pinned source ed523042…, most core code is Apache but every ee directory follows Enterprise terms; do not label the entire repository or all enterprise auth features free Apache. No install, model call, real-run resume or interoperability test was performed."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业入口 / 真实用户、租户与业务run",
+      "en": "Enterprise entry / User, tenant, business run"
+    },
+    {
+      "zh": "API/身份 / 鉴权、资料范围与配额",
+      "en": "API identity / Authentication, scope, quota"
+    },
+    {
+      "zh": "Mastra运行层 / Agent与明确工作流",
+      "en": "Mastra runtime / Agent and explicit workflow"
+    },
+    {
+      "zh": "存储/恢复 / 所有权、快照与版本",
+      "en": "Storage-resume / Ownership, snapshot, version"
+    },
+    {
+      "zh": "工具边界 / 入站、出站与用户委派",
+      "en": "Tools / Inbound, outbound, delegation"
+    },
+    {
+      "zh": "批准/后端 / 参数摘要、幂等与回执",
+      "en": "Approval-backend / Digest, dedupe, receipt"
+    },
+    {
+      "zh": "观测与数据 / Trace去敏、留存和评价",
+      "en": "Observation / Redaction, retention, evaluation"
+    },
+    {
+      "zh": "交付验收 / 自建/托管、许可和TCO",
+      "en": "Delivery / Self-host-managed, rights, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Mastra framework",
+      {
+        "zh": "TypeScript应用内的Agent与工作流",
+        "en": "Agents/workflows in TypeScript apps"
+      },
+      {
+        "zh": "模型、存储、身份、工具和前端，中",
+        "en": "Models, storage, identity, tools, UI; medium"
+      },
+      {
+        "zh": "应用、worker、DB和升级自管",
+        "en": "Own app, workers, DB, upgrades"
+      },
+      {
+        "zh": "Apache核心；ee模块Enterprise",
+        "en": "Apache core; Enterprise ee modules"
+      },
+      {
+        "zh": "接线少，平台责任仍存在",
+        "en": "Less integration, retained platform work"
+      }
+    ],
+    [
+      "Mastra platform Server",
+      {
+        "zh": "托管生产API及观测",
+        "en": "Hosted production API and observation"
+      },
+      {
+        "zh": "应用部署、环境、数据与连接，中",
+        "en": "Deployments, environments, data, connections; medium"
+      },
+      {
+        "zh": "减少运行设施，应用验收保留",
+        "en": "Less runtime infrastructure, retained acceptance"
+      },
+      {
+        "zh": "平台合同/地区/限额与模块许可",
+        "en": "Platform terms, regions, limits, modules"
+      },
+      {
+        "zh": "用真实报价与同服务等级比较",
+        "en": "Use actual quotes at equal service level"
+      }
+    ],
+    [
+      "LangGraph",
+      {
+        "zh": "显式状态图、长期流程与中断",
+        "en": "State graphs, long runs and interrupts"
+      },
+      {
+        "zh": "状态模型、节点、持久层及身份，中高",
+        "en": "State, nodes, persistence, identity; medium-high"
+      },
+      {
+        "zh": "自建或配托管平台；业务运维保留",
+        "en": "Self-host/platform; retained domain operation"
+      },
+      {
+        "zh": "运行库/模型/托管各自核许可",
+        "en": "Review runtime, model and platform separately"
+      },
+      {
+        "zh": "精细控制换来设计与验收投入",
+        "en": "Fine control retains design/acceptance work"
+      }
+    ],
+    [
+      "Existing application stack",
+      {
+        "zh": "现有API/队列加有限模型工具",
+        "en": "Existing APIs/queues with bounded model tools"
+      },
+      {
+        "zh": "少层次但需手写状态与观测，中高",
+        "en": "Fewer layers, custom state/observation; medium-high"
+      },
+      {
+        "zh": "复用既有团队与设施",
+        "en": "Reuse existing team/infrastructure"
+      },
+      {
+        "zh": "现有组件与服务条款",
+        "en": "Existing component/service terms"
+      },
+      {
+        "zh": "需求有限时可能更低全成本",
+        "en": "Can cost less for bounded requirements"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "如果主要缺的是权限或业务幂等，换Agent框架不会自动解决；若主要缺明确流程、恢复与应用接线，才比较运行层。托管Studio、生产Server、观测与企业许可必须拆开审。",
+    "en": "Changing frameworks does not automatically solve missing authorization or idempotency. Compare runtimes when explicit control, recovery and application integration are the gap. Review hosted Studio, production Server, observation and enterprise licensing separately."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 65,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：1200张同数据/权限/回执验收的服务台请求/月，人工基线0.16h，Mastra保留0.06h/项；固定运行、模型和许可均为示例预算，不代表Mastra平台或模块报价。",
+      "en": "Synthetic: 1200 service cases/month with equal data, access and receipt acceptance; manual baseline 0.16h and Mastra retains 0.06h/item. Fixed runtime, model and license inputs are example budgets, not Mastra platform/module prices."
+    },
+    "caveat": {
+      "zh": "线性拐点假设固定费用与同质量；应补多次模型调用、存储/Trace、连接、企业模块、值守和恢复演练。类型、Schema、快照和judge分数都不能代替业务验收。",
+      "en": "Linear crossover assumes fixed costs and equal quality. Add repeated model calls, storage/traces, connections, enterprise modules, support and recovery drills. Types, schemas, snapshots and judge scores are not business acceptance."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工服务台基线",
+          "en": "Manual service-desk baseline"
+        },
+        "human_hours_per_task": 0.16,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "Mastra自运维情景",
+          "en": "Self-operated Mastra scenario"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 14,
+        "setup_hours": 96,
+        "runtime_usd": 240,
+        "model_usd": 480,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管运行层情景",
+          "en": "Managed runtime scenario"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 6,
+        "setup_hours": 60,
+        "runtime_usd": 450,
+        "model_usd": 480,
+        "license_usd": 200
+      },
+      {
+        "label": {
+          "zh": "现有应用加工具情景",
+          "en": "Existing app plus tools"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 10,
+        "setup_hours": 72,
+        "runtime_usd": 150,
+        "model_usd": 400,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "仅Studio登录，直接API请求",
+        "en": "Studio login versus direct API call"
+      },
+      "expected": {
+        "zh": "分别验API和Studio的实际鉴权路径，禁止把可见登录页作为全站保护证明。",
+        "en": "Accept actual API and Studio authentication separately; a login page is not proof of complete protection."
+      }
+    },
+    {
+      "name": {
+        "zh": "错误租户或过期批准恢复run",
+        "en": "Wrong-tenant or expired approval resumes a run"
+      },
+      "expected": {
+        "zh": "后端拒绝错误所有者/版本/期限；恢复路径和布尔值不代替批准证据。",
+        "en": "Reject wrong owner, version or expiry; a resume path and Boolean do not replace approval evidence."
+      }
+    },
+    {
+      "name": {
+        "zh": "用户切换或连接到不同MCP服务器",
+        "en": "Switching user or MCP server"
+      },
+      "expected": {
+        "zh": "连接/凭据/状态按用户和服务器隔离；共享服务账号不能冒充用户权限。",
+        "en": "Isolate connections, credentials and state by user/server; shared service access is not user authorization."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到当前文档已区分API与Studio鉴权、入站/出站MCP及托管Server/Studio/Observability；最新已列核心发布1.91.0为12月18日，不捏造今天新发。当前能力与配置边界均是来源报告，未独立复现。",
+    "en": "This shift verified current documentation separating API/Studio auth, inbound/outbound MCP and hosted Server/Studio/Observability. The listed core 1.91.0 release is dated December 18, not today. Capabilities and configuration boundaries are source-reported, not independently reproduced."
+  },
+  "checklist": [
+    {
+      "zh": "先确定SDK、生产Server或仅观测的层次。",
+      "en": "Choose the SDK, production Server or observation layer."
+    },
+    {
+      "zh": "API与Studio分别配置并验收实际身份路径。",
+      "en": "Configure and accept API/Studio identity paths separately."
+    },
+    {
+      "zh": "run、thread、存储与资料绑定真实租户/用户。",
+      "en": "Bind runs, threads, storage and data to real owners."
+    },
+    {
+      "zh": "恢复批准绑定原操作、版本、摘要和期限。",
+      "en": "Bind resumed approval to action, version, digest and expiry."
+    },
+    {
+      "zh": "入站MCP与出站委派分别核凭据和操作权限。",
+      "en": "Review inbound MCP and outbound delegation separately."
+    },
+    {
+      "zh": "工具Schema/类型发现不当实际授权或成功。",
+      "en": "Do not treat schema/type discovery as authorization or success."
+    },
+    {
+      "zh": "按实际ee模块、模型和平台条款审许可。",
+      "en": "Review actual ee modules, models and platform rights."
+    },
+    {
+      "zh": "同质量核人工、Token、存储、支持与恢复TCO。",
+      "en": "Compare equal-quality labor, tokens, storage, support and recovery TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Mastra README · ed5230429825a46a40b66995c11ded2e5a1d4799",
+      "url": "https://github.com/mastra-ai/mastra/blob/ed5230429825a46a40b66995c11ded2e5a1d4799/README.md"
+    },
+    {
+      "label": "Pinned core/ee license mapping",
+      "url": "https://github.com/mastra-ai/mastra/blob/ed5230429825a46a40b66995c11ded2e5a1d4799/LICENSE.md"
+    },
+    {
+      "label": "Mastra suspend, storage and resume path semantics",
+      "url": "https://mastra.ai/docs/workflows/suspend-and-resume"
+    },
+    {
+      "label": "Mastra API versus Studio authentication",
+      "url": "https://mastra.ai/docs/auth/overview"
+    },
+    {
+      "label": "Mastra MCP client/server connections",
+      "url": "https://mastra.ai/docs/connections/mcp"
+    },
+    {
+      "label": "Mastra incoming/outgoing MCP authorization responsibilities",
+      "url": "https://mastra.ai/docs/guides/mcp-authentication-authorization"
+    },
+    {
+      "label": "Mastra platform Server, Studio and Observability",
+      "url": "https://mastra.ai/docs/mastra-platform/overview"
+    },
+    {
+      "label": "LangGraph official orchestration runtime overview",
+      "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工服务台基线",
+        "en": "Manual service-desk baseline"
+      },
+      "human_hours_per_task": 0.16,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 192,
+      "monthly_total_usd": 12480,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Mastra自运维情景",
+        "en": "Self-operated Mastra scenario"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 14,
+      "setup_hours": 96,
+      "runtime_usd": 240,
+      "model_usd": 480,
+      "license_usd": 0,
+      "retained_human_hours": 72,
+      "monthly_total_usd": 6830,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管运行层情景",
+        "en": "Managed runtime scenario"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 6,
+      "setup_hours": 60,
+      "runtime_usd": 450,
+      "model_usd": 480,
+      "license_usd": 200,
+      "retained_human_hours": 72,
+      "monthly_total_usd": 6525,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "现有应用加工具情景",
+        "en": "Existing app plus tools"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 10,
+      "setup_hours": 72,
+      "runtime_usd": 150,
+      "model_usd": 400,
+      "license_usd": 0,
+      "retained_human_hours": 84.00000000000001,
+      "monthly_total_usd": 7050.000000000001,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 2150,
+    "variable_first": 10.4,
+    "variable_second": 3.9,
+    "equal_cost_volume": 330.7692307692308,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "mastra-ai/mastra",
+    "stars_displayed": 30445,
+    "stars_today_displayed": 13,
+    "sampled_at_bjt": "2026-12-31T23:07:04.295+08:00",
+    "source_url": "https://github.com/trending/typescript?since=daily",
+    "fact_file_sha256": "ace8a75413fb4c8c4330e51850066d271e5b7d7efe8cae683c10d06e04d6ebf4",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "4b5f813a3523dd8459892620f195e5ad414ee34a41f6f8fa56cb93c45429e3b6",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

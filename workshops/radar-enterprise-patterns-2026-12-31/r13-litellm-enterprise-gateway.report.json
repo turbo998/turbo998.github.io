@@ -1,0 +1,436 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 13,
+  "slug": "r13-litellm-enterprise-gateway",
+  "repo": "BerriAI/litellm",
+  "evidence_file": "gateway-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "LiteLLM企业AI网关：客户计量、故障转移与APIM选型FAQ",
+    "en": "LiteLLM enterprise gateway: customer accounting, failover and APIM selection FAQ"
+  },
+  "card_headline": {
+    "zh": "模型返回成功不证明客户计费已入账，计费标签也不是调用身份",
+    "en": "A model response does not prove accounting; a billing label is not identity"
+  },
+  "conclusion": {
+    "zh": "多应用需要模型接入、访问范围、用量和故障转移统一时，可评估LiteLLM Proxy；仅单应用适配可先用SDK，已有Azure APIM时先比较现成治理及当前统一模型API预览。不要机械叠两层网关：明确谁负责身份、格式、路由、配额和计费。内部用户、客户计量标签与真实业务租户是不同概念。",
+    "en": "Evaluate LiteLLM Proxy for shared model access, scopes, usage and failover. Use the SDK for bounded application adaptation and compare existing APIM governance/current unified-model preview before adding layers. Assign identity, formats, routing, quota and accounting ownership explicitly. Internal users, customer-accounting labels and business tenants are different concepts."
+  },
+  "business": {
+    "zh": "企业客服、研发Copilot和知识问答共享多模型资源，需要按应用/客户预算、控制可用模型并知道费用花到哪里。价值是减少各应用重复保存提供方凭据和实现路由，但路由成功、成本估算和客户财务入账不是同一验收结果；备用模型也必须满足相同数据、用途和安全要求。",
+    "en": "Support, developer copilots and knowledge apps share models but need application/customer budgets, permitted models and chargeback visibility. A gateway reduces repeated credential/routing logic, but successful routing, estimated cost and financial accounting are separate outcomes. Backups must meet the same data, purpose and safety requirements."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "LiteLLM SDK、Proxy、Portkey和Azure APIM怎么选？",
+        "en": "How should I choose LiteLLM SDK, Proxy, Portkey or Azure APIM?"
+      },
+      "answer": {
+        "zh": "SDK把模型适配/Router放入应用，Proxy增加集中key、管理和数据库责任；两者测试路径不同。Portkey可比较路由、缓存和治理，但开源gateway与商业平台能力要拆开。APIM不只是传统限流：当前官方文档已列统一模型API预览、模型/工具治理等，不能再断言它绝不做格式转换；按tier、协议和预览状态逐项核。已有APIM可负责企业入口，只有确有额外适配/模型路由需求才考虑内层LiteLLM，并避免双重重试/重复计量。",
+        "en": "The SDK embeds model adaptation/router behavior; Proxy adds centralized keys, management and database responsibilities, with different test paths. Compare Portkey's gateway separately from commercial governance. Current APIM docs include a unified-model API preview and model/tool governance, so do not claim APIM never translates formats. Verify tier, protocol and preview status. Layer LiteLLM behind APIM only for a clear extra adaptation/routing need, avoiding duplicate retries/accounting."
+      }
+    },
+    {
+      "question": {
+        "zh": "客户身份、虚拟key、预算和用量怎样接业务系统？",
+        "en": "How do customer identity, virtual keys, budgets and usage integrate?"
+      },
+      "answer": {
+        "zh": "业务后端认证客户和用户，选择稳定客户标签，再用受限应用key调用网关，不能把前端随意传的客户ID当身份或内部管理用户。当前Customer Management与内部org/team/user分开，客户组织/团队/成员是同一请求的不同聚合，不能相加重复计费。费用后台异步记录，成功模型响应不证明跟踪完成；免费容量满时新层级可能未注册/未跟踪，缺失不能填0。上线需把业务请求ID、网关日志、提供方用量与最终账单对齐，管理查询也先核客户读取权限。",
+        "en": "Authenticate customers/users in the backend, choose stable accounting labels and call with scoped app keys. A frontend-supplied customer ID is not identity or an internal administrator. Customer Management differs from internal org/team/user entities, and organization/team/member totals aggregate the same requests, not additive charges. Accounting is asynchronous; model success does not prove tracking, and new customer levels may be untracked at free limits. Reconcile business IDs, gateway logs, provider usage and bills; authorize access to management-query results."
+      }
+    },
+    {
+      "question": {
+        "zh": "fallback、兼容、许可和版本有哪些验收边界？",
+        "en": "What limits apply to fallback, compatibility, licensing and versions?"
+      },
+      "answer": {
+        "zh": "故障转移改变提供方/模型时，要重新核地区、资料用途、上下文、工具Schema、流式和计量；不能为了成功绕开预算拒绝或安全策略。当前文档指出某些mock测试参数只对直接Router测试有效，Proxy验收应在受控非生产环境触发真实支持的故障路径。固定源596d0be7…核心MIT而enterprise目录商业许可；rc与稳定/维护版本分开评估。来源里的吞吐/延迟宣传未复现，本报告不引用为性能结论。未部署网关、调用模型或生成费用账单。",
+        "en": "When fallback changes provider/model, reaccept region, purpose, context, tool schemas, streaming and accounting; do not bypass budget denial or safety policy for success. Current docs distinguish direct-Router mock tests from Proxy validation, which needs controlled nonproduction fault paths. Pinned source 596d0be7… separates MIT core and commercial enterprise code; review RC/stable/maintenance lines independently. Vendor throughput/latency claims were not reproduced or adopted. No gateway deployment, model call or bill generation occurred."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务应用 / 真实客户、用户与请求ID",
+      "en": "Business apps / Customer, user, request ID"
+    },
+    {
+      "zh": "企业入口 / 身份、资料策略与API治理",
+      "en": "Enterprise entry / Identity, data, API governance"
+    },
+    {
+      "zh": "模型适配 / SDK或Proxy、能力与路由",
+      "en": "Model adapter / SDK-proxy, capabilities, routing"
+    },
+    {
+      "zh": "Key/配额 / 最少模型范围和预算",
+      "en": "Keys-quota / Minimum models and budget"
+    },
+    {
+      "zh": "模型后端 / 获准提供方、地区和用途",
+      "en": "Model backends / Approved provider, region, purpose"
+    },
+    {
+      "zh": "业务消费 / 事实验收与工具独立授权",
+      "en": "App consumption / Facts and independent tool rights"
+    },
+    {
+      "zh": "计量对账 / 业务、网关、提供方和账单",
+      "en": "Accounting / App, gateway, provider, invoice"
+    },
+    {
+      "zh": "运营与许可 / 版本、故障、日志和TCO",
+      "en": "Operations-rights / Version, faults, logs, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "LiteLLM SDK",
+      {
+        "zh": "应用内模型适配和Router",
+        "en": "In-app model adapter/router"
+      },
+      {
+        "zh": "应用依赖、提供方差异，中",
+        "en": "App dependencies/provider differences; medium"
+      },
+      {
+        "zh": "各应用版本与凭据治理",
+        "en": "Per-app versions and credential governance"
+      },
+      {
+        "zh": "固定核心MIT；实际模块另核",
+        "en": "Pinned MIT core; modules separately"
+      },
+      {
+        "zh": "单应用简单，重复接线可能增长",
+        "en": "Simple one-app start, possible duplicated work"
+      }
+    ],
+    [
+      "LiteLLM Proxy",
+      {
+        "zh": "集中key、模型和用量治理",
+        "en": "Central keys, models and usage"
+      },
+      {
+        "zh": "网关、数据库、身份、计量，中高",
+        "en": "Gateway, DB, identity, accounting; medium-high"
+      },
+      {
+        "zh": "可用性、升级、计量完整性",
+        "en": "Availability, upgrades, accounting completeness"
+      },
+      {
+        "zh": "MIT核心+商业enterprise边界",
+        "en": "MIT core/commercial enterprise boundary"
+      },
+      {
+        "zh": "集中运营，保留平台和值守",
+        "en": "Central operation retains platform/on-call costs"
+      }
+    ],
+    [
+      "Portkey",
+      {
+        "zh": "模型网关与可选商业控制面",
+        "en": "Gateway and optional commercial control"
+      },
+      {
+        "zh": "路由/缓存、身份、数据条款，中",
+        "en": "Routing/cache, identity, data terms; medium"
+      },
+      {
+        "zh": "Cloud/私有部署与实际edition",
+        "en": "Cloud/private deployment and edition"
+      },
+      {
+        "zh": "MIT gateway不等于商业平台全功能",
+        "en": "MIT gateway is not all commercial features"
+      },
+      {
+        "zh": "按实际部署/支持/能力比较",
+        "en": "Compare actual deployment/support/features"
+      }
+    ],
+    [
+      "Azure APIM AI gateway",
+      {
+        "zh": "企业API/模型/MCP等治理",
+        "en": "Enterprise API/model/MCP governance"
+      },
+      {
+        "zh": "策略、模型API预览、tier与网络，中",
+        "en": "Policies, model preview, tier, network; medium"
+      },
+      {
+        "zh": "平台托管，应用策略和后端仍负责",
+        "en": "Managed platform, retained policies/backends"
+      },
+      {
+        "zh": "Azure服务与依赖条款",
+        "en": "Azure service/dependency terms"
+      },
+      {
+        "zh": "现有API平台复用与叠层成本",
+        "en": "Existing platform reuse versus layering cost"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "统一入口不是统一所有模型语义，也不自动生成可靠财务账。先确定访问与数据边界，再核失败、兼容和计量；少一层职责不清的网关通常比多一项功能更重要。",
+    "en": "One endpoint does not unify all model semantics or create reliable financial books. Define access/data boundaries, then accept failure, compatibility and accounting; removing an unclear layer can matter more than another feature."
+  },
+  "tco": {
+    "volume": 3000,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：3000项同模型质量/资料策略/计量验收的请求/月；分散运维人工0.06h/项，集中方案保留0.025h。运行、模型和许可均为假设，不是网关/云服务报价或真实Token计费。",
+      "en": "Synthetic: 3000 requests/month at equal model quality, data policy and accounting acceptance; decentralized labor 0.06h/item and central path 0.025h. Runtime/model/license amounts are assumptions, not gateway/cloud prices or real token billing."
+    },
+    "caveat": {
+      "zh": "线性拐点未含真实Token分布、失败重试、缓存、数据库、日志、tier和企业edition；模型量变时固定模型预算假设不成立，必须重新估算。未测延迟或平台吞吐。",
+      "en": "Linear crossover omits token distribution, retries, cache, DB/logs, tiers and enterprise editions. Re-estimate when model volume invalidates the fixed model-budget assumption. Latency/throughput unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "分散接入运维基线",
+          "en": "Decentralized integration baseline"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 1800,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "集中Proxy情景",
+          "en": "Central proxy scenario"
+        },
+        "human_hours_per_task": 0.025,
+        "ops_hours": 14,
+        "setup_hours": 120,
+        "runtime_usd": 300,
+        "model_usd": 1800,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管AI网关情景",
+          "en": "Managed AI-gateway scenario"
+        },
+        "human_hours_per_task": 0.025,
+        "ops_hours": 6,
+        "setup_hours": 84,
+        "runtime_usd": 550,
+        "model_usd": 1800,
+        "license_usd": 300
+      },
+      {
+        "label": {
+          "zh": "复用既有APIM情景",
+          "en": "Existing APIM reuse scenario"
+        },
+        "human_hours_per_task": 0.03,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 250,
+        "model_usd": 1800,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "模型成功但客户用量缺失",
+        "en": "Model success with missing customer accounting"
+      },
+      "expected": {
+        "zh": "查后台处理、容量和日志；缺失不是零，账单需独立对齐。",
+        "en": "Check background processing/capacity/logs; missing is not zero and invoices need reconciliation."
+      }
+    },
+    {
+      "name": {
+        "zh": "fallback切换资料地区或能力",
+        "en": "Fallback changes region or capability"
+      },
+      "expected": {
+        "zh": "只在获准后端及同策略范围内故障转移，不绕开安全/预算拒绝。",
+        "en": "Fail over only within approved backends/policies, never around safety/budget denial."
+      }
+    },
+    {
+      "name": {
+        "zh": "SDK mock通过就认Proxy高可用",
+        "en": "SDK mock success treated as Proxy availability proof"
+      },
+      "expected": {
+        "zh": "按实际Proxy与调用路径做受控故障验收，未知不冒充成功。",
+        "en": "Accept controlled faults on the actual Proxy/call path; untested remains unknown."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班当前来源确认Customer Management与内部身份分离、计量异步及容量边界；APIM现有统一模型API仍为预览。LiteLLM列出1.117.0-rc.1与稳定/维护线，均不能改写成元旦新发布或实测速度突破。",
+    "en": "Current sources distinguish Customer Management from internal identity, asynchronous accounting/capacity limits and APIM's unified-model preview. LiteLLM's listed RC/stable/maintenance lines are not relabeled New Year releases or measured speed breakthroughs."
+  },
+  "checklist": [
+    {
+      "zh": "明确SDK、Proxy与企业入口各自职责。",
+      "en": "Define SDK, Proxy and enterprise-entry responsibilities."
+    },
+    {
+      "zh": "真实用户/客户由业务后端鉴权和映射。",
+      "en": "Authenticate/map real users/customers server-side."
+    },
+    {
+      "zh": "虚拟key、模型范围、预算和管理角色分开核。",
+      "en": "Review keys, model scope, budgets and admin roles separately."
+    },
+    {
+      "zh": "客户各层聚合不重复相加，缺失不填0。",
+      "en": "Do not sum hierarchical totals or coerce missing usage to zero."
+    },
+    {
+      "zh": "fallback满足相同数据、安全和用途策略。",
+      "en": "Keep fallback within equivalent data/safety/purpose policies."
+    },
+    {
+      "zh": "协议、流式、工具能力按真实路径验收。",
+      "en": "Accept protocol, streaming and tool behavior on the actual path."
+    },
+    {
+      "zh": "APIM按tier/预览、LiteLLM按模块/版本核能力。",
+      "en": "Check APIM tiers/preview and LiteLLM modules/versions."
+    },
+    {
+      "zh": "业务/网关/提供方/账单及全TCO可对齐。",
+      "en": "Reconcile app, gateway, provider, bills and full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned LiteLLM source · 596d0be7ab6853cb2d325d3b93c85b3a00e4db84",
+      "url": "https://github.com/BerriAI/litellm/blob/596d0be7ab6853cb2d325d3b93c85b3a00e4db84/README.md"
+    },
+    {
+      "label": "Pinned MIT/commercial license mapping",
+      "url": "https://github.com/BerriAI/litellm/blob/596d0be7ab6853cb2d325d3b93c85b3a00e4db84/LICENSE"
+    },
+    {
+      "label": "Virtual keys and ownership boundaries",
+      "url": "https://docs.litellm.ai/docs/proxy/virtual_keys"
+    },
+    {
+      "label": "Customer Management, asynchronous accounting and capacity",
+      "url": "https://docs.litellm.ai/docs/proxy/customers"
+    },
+    {
+      "label": "Fallback path and direct-SDK versus Proxy validation",
+      "url": "https://docs.litellm.ai/docs/proxy/reliability"
+    },
+    {
+      "label": "Microsoft Learn · current APIM AI gateway and unified-model preview",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+    },
+    {
+      "label": "Portkey official AI gateway feature boundaries",
+      "url": "https://portkey.ai/docs/product/ai-gateway"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "分散接入运维基线",
+        "en": "Decentralized integration baseline"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 1800,
+      "license_usd": 0,
+      "retained_human_hours": 180,
+      "monthly_total_usd": 16200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "集中Proxy情景",
+        "en": "Central proxy scenario"
+      },
+      "human_hours_per_task": 0.025,
+      "ops_hours": 14,
+      "setup_hours": 120,
+      "runtime_usd": 300,
+      "model_usd": 1800,
+      "license_usd": 0,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 10020,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管AI网关情景",
+        "en": "Managed AI-gateway scenario"
+      },
+      "human_hours_per_task": 0.025,
+      "ops_hours": 6,
+      "setup_hours": 84,
+      "runtime_usd": 550,
+      "model_usd": 1800,
+      "license_usd": 300,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 9690,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "复用既有APIM情景",
+        "en": "Existing APIM reuse scenario"
+      },
+      "human_hours_per_task": 0.03,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 250,
+      "model_usd": 1800,
+      "license_usd": 0,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 10370,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 1800,
+    "fixed_second": 4020,
+    "variable_first": 4.8,
+    "variable_second": 2,
+    "equal_cost_volume": 792.8571428571429,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "BerriAI/litellm",
+    "stars_displayed": 66470,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T00:16:02.567+08:00",
+    "source_url": "https://api.github.com/repos/BerriAI/litellm",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "e90228bad8dec3354d0bb3705997109b2d40e663a8f8d95f46bd546e3a218531",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -1,0 +1,432 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 21,
+  "slug": "r21-fastmcp-enterprise-tools",
+  "repo": "PrefectHQ/fastmcp",
+  "evidence_file": "protocol-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "FastMCP企业工具接入：协议框架、真实权限与网关选型FAQ",
+    "en": "FastMCP enterprise tools: protocol framework, authority and gateway selection FAQ"
+  },
+  "card_headline": {
+    "zh": "自动生成Schema不等于业务授权，App工具可见性不是权限边界",
+    "en": "Generated schemas are not domain authority; app-tool visibility is not an access boundary"
+  },
+  "conclusion": {
+    "zh": "Python/TypeScript团队要把既有业务能力作为MCP工具、资源、Prompt或交互App提供给Agent，可评估FastMCP；不要把库、官方MCP SDK里的同名历史API和商业FastMCP Gateway混为一谈。Schema、传输和认证框架减少接线，但资料行/字段、操作范围、批准与真实回执仍由业务服务负责。",
+    "en": "Evaluate FastMCP for exposing owned business capabilities as tools, resources, prompts or apps. Separate the standalone library, historical same-name API in the MCP SDK and commercial FastMCP Gateway. Generated schemas, transport and auth infrastructure reduce wiring, not responsibility for data scope, approval or receipts."
+  },
+  "business": {
+    "zh": "企业工单Agent可通过标准工具读取授权资产、查询知识和提交候选变更，避免为每个客户端重复写适配。价值是接口可发现、契约清楚和兼容成本降低；不代表把任意Python函数暴露出去就获得企业级权限隔离，也不能用工具列表隐藏代替敏感动作检查。",
+    "en": "A case agent can read permitted assets, search knowledge and propose changes through standard tools rather than custom client adapters. Value is discovery/contracts and lower compatibility work, not enterprise isolation from exposing arbitrary functions or protecting actions merely by hiding tools."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "FastMCP、官方MCP SDK、商业网关和直接API怎么选？",
+        "en": "How should I choose FastMCP, the MCP SDK, a gateway or direct APIs?"
+      },
+      "answer": {
+        "zh": "FastMCP适合希望用较完整应用框架组织server/client/app的团队；官方SDK适合沿其版本和更小原语自己接线，历史同名接口不代表独立项目功能完全一致。已有API可先保留，通过受控适配暴露必要工具；不要把全部接口自动变成Agent权限。商业FastMCP Gateway偏多团队部署、发现、SSO、工具RBAC及审计，是另一采购/运行层，只有治理需求足够时再加入。",
+        "en": "FastMCP fits a fuller server/client/app framework; the official SDK offers its own versioned primitives and the historical API is not the whole standalone product. Keep existing APIs and expose a bounded approved tool surface, not every endpoint as agent authority. Commercial FastMCP Gateway adds multi-team deployment/discovery/SSO/tool RBAC/audit as another purchasing/runtime layer; add it for a real governance need."
+      }
+    },
+    {
+      "question": {
+        "zh": "鉴权、工具授权、资料和业务写入怎样搭？",
+        "en": "How should auth, tools, data and writes integrate?"
+      },
+      "answer": {
+        "zh": "企业入口确认真实人员或服务身份，MCP服务按所选传输和版本验证它，再对每个工具、资源及业务对象检查操作范围。HTTP与本地stdio是不同信任模型：stdio继承启动进程/环境权限，不能当HTTP OAuth；HTTP默认不启用鉴权的演示也不能直接当生产部署。若由gateway鉴权，必须限制服务直连并保持可信身份传递。App可见性只是受众声明，组件授权/服务禁用和实际业务权限另配；写入前核批准、版本和幂等，返回可对账回执。",
+        "en": "Authenticate people/services at the enterprise edge, validate through the chosen MCP transport/version and authorize each component/domain object. Local stdio inherits process/environment rights, unlike HTTP OAuth; unauthenticated HTTP demos are not production designs. If the gateway authenticates, restrict direct access and preserve trusted identity. App visibility is an audience declaration, separate from component authorization/server disabling/domain rights. Validate approval, version and idempotency before writes and retain receipts."
+      }
+    },
+    {
+      "question": {
+        "zh": "规范、默认值、可见性与发布版本有哪些边界？",
+        "en": "What limits apply to versions, defaults and visibility?"
+      },
+      "answer": {
+        "zh": "当前规范库源固定99071e08…、canonical仓库为PrefectHQ/fastmcp，旧jlowin路径已重定向，不能据旧名称重复计热度。官方文档明确跟随main，部分能力可能未进稳定版，需按v3/v4及客户端实际版本固定。生成的参数类型验证不校验业务事实或自动实施行级权限；App隐藏、工具搜索过滤、真正禁用与逐组件授权不是同一机制。核心Apache2与商业网关条款分开，来源使用量宣传未独立核验，本报告不据此排名。未安装FastMCP或发起工具调用。",
+        "en": "Source is pinned at 99071e08… under canonical PrefectHQ/fastmcp; the old jlowin path redirects and must not count as another project. Docs follow main and may include unreleased capability, so pin v3/v4 and actual clients. Type validation is not factual or row-level authorization. App hiding, search filtering, disabling and component auth are different mechanisms. Apache core and gateway terms differ; unverified adoption claims are not rankings. No FastMCP installation/tool call was performed."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "Agent/客户端 / 真实用途、用户和允许工具",
+      "en": "Agent-client / Purpose, user, allowed tools"
+    },
+    {
+      "zh": "企业入口 / 身份、配额和受控网络",
+      "en": "Enterprise entry / Identity, quota, network"
+    },
+    {
+      "zh": "MCP应用 / 版本、传输、Schema和生命周期",
+      "en": "MCP app / Version, transport, schema, lifecycle"
+    },
+    {
+      "zh": "组件策略 / 可发现性、禁用和真实授权",
+      "en": "Component policy / Discovery, disablement, rights"
+    },
+    {
+      "zh": "业务服务 / 行、字段、资源和操作范围",
+      "en": "Business service / Rows, fields, resource, action"
+    },
+    {
+      "zh": "写入门禁 / 批准、版本、幂等和回执",
+      "en": "Write gate / Approval, version, dedupe, receipt"
+    },
+    {
+      "zh": "治理可选 / 多团队网关、登记与审计",
+      "en": "Optional governance / Gateway, registry, audit"
+    },
+    {
+      "zh": "验收运营 / 客户端兼容、出站和TCO",
+      "en": "Acceptance / Client compatibility, egress, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "FastMCP standalone",
+      {
+        "zh": "MCP server/client/app应用框架",
+        "en": "MCP server/client/app framework"
+      },
+      {
+        "zh": "业务适配、身份、传输和组件，中",
+        "en": "Domain, identity, transport, components; medium"
+      },
+      {
+        "zh": "应用、依赖、版本与业务验收",
+        "en": "App, dependencies, versions, acceptance"
+      },
+      {
+        "zh": "当前Apache2；依赖/服务另审",
+        "en": "Current Apache2; dependencies/services separate"
+      },
+      {
+        "zh": "减少协议接线，保留业务责任",
+        "en": "Less protocol wiring, retained domain work"
+      }
+    ],
+    [
+      "Official MCP SDK",
+      {
+        "zh": "按官方SDK原语构建应用",
+        "en": "Build from official SDK primitives"
+      },
+      {
+        "zh": "自行组织策略/生命周期，依版本",
+        "en": "Compose policy/lifecycle by version"
+      },
+      {
+        "zh": "自己的应用与运行底座",
+        "en": "Own app and runtime"
+      },
+      {
+        "zh": "固定SDK及协议组件条款",
+        "en": "Pinned SDK/protocol terms"
+      },
+      {
+        "zh": "能力需求有限时可能更简单",
+        "en": "Potentially simpler for bounded needs"
+      }
+    ],
+    [
+      "FastMCP Gateway",
+      {
+        "zh": "多团队MCP部署/发现与治理",
+        "en": "Multi-team deployment/discovery/governance"
+      },
+      {
+        "zh": "SSO、工具策略、网络和合同，中",
+        "en": "SSO, tools, networks, contract; medium"
+      },
+      {
+        "zh": "按选定服务分工，业务服务保留",
+        "en": "Chosen service responsibilities, retained backend"
+      },
+      {
+        "zh": "商业产品和支持条款",
+        "en": "Commercial/support terms"
+      },
+      {
+        "zh": "治理收益与额外平台成本一起核",
+        "en": "Balance governance with platform cost"
+      }
+    ],
+    [
+      "Existing API + adapter",
+      {
+        "zh": "已授权业务能力的有限暴露",
+        "en": "Bounded exposure of approved APIs"
+      },
+      {
+        "zh": "少层次，适配和契约自己维护",
+        "en": "Fewer layers, own adapter/contracts"
+      },
+      {
+        "zh": "沿用后端身份与运维",
+        "en": "Reuse backend identity/operations"
+      },
+      {
+        "zh": "应用/网关/模型条款",
+        "en": "Application/gateway/model terms"
+      },
+      {
+        "zh": "先核真正需要的工具面",
+        "en": "Start from the necessary tool surface"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "FastMCP管理协议边界，企业管理业务边界。只有把真实身份、最少工具面、数据权限和写入批准一起接好，自动Schema和协议互通才产生生产价值。",
+    "en": "FastMCP governs protocol mechanics; the enterprise governs domain authority. Identity, minimum tool surface, data scope and write approval turn schema/interoperability into production value."
+  },
+  "tco": {
+    "volume": 1200,
+    "labor_usd_per_hour": 85,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：1200项同资料/权限/回执验收的工具集成请求/月；人工/定制适配0.14h，框架复用保留0.05h。所有运行/模型/网关费用是假设，不是FastMCP产品报价。",
+      "en": "Synthetic: 1200 equally authorized/accepted tool interactions/month; manual/custom work 0.14h and framework reuse retains 0.05h. Runtime/model/gateway inputs are budgets, not FastMCP quotes."
+    },
+    "caveat": {
+      "zh": "固定费用线性拐点未含真实工具复杂度、身份/客户端差异、版本升级、出站和支持；未实测调用延迟或成功率。",
+      "en": "Fixed-cost crossover omits tool complexity, identity/client differences, upgrades, egress and support. Tool latency/success unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工/定制工具适配",
+          "en": "Manual/custom tool integration"
+        },
+        "human_hours_per_task": 0.14,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 300,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受控FastMCP应用",
+          "en": "Governed FastMCP application"
+        },
+        "human_hours_per_task": 0.05,
+        "ops_hours": 12,
+        "setup_hours": 96,
+        "runtime_usd": 200,
+        "model_usd": 300,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "商业治理网关情景",
+          "en": "Commercial gateway-governance scenario"
+        },
+        "human_hours_per_task": 0.05,
+        "ops_hours": 6,
+        "setup_hours": 72,
+        "runtime_usd": 450,
+        "model_usd": 300,
+        "license_usd": 400
+      },
+      {
+        "label": {
+          "zh": "既有API有限适配",
+          "en": "Bounded existing-API adapter"
+        },
+        "human_hours_per_task": 0.065,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 120,
+        "model_usd": 300,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "只隐藏App工具却未加真实权限",
+        "en": "Hiding an app tool without authorization"
+      },
+      "expected": {
+        "zh": "按真实组件/业务权限保护敏感动作，不用受众声明替代。",
+        "en": "Protect with actual component/domain authorization, not audience declaration."
+      }
+    },
+    {
+      "name": {
+        "zh": "HTTP演示与stdio权限模型混用",
+        "en": "Mixing HTTP demo and stdio trust assumptions"
+      },
+      "expected": {
+        "zh": "按选定传输、进程身份和入口配置分别验收。",
+        "en": "Accept selected transport, process identity and entry configuration separately."
+      }
+    },
+    {
+      "name": {
+        "zh": "main文档特性直接用于旧稳定版",
+        "en": "Using main-only docs with an older stable release"
+      },
+      "expected": {
+        "zh": "固定SDK/客户端/协议版本，缺失能力明确HOLD。",
+        "en": "Pin SDK/client/protocol and explicitly HOLD missing capability."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到canonical仓库PrefectHQ、独立框架/官方SDK/商业Gateway分层，以及main文档版本提示。列出v4.2.12和v3.4.18是平行发布线，不冒称元旦新发或安装验证。",
+    "en": "Current review verifies canonical PrefectHQ identity, framework/SDK/commercial Gateway layers and main-doc version caveats. v4.2.12/v3.4.18 are parallel release lines, not New Year launches or installation tests."
+  },
+  "checklist": [
+    {
+      "zh": "canonical项目、版本线和客户端明确。",
+      "en": "Fix canonical project, version line and clients."
+    },
+    {
+      "zh": "工具/资源/Prompt来自最小业务能力集。",
+      "en": "Expose a minimum domain capability set."
+    },
+    {
+      "zh": "HTTP与stdio信任模型分别验收。",
+      "en": "Accept HTTP and stdio trust models separately."
+    },
+    {
+      "zh": "入口鉴权与逐组件/业务授权共同落实。",
+      "en": "Enforce entry auth and component/domain rights."
+    },
+    {
+      "zh": "App可见性、禁用和真正授权不混用。",
+      "en": "Separate app visibility, disablement and authorization."
+    },
+    {
+      "zh": "行/字段/资源范围和写入批准可追溯。",
+      "en": "Trace row/field/resource scope and write approval."
+    },
+    {
+      "zh": "库与商业网关职责/许可分别核。",
+      "en": "Review library/gateway responsibilities and rights separately."
+    },
+    {
+      "zh": "兼容、错误、出站、回执和TCO已验收。",
+      "en": "Accept compatibility, errors, egress, receipts and TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned canonical FastMCP source · 99071e08c779f5a2c67b252cbe3d47361ed0dcb3",
+      "url": "https://github.com/PrefectHQ/fastmcp/blob/99071e08c779f5a2c67b252cbe3d47361ed0dcb3/README.md"
+    },
+    {
+      "label": "Current framework scope and main-branch documentation warning",
+      "url": "https://gofastmcp.com/getting-started/welcome"
+    },
+    {
+      "label": "Server components and transport modes",
+      "url": "https://gofastmcp.com/docs/servers/server.md"
+    },
+    {
+      "label": "HTTP authentication versus local stdio trust",
+      "url": "https://gofastmcp.com/docs/servers/auth/authentication.md"
+    },
+    {
+      "label": "Component-level authorization versus visibility",
+      "url": "https://gofastmcp.com/docs/servers/authorization"
+    },
+    {
+      "label": "App tool audience declaration and access boundary",
+      "url": "https://gofastmcp.com/docs/apps/low-level#tool-visibility"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工/定制工具适配",
+        "en": "Manual/custom tool integration"
+      },
+      "human_hours_per_task": 0.14,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 168.00000000000003,
+      "monthly_total_usd": 14580.000000000002,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控FastMCP应用",
+        "en": "Governed FastMCP application"
+      },
+      "human_hours_per_task": 0.05,
+      "ops_hours": 12,
+      "setup_hours": 96,
+      "runtime_usd": 200,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 60,
+      "monthly_total_usd": 7300,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "商业治理网关情景",
+        "en": "Commercial gateway-governance scenario"
+      },
+      "human_hours_per_task": 0.05,
+      "ops_hours": 6,
+      "setup_hours": 72,
+      "runtime_usd": 450,
+      "model_usd": 300,
+      "license_usd": 400,
+      "retained_human_hours": 60,
+      "monthly_total_usd": 7270,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有API有限适配",
+        "en": "Bounded existing-API adapter"
+      },
+      "human_hours_per_task": 0.065,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 120,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 78,
+      "monthly_total_usd": 8240,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 300,
+    "fixed_second": 2200,
+    "variable_first": 11.9,
+    "variable_second": 4.25,
+    "equal_cost_volume": 248.36601307189542,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "PrefectHQ/fastmcp",
+    "stars_displayed": 29188,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T00:47:49.480+08:00",
+    "source_url": "https://api.github.com/repos/PrefectHQ/fastmcp",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "92daf7eb214b81de9920d38f35f3d2a6983be5a55bc0c93aee3e52d410c44e96",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

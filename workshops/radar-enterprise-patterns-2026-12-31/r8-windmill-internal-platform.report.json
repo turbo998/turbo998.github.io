@@ -1,0 +1,426 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 8,
+  "slug": "r8-windmill-internal-platform",
+  "repo": "windmill-labs/windmill",
+  "evidence_file": "platform-evidence.json",
+  "title": {
+    "zh": "Windmill企业内部工具：脚本到业务界面、Worker隔离与交付许可FAQ",
+    "en": "Windmill internal tools: scripts to business apps, worker boundaries and delivery rights FAQ"
+  },
+  "card_headline": {
+    "zh": "可运行脚本的业务门户必须分开作者、操作者与生产资源",
+    "en": "A script-backed business portal must separate authors, operators and production resources"
+  },
+  "conclusion": {
+    "zh": "企业已有Python/TypeScript/SQL等脚本，希望变成有权限的界面、API和可运营流程，可评估Windmill；若主要是SaaS连接，先比较可视化流程平台，若主要是正式业务数据模型，先比较业务应用平台。脚本易于发布不代表任何作者都能接生产资源。还要分清源码构建、预构建Community二进制和商业交付权。",
+    "en": "Evaluate Windmill when existing scripts should become governed interfaces, APIs and operated workflows. Prefer a visual flow platform for mainly SaaS connections or a business-app platform for domain data models. Easy script deployment does not authorize every author to use production resources. Separate source builds, packaged Community binaries and commercial delivery rights."
+  },
+  "business": {
+    "zh": "运维和业务支持团队可把“读客户状态、整理诊断、生成变更建议”的脚本变成受控自助工具，减少排队等工程师。价值在于标准输入、稳定版本、最少资源权限和可回读结果；涉及批量修改时仍要预览、批准、幂等与审计，不把AI写出的脚本直接交给高权Worker。",
+    "en": "Operations/support teams can expose status lookup, diagnosis and proposed changes as governed self-service tools, reducing engineering queues. Value comes from bounded input, stable versions, minimum resource rights and verifiable results. Bulk writes still require preview, approval, idempotency and audit; AI-authored code should not automatically reach privileged workers."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Windmill与n8n、NocoBase或自写脚本服务怎样选？",
+        "en": "How should I compare Windmill, n8n, NocoBase or custom script services?"
+      },
+      "answer": {
+        "zh": "Windmill以代码为核心，把脚本、流程和应用放在统一工作空间，适合工程师维护业务逻辑、业务人员使用受控入口。n8n/Activepieces更偏连接器与可视化流程；NocoBase更偏数据模型、表单和完整业务应用；自写API可保持最少组件，但队列、界面、凭据、日志、权限及升级都要自己补。先看团队已有脚本资产和运营能力，不采用未经复测的“最快工作流引擎”宣传作为排名。",
+        "en": "Windmill is code-first, combining scripts, flows and apps in workspaces: engineers own logic and business users use governed entry points. n8n/Activepieces emphasize connectors/visual flows, NocoBase domain apps and custom APIs minimal components with retained queue/UI/credential/log/access work. Start with existing script assets and operating capability, not unverified fastest-engine claims."
+      }
+    },
+    {
+      "question": {
+        "zh": "脚本作者、操作者、工作空间和Worker如何形成边界？",
+        "en": "How do authors, operators, workspaces and workers form boundaries?"
+      },
+      "answer": {
+        "zh": "作者修改脚本/流程，操作者运行经审查的版本，实例运维与业务工作空间管理另设职责。顶层folder用于项目资源权限，不能按普通文件系统直觉假设每层子目录都有独立继承规则；folder写入还会影响该范围AI指令，变更应受审查。Worker组按任务标签分流，开发和生产资源最好放在不同网络/身份范围。标签是路由，不是外部数据库授权；Worker实际凭据、出站和业务API权限仍是底线。PostgreSQL保存队列及状态，备份恢复和权限变更影响需独立验收。",
+        "en": "Authors change logic, operators run reviewed versions and instance operation is distinct from workspace administration. Top-level folders scope project resources; do not assume arbitrary nested filesystem inheritance. Folder writes can also change AI instructions and need review. Route jobs to worker groups with separate development/production networks and identities. Tags are routing, not database authorization; actual credentials, egress and API policies remain decisive. PostgreSQL holds queue/state, so separately accept backup/recovery and permission-change effects."
+      }
+    },
+    {
+      "question": {
+        "zh": "许可证、今日修复与自托管有哪些限制？",
+        "en": "What limits apply to licensing, today's fixes and self-hosting?"
+      },
+      "answer": {
+        "zh": "固定源fdc9c8f8…说明：不带enterprise标志的源码构建按AGPLv3，API客户端/OpenAPI为Apache；预构建Community的使用和托管/包装/再暴露规则另有条款。不能把AGPL徽标解读为任意白标SaaS许可。v1.924.1确实于12月31日14:12:46Z发布，修复副本间重复轮询及专用进程目录隔离；这是来源报告的运行治理改进，不是本研究的隔离认证或性能实测。自建仍负责DB、Worker容量、升级和恢复，托管/专用实例要核实际合同。",
+        "en": "Pinned source fdc9c8f8… distinguishes AGPLv3 source builds without the enterprise flag, Apache API clients/OpenAPI and additional packaged Community use/hosting/wrapping conditions. An AGPL badge is not blanket white-label SaaS permission. v1.924.1 was actually published December 31 at 14:12:46Z, fixing replicated polling and dedicated-process directories. These are source-reported operational fixes, not isolation certification or performance measurements. Self-hosting retains DB, workers, upgrades/recovery; review managed/dedicated contracts."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务门户 / 用户、用途与受控输入",
+      "en": "Business portal / User, purpose, bounded input"
+    },
+    {
+      "zh": "身份/角色 / 作者、操作者与管理员",
+      "en": "Identity-roles / Author, operator, administrator"
+    },
+    {
+      "zh": "工作空间 / 项目、资源、脚本与审查",
+      "en": "Workspace / Projects, resources, reviewed scripts"
+    },
+    {
+      "zh": "发布控制面 / 版本、队列及批准",
+      "en": "Release-control / Version, queue, approval"
+    },
+    {
+      "zh": "Worker组 / 网络、标签与最少凭据",
+      "en": "Worker groups / Network, tags, minimum rights"
+    },
+    {
+      "zh": "业务系统 / 真实授权、幂等与回执",
+      "en": "Business systems / Authorization, dedupe, receipt"
+    },
+    {
+      "zh": "状态数据 / PostgreSQL、日志与恢复",
+      "en": "State-data / PostgreSQL, logs, recovery"
+    },
+    {
+      "zh": "运营与许可 / 构建类型、交付模式和TCO",
+      "en": "Operations-rights / Build, delivery model, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Windmill source self-host",
+      {
+        "zh": "脚本资产到内部工具/流程",
+        "en": "Scripts to internal tools/flows"
+      },
+      {
+        "zh": "资源、权限、Worker与发布，中高",
+        "en": "Resources, access, workers, release; medium-high"
+      },
+      {
+        "zh": "队列DB、Worker、备份与升级",
+        "en": "Queue DB, workers, backups, upgrades"
+      },
+      {
+        "zh": "非enterprise源码构建AGPL；另审分发",
+        "en": "AGPL non-enterprise source build; distribution review"
+      },
+      {
+        "zh": "复用脚本，不免平台运维",
+        "en": "Reuse scripts, retain platform operation"
+      }
+    ],
+    [
+      "Windmill packaged / managed",
+      {
+        "zh": "减少搭建或购买受支持实例",
+        "en": "Packaged/supported managed operation"
+      },
+      {
+        "zh": "edition、资源连通、合同，中",
+        "en": "Edition, connectivity, contract; medium"
+      },
+      {
+        "zh": "按实际托管责任分工",
+        "en": "Actual shared-responsibility model"
+      },
+      {
+        "zh": "Community二进制与商业条款另核",
+        "en": "Packaged Community/commercial terms"
+      },
+      {
+        "zh": "按席位、资源、支持与人工核价",
+        "en": "Review seats, resources, support, labor"
+      }
+    ],
+    [
+      "Visual flow platform",
+      {
+        "zh": "SaaS触发和标准连接器",
+        "en": "SaaS triggers and standard connectors"
+      },
+      {
+        "zh": "连接和业务流程审查，中",
+        "en": "Connection and flow review; medium"
+      },
+      {
+        "zh": "运行、凭据、版本及限额",
+        "en": "Runs, credentials, versions, limits"
+      },
+      {
+        "zh": "平台/edition各自许可",
+        "en": "Platform and edition rights"
+      },
+      {
+        "zh": "少代码，复杂逻辑成本仍存在",
+        "en": "Less code, retained complex-logic work"
+      }
+    ],
+    [
+      "Custom script service",
+      {
+        "zh": "有限内部API或一次性工具",
+        "en": "Bounded APIs or internal tools"
+      },
+      {
+        "zh": "自行补界面、队列、身份，高",
+        "en": "Custom UI, queues, identity; high"
+      },
+      {
+        "zh": "自有完整应用值守",
+        "en": "Own complete application operation"
+      },
+      {
+        "zh": "运行库和服务条款",
+        "en": "Runtime/library/service terms"
+      },
+      {
+        "zh": "范围小可便宜，扩展需复核",
+        "en": "Economical when bounded, reassess growth"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "Windmill把“写脚本”变成“运营内部应用”，省的是接线，不是权限、变更管理或法务。现有平台已经能交付时，迁移收益必须超过新平台运营投入。",
+    "en": "Windmill turns script authoring into operated internal apps; it reduces integration work, not access, change-management or legal responsibility. Migration value must exceed new platform cost."
+  },
+  "tco": {
+    "volume": 600,
+    "labor_usd_per_hour": 85,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：600项同质量内部支持请求/月；纯人工0.22h，受控脚本工具保留0.07h。下列席位/托管/许可为假设预算，不是Windmill报价。",
+      "en": "Synthetic: 600 equally accepted internal requests/month; manual 0.22h and governed scripts retain 0.07h. Seat/hosting/license inputs are budgets, not Windmill prices."
+    },
+    "caveat": {
+      "zh": "拐点假设固定费用和同质量；需补真实Worker使用、席位、构建/交付许可、网络、备份、运维与变更审查。未复现上游性能数字。",
+      "en": "Crossover assumes fixed costs/equal quality. Add worker usage, seats, build/delivery rights, networks, backups, operations and reviews. Upstream performance claims were not reproduced."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工工程支持基线",
+          "en": "Manual engineering support"
+        },
+        "human_hours_per_task": 0.22,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受控自建工具情景",
+          "en": "Governed self-host tools"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 16,
+        "setup_hours": 120,
+        "runtime_usd": 250,
+        "model_usd": 300,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管工具平台情景",
+          "en": "Managed tools platform"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 6,
+        "setup_hours": 72,
+        "runtime_usd": 500,
+        "model_usd": 300,
+        "license_usd": 450
+      },
+      {
+        "label": {
+          "zh": "自有API工具复用",
+          "en": "Existing API-tool reuse"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 10,
+        "setup_hours": 96,
+        "runtime_usd": 150,
+        "model_usd": 250,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "脚本作者把任务送入高权Worker",
+        "en": "An author routes work to a privileged worker"
+      },
+      "expected": {
+        "zh": "发布、资源和Worker身份共同限制，不把标签当授权。",
+        "en": "Enforce release/resource/worker identity boundaries; routing tags are not authorization."
+      }
+    },
+    {
+      "name": {
+        "zh": "子folder或实例运维角色误判范围",
+        "en": "Misreading subfolder or instance-operation scope"
+      },
+      "expected": {
+        "zh": "按所选版本真实继承/角色语义验收，不照搬文件系统经验。",
+        "en": "Accept actual versioned inheritance/roles, not filesystem intuition."
+      }
+    },
+    {
+      "name": {
+        "zh": "把Community重新包装为客户平台",
+        "en": "Repackaging Community as a customer platform"
+      },
+      "expected": {
+        "zh": "先核确切构建和交付条款，未获许可保持HOLD。",
+        "en": "Review build/delivery terms and HOLD absent required rights."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "今日真实动态：v1.924.1（2026-12-31 14:12:46Z）修复多副本自动拉取轮询重复及专用进程目录；本研究只核发布说明，不把修复等同已部署验证。",
+    "en": "Actual same-day change: v1.924.1 (2026-12-31 14:12:46Z) fixes duplicate auto-pull polling across replicas and dedicated-process directories. Release notes were checked, not deployed or independently validated."
+  },
+  "checklist": [
+    {
+      "zh": "确认业务需要脚本门户而非仅连接器。",
+      "en": "Confirm a script portal, not only connectors, is needed."
+    },
+    {
+      "zh": "区分作者、操作者、实例运维与管理员。",
+      "en": "Separate author, operator, instance operations and admin."
+    },
+    {
+      "zh": "项目资源权限按实际folder规则配置。",
+      "en": "Apply actual folder resource rules."
+    },
+    {
+      "zh": "生产Worker身份和出站网络受限制。",
+      "en": "Constrain production worker identity and egress."
+    },
+    {
+      "zh": "脚本变更、AI指令及发布经审查。",
+      "en": "Review scripts, AI instructions and releases."
+    },
+    {
+      "zh": "业务写入批准、幂等与回执可回读。",
+      "en": "Verify approval, idempotency and receipts."
+    },
+    {
+      "zh": "源码构建/二进制/托管交付许可分开核。",
+      "en": "Review source-build, binary and hosting rights separately."
+    },
+    {
+      "zh": "队列DB备份恢复和完整TCO已验收。",
+      "en": "Accept queue-DB restore and complete TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Windmill README and build/delivery distinctions · fdc9c8f873a23dce679ec46536398e320dc3d36b",
+      "url": "https://github.com/windmill-labs/windmill/blob/fdc9c8f873a23dce679ec46536398e320dc3d36b/README.md"
+    },
+    {
+      "label": "Windmill workspace and instance roles",
+      "url": "https://www.windmill.dev/docs/core_concepts/roles_and_permissions"
+    },
+    {
+      "label": "Top-level folders, groups and permission inheritance",
+      "url": "https://www.windmill.dev/docs/core_concepts/groups_and_folders"
+    },
+    {
+      "label": "Official self-host components and responsibilities",
+      "url": "https://www.windmill.dev/docs/advanced/self_host"
+    },
+    {
+      "label": "Same-day v1.924.1 release evidence",
+      "url": "https://github.com/windmill-labs/windmill/releases/tag/v1.924.1"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工工程支持基线",
+        "en": "Manual engineering support"
+      },
+      "human_hours_per_task": 0.22,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 132,
+      "monthly_total_usd": 11220,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控自建工具情景",
+        "en": "Governed self-host tools"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 16,
+      "setup_hours": 120,
+      "runtime_usd": 250,
+      "model_usd": 300,
+      "license_usd": 0,
+      "retained_human_hours": 42.00000000000001,
+      "monthly_total_usd": 6330,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管工具平台情景",
+        "en": "Managed tools platform"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 6,
+      "setup_hours": 72,
+      "runtime_usd": 500,
+      "model_usd": 300,
+      "license_usd": 450,
+      "retained_human_hours": 42.00000000000001,
+      "monthly_total_usd": 5840.000000000001,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "自有API工具复用",
+        "en": "Existing API-tool reuse"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 10,
+      "setup_hours": 96,
+      "runtime_usd": 150,
+      "model_usd": 250,
+      "license_usd": 0,
+      "retained_human_hours": 54,
+      "monthly_total_usd": 6520,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 2760,
+    "variable_first": 18.7,
+    "variable_second": 5.95,
+    "equal_cost_volume": 216.47058823529412,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "windmill-labs/windmill",
+    "stars_displayed": 19320,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2026-12-31T23:48:13.203+08:00",
+    "source_url": "https://api.github.com/repos/windmill-labs/windmill",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "b7628a06acfa675f62ab801663e6dbf15a0840611b0a360d137180376d4a7a68",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

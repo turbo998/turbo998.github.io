@@ -1,0 +1,438 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 1,
+  "slug": "r1-hatchet-durable-business",
+  "repo": "hatchet-dev/hatchet",
+  "title": {
+    "zh": "Hatchet企业AI流程：长时间等待、故障恢复与任务队列选型FAQ",
+    "en": "Hatchet enterprise AI workflows: durable waits, recovery and task-queue selection FAQ"
+  },
+  "card_headline": {
+    "zh": "工作流恢复不等于外部交易只执行一次",
+    "en": "Workflow recovery is not exactly-once external settlement"
+  },
+  "conclusion": {
+    "zh": "需要AI按中间结果动态派工、等待人审并跨重启继续，可评估Hatchet；已有Temporal或Azure Durable Functions时，先比较现有平台复用成本。Hatchet的持久任务记录等待与子任务，外部API放在子任务；恢复检查点、触发去重和真实订单幂等是三种不同责任。",
+    "en": "Evaluate Hatchet for dynamic AI work, human waits and restart recovery. Reuse an existing Temporal or Azure Durable Functions platform when it fits. Durable tasks record waits and child work; external calls belong in children. Checkpoint recovery, trigger deduplication and business idempotency are different responsibilities."
+  },
+  "business": {
+    "zh": "场景是售后工单：检索合同、生成建议、等待负责人批准，再更新CRM并发通知。痛点不只是模型回答慢，而是进程重启后丢审批、重复发通知、客户间任务互相挤占。价值应按每张合格工单的人工分钟、重做率和对账成本验收，而不是按任务吞吐宣传值。",
+    "en": "Consider an after-sales case: retrieve a contract, draft a proposal, await approval, update CRM and notify. The pain is lost approval state, duplicated notifications and noisy tenants after failures, not just slow answers. Accept on human minutes per correct case, rework and reconciliation cost, not advertised task throughput."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "什么时候用Hatchet，而不是普通队列、Temporal或云托管？",
+        "en": "When should I choose Hatchet over a queue, Temporal or a managed service?"
+      },
+      "answer": {
+        "zh": "简单、可安全重试的独立任务，用现有队列加worker可能已经足够；动态Agent循环、等人审批及中断恢复需要持久执行时，再比较Hatchet。Temporal同样以工作流历史与Activity分离，已有团队经验时不要只为语法重建平台。Azure团队可比较Durable Functions的状态/检查点/重试托管，但仍需应用代码、后端和监控。自建Hatchet要算数据库、worker容量、升级、恢复演练与值守；Hatchet Cloud并不自动免除企业身份、出站和业务幂等。",
+        "en": "A queue and existing workers may suffice for independent safely retryable jobs. Compare durable execution for dynamic agent loops, human approvals and restart recovery. Temporal separates history from Activities; do not rebuild an established platform for syntax alone. Azure teams can compare Durable Functions runtime-managed state, checkpoints and retries, while retaining application, backend and monitoring work. Self-hosting adds database, worker, upgrades, recovery drills and on-call costs; Hatchet Cloud does not eliminate identity, egress or business idempotency."
+      }
+    },
+    {
+      "question": {
+        "zh": "怎样接入企业身份、RAG、业务API和审批？",
+        "en": "How do identity, retrieval, business APIs and approval fit together?"
+      },
+      "answer": {
+        "zh": "入口验证调用者与租户，网关限制用途、速率和数据范围；Hatchet控制流程，子任务做检索、模型调用和业务API访问。审批记录绑定工单、资源版本、操作摘要、审批人和过期时间；恢复后不能把旧批准用于新方案。实际CRM写入使用业务操作键并持久保存外部回执；如果请求发出后超时，先查询原结果再决定重试。队列按租户限制并发只是资源公平，不是数据授权。日志、事件输入和模型轨迹单独做留存和去敏。",
+        "en": "Authenticate callers and tenants at entry, constrain purpose/rate/data at the gateway, orchestrate in Hatchet and use child tasks for retrieval, models and APIs. Bind approval to the case, resource version, action digest, approver and expiry; old approval cannot authorize a revised proposal. Persist a business operation key and external CRM receipt. Reconcile an ambiguous timeout before retrying. Tenant concurrency limits provide scheduling fairness, not data authorization. Govern retention and redaction for logs, events and model traces separately."
+      }
+    },
+    {
+      "question": {
+        "zh": "持久任务、自动重试和幂等配置的边界是什么？",
+        "en": "What are the boundaries of durability, retries and idempotency configuration?"
+      },
+      "answer": {
+        "zh": "官方文档要求持久任务只等待或派子任务，并且按事件历史确定性执行；不能直接在里面读数据库或调外部API。普通任务重试默认0，配置retries=3是最多4次尝试，不是全部异常都会被修复。TTL去重只覆盖其时间窗，status去重在终态释放，均不等于CRM永久不重复。py/2.3.2的公开说明修复了持久操作确认丢失后捕获异常、再发新操作可能卡重放的问题；这是12月30日发布的已核动态，不冒称今天新发。未部署上游或验证恢复/性能。",
+        "en": "Official guidance restricts durable tasks to waits and child spawning with deterministic replay; do not directly read databases or call external APIs there. Task retries default to zero; retries=3 permits up to four attempts, not correction of every error. TTL deduplication is window-bound and status deduplication releases at terminal state; neither is permanent CRM idempotency. The py/2.3.2 release describes a fix for replay getting stuck after a durable-operation acknowledgement is lost and another operation follows a caught error. That release was published December 30, not today. No upstream deployment, recovery or performance test was run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 调用者、租户、工单范围",
+      "en": "Business entry / Caller, tenant, case scope"
+    },
+    {
+      "zh": "API网关 / 策略、限流、受控出站",
+      "en": "API gateway / Policy, limits, allowed egress"
+    },
+    {
+      "zh": "Hatchet / 等待、子任务与历史",
+      "en": "Hatchet / Waits, children, history"
+    },
+    {
+      "zh": "执行Worker / 检索、模型与API",
+      "en": "Workers / Retrieval, models, APIs"
+    },
+    {
+      "zh": "批准记录 / 人员、版本、摘要、有效期",
+      "en": "Approval / Person, version, digest, expiry"
+    },
+    {
+      "zh": "业务后端 / 操作键、对账与真实回执",
+      "en": "Business API / Operation key, reconciliation"
+    },
+    {
+      "zh": "持久底座 / 事件、数据与恢复演练",
+      "en": "Persistence / Events, data, recovery drills"
+    },
+    {
+      "zh": "运营验收 / 质量、人工、隔离与TCO",
+      "en": "Acceptance / Quality, labor, isolation, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Hatchet self-hosted",
+      {
+        "zh": "动态任务、长等待、持久恢复",
+        "en": "Dynamic tasks, waits, recovery"
+      },
+      {
+        "zh": "SDK、worker、DB与企业身份，中高",
+        "en": "SDK, workers, DB, identity; medium-high"
+      },
+      {
+        "zh": "容量、备份、升级、值守",
+        "en": "Capacity, backup, upgrades, on-call"
+      },
+      {
+        "zh": "当前核心MIT；组件/服务另审",
+        "en": "Pinned core MIT; components/services separate"
+      },
+      {
+        "zh": "控制权高，固定运维成本保留",
+        "en": "Control with retained fixed operations"
+      }
+    ],
+    [
+      "Hatchet Cloud",
+      {
+        "zh": "复用同类执行模式，减少引擎自运维",
+        "en": "Similar execution model, less engine operation"
+      },
+      {
+        "zh": "worker连通、身份、数据条款，中",
+        "en": "Workers, identity, data terms; medium"
+      },
+      {
+        "zh": "引擎责任减少，应用仍值守",
+        "en": "Less engine work, retained application support"
+      },
+      {
+        "zh": "Cloud合同、地域与限额另核",
+        "en": "Cloud contract, region, limits review"
+      },
+      {
+        "zh": "以真实报价/任务用量比较",
+        "en": "Compare actual quote and workload"
+      }
+    ],
+    [
+      "Temporal",
+      {
+        "zh": "跨语言长期业务流程与Activity",
+        "en": "Long-running workflows and Activities"
+      },
+      {
+        "zh": "确定性、Activity与版本治理，中高",
+        "en": "Determinism, Activities, versioning; medium-high"
+      },
+      {
+        "zh": "自建或Cloud；worker仍需运营",
+        "en": "Self-host/cloud; workers still operated"
+      },
+      {
+        "zh": "核心/SDK及Cloud条款分别核",
+        "en": "Review core/SDK and Cloud terms"
+      },
+      {
+        "zh": "已有平台团队时复用收益大",
+        "en": "Strong reuse when platform exists"
+      }
+    ],
+    [
+      "Azure Durable Functions",
+      {
+        "zh": "Azure Functions中的有状态编排",
+        "en": "Stateful orchestration in Functions"
+      },
+      {
+        "zh": "函数、活动、后端与身份，中",
+        "en": "Functions, activities, backend, identity; medium"
+      },
+      {
+        "zh": "运行时托管，应用/恢复验收保留",
+        "en": "Managed runtime, retained app/recovery acceptance"
+      },
+      {
+        "zh": "Azure服务条款与依赖分别核",
+        "en": "Azure terms and dependencies"
+      },
+      {
+        "zh": "按执行、存储、计划及人工核价",
+        "en": "Price execution, storage, plan and labor"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "先选业务恢复契约，再选执行引擎；不要把队列去重窗口、重放成功或绿色任务状态当成外部交易完成。已有平台可复用时，自建新品必须覆盖迁移、运维与团队学习成本。",
+    "en": "Choose the business recovery contract before the engine. A dedupe window, successful replay or green task state is not external settlement. A new platform must justify migration, operation and learning costs against existing capabilities."
+  },
+  "tco": {
+    "volume": 1000,
+    "labor_usd_per_hour": 60,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学情景：每月1000张同质量合格工单；人工基线0.20h/张，Hatchet方案保留0.08h/张。各路径固定运行/模型/许可费用只是预算假设，固定费用不随输入量自动伸缩，不是平台价格。",
+      "en": "Synthetic teaching scenario: 1000 equally accepted cases/month; manual baseline 0.20h/case and Hatchet path retains 0.08h. Runtime/model/license amounts are planning assumptions held fixed, not platform prices or real scaling curves."
+    },
+    "caveat": {
+      "zh": "拐点依赖同质量、同人工单价与固定费用假设；实际应补重试模型Token、审批等待、数据出站、恢复演练、跨区与支持。未测ROI、产品延迟或平台吞吐。",
+      "en": "Crossover assumes equal quality, one labor rate and fixed charges. Add retry tokens, approval waits, egress, recovery drills, region design and support. ROI, product latency and throughput are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工基线",
+          "en": "Manual baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "Hatchet自建情景",
+          "en": "Hatchet self-host scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 18,
+        "setup_hours": 120,
+        "runtime_usd": 240,
+        "model_usd": 360,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管执行情景",
+          "en": "Managed execution scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 7,
+        "setup_hours": 72,
+        "runtime_usd": 500,
+        "model_usd": 360,
+        "license_usd": 200
+      },
+      {
+        "label": {
+          "zh": "复用现有平台情景",
+          "en": "Existing platform reuse scenario"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 8,
+        "setup_hours": 48,
+        "runtime_usd": 180,
+        "model_usd": 360,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "请求成功但回执丢失",
+        "en": "Success with a lost acknowledgement"
+      },
+      "expected": {
+        "zh": "查询原操作结果；同业务键最多一个有效副作用；不能盲目再发。",
+        "en": "Reconcile the original operation and permit at most one effective outcome per business key; no blind resend."
+      }
+    },
+    {
+      "name": {
+        "zh": "人审后资源或方案改变",
+        "en": "Resource or proposal changes after approval"
+      },
+      "expected": {
+        "zh": "旧批准失效，绑定新版本重审；工作流恢复不复活过期权限。",
+        "en": "Invalidate old approval and review the new version; recovery cannot revive expired authority."
+      }
+    },
+    {
+      "name": {
+        "zh": "租户高负载与Worker重启",
+        "en": "Noisy tenant and worker restart"
+      },
+      "expected": {
+        "zh": "分别观察调度公平、数据隔离、检查点与业务回执，不以一项成功代替全部。",
+        "en": "Independently accept scheduling fairness, data isolation, checkpoints and business receipts."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核查：py/2.3.2发表于2026-12-30 00:59:59Z，修复特定确认丢失后的持久重放路径；当前文档同时明确确定性与子任务边界。属于当前已核能力/修复，不是今天新发布或独立重现。",
+    "en": "Verified this shift: py/2.3.2 was published 2026-12-30 00:59:59Z and fixes a specific replay path after a lost acknowledgement. Current docs clarify deterministic child-task boundaries. This is a reviewed current fix, not a release-today or independent-reproduction claim."
+  },
+  "checklist": [
+    {
+      "zh": "定义每张合格工单的业务完成与人工基线。",
+      "en": "Define accepted-case completion and retained labor."
+    },
+    {
+      "zh": "持久代码只做允许操作，外部副作用放子任务。",
+      "en": "Keep durable code deterministic; external effects in children."
+    },
+    {
+      "zh": "批准绑定调用者、工单、版本、摘要和期限。",
+      "en": "Bind approval to caller, case, version, digest and expiry."
+    },
+    {
+      "zh": "业务键与外部回执持久化，超时先对账。",
+      "en": "Persist business keys/receipts and reconcile timeouts."
+    },
+    {
+      "zh": "区分TTL、status去重与真实业务幂等。",
+      "en": "Separate TTL/status dedupe from domain idempotency."
+    },
+    {
+      "zh": "分别验租户调度、权限、日志留存与出站。",
+      "en": "Accept tenant scheduling, access, retention and egress separately."
+    },
+    {
+      "zh": "固定SDK/引擎版本并演练重放、升级和恢复。",
+      "en": "Pin SDK/engine and drill replay, upgrades and recovery."
+    },
+    {
+      "zh": "比较同质量下自建、托管和现有平台全TCO。",
+      "en": "Compare complete equal-quality self-host/managed/reuse TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Hatchet README and MIT source · 8af437058902dc6034117085832346c0cc2fa45d",
+      "url": "https://github.com/hatchet-dev/hatchet/blob/8af437058902dc6034117085832346c0cc2fa45d/README.md"
+    },
+    {
+      "label": "Hatchet durable tasks and deterministic boundaries",
+      "url": "https://docs.hatchet.run/v1/durable-tasks"
+    },
+    {
+      "label": "Hatchet retry defaults and side-effect caution",
+      "url": "https://docs.hatchet.run/v1/retry-policies"
+    },
+    {
+      "label": "Hatchet TTL/status idempotency semantics",
+      "url": "https://docs.hatchet.run/v1/idempotency"
+    },
+    {
+      "label": "Hatchet Python SDK py/2.3.2 release",
+      "url": "https://github.com/hatchet-dev/hatchet/releases/tag/py/2.3.2"
+    },
+    {
+      "label": "Temporal workflow history and replay",
+      "url": "https://docs.temporal.io/workflow-execution"
+    },
+    {
+      "label": "Temporal Activities and retained idempotency responsibility",
+      "url": "https://docs.temporal.io/activities"
+    },
+    {
+      "label": "Microsoft Learn · Durable Functions stateful workflows",
+      "url": "https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-overview"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工基线",
+        "en": "Manual baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 200,
+      "monthly_total_usd": 12000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Hatchet自建情景",
+        "en": "Hatchet self-host scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 18,
+      "setup_hours": 120,
+      "runtime_usd": 240,
+      "model_usd": 360,
+      "license_usd": 0,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 7080,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管执行情景",
+        "en": "Managed execution scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 7,
+      "setup_hours": 72,
+      "runtime_usd": 500,
+      "model_usd": 360,
+      "license_usd": 200,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 6640,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "复用现有平台情景",
+        "en": "Existing platform reuse scenario"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 8,
+      "setup_hours": 48,
+      "runtime_usd": 180,
+      "model_usd": 360,
+      "license_usd": 0,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 6060,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 2280,
+    "variable_first": 12,
+    "variable_second": 4.8,
+    "equal_cost_volume": 316.6666666666667,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "hatchet-dev/hatchet",
+    "stars_displayed": 8647,
+    "stars_today_displayed": 22,
+    "sampled_at_bjt": "2026-12-31T23:07:02.746+08:00",
+    "source_url": "https://github.com/trending?since=daily",
+    "fact_file_sha256": "5abd1f910e0157f50fa544b44b8a7ea3c34947551f6d85220b79b2ce04e97579",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "4b5f813a3523dd8459892620f195e5ad414ee34a41f6f8fa56cb93c45429e3b6",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

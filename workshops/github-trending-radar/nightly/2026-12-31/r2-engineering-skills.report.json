@@ -1,0 +1,366 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 2,
+  "slug": "r2-engineering-skills",
+  "repo": "mattpocock/skills",
+  "title": {
+    "zh": "企业研发Skills选型 FAQ：先把需求与验收讲清，再比较方法库、原生指令与托管流程",
+    "en": "Enterprise engineering-skills FAQ: clarify requirements and acceptance before choosing libraries, native guidance or managed workflows"
+  },
+  "card_headline": {
+    "zh": "Skill提供可复用方法；业务验收仍需独立证据",
+    "en": "Skills provide reusable methods; acceptance still needs independent evidence"
+  },
+  "conclusion": {
+    "zh": "团队反复出现“做错需求、说不清术语、交付无法验收”时，可挑选少量研发Skills，把提问、任务拆分、测试和复盘变为可重复方法。只有代码格式或一条团队约定时，原生指令和现有CI更简单。mattpocock/skills偏工程方法；awesome-copilot偏Copilot生态的定制资源；anthropics/skills提供多类任务示例。按团队流程和宿主兼容性选择，不按收藏规模整包安装。",
+    "en": "Curate a few engineering skills when teams repeatedly misunderstand requirements, lack shared terms or cannot accept deliverables. Native guidance/current CI is simpler for formatting or one team convention. mattpocock/skills emphasizes engineering practices; awesome-copilot provides Copilot customization resources; anthropics/skills demonstrates varied tasks. Select by team process and host compatibility, not collection size."
+  },
+  "business": {
+    "zh": "场景是企业研发团队把模糊业务请求转成可验收的小变更：补齐用户、输入、权限、失败处理与完成定义，再实施和复核。衡量需求澄清工时、返工、首次验收通过和等待时间；不把方法库宣传的“更省Token”当已实测收益。",
+    "en": "Turn ambiguous business requests into accepted small changes: clarify users, inputs, access, failure handling and completion before implementation/review. Measure clarification labor, rework, first-pass acceptance and waiting time. Do not treat advertised token savings as measured outcomes."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "方法库、原生指令、Custom Agent与托管业务流程分别解决什么问题？",
+        "en": "What do practice libraries, native instructions, custom agents and managed workflows each solve?"
+      },
+      "answer": {
+        "zh": "原生指令适合稳定且普遍适用的约定；Skill按任务加载较详细的方法与资源；Custom Agent定义长期角色和可用工具，仍可能调用Skill；业务工作流管理明确的业务步骤、状态和审批。它们是互补层次，不是必须全买的一套平台。本次库把澄清、规格、任务拆分、实现、调试和复盘分开；选一个当前最痛的环节试点即可。已有Copilot时先用其支持的Skills位置与资源，现有团队文档比引入另一宿主更重要。确定步骤和系统连接器占主体时，再比较托管流程，避免把每个业务规则都交给模型自由解释。",
+        "en": "Native instructions fit stable general conventions; skills load detailed task-specific methods/resources; custom agents define standing roles/tool sets and may use skills; business workflows own explicit steps/state/approval. These are complementary layers, not a mandatory platform stack. The reviewed library separates discovery/specification/tickets/implementation/diagnosis/retrospectives; pilot the current bottleneck. Existing Copilot teams should use supported skill locations and preserve team documentation before changing hosts. Compare managed workflows where fixed steps/connectors dominate rather than letting a model interpret every business rule."
+      }
+    },
+    {
+      "question": {
+        "zh": "怎样嵌入需求平台、代码库、知识与CI，避免生成一堆没人维护的文档？",
+        "en": "How can skills integrate with requirements, repositories, knowledge and CI without creating unmaintained documents?"
+      },
+      "answer": {
+        "zh": "产品负责人给出业务目标和验收人；Skill只在允许范围内读取需求、领域词汇和设计文档，把缺失条件列出，再形成小任务。工作项与代码变更保留稳定关联，领域术语和验收标准只维护一个事实来源，不复制出多个相互矛盾的版本。代码工具经服务端身份授权，模型上下文只携带必要片段；实现后用既有CI和验收样本检查，再由负责人决定完成。控制平面管理Skill版本、允许工具、数据外发和远端写入策略；执行面处理文档/代码建议和受限检查。日志保留引用、版本、失败与人工修改，不默认保存客户需求全文。",
+        "en": "Product owners provide the business goal and accountable acceptor. A skill reads authorized requirements/domain terms/designs, exposes missing conditions and produces small tasks. Preserve stable work-item/change links and one authoritative source for vocabulary/acceptance rather than conflicting copies. Backend authorization scopes code tools and model context contains only needed excerpts. Existing CI/acceptance fixtures verify implementation; accountable owners decide completion. The control plane governs skill versions/tools/egress/remote-write policy, while execution produces proposals and bounded checks. Retain citations/versions/failures/human edits, not full customer requests by default."
+      }
+    },
+    {
+      "question": {
+        "zh": "库里的自动化步骤和许可证，能否直接当企业保证？",
+        "en": "Can library automation and licensing be treated as enterprise guarantees?"
+      },
+      "answer": {
+        "zh": "不能。固定源558baad…的README区分用户发起的编排方法与可被模型选择的复用方法，但宿主是否执行这些调用约束必须单独核验。库中有发布规格到工单系统、建立任务和准备PR的方法，这些文字不授予远端写权限；必须服从企业批准、静默窗口和目标范围。MIT允许按条款使用本库，不保证输出正确；其他示例库、脚本依赖、模型和素材逐项查许可，anthropics/skills的API根级license=null不能据此推断每个目录都是相同许可。试点故意加入需求缺失、矛盾验收和工具失败，要求显式升级而不是输出成功。此班只核查来源，没有执行上游Skill或模型能力评测。",
+        "en": "No. The pinned 558baad… README distinguishes user-invoked orchestration from reusable model-selectable practices, but actual host enforcement needs separate verification. Some practices publish specifications/tickets or prepare PRs; their text does not authorize remote writes and must respect approvals/time windows/target scope. MIT permits use under its terms, not correct output. Review other libraries/dependencies/models/assets separately; a null root API license for anthropics/skills does not establish uniform directory terms. Pilot missing requirements, contradictory acceptance and tool failure, requiring explicit escalation rather than success-shaped output. This shift reviewed sources, not upstream skill/model execution."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务请求 / 目标、用户与验收人",
+      "en": "Business request / Goal, users, acceptor"
+    },
+    {
+      "zh": "方法策略 / 选定Skill、版本与范围",
+      "en": "Practice policy / Skill, version, scope"
+    },
+    {
+      "zh": "需求澄清 / 术语、缺口与小任务",
+      "en": "Discovery / Terms, gaps, small tasks"
+    },
+    {
+      "zh": "受控上下文 / 知识权限与最小外发",
+      "en": "Scoped context / Access and minimal egress"
+    },
+    {
+      "zh": "代码与工具 / 已授权读写和检查",
+      "en": "Code and tools / Authorized access, checks"
+    },
+    {
+      "zh": "既有CI / 功能样本与失败证据",
+      "en": "Existing CI / Behavior and failure evidence"
+    },
+    {
+      "zh": "负责人验收 / 质量、范围与真实结果",
+      "en": "Owner acceptance / Quality, scope, outcome"
+    },
+    {
+      "zh": "复盘度量 / 返工、等待与完整成本",
+      "en": "Learning metrics / Rework, waiting, full cost"
+    }
+  ],
+  "matrix": [
+    [
+      "mattpocock/skills",
+      {
+        "zh": "任务化工程方法与澄清/实现/复盘",
+        "en": "Task-oriented engineering discovery/implementation/learning"
+      },
+      {
+        "zh": "精选少量方法低至中；团队适配另计",
+        "en": "Low–medium for curated practices; count adaptation"
+      },
+      {
+        "zh": "方法、脚本与宿主兼容性由团队维护",
+        "en": "Own practices/scripts/host compatibility"
+      },
+      {
+        "zh": "本次固定库MIT；外部依赖另核",
+        "en": "Pinned library MIT; external dependencies separate"
+      },
+      {
+        "zh": "先测返工与验收收益，不假定质量提升",
+        "en": "Measure rework/acceptance rather than assuming improvement"
+      }
+    ],
+    [
+      "github/awesome-copilot",
+      {
+        "zh": "Copilot生态的Agent/插件/方法资源",
+        "en": "Copilot agents/plugins/practice resources"
+      },
+      {
+        "zh": "既有Copilot时低；只选相关资源",
+        "en": "Low with Copilot; select relevant resources"
+      },
+      {
+        "zh": "社区更新需筛选，不能直接全信任",
+        "en": "Review community updates rather than blanket trust"
+      },
+      {
+        "zh": "本次根库MIT；具体依赖/宿主另核",
+        "en": "Pinned root MIT; dependencies/host separate"
+      },
+      {
+        "zh": "减少宿主迁移；仍要承担维护与审核",
+        "en": "Avoid host migration; retain review/maintenance costs"
+      }
+    ],
+    [
+      "Repository guidance + CI",
+      {
+        "zh": "稳定团队约定与可执行验收",
+        "en": "Stable conventions and executable acceptance"
+      },
+      {
+        "zh": "低；优先复用现有团队资产",
+        "en": "Low; reuse current team assets"
+      },
+      {
+        "zh": "维护单一事实来源，少一层方法分发",
+        "en": "Maintain one source of truth, fewer distribution layers"
+      },
+      {
+        "zh": "团队内容和工具各自条款",
+        "en": "Separate team-content/tool terms"
+      },
+      {
+        "zh": "简单需求通常更少额外维护",
+        "en": "Usually less added maintenance for simple requirements"
+      }
+    ],
+    [
+      "Managed business workflow",
+      {
+        "zh": "确定步骤、系统连接器与状态审批",
+        "en": "Fixed steps/connectors/state and approval"
+      },
+      {
+        "zh": "连接器/权限/数据模型配置，中",
+        "en": "Medium connector/access/data-model setup"
+      },
+      {
+        "zh": "少运行底座工作；业务规则仍有负责人",
+        "en": "Less runtime work; own business rules"
+      },
+      {
+        "zh": "商业服务及连接器条款现查",
+        "en": "Verify commercial/connector terms"
+      },
+      {
+        "zh": "不是工程方法库的直接质量排名对象",
+        "en": "Not a same-layer engineering-quality ranking"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "方法库能统一“怎样做”，不能替代“做什么”的业务决策、代码功能检查或服务端授权。跨团队推广之前，应证明一小组方法减少了返工，而不是仅增加文档量和Agent数量。",
+    "en": "A practice library standardizes how, not business decisions about what, executable checks or backend access. Prove a small set reduces rework before scaling across teams instead of increasing documents/agents."
+  },
+  "tco": {
+    "volume": 200,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成预算：每月200个相同验收标准的需求澄清与小变更任务，人工工时包含复核/返工。席位是团队分摊假设，不是厂商价；所有方法路径的生产收益尚未测量。",
+      "en": "Synthetic budget: 200 equally accepted discovery/small-change tasks per month, including review/rework. Seat allocations are planning assumptions, not vendor prices; production benefits remain unmeasured."
+    },
+    "caveat": {
+      "zh": "补测需求难度、首次验收、返工、等待和工具费用；错误更少与更快交付不是同一个指标。不要把本合成工时差当模型质量结论。",
+      "en": "Measure difficulty/first-pass acceptance/rework/waiting/tool costs. Fewer errors and faster delivery are different outcomes; synthetic hour differences are not model-quality findings."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工主导现状",
+          "en": "Human-led current process"
+        },
+        "human_hours_per_task": 0.75,
+        "ops_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0,
+        "setup_hours": 0
+      },
+      {
+        "label": {
+          "zh": "精选工程Skills情景",
+          "en": "Curated engineering-skills scenario"
+        },
+        "human_hours_per_task": 0.5,
+        "ops_hours": 6,
+        "runtime_usd": 100,
+        "model_usd": 200,
+        "license_usd": 400,
+        "setup_hours": 24
+      },
+      {
+        "label": {
+          "zh": "原生指令+CI情景",
+          "en": "Native guidance/current CI scenario"
+        },
+        "human_hours_per_task": 0.55,
+        "ops_hours": 4,
+        "runtime_usd": 100,
+        "model_usd": 200,
+        "license_usd": 400,
+        "setup_hours": 12
+      },
+      {
+        "label": {
+          "zh": "定制Agent+Skills情景",
+          "en": "Custom agent plus skills scenario"
+        },
+        "human_hours_per_task": 0.5,
+        "ops_hours": 8,
+        "runtime_usd": 100,
+        "model_usd": 250,
+        "license_usd": 400,
+        "setup_hours": 36
+      }
+    ]
+  },
+  "checklist": [
+    {
+      "zh": "选一个需求澄清/验收痛点，不先装全方法库。",
+      "en": "Choose one discovery/acceptance bottleneck before installing a whole library."
+    },
+    {
+      "zh": "保留唯一术语与验收事实来源，指定业务验收人。",
+      "en": "Keep one vocabulary/acceptance source and name the business acceptor."
+    },
+    {
+      "zh": "固定Skill来源、脚本与版本，按宿主核查兼容性。",
+      "en": "Pin skill/script/version provenance and verify host compatibility."
+    },
+    {
+      "zh": "把建议、工具执行与远端写入分别授权。",
+      "en": "Authorize advice/tool execution/remote writes separately."
+    },
+    {
+      "zh": "客户需求与代码只按权限提供，模型上下文最小化。",
+      "en": "Permission-scope customer requirements/code and minimize model context."
+    },
+    {
+      "zh": "用功能样本、现有CI与可观察结果验收交付。",
+      "en": "Accept behavior through fixtures/current CI/observable outcomes."
+    },
+    {
+      "zh": "用缺失需求、矛盾条件和工具失败检查显式升级。",
+      "en": "Check explicit escalation on missing/conflicting requirements and tool failures."
+    },
+    {
+      "zh": "同质量度量返工、人工时间、等待与完整TCO。",
+      "en": "Measure rework/labor/waiting/full TCO at equal quality."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned engineering-practice library, 558baad362af1352fb24c7998d758ba15ed8d581",
+      "url": "https://github.com/mattpocock/skills/blob/558baad362af1352fb24c7998d758ba15ed8d581/README.md"
+    },
+    {
+      "label": "Pinned Copilot customization collection, a76e5d427864407dd014a49602153da65083da3e",
+      "url": "https://github.com/github/awesome-copilot/blob/a76e5d427864407dd014a49602153da65083da3e/README.md"
+    },
+    {
+      "label": "Pinned task-skill examples; component licenses require review",
+      "url": "https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/README.md"
+    },
+    {
+      "label": "Official Copilot Agent Skills surface boundaries; accessed 2026-12-31",
+      "url": "https://docs.github.com/en/copilot/concepts/customizations/agent-skills"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工主导现状",
+        "en": "Human-led current process"
+      },
+      "human_hours_per_task": 0.75,
+      "ops_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "setup_hours": 0,
+      "retained_human_hours": 150,
+      "monthly_total_usd": 12000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "精选工程Skills情景",
+        "en": "Curated engineering-skills scenario"
+      },
+      "human_hours_per_task": 0.5,
+      "ops_hours": 6,
+      "runtime_usd": 100,
+      "model_usd": 200,
+      "license_usd": 400,
+      "setup_hours": 24,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 9340,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "原生指令+CI情景",
+        "en": "Native guidance/current CI scenario"
+      },
+      "human_hours_per_task": 0.55,
+      "ops_hours": 4,
+      "runtime_usd": 100,
+      "model_usd": 200,
+      "license_usd": 400,
+      "setup_hours": 12,
+      "retained_human_hours": 110.00000000000001,
+      "monthly_total_usd": 9900.000000000002,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "定制Agent+Skills情景",
+        "en": "Custom agent plus skills scenario"
+      },
+      "human_hours_per_task": 0.5,
+      "ops_hours": 8,
+      "runtime_usd": 100,
+      "model_usd": 250,
+      "license_usd": 400,
+      "setup_hours": 36,
+      "retained_human_hours": 100,
+      "monthly_total_usd": 9630,
+      "provenance": "synthetic"
+    }
+  ],
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

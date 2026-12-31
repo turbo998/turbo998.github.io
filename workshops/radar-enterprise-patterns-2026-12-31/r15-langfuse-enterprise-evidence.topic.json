@@ -1,0 +1,65 @@
+{
+  "shift_date":"2026-12-31","round":15,"slug":"r15-langfuse-enterprise-evidence","repo":"langfuse/langfuse","evidence_file":"observation-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01","revision":2,"supersedes_provisional_report_sha256":"20909616b05669d9ce38b7e90809ae131a372a5e9c00d7d93ce4f154546f68ee",
+  "title":{"zh":"Langfuse企业AI工程：观测旁路、评价证据与自建托管选型FAQ","en":"Langfuse enterprise AI engineering: observation paths, evaluation evidence and hosting FAQ"},
+  "card_headline":{"zh":"Trace入库不是业务完成，Judge分数不是上线批准","en":"Trace ingestion is not business completion; a judge score is not release approval"},
+  "conclusion":{"zh":"企业要把Agent/模型/检索/工具调用连成可追溯证据，并把失败样例变成评价集，可评估Langfuse；已有OTel/APM时先比较复用与必要AI语义。当前产品还包含可选Gateway，不能把所有组件都当纯旁路。观测、评价、Prompt变更与业务发布分别设置权限和验收；自建也会保存业务数据副本。","en":"Evaluate Langfuse for correlated agent/model/retrieval/tool evidence and failure-to-dataset workflows, while comparing existing OTel/APM reuse. Current products include an optional Gateway, so not every component is an out-of-band observer. Separate observation, evaluation, prompt changes and business releases, and account for self-hosted data copies."},
+  "business":{"zh":"企业知识助手出错时，需要知道是检索拿错资料、模型答错、工具失败还是业务后端没提交。Langfuse可减少跨日志排障和人工整理样例，但完整Trace不保证业务已完成，Judge高分也不能代替有代表性数据、人工标注和真实业务验收。价值按排障工时、回归发现率及误发布成本评估，不用上游规模宣传代替测量。","en":"When a knowledge assistant fails, distinguish wrong retrieval, model error, tool failure and uncommitted business effects. Langfuse can reduce cross-log debugging/dataset work, but traces do not prove completion and judge scores do not replace representative cases, human labels and domain acceptance. Measure investigation effort, regression detection and release errors, not vendor scale claims."},
+  "qa":[
+    {"question":{"zh":"Langfuse与Phoenix、通用APM和托管服务如何选？","en":"How should I choose Langfuse, Phoenix, general APM or hosted services?"},"answer":{"zh":"Langfuse适合需要Trace、Prompt、数据集、实验和评价一条工程闭环的团队；Phoenix可比较OpenInference采集和评价工作流，许可和运行底座另核。现有APM可能已有OTel链路、告警和身份，不应为看Token图重复建平台；缺AI专用样例/评价协作时再补。Cloud减少存储栈运维，自建利于掌控数据路径，但要运营Web/Worker、PostgreSQL、ClickHouse、Redis/Valkey和对象存储。按真实数据量、保留期和团队能力比较。","en":"Langfuse fits teams combining traces, prompts, datasets, experiments and evaluation. Compare Phoenix's OpenInference/evaluation workflows with separate license/runtime review. Reuse existing OTel, alerts and identity where adequate; add AI-specific dataset/collaboration capability for a real gap. Cloud reduces storage operation; self-hosting retains Web/Worker, PostgreSQL, ClickHouse, Redis/Valkey and blob storage. Compare actual volume, retention and team capability."}},
+    {"question":{"zh":"Trace、去敏、评价和业务后端如何端到端接入？","en":"How should traces, masking, evaluation and business outcomes integrate?"},"answer":{"zh":"业务请求ID贯穿网关、Agent、检索、模型、工具和实际提交回执，区分每次尝试与最终业务结局。发送前先最小化/去敏；当前文档明确服务端回调在Worker异步执行，事件会先进入Blob临时存储，再去敏写入ClickHouse。因此服务端后处理不能满足“敏感内容从不离开应用”的要求，回调失败策略、其他exporter和媒体路径也要单独审。异步Trace旁路与Prompt/Gateway关键路径分别设置可用性和失败语义；评价集保留来源/权限/版本，Judge需校准，正式发布仍独立批准。","en":"Correlate requests through execution and real receipts, separating attempts from outcomes. Minimize/mask before export. Current docs explicitly place server masking in an asynchronous worker: events land in blob storage before masking into ClickHouse. Server post-processing therefore cannot satisfy a requirement that sensitive content never leave the app. Review callback failure policy, other exporters and media separately. Assign distinct availability/failure contracts to tracing and prompt/gateway critical paths; version dataset sources/access, calibrate judges and approve releases independently."}},
+    {"question":{"zh":"异步入库、许可和当前发布有哪些边界？","en":"What limits apply to asynchronous ingestion, licensing and releases?"},"answer":{"zh":"SDK入队/flush、服务接收、Worker处理、存储可查询是不同状态，短进程退出或采样可能造成不完整证据；异步不等于已实测零开销。固定e83606d0…核心MIT而企业目录商业许可，服务端集中去敏等功能要按edition核验。12月31日v4.108.0确实增加会话分轮Token/成本展示，并调整API key/权限及流式错误反馈；不能把UI成本、模型judge或已发布修复当财务账/安全认证。本研究未向上游写Trace、跑Judge或测采集性能。","en":"SDK queue/flush, server receipt, worker processing and queryable storage are different states; sampling or short-process exits can leave incomplete evidence. Async is not measured zero overhead. Pinned e83606d0… separates MIT core and commercial enterprise directories; check features such as centralized ingestion masking by edition. December 31's v4.108.0 adds per-turn token/cost display and changes key/permission/error handling. UI costs, judge scores or shipped fixes are not financial records or security certification. No upstream traces, judges or ingestion benchmark were executed."}}
+  ],
+  "flow":[
+    {"zh":"业务请求 / 主体、资源和关联ID","en":"Business request / Subject, resource, correlation"},
+    {"zh":"应用执行 / 检索、模型、工具和真实回执","en":"Application / Retrieval, model, tools, receipts"},
+    {"zh":"客户端采集 / 最少字段、去敏和flush","en":"Client collection / Minimum data, masking, flush"},
+    {"zh":"观测处理 / 接收、队列、Worker与存储","en":"Observation / Receive, queue, worker, storage"},
+    {"zh":"评价协作 / 版本数据集、人工与Judge","en":"Evaluation / Versioned cases, humans, judges"},
+    {"zh":"变更控制 / Prompt、实验和独立发布批准","en":"Change control / Prompts, experiments, approval"},
+    {"zh":"数据治理 / Trace、附件、保留及导出","en":"Data governance / Traces, media, retention, export"},
+    {"zh":"运行模式 / 旁路或关键路径、edition和TCO","en":"Runtime / Side-path or critical, edition, TCO"}
+  ],
+  "matrix":[
+    ["Langfuse Cloud",{"zh":"托管AI工程与团队协作","en":"Managed AI engineering/collaboration"},{"zh":"采集、身份、数据条款和流程，中","en":"Collection, identity, data terms, process; medium"},{"zh":"平台托管，应用证据和治理仍负责","en":"Managed platform, retained app evidence/governance"},{"zh":"Cloud合同、地区、保留与edition","en":"Cloud contract, region, retention, edition"},{"zh":"按观测量、评价、保留和人工核价","en":"Price volume, evals, retention, labor"}],
+    ["Langfuse self-hosted",{"zh":"自有观测/Prompt/评价底座","en":"Owned observation/prompt/evaluation stack"},{"zh":"多存储、队列、身份及升级，中高","en":"Storage, queue, identity, upgrades; medium-high"},{"zh":"Web/Worker及数据恢复全负责","en":"Own Web/Worker and data recovery"},{"zh":"MIT核心；企业目录商业许可","en":"MIT core, commercial enterprise directories"},{"zh":"掌控数据，不免平台成本","en":"Data control with retained platform cost"}],
+    ["Arize Phoenix",{"zh":"Trace、OpenInference与评价协作","en":"Traces, OpenInference, evaluation"},{"zh":"采集、存储、身份和评价，中","en":"Collection, storage, identity, evaluation; medium"},{"zh":"自建/所选服务分别分工","en":"Self-host/chosen service responsibilities"},{"zh":"当前Server ELv2；组件各自核","en":"Current server ELv2; components separately"},{"zh":"功能与托管服务权不能混淆","en":"Features and service-offering rights differ"}],
+    ["Existing OTel / APM",{"zh":"已有链路、日志、指标与告警","en":"Existing traces, logs, metrics, alerts"},{"zh":"补AI语义、样例/评价流程，中","en":"Add AI semantics/dataset workflow; medium"},{"zh":"复用既有平台团队","en":"Reuse platform ownership"},{"zh":"组件和服务条款","en":"Component/service terms"},{"zh":"缺口有限时避免重复设施","en":"Avoid duplicate infrastructure for small gaps"}]
+  ],
+  "tradeoff":{"zh":"评价平台应帮助形成证据，而非替人宣布正确或自动批准。把观测事件当敏感数据副本，分清异步旁路与真正关键路径，再比较Cloud和自建。","en":"An evaluation platform supplies evidence, not truth or automatic approval. Treat observations as sensitive copies, separate asynchronous and critical paths, then compare hosting."},
+  "tco":{"volume":1000,"labor_usd_per_hour":85,"amortization_months":12,
+    "explanation":{"zh":"合成规划：1000项同证据完整度/回归验收的排障审查/月；人工0.15h，平台辅助保留0.06h。存储、评价模型和许可均是假设，不是Langfuse价格或实测模型成本。","en":"Synthetic: 1000 equally evidenced/accepted investigations per month; manual 0.15h and platform-assisted 0.06h. Storage, evaluation-model and license costs are assumptions, not vendor/model quotes."},
+    "caveat":{"zh":"线性拐点未含真实观测量/采样、附件、保留、Judge调用、数据标注和恢复；无实测模型分数、采集延迟或平台吞吐。","en":"Linear crossover omits real observation/sampling volume, media, retention, judges, labeling and recovery. No measured model score, ingestion latency or throughput."},
+    "paths":[
+      {"label":{"zh":"人工跨日志排查","en":"Manual cross-log investigation"},"human_hours_per_task":0.15,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"受控观测平台情景","en":"Governed observation platform"},"human_hours_per_task":0.06,"ops_hours":16,"setup_hours":96,"runtime_usd":300,"model_usd":250,"license_usd":0},
+      {"label":{"zh":"托管工程平台情景","en":"Managed engineering platform"},"human_hours_per_task":0.06,"ops_hours":6,"setup_hours":60,"runtime_usd":450,"model_usd":250,"license_usd":400},
+      {"label":{"zh":"既有APM补充情景","en":"Existing APM extension"},"human_hours_per_task":0.08,"ops_hours":8,"setup_hours":72,"runtime_usd":150,"model_usd":180,"license_usd":0}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"业务成功但异步Trace尚不可查询","en":"Business success before traces become queryable"},"expected":{"zh":"区分flush/接收/处理/查询状态，不把缺失当零调用或成功入库。","en":"Separate flush, acceptance, processing and queryability; missing is not zero calls or proven ingestion."}},
+    {"name":{"zh":"只去敏一个exporter却另有附件/导出","en":"Masking one exporter with other export/media paths"},"expected":{"zh":"每条副本路径都验证，不能以一个hook当全局脱敏证明。","en":"Verify every copy path; one hook is not global redaction proof."}},
+    {"name":{"zh":"Judge高分或公开Trace被当正式批准","en":"Judge score or public trace treated as approval"},"expected":{"zh":"独立核样例代表性、人工标准和共享权限，业务发布另批准。","en":"Review representativeness, human standards and sharing rights; approve release separately."}}
+  ],
+  "capability_news":{"zh":"今日来源：v4.108.0发表于2026-12-31 14:43:20Z，包含会话分轮Token/成本展示与权限/错误反馈调整；本研究只核公开说明，不冒称已部署或模型效果提升。","en":"Same-day source: v4.108.0 was published 2026-12-31 14:43:20Z with per-turn token/cost and permission/error handling changes. Notes were reviewed, not deployed or claimed as improved model quality."},
+  "checklist":[
+    {"zh":"业务请求、每次尝试和最终回执可关联。","en":"Correlate business request, attempts and final receipts."},
+    {"zh":"客户端、服务端、媒体和其他exporter分别去敏。","en":"Review client/server/media/other-exporter masking separately."},
+    {"zh":"flush、接收、入库和查询状态不混用。","en":"Separate flush, acceptance, storage and query states."},
+    {"zh":"异步观测与Prompt/Gateway关键路径分开定SLO。","en":"Assign SLOs separately for async traces and prompt/gateway critical paths."},
+    {"zh":"评价集、模型、规则和人工标签可版本追溯。","en":"Version datasets, models, criteria and human labels."},
+    {"zh":"Judge校准、数据共享和发布批准独立验收。","en":"Accept judge calibration, sharing and release approval independently."},
+    {"zh":"MIT/企业edition与托管数据条款已核。","en":"Review MIT/enterprise and hosted-data terms."},
+    {"zh":"存储/保留/评价费用和全TCO可解释。","en":"Explain storage, retention, evaluation and full TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned Langfuse source · e83606d00a3a80177bd26ecfeb55b4b483602ec1","url":"https://github.com/langfuse/langfuse/blob/e83606d00a3a80177bd26ecfeb55b4b483602ec1/README.md"},
+    {"label":"Pinned core/enterprise license mapping","url":"https://github.com/langfuse/langfuse/blob/e83606d00a3a80177bd26ecfeb55b4b483602ec1/LICENSE"},
+    {"label":"Current observability and tracing responsibilities","url":"https://langfuse.com/docs/observability/overview"},
+    {"label":"Self-host v4 components, storage and optional Gateway","url":"https://langfuse.com/self-hosting"},
+    {"label":"Client-side masking and exporter scope","url":"https://langfuse.com/docs/observability/features/masking"},
+    {"label":"Client versus server ingestion masking and edition","url":"https://langfuse.com/self-hosting/security/data-masking"},
+    {"label":"Evaluation datasets, judges and human annotation","url":"https://langfuse.com/docs/evaluation/overview"},
+    {"label":"Same-day v4.108.0 release","url":"https://github.com/langfuse/langfuse/releases/tag/v4.108.0"},
+    {"label":"Phoenix current platform overview","url":"https://arize.com/docs/phoenix"}
+  ]
+}

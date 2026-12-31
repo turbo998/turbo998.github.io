@@ -1,0 +1,38 @@
+# December 31 enterprise GitHub AI radar
+
+[中文](README.md) · [Full workbench](workbench.en.html) · [Three-minute briefing](briefing.en.html)
+
+## Selection finding
+
+Select plugins, ingestion, agent workbenches and durable workflows by business tasks, not stars.
+Top15 is a curated enterprise-application pool from three GitHub daily lists; V1–V8 follows
+same-page daily badges, not exact 24h growth. Five recent repositories have a separate,
+same-REST-endpoint observation window; search-index counts are not a velocity baseline.
+Product capabilities are source-reported, not independently reproduced. All TCO is synthetic
+planning, not vendor quotes or customer ROI.
+
+## Learning entries
+
+- [R1: Cursor plugin bundles in enterprises: workflow reuse, integration boundaries and Copilot/managed selection FAQ](r1-cursor-plugin-governance.en.html)
+- [R2: Enterprise engineering-skills FAQ: clarify requirements and acceptance before choosing libraries, native guidance or managed workflows](r2-engineering-skills.en.html)
+- [R3: Firecrawl enterprise knowledge ingestion: web collection, RAG indexing and Crawl4AI/managed-indexer selection FAQ](r3-firecrawl-knowledge-ingestion.en.html)
+- [R4: MinerU enterprise document knowledge: layouts, citations and Docling/Unstructured/managed parsing selection FAQ](r4-mineru-document-ingestion.en.html)
+- [R5: DeerFlow enterprise long-task FAQ: research workbenches, Deep Agents and managed-agent selection](r5-deerflow-enterprise-research.en.html)
+- [R6: Hermes enterprise-assistant FAQ: messaging, persistent memory and OpenClaw/managed-agent selection](r6-hermes-enterprise-assistant.en.html)
+- [Daily-badge HD SVG](summary.en.svg) · [Measured new-window SVG](observed-velocity.en.svg)
+- [7-Card](r1-cursor-plugin-governance.cards.en.html)
+
+## Reproduction and limitations
+
+From the repository root, run `node scripts\build-radar-shift.cjs 2026-12-31`, then
+`node scripts\link-radar-studies.cjs 2026-12-31` and
+`node tests\radar-shift.cjs 2026-12-31`. The sealed `report.json` retains source hashes;
+each topic `.report.json` retains synthetic cost inputs and computed totals.
+Factual snapshots contain public metadata and summaries, not full raw pages, third-party code,
+session manifests or local paths. Recheck versions/licenses and customer acceptance before adoption.
+AI-assisted synthesis; the customer team owns selection and production approval.
+
+## Same-repository supplements
+
+[23 enterprise application, platform and reference-acceptance studies](../../../radar-enterprise-patterns-2026-12-31/index.en.html).
+Supplemental comparisons are not additional Trending ranks; synthetic reference fixtures are not upstream product tests.

@@ -1,0 +1,428 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 22,
+  "slug": "r22-mcp-inspector-enterprise-acceptance",
+  "repo": "modelcontextprotocol/inspector",
+  "evidence_file": "protocol-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "MCP Inspector企业接入验收：连接、工具结果与开发凭据治理FAQ",
+    "en": "MCP Inspector enterprise acceptance: connectivity, tool outcomes and development credentials FAQ"
+  },
+  "card_headline": {
+    "zh": "握手和工具列举通过，不等于真实授权或业务动作验收",
+    "en": "Handshake and tool listing are not authorization or business-effect acceptance"
+  },
+  "conclusion": {
+    "zh": "企业要在开发/CI中检查MCP连接、能力、Schema和少数关键工具结果，可使用固定版本MCP Inspector作为诊断工具；它不是生产网关、持续运维平台或业务批准服务。把连接探针、协议结果、权限负例、真实副作用和凭据生命周期分层验收，不让一个绿色CLI退出码代表全部生产要求。",
+    "en": "Use a pinned MCP Inspector in development/CI for connectivity, capabilities, schemas and selected tool results. It is not a production gateway, operations platform or approval service. Accept probes, protocol results, permission failures, effects and credential lifecycle separately instead of one green CLI status as production readiness."
+  },
+  "business": {
+    "zh": "企业把工单/知识工具交给多个Agent客户端前，需要知道接入是否退化、参数是否兼容、权限是否正确以及失败是否可观测。Inspector能缩短联调排障，但测试工具本身也会处理OAuth和环境凭据。测试应使用隔离账号和合成资料，不能用真实客户写入来证明“工具可调用”。",
+    "en": "Before sharing case/knowledge tools with agent clients, teams need regression, argument, access and failure evidence. Inspector can accelerate integration/debugging but handles OAuth/environment credentials itself. Use isolated accounts and synthetic data rather than real customer mutations to prove a tool is callable."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Inspector Web/CLI与网关、服务端测试、业务验收如何分工？",
+        "en": "How do Inspector Web/CLI, gateways, server tests and domain acceptance differ?"
+      },
+      "answer": {
+        "zh": "Web/TUI适合交互定位，CLI适合机器可读的连接和断言；连接复用实验模式应单独标注。官方smoke流程明确不是完整conformance suite，只验证MCP可达和实际依赖的一两项能力。生产网关负责长期身份/策略/配额和审计，服务端单测/集成测负责业务实现，真正发布仍需要权限、数据和副作用验收。不要让开发控制台变成对外共享的高权生产入口。",
+        "en": "Web/TUI supports interactive diagnosis and CLI machine-readable probes/assertions; label experimental connection-reuse separately. Official smoke guidance is not a full conformance suite: it checks reachability and selected dependencies. Production gateways govern ongoing identity/policy/quota/audit, server tests implementation and releases actual rights/data/effects. Do not expose a development console as a privileged shared production entry."
+      }
+    },
+    {
+      "question": {
+        "zh": "怎样设计一个可重复、不会误操作的企业验收链？",
+        "en": "How should a repeatable, non-destructive enterprise acceptance path work?"
+      },
+      "answer": {
+        "zh": "先固定Inspector/SDK/服务端版本和传输，使用隔离环境和受限测试账号，给连接及请求设置有限超时。依次验证连接、工具/资源列举、已批准的合成调用、结构化结果和错误，再核业务后端状态；成功HTTP或退出码不替代预期断言。HTTP、stdio以及经网关接入要分开测，特别是stdio继承本机进程权限，不能据此推断HTTP用户授权通过。每项测试记录版本、输入、预期、实际、错误和清理结果；未知或不安全路径保持HOLD。",
+        "en": "Pin Inspector/SDK/server/transport, use isolated environments/scoped accounts and finite timeouts. Progress through connection, listing, approved synthetic calls, structured output/errors and backend state. HTTP/exit success is not an expected-outcome assertion. Test HTTP, stdio and gateway paths separately; local process access does not prove HTTP-user authorization. Record versions, input, expected/actual results, errors and cleanup, preserving HOLD for unknown/unsafe paths."
+      }
+    },
+    {
+      "question": {
+        "zh": "凭据、配置分享、版本和许可有什么限制？",
+        "en": "What limits apply to credentials, shared configuration, versions and licensing?"
+      },
+      "answer": {
+        "zh": "官方说明不同平台可能使用OS Keychain、文件或内存等不同secret store，必须看实际运行模式和存储提示，不能因在桌面测试过就假设CI/容器相同。部分配置headers仍可能含凭据，导出前只分享脱敏结构，不复制真实token、环境值或个人状态文件；CI也不复用个人长期权限。v1/v2的退出码、参数顺序和分隔符有变化，固定准确版本后测脚本，而非每次latest。当前项目许可迁移涉及Apache2、保留MIT代码及CC-BY文档，不简化成整个仓库单一MIT。本研究未安装Inspector、读取本机凭据或连接任何MCP服务。",
+        "en": "Official docs describe platform-dependent keychain/file/memory stores; inspect actual mode/storage reporting rather than assuming CI/containers match a desktop. Headers can still contain credentials: share sanitized structure, not real tokens, env values or personal state, and avoid personal long-lived CI access. v1/v2 change exit codes, argument ordering and separators, so pin/test an exact version instead of latest. Licensing transitions include Apache2, retained MIT code and CC-BY docs, not blanket MIT. No Inspector installation, local credential access or MCP connection was performed."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "验收范围 / 真实需求、版本和允许动作",
+      "en": "Acceptance scope / Needs, version, allowed actions"
+    },
+    {
+      "zh": "隔离环境 / 合成资料与受限测试身份",
+      "en": "Isolated environment / Synthetic data, test identity"
+    },
+    {
+      "zh": "Inspector / 明确Web/CLI和传输模式",
+      "en": "Inspector / Chosen Web-CLI and transport"
+    },
+    {
+      "zh": "协议检查 / 连接、列举和Schema",
+      "en": "Protocol checks / Connect, list, schemas"
+    },
+    {
+      "zh": "功能断言 / 获准调用、错误和预期结果",
+      "en": "Functional assertions / Approved calls, errors, expectations"
+    },
+    {
+      "zh": "业务核验 / 权限负例、真实回执和清理",
+      "en": "Domain checks / Denials, receipts, cleanup"
+    },
+    {
+      "zh": "开发治理 / 凭据存储、日志与脱敏报告",
+      "en": "Development governance / Credentials, logs, redaction"
+    },
+    {
+      "zh": "发布门禁 / 未测HOLD、运维交接和TCO",
+      "en": "Release gate / Untested HOLD, handoff, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Inspector CLI",
+      {
+        "zh": "脚本化MCP探针和关键断言",
+        "en": "Scripted MCP probes/key assertions"
+      },
+      {
+        "zh": "版本、超时、输入和退出/结果，中",
+        "en": "Version, timeout, input, status/results; medium"
+      },
+      {
+        "zh": "CI隔离与凭据/清理责任",
+        "en": "CI isolation, credentials, cleanup"
+      },
+      {
+        "zh": "固定版本混合代码/文档许可",
+        "en": "Pinned mixed code/documentation rights"
+      },
+      {
+        "zh": "缩短联调，不替代全部测试",
+        "en": "Faster integration, not all testing"
+      }
+    ],
+    [
+      "Inspector Web / TUI",
+      {
+        "zh": "交互查看、手动联调和诊断",
+        "en": "Interactive inspection/diagnosis"
+      },
+      {
+        "zh": "受控本地访问与测试账号，中",
+        "en": "Controlled access/test accounts; medium"
+      },
+      {
+        "zh": "开发会话、凭据和输出治理",
+        "en": "Session, credentials, output governance"
+      },
+      {
+        "zh": "按同一发行版/组件条款",
+        "en": "Same release/component rights"
+      },
+      {
+        "zh": "人工效率高，不自动变生产网关",
+        "en": "Productive diagnosis, not a production gateway"
+      }
+    ],
+    [
+      "Server integration tests",
+      {
+        "zh": "业务规则、权限、错误和副作用",
+        "en": "Domain rules, access, errors, effects"
+      },
+      {
+        "zh": "测试夹具和后端契约，中高",
+        "en": "Fixtures and backend contracts; medium-high"
+      },
+      {
+        "zh": "持续回归、清理和数据隔离",
+        "en": "Regression, cleanup, data isolation"
+      },
+      {
+        "zh": "应用、依赖和测试服务条款",
+        "en": "App/dependency/test-service terms"
+      },
+      {
+        "zh": "更贴近业务，工程投入保留",
+        "en": "Closer to domain, retained engineering work"
+      }
+    ],
+    [
+      "Managed MCP governance",
+      {
+        "zh": "生产接入、登记、策略和审计",
+        "en": "Production onboarding, policy, audit"
+      },
+      {
+        "zh": "组织身份、数据、工具和合同，中",
+        "en": "Org identity, data, tools, contract; medium"
+      },
+      {
+        "zh": "按实际服务共享责任",
+        "en": "Actual shared responsibility"
+      },
+      {
+        "zh": "网关/托管及后端条款",
+        "en": "Gateway/hosting/backend rights"
+      },
+      {
+        "zh": "长期治理与开发诊断互补",
+        "en": "Complements development diagnosis"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "Inspector提高的是接入诊断效率，不让“连得上”自动成为“可生产运行”。从协议检查到真实业务验收，必须保留清楚的身份、环境、断言和责任边界。",
+    "en": "Inspector improves diagnosis, not production readiness from reachability alone. Preserve identity, environment, assertions and ownership from protocol checks through domain acceptance."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 90,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：500项同协议/业务夹具标准的发布检查/月；人工0.16h，脚本化保留0.055h。这里明确只算不调用模型的确定性检查，模型行0不是把未知真实LLM成本归零。",
+      "en": "Synthetic: 500 release checks/month under equal protocol/domain-fixture criteria; manual 0.16h and scripted work retains 0.055h. This budget explicitly covers deterministic checks without model calls; zero model input is not an unknown production cost coerced to zero."
+    },
+    "caveat": {
+      "zh": "线性拐点未含真实Agent模型验证、外部测试账号、业务清理、浏览器矩阵和运维；未运行上游CLI，不报告其成功率或性能。",
+      "en": "Linear crossover omits real agent/model validation, external test accounts, cleanup, browser coverage and operation. Upstream CLI success/performance was not measured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工接入检查基线",
+          "en": "Manual integration checks"
+        },
+        "human_hours_per_task": 0.16,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "脚本化协议检查情景",
+          "en": "Scripted protocol-check scenario"
+        },
+        "human_hours_per_task": 0.055,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 100,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "完整业务集成夹具情景",
+          "en": "Domain integration-fixture scenario"
+        },
+        "human_hours_per_task": 0.055,
+        "ops_hours": 12,
+        "setup_hours": 120,
+        "runtime_usd": 150,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受支持测试/治理服务情景",
+          "en": "Supported test/governance scenario"
+        },
+        "human_hours_per_task": 0.055,
+        "ops_hours": 4,
+        "setup_hours": 60,
+        "runtime_usd": 300,
+        "model_usd": 0,
+        "license_usd": 250
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "握手/列举绿但工具业务结果错误",
+        "en": "Green handshake/listing with wrong domain results"
+      },
+      "expected": {
+        "zh": "保留明确功能和后端断言，不将探针通过扩成业务通过。",
+        "en": "Keep explicit functional/backend assertions; do not broaden probe success."
+      }
+    },
+    {
+      "name": {
+        "zh": "桌面到CI传输/凭据模式变化",
+        "en": "Desktop-to-CI transport/credential changes"
+      },
+      "expected": {
+        "zh": "按实际模式重验身份、权限、超时、存储和清理，不复制个人状态。",
+        "en": "Reaccept identity, rights, timeout, storage and cleanup without copying personal state."
+      }
+    },
+    {
+      "name": {
+        "zh": "latest更新或参数变化导致伪通过",
+        "en": "Latest/argument changes cause misleading success"
+      },
+      "expected": {
+        "zh": "固定版本，检查结构化输出与错误、stderr及业务状态。",
+        "en": "Pin versions and inspect structured output/errors, stderr and domain state."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到当前Web/CLI/TUI与实验连接模式、v1/v2脚本差异和平台相关凭据存储边界；列出2.21.0与1.0.10为不同发布线，不冒称元旦新发或本研究实测认证。",
+    "en": "Current review verifies Web/CLI/TUI/experimental connection modes, v1/v2 script differences and platform-dependent storage. Listed 2.21.0/1.0.10 are separate release lines, not New Year launches or this study's certification."
+  },
+  "checklist": [
+    {
+      "zh": "Inspector、SDK、服务端和传输版本固定。",
+      "en": "Pin Inspector, SDK, server and transport."
+    },
+    {
+      "zh": "隔离账号、合成资料及允许动作清楚。",
+      "en": "Define isolated identities, synthetic data and allowed actions."
+    },
+    {
+      "zh": "连接和调用有有限超时与显式失败。",
+      "en": "Bound connects/calls and surface failures."
+    },
+    {
+      "zh": "连接、列举、结构和业务断言分开。",
+      "en": "Separate probes, lists, structures and domain assertions."
+    },
+    {
+      "zh": "HTTP、stdio和网关路径分别验权。",
+      "en": "Accept HTTP, stdio and gateway authorization separately."
+    },
+    {
+      "zh": "只导出脱敏配置和报告，不分享真实凭据。",
+      "en": "Export sanitized config/reports, not real credentials."
+    },
+    {
+      "zh": "实际secret store、保留和清理政策已核。",
+      "en": "Review actual storage, retention and cleanup policy."
+    },
+    {
+      "zh": "未测保持HOLD，生产治理和全TCO独立。",
+      "en": "Keep untested paths HOLD; review production governance/TCO separately."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Inspector source and scope · 71cb25b2b4a6dfe168df27c4d85f480a8e5739f4",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/README.md"
+    },
+    {
+      "label": "Official bounded smoke workflow, not a full conformance suite",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/docs/cli-smoke-testing.md"
+    },
+    {
+      "label": "Official versioned CLI result and timeout semantics",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/clients/cli/README.md"
+    },
+    {
+      "label": "Official development credential storage and configuration scope",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/docs/secret-storage.md"
+    },
+    {
+      "label": "Official licensing transition",
+      "url": "https://github.com/modelcontextprotocol/inspector/blob/71cb25b2b4a6dfe168df27c4d85f480a8e5739f4/LICENSE"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工接入检查基线",
+        "en": "Manual integration checks"
+      },
+      "human_hours_per_task": 0.16,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 80,
+      "monthly_total_usd": 7200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "脚本化协议检查情景",
+        "en": "Scripted protocol-check scenario"
+      },
+      "human_hours_per_task": 0.055,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 100,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 27.5,
+      "monthly_total_usd": 3835,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "完整业务集成夹具情景",
+        "en": "Domain integration-fixture scenario"
+      },
+      "human_hours_per_task": 0.055,
+      "ops_hours": 12,
+      "setup_hours": 120,
+      "runtime_usd": 150,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 27.5,
+      "monthly_total_usd": 4605,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受支持测试/治理服务情景",
+        "en": "Supported test/governance scenario"
+      },
+      "human_hours_per_task": 0.055,
+      "ops_hours": 4,
+      "setup_hours": 60,
+      "runtime_usd": 300,
+      "model_usd": 0,
+      "license_usd": 250,
+      "retained_human_hours": 27.5,
+      "monthly_total_usd": 3835,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 1360,
+    "variable_first": 14.4,
+    "variable_second": 4.95,
+    "equal_cost_volume": 143.91534391534393,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "modelcontextprotocol/inspector",
+    "stars_displayed": 11608,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T00:47:52.574+08:00",
+    "source_url": "https://api.github.com/repos/modelcontextprotocol/inspector",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "92daf7eb214b81de9920d38f35f3d2a6983be5a55bc0c93aee3e52d410c44e96",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

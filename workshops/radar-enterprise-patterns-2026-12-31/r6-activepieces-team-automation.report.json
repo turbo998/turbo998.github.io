@@ -1,0 +1,438 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 6,
+  "slug": "r6-activepieces-team-automation",
+  "repo": "activepieces/activepieces",
+  "evidence_file": "workflow-evidence.json",
+  "title": {
+    "zh": "Activepieces企业自动化：团队治理、MCP项目边界与托管选型FAQ",
+    "en": "Activepieces enterprise automation: team governance, MCP project boundaries and managed selection FAQ"
+  },
+  "card_headline": {
+    "zh": "自托管不等于模型数据本地，连接器多不等于权限就绪",
+    "en": "Self-hosting is not local model processing; connectors are not authorization"
+  },
+  "conclusion": {
+    "zh": "业务团队要通过可视化流程连接SaaS、表格、Agent与人审，可评估Activepieces；已有Microsoft 365/Power Platform治理和连接器时，先比较Power Automate复用。Community核心MIT、商业治理功能及嵌入交付是不同许可/采购边界。自托管控制了运行位置，但模型、SaaS、日志和共享连接仍可能跨出企业数据边界。",
+    "en": "Evaluate Activepieces for visual workflows spanning SaaS, tables, agents and review. Reuse Power Automate where Microsoft 365/Power Platform governance already fits. MIT Community code, commercial governance and embedded delivery have different rights/procurement boundaries. Self-hosting controls runtime location, not every model, SaaS, log or shared-connection data path."
+  },
+  "business": {
+    "zh": "客户成功团队可把邮件中的服务请求分类，查询授权CRM字段，生成工单草稿并等待负责人确认。价值是减少跨应用复制和重复接线，让IT管理连接与允许动作、业务人员配置流程。不能把编辑流程权、管理连接权、运行重试权和最终客户数据写入权混为一个“团队可用”。",
+    "en": "A customer-success flow can classify a service email, query permitted CRM fields, draft a case and await confirmation. Value comes from reducing copy/paste and integration work while IT governs connections/actions and business teams configure flows. Flow editing, connection management, run retry and customer-data writes are different authorities."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Activepieces、n8n、Power Automate与代码工作流如何选？",
+        "en": "How should I choose Activepieces, n8n, Power Automate or code workflows?"
+      },
+      "answer": {
+        "zh": "Activepieces适合希望用可视化积木复用连接、又保留TypeScript扩展能力的团队。n8n同属流程自动化，应按真实连接器动作、运行/治理和许可逐项比较，不把“可看源码”等同任意托管权。Power Automate云流程支持事件、按钮和定时触发，已有连接器、身份、环境及治理时要把复用收益算进去。Hatchet/Trigger等代码工作流更适合需要工程化长任务与显式执行环境的团队，但业务人员自助体验要自己补。",
+        "en": "Activepieces fits visual integrations with TypeScript extensibility. Compare n8n by actual connector actions, execution/governance and license, not source visibility as unrestricted hosting rights. Power Automate supports event, instant and scheduled flows; account for existing identity, connectors, environments and governance. Code runtimes such as Hatchet/Trigger fit engineering-controlled tasks, while business self-service UX remains additional work."
+      }
+    },
+    {
+      "question": {
+        "zh": "项目、连接、MCP与业务审批怎样分层？",
+        "en": "How do projects, connections, MCP and business approval fit together?"
+      },
+      "answer": {
+        "zh": "以项目作为团队工作边界，分别给人员编辑、发布/运行、重试和连接管理权限；SaaS连接按最少资源/动作授权，不能默认全员共享高权账号。MCP的单项目入口和跨可访问项目的平台入口范围不同，平台禁用的工具组不应由项目自行重新打开。模型生成或编辑流程后，发布前审查允许连接、数据字段、重试副作用和审稿条件。MCP登录、工具可发现和流程完成均不是实际业务批准；重要写入仍在业务后端验权、去重和保存回执。",
+        "en": "Use projects as team boundaries and separate editing, publishing/running, retry and connection administration. Scope SaaS credentials to minimum resources/actions instead of broadly sharing privileged accounts. Single-project and platform-wide MCP entry points differ; projects cannot override platform-disabled tool groups. Review connections, fields, retry effects and approval conditions before publishing AI-generated flows. MCP login, discovery and flow completion are not business approval; enforce writes, deduplication and receipts in the backend."
+      }
+    },
+    {
+      "question": {
+        "zh": "Community、商业治理、自建和嵌入有哪些边界？",
+        "en": "What limits apply to Community, commercial governance, self-hosting and embedding?"
+      },
+      "answer": {
+        "zh": "固定源d5a48309…的许可把Community核心和两处企业代码目录分开；SSO、SCIM、自定义角色、审计/密钥治理、Git发布等需要按当前edition核验，不能从MIT徽标推出全部免费。官方嵌入文档明确属于企业方案；普通自建和向客户提供白标构建器不是同一采购问题。当前文档、README、定价页的连接器数量/口径并不一致，本报告不据此排名。自建需要PostgreSQL/Redis等运维，所谓网络隔离还要核模型与SaaS出站；未安装或执行任何真实客户流程。",
+        "en": "Pinned source d5a48309… separates Community code from enterprise directories. Check SSO, SCIM, custom roles, audit/secrets and Git release capabilities by actual edition, not an MIT badge as all-features-free. Official embedding guidance requires an enterprise plan; ordinary self-hosting and a white-label customer builder are different procurement questions. Catalog counts differ across README/docs/pricing, so no count ranking is inferred. Self-hosting retains PostgreSQL/Redis operation; network isolation also requires reviewing model/SaaS egress. No real customer flow was installed or run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务入口 / 邮件、请求、租户和用途",
+      "en": "Business entry / Email, request, tenant, purpose"
+    },
+    {
+      "zh": "企业身份 / 项目、角色和允许动作",
+      "en": "Enterprise identity / Projects, roles, actions"
+    },
+    {
+      "zh": "流程构建 / 审查、发布与版本",
+      "en": "Flow builder / Review, publish, version"
+    },
+    {
+      "zh": "连接/工具 / 最少SaaS范围与MCP边界",
+      "en": "Connections / Scoped SaaS and MCP boundaries"
+    },
+    {
+      "zh": "AI/处理 / 必要字段、模型和人工复核",
+      "en": "AI-processing / Minimal fields and review"
+    },
+    {
+      "zh": "业务写入 / 批准、操作键和外部回执",
+      "en": "Business write / Approval, key, receipt"
+    },
+    {
+      "zh": "运行底座 / Worker、数据、日志与备份",
+      "en": "Runtime / Workers, data, logs, backups"
+    },
+    {
+      "zh": "治理验收 / Edition、出站、嵌入与TCO",
+      "en": "Governance / Edition, egress, embedding, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Activepieces Community",
+      {
+        "zh": "团队可视化流程和自有扩展",
+        "en": "Visual flows and custom extensions"
+      },
+      {
+        "zh": "连接、项目、流程审查与运维，中",
+        "en": "Connections, projects, review, operations; medium"
+      },
+      {
+        "zh": "自建平台、DB/Redis与升级",
+        "en": "Self-host platform, DB/Redis, upgrades"
+      },
+      {
+        "zh": "核心MIT；企业目录商业许可",
+        "en": "MIT core; commercial enterprise directories"
+      },
+      {
+        "zh": "免费核心不等于企业治理免费",
+        "en": "Free core is not free enterprise governance"
+      }
+    ],
+    [
+      "Activepieces paid / Cloud",
+      {
+        "zh": "托管运行或付费治理/嵌入",
+        "en": "Managed operation or paid governance/embedding"
+      },
+      {
+        "zh": "真实套餐、连接范围与数据条款，中",
+        "en": "Plan, connection scope, data terms; medium"
+      },
+      {
+        "zh": "Cloud减少设施，仍要运营流程",
+        "en": "Less Cloud infrastructure, retained flow operation"
+      },
+      {
+        "zh": "edition与嵌入合同独立核",
+        "en": "Review edition and embedding contract"
+      },
+      {
+        "zh": "按用量、治理、模型和人工核价",
+        "en": "Price usage, governance, models and labor"
+      }
+    ],
+    [
+      "n8n",
+      {
+        "zh": "可扩展业务自动化与集成",
+        "en": "Extensible workflow automation"
+      },
+      {
+        "zh": "节点、凭据、部署及治理，中",
+        "en": "Nodes, credentials, deployment, governance; medium"
+      },
+      {
+        "zh": "Cloud或自建，运行责任不同",
+        "en": "Cloud/self-host operational differences"
+      },
+      {
+        "zh": "当前项目及商业条款另审",
+        "en": "Review current project/commercial terms"
+      },
+      {
+        "zh": "按动作/权限/运维而非节点数比较",
+        "en": "Compare actions, access and operation, not counts"
+      }
+    ],
+    [
+      "Power Automate",
+      {
+        "zh": "Microsoft及跨SaaS云流程",
+        "en": "Microsoft and cross-SaaS cloud flows"
+      },
+      {
+        "zh": "连接器、环境、身份与审批，中",
+        "en": "Connectors, environments, identity, approvals; medium"
+      },
+      {
+        "zh": "平台托管，连接/治理仍需团队",
+        "en": "Managed platform, retained connector/governance work"
+      },
+      {
+        "zh": "服务、连接器及容量许可另核",
+        "en": "Review services, connector/capacity rights"
+      },
+      {
+        "zh": "已有平台与许可复用先比较",
+        "en": "Compare existing platform/license reuse first"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "选择流程平台是在分配开发与运营责任，而不是购买一个自动正确的Agent。必须把连接器动作范围、团队治理、模型出站和嵌入交付权分别作为门禁。",
+    "en": "Selecting a flow platform allocates engineering/operation responsibilities; it does not buy an automatically correct agent. Gate connector actions, team governance, model egress and embedding rights separately."
+  },
+  "tco": {
+    "volume": 900,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学：900项同权限/审批/质量的跨SaaS请求/月；人工0.10h，受控流程保留0.035h/项。许可/治理输入是预算占位，不引用任何实际套餐价格。",
+      "en": "Synthetic: 900 equally governed cross-SaaS requests/month; manual 0.10h and governed flow 0.035h/item. License/governance inputs are budget placeholders, not actual plan prices."
+    },
+    "caveat": {
+      "zh": "线性拐点未含真实credit/运行次数、连接器限额、模型、治理edition报价、备份和升级；自托管或BYO key不代表零平台/模型/人工成本。",
+      "en": "Linear crossover omits actual credits/runs, connector limits, models, governance quotes, backups and upgrades. Self-host/BYO keys do not mean zero platform/model/labor cost."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工跨应用基线",
+          "en": "Manual cross-app baseline"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受控自建流程情景",
+          "en": "Governed self-host flow scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 10,
+        "setup_hours": 84,
+        "runtime_usd": 200,
+        "model_usd": 300,
+        "license_usd": 400
+      },
+      {
+        "label": {
+          "zh": "托管流程情景",
+          "en": "Managed flow scenario"
+        },
+        "human_hours_per_task": 0.035,
+        "ops_hours": 4,
+        "setup_hours": 48,
+        "runtime_usd": 400,
+        "model_usd": 300,
+        "license_usd": 350
+      },
+      {
+        "label": {
+          "zh": "现有代码流程复用",
+          "en": "Existing code-flow reuse"
+        },
+        "human_hours_per_task": 0.045,
+        "ops_hours": 12,
+        "setup_hours": 120,
+        "runtime_usd": 180,
+        "model_usd": 250,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "编辑/重试流程却无业务写权限",
+        "en": "Flow edit/retry without domain write permission"
+      },
+      "expected": {
+        "zh": "业务后端仍拒绝未授权动作，重试不扩大账号或租户范围。",
+        "en": "Backend authorization still rejects disallowed actions; retry cannot widen identity or tenant scope."
+      }
+    },
+    {
+      "name": {
+        "zh": "单项目MCP换成平台入口",
+        "en": "Project-scoped MCP becomes platform entry"
+      },
+      "expected": {
+        "zh": "重新审查可达项目与工具组，不把两个入口视作等价。",
+        "en": "Reassess reachable projects/tool groups; do not treat entry points as equivalent."
+      }
+    },
+    {
+      "name": {
+        "zh": "自建接云模型或缺企业治理edition",
+        "en": "Self-host with cloud models or missing governance edition"
+      },
+      "expected": {
+        "zh": "清楚显示真实出站/许可HOLD，不能以本地运行或MIT徽标宣告满足要求。",
+        "en": "Expose actual egress/edition gates; local execution or an MIT badge is not acceptance."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到当前平台MCP与单项目MCP范围、工具组治理及edition界限；API列出的0.95.0发布于12月14日。报告区分当前能力与当天新增，不用不一致的目录数量制造突破。",
+    "en": "Current docs distinguish platform/project MCP scope, tool-group governance and edition boundaries; listed 0.95.0 was released December 14. Current capabilities are not presented as new today, and inconsistent catalog counts are not used to invent progress."
+  },
+  "checklist": [
+    {
+      "zh": "按真实业务动作而非连接器数量选型。",
+      "en": "Select by business actions rather than connector counts."
+    },
+    {
+      "zh": "项目角色与SaaS连接权限分别限制。",
+      "en": "Constrain project roles and SaaS credential rights separately."
+    },
+    {
+      "zh": "明确单项目/平台MCP入口及工具组。",
+      "en": "Choose project/platform MCP entry and tool groups."
+    },
+    {
+      "zh": "模型、SaaS、日志与备份出站可说明。",
+      "en": "Account for model, SaaS, log and backup egress."
+    },
+    {
+      "zh": "关键写入有真实批准、幂等与回执。",
+      "en": "Require real approval, idempotency and receipts for writes."
+    },
+    {
+      "zh": "Community、商业治理和嵌入许可分开核。",
+      "en": "Review Community, commercial governance and embedding separately."
+    },
+    {
+      "zh": "自建worker、数据库和升级恢复责任明确。",
+      "en": "Assign worker, database, upgrade and recovery ownership."
+    },
+    {
+      "zh": "同质量核credit、人工、模型和完整TCO。",
+      "en": "Compare equal-quality credits, labor, models and full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Activepieces README · d5a483092dd1402ba0061dbeea5e8d753b325a86",
+      "url": "https://github.com/activepieces/activepieces/blob/d5a483092dd1402ba0061dbeea5e8d753b325a86/README.md"
+    },
+    {
+      "label": "Pinned Community/enterprise license mapping",
+      "url": "https://github.com/activepieces/activepieces/blob/d5a483092dd1402ba0061dbeea5e8d753b325a86/LICENSE"
+    },
+    {
+      "label": "Official project roles and permission dimensions",
+      "url": "https://www.activepieces.com/docs/admin-guide/guides/permissions.md"
+    },
+    {
+      "label": "Official platform/project MCP scope and tool groups",
+      "url": "https://www.activepieces.com/docs/mcp/overview.md"
+    },
+    {
+      "label": "Official self-hosting options",
+      "url": "https://www.activepieces.com/docs/install/overview.md"
+    },
+    {
+      "label": "Current plans, governance and embedding boundaries",
+      "url": "https://www.activepieces.com/pricing"
+    },
+    {
+      "label": "Pinned n8n current license source · d6c603ddc25d3bcb34419432f4e49626a1413dec",
+      "url": "https://github.com/n8n-io/n8n/blob/d6c603ddc25d3bcb34419432f4e49626a1413dec/LICENSE.md"
+    },
+    {
+      "label": "Microsoft Learn · Power Automate cloud flow types",
+      "url": "https://learn.microsoft.com/en-us/power-automate/overview-cloud"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工跨应用基线",
+        "en": "Manual cross-app baseline"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 7200,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控自建流程情景",
+        "en": "Governed self-host flow scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 10,
+      "setup_hours": 84,
+      "runtime_usd": 200,
+      "model_usd": 300,
+      "license_usd": 400,
+      "retained_human_hours": 31.500000000000004,
+      "monthly_total_usd": 4780,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管流程情景",
+        "en": "Managed flow scenario"
+      },
+      "human_hours_per_task": 0.035,
+      "ops_hours": 4,
+      "setup_hours": 48,
+      "runtime_usd": 400,
+      "model_usd": 300,
+      "license_usd": 350,
+      "retained_human_hours": 31.500000000000004,
+      "monthly_total_usd": 4210,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "现有代码流程复用",
+        "en": "Existing code-flow reuse"
+      },
+      "human_hours_per_task": 0.045,
+      "ops_hours": 12,
+      "setup_hours": 120,
+      "runtime_usd": 180,
+      "model_usd": 250,
+      "license_usd": 0,
+      "retained_human_hours": 40.5,
+      "monthly_total_usd": 5430,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 2260,
+    "variable_first": 8,
+    "variable_second": 2.8000000000000003,
+    "equal_cost_volume": 434.6153846153847,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "activepieces/activepieces",
+    "stars_displayed": 26409,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2026-12-31T23:33:23.472+08:00",
+    "source_url": "https://api.github.com/repos/activepieces/activepieces",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "80dc492a650709d95a6256d0b7ac81a212af5de292c661c137d143af917f9222",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

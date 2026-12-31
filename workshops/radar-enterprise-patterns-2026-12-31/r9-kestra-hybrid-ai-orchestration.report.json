@@ -1,0 +1,442 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 9,
+  "slug": "r9-kestra-hybrid-ai-orchestration",
+  "repo": "kestra-io/kestra",
+  "evidence_file": "platform-evidence.json",
+  "title": {
+    "zh": "Kestra企业AI流程：混合Worker、数据副本与批处理平台选型FAQ",
+    "en": "Kestra enterprise AI orchestration: hybrid workers, data copies and platform selection FAQ"
+  },
+  "card_headline": {
+    "zh": "Worker留在内网，不代表业务数据不进入控制面",
+    "en": "On-premises workers do not keep all business data out of the control plane"
+  },
+  "conclusion": {
+    "zh": "要把定时、事件、数据处理与AI任务统一成可版本化流程，可评估Kestra；已有Airflow或Azure/Fabric数据集成平台时先比较复用。当前2.x架构分离控制面与Worker数据面，但输入、输出、日志及文件各有存储位置。源码Apache核心不代表所有混合传输安全、RBAC、租户和治理能力均属于免费版。",
+    "en": "Evaluate Kestra for versioned scheduled/event-driven data and AI workflows, while comparing reuse of Airflow or Azure/Fabric integration platforms. Current 2.x separates control plane and workers, but inputs, outputs, logs and files still have distinct storage paths. Apache core rights do not mean every hybrid-channel, RBAC, tenant or governance feature is free."
+  },
+  "business": {
+    "zh": "企业知识库刷新需要收集授权资料、解析、关联原访问权限、构建候选索引、做质量检查，再批准发布新索引版本。痛点是散落脚本、重复触发、失败后不知哪批数据生效，以及本地Worker仍把敏感输出写入共享控制面。价值按同权限/版本下的知识更新时效、恢复工时和可追溯发布来衡量。",
+    "en": "A knowledge refresh collects authorized documents, parses them, preserves source access, builds a candidate index, checks quality and approves a new version. Problems include scattered scripts, duplicate triggers, unclear committed batches and local workers writing sensitive results to shared control storage. Measure freshness, recovery effort and traceable publication at equal access/version correctness."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Kestra、Airflow与托管数据集成平台怎么选？",
+        "en": "How should I choose Kestra, Airflow or managed data integration?"
+      },
+      "answer": {
+        "zh": "Kestra以声明式流程和插件串联多语言任务，适合需要可视化运维、事件与定时统一的团队。Airflow以Python Dag组织批处理和依赖，已有成熟DAG/Provider团队时复用通常比迁移更实际。Azure Data Factory偏托管混合ETL/ELT与数据移动，官方也建议新数据集成项目比较Fabric Data Factory；但数据搬运平台不自动完成RAG权限、检索质量或业务发布。选择时明确是数据集成、应用长任务还是Agent编排，按相同责任比较。",
+        "en": "Kestra combines declarative flows and plugins across languages for teams wanting unified visual operation of events/schedules. Airflow uses Python Dags for batch dependencies, making existing expertise/providers valuable. Azure Data Factory manages hybrid ETL/ELT/data movement; current Microsoft guidance also suggests Fabric Data Factory for new integration work. None automatically solves RAG access, retrieval quality or business publication. Identify integration, application-task or agent-orchestration needs before comparing responsibilities."
+      }
+    },
+    {
+      "question": {
+        "zh": "混合Worker、存储、权限和发布怎样搭端到端架构？",
+        "en": "How should hybrid workers, storage, permissions and publishing integrate?"
+      },
+      "answer": {
+        "zh": "业务入口验证租户和资料范围；控制面保存流程版本、执行状态并派工，Worker在获准网络访问数据/模型，通过Worker Controller通信。把大文件放受控内部/对象存储，只传必要结果；标清输入、输出、日志、KV与凭据各自驻留和留存。用户能否操作某namespace，与流程能否读取其他namespace资源不是同一权限；业务单元需要独立管理员时要比较tenant边界和edition。索引发布仍由后端核批准、版本和原权限并保存回执，不能只靠工作流完成。",
+        "en": "Authenticate tenants/data scope at entry. The control plane stores flow/run state and dispatches workers, which access approved networks/models through a Worker Controller. Keep large files in governed storage and return minimal outputs; map input, output, log, KV and credential residency/retention. User namespace actions differ from what a flow can read across namespaces; compare tenant/edition boundaries for independently administered units. Backend index publication still validates approval, version and source access and retains a receipt."
+      }
+    },
+    {
+      "question": {
+        "zh": "2.x版本、Checks、企业功能和今日发布有哪些边界？",
+        "en": "What limits apply to versions, checks, enterprise features and today's releases?"
+      },
+      "answer": {
+        "zh": "固定源7a1cdb8e…来自develop，不把它当稳定发行版。当前文档说明Worker经gRPC控制器接入、输出独立存储；通道安全与部分队列后端/治理按edition区分，应按企业策略选受支持方案，不满足则HOLD。Checks是输入前置验证而非统一业务授权，文档明确Schedule、Flow和轮询触发不评估这些checks，不能只测UI启动就放行自动发布。12月31日的v2.0.18包含表达式、回收、输入/认证边界修复；v2.1.x与v1.x仍有平行维护，不拿一个标签覆盖所有版本。未部署或实测互通/隔离。",
+        "en": "Pinned source 7a1cdb8e… is develop, not a stable distribution. Current docs describe gRPC worker control and separately stored outputs, with channel security, queue backends and governance varying by edition; choose a supported policy-compliant design or HOLD. Checks are input preconditions, not universal authorization: docs say schedule, flow and polling triggers do not evaluate them. A UI-start test is insufficient for automated publication. December 31's v2.0.18 includes expression, purge and input/auth boundary fixes; parallel v2.1.x/v1.x lines must be reviewed independently. No deployment, interoperability or isolation test was run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务刷新请求 / 租户、资料范围与版本",
+      "en": "Refresh request / Tenant, scope, version"
+    },
+    {
+      "zh": "控制面 / 流程定义、执行状态和调度",
+      "en": "Control plane / Flow, execution, scheduling"
+    },
+    {
+      "zh": "Worker接入 / 受支持通道、身份和路由",
+      "en": "Worker access / Supported channel, identity"
+    },
+    {
+      "zh": "数据面 / 授权源、解析、模型和索引",
+      "en": "Data plane / Sources, parsing, models, index"
+    },
+    {
+      "zh": "存储边界 / 输入、输出、文件与日志",
+      "en": "Storage / Inputs, outputs, files, logs"
+    },
+    {
+      "zh": "质量/批准 / 原权限、候选版本和评审",
+      "en": "Quality-review / Source access, candidate version"
+    },
+    {
+      "zh": "发布后端 / 幂等、正式版本和回执",
+      "en": "Publication / Idempotency, version, receipt"
+    },
+    {
+      "zh": "运营与治理 / Edition、恢复、审计和TCO",
+      "en": "Governance / Edition, recovery, audit, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Kestra self-hosted",
+      {
+        "zh": "声明式跨系统/多语言流程",
+        "en": "Declarative cross-system/language flows"
+      },
+      {
+        "zh": "控制面、Worker、存储与治理，中高",
+        "en": "Control, workers, storage, governance; medium-high"
+      },
+      {
+        "zh": "DB/存储、升级、恢复及Worker运营",
+        "en": "DB/storage, upgrades, recovery, workers"
+      },
+      {
+        "zh": "Apache核心；企业治理另审",
+        "en": "Apache core; enterprise governance separate"
+      },
+      {
+        "zh": "自主控制，完整平台责任保留",
+        "en": "Control with full platform ownership"
+      }
+    ],
+    [
+      "Kestra managed / enterprise",
+      {
+        "zh": "受支持控制面与混合执行",
+        "en": "Supported control and hybrid execution"
+      },
+      {
+        "zh": "Worker连通、数据合同和edition，中",
+        "en": "Workers, data contract, edition; medium"
+      },
+      {
+        "zh": "共享责任，数据面仍需运营",
+        "en": "Shared responsibility, retained data plane"
+      },
+      {
+        "zh": "Cloud/Enterprise条款与能力",
+        "en": "Cloud/Enterprise terms/capabilities"
+      },
+      {
+        "zh": "按支持、资源与数据驻留核价",
+        "en": "Price support, resources and residency"
+      }
+    ],
+    [
+      "Apache Airflow",
+      {
+        "zh": "Python Dag批处理与依赖调度",
+        "en": "Python Dag batch/dependency scheduling"
+      },
+      {
+        "zh": "现有Dag/Provider可复用，中",
+        "en": "Reuse Dags/providers; medium"
+      },
+      {
+        "zh": "自建或托管，任务数据责任保留",
+        "en": "Self-host/managed, retain task/data work"
+      },
+      {
+        "zh": "Apache及各provider/服务条款",
+        "en": "Apache and provider/service terms"
+      },
+      {
+        "zh": "已有平台和团队时迁移需论证",
+        "en": "Justify migration against existing expertise"
+      }
+    ],
+    [
+      "Azure/Fabric data integration",
+      {
+        "zh": "托管数据移动、ETL/ELT与管道",
+        "en": "Managed movement, ETL/ELT and pipelines"
+      },
+      {
+        "zh": "连接、运行时、身份与数据治理，中",
+        "en": "Connections, runtime, identity, governance; medium"
+      },
+      {
+        "zh": "平台托管，语义/权限验收保留",
+        "en": "Managed platform, retained semantic/access acceptance"
+      },
+      {
+        "zh": "云服务、连接器及容量许可",
+        "en": "Cloud, connector and capacity rights"
+      },
+      {
+        "zh": "现有云数据底座复用优先比较",
+        "en": "Compare existing cloud data-platform reuse"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "控制面/数据面分离能改善混合部署，但不是数据零出站或硬租户隔离承诺。工作流输入Checks、用户RBAC、流程跨namespace数据权限和业务发布授权必须分别设计与验证。",
+    "en": "Control/data-plane separation supports hybrid operation, not zero egress or guaranteed tenant isolation. Input checks, user RBAC, cross-namespace flow access and business publication authority need separate design and acceptance."
+  },
+  "tco": {
+    "volume": 500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：500项同来源权限/检索质量/版本发布验收的刷新任务/月；人工0.30h，自建编排保留0.09h。平台、存储、模型和许可均为假设，不是Kestra/Azure/Fabric报价。",
+      "en": "Synthetic: 500 refreshes/month at equal source access, retrieval quality and version acceptance; manual 0.30h, self-host orchestration retains 0.09h. Platform/storage/model/license inputs are assumptions, not vendor quotes."
+    },
+    "caveat": {
+      "zh": "固定费用线性拐点未含真实文档量、索引/存储、跨区传输、Worker、企业安全edition和迁移；未测吞吐、RAG质量或ROI。",
+      "en": "Fixed-cost crossover omits real document/index/storage volume, cross-region transfer, workers, enterprise security editions and migration. Throughput, RAG quality and ROI are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工刷新基线",
+          "en": "Manual refresh baseline"
+        },
+        "human_hours_per_task": 0.3,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "Kestra自建情景",
+          "en": "Self-hosted Kestra scenario"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 20,
+        "setup_hours": 144,
+        "runtime_usd": 300,
+        "model_usd": 500,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管混合编排情景",
+          "en": "Managed hybrid orchestration"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 8,
+        "setup_hours": 96,
+        "runtime_usd": 550,
+        "model_usd": 500,
+        "license_usd": 400
+      },
+      {
+        "label": {
+          "zh": "复用既有批平台情景",
+          "en": "Existing batch-platform reuse"
+        },
+        "human_hours_per_task": 0.1,
+        "ops_hours": 14,
+        "setup_hours": 84,
+        "runtime_usd": 180,
+        "model_usd": 450,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "只验UI Checks就开启定时发布",
+        "en": "Enabling scheduled publication after only UI checks"
+      },
+      "expected": {
+        "zh": "按触发入口逐项验统一业务授权，未覆盖入口不能自动视为通过。",
+        "en": "Accept authorization for every trigger entry; untested paths are not success."
+      }
+    },
+    {
+      "name": {
+        "zh": "Worker本地但输出/日志到控制面",
+        "en": "Local worker with control-plane outputs/logs"
+      },
+      "expected": {
+        "zh": "数据地图覆盖所有副本，不把Worker位置当驻留证明。",
+        "en": "Map every data copy instead of treating worker location as residency proof."
+      }
+    },
+    {
+      "name": {
+        "zh": "namespace用户权限误当流程数据隔离",
+        "en": "Namespace user grants mistaken for flow data isolation"
+      },
+      "expected": {
+        "zh": "单独核流程跨域访问和tenant/edition能力。",
+        "en": "Separately accept cross-namespace flow access and tenant/edition behavior."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "今日真实动态：v2.0.18于2026-12-31 09:55:28Z发布，覆盖输入/表达式/回收等修复；当前2.x文档还明确Worker控制器、数据副本与Checks触发范围。本研究只核公开来源，未复现这些修复。",
+    "en": "Actual same-day change: v2.0.18 was published 2026-12-31 09:55:28Z with input/expression/purge-related fixes. Current 2.x docs clarify worker control, data copies and check coverage. Sources were reviewed; fixes were not independently reproduced."
+  },
+  "checklist": [
+    {
+      "zh": "固定2.0/2.1等版本线，不拿develop当发行版。",
+      "en": "Pin release lines; develop is not a distribution."
+    },
+    {
+      "zh": "控制面、Worker、存储与出站数据地图完整。",
+      "en": "Map control, workers, storage and all egress."
+    },
+    {
+      "zh": "通道身份/安全方案符合所选edition和策略。",
+      "en": "Use edition-supported policy-compliant channel identity/security."
+    },
+    {
+      "zh": "用户RBAC与流程跨namespace权限分开验。",
+      "en": "Accept user RBAC and cross-namespace flow rights separately."
+    },
+    {
+      "zh": "按UI/API/事件/定时等入口分别验Checks和授权。",
+      "en": "Accept checks/authority for UI, API, events and schedules separately."
+    },
+    {
+      "zh": "原文档ACL与候选索引版本一路绑定。",
+      "en": "Preserve source ACL and candidate index version."
+    },
+    {
+      "zh": "正式发布有后端批准、幂等与回执。",
+      "en": "Require backend approval, idempotency and receipts for publication."
+    },
+    {
+      "zh": "同质量比较复用平台、迁移和完整TCO。",
+      "en": "Compare platform reuse, migration and equal-quality full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Kestra develop source · 7a1cdb8ea5d83d695f8121567a110ebf2e5eb206",
+      "url": "https://github.com/kestra-io/kestra/blob/7a1cdb8ea5d83d695f8121567a110ebf2e5eb206/README.md"
+    },
+    {
+      "label": "Kestra control/data-plane and edition architecture",
+      "url": "https://kestra.io/docs/architecture"
+    },
+    {
+      "label": "Kestra input/output/log/storage data map",
+      "url": "https://kestra.io/docs/architecture/data-components"
+    },
+    {
+      "label": "Enterprise RBAC versus flow resource access",
+      "url": "https://kestra.io/docs/enterprise/auth/rbac"
+    },
+    {
+      "label": "Namespace isolation and allowed-resource boundaries",
+      "url": "https://kestra.io/docs/enterprise/governance/namespace-management"
+    },
+    {
+      "label": "Checks and actual trigger coverage",
+      "url": "https://kestra.io/docs/workflow-components/checks"
+    },
+    {
+      "label": "Same-day v2.0.18 release",
+      "url": "https://github.com/kestra-io/kestra/releases/tag/v2.0.18"
+    },
+    {
+      "label": "Apache Airflow official workflow overview",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/index.html"
+    },
+    {
+      "label": "Microsoft Learn · Azure Data Factory and Fabric guidance",
+      "url": "https://learn.microsoft.com/en-us/azure/data-factory/introduction"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工刷新基线",
+        "en": "Manual refresh baseline"
+      },
+      "human_hours_per_task": 0.3,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 150,
+      "monthly_total_usd": 12000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Kestra自建情景",
+        "en": "Self-hosted Kestra scenario"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 20,
+      "setup_hours": 144,
+      "runtime_usd": 300,
+      "model_usd": 500,
+      "license_usd": 0,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 6960,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管混合编排情景",
+        "en": "Managed hybrid orchestration"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 8,
+      "setup_hours": 96,
+      "runtime_usd": 550,
+      "model_usd": 500,
+      "license_usd": 400,
+      "retained_human_hours": 45,
+      "monthly_total_usd": 6330,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "复用既有批平台情景",
+        "en": "Existing batch-platform reuse"
+      },
+      "human_hours_per_task": 0.1,
+      "ops_hours": 14,
+      "setup_hours": 84,
+      "runtime_usd": 180,
+      "model_usd": 450,
+      "license_usd": 0,
+      "retained_human_hours": 50,
+      "monthly_total_usd": 6310,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 3360,
+    "variable_first": 24,
+    "variable_second": 7.199999999999999,
+    "equal_cost_volume": 200,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "kestra-io/kestra",
+    "stars_displayed": 30634,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2026-12-31T23:48:16.095+08:00",
+    "source_url": "https://api.github.com/repos/kestra-io/kestra",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "b7628a06acfa675f62ab801663e6dbf15a0840611b0a360d137180376d4a7a68",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

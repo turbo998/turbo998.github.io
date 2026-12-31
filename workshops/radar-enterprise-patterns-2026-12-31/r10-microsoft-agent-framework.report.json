@@ -1,0 +1,428 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 10,
+  "slug": "r10-microsoft-agent-framework",
+  "repo": "microsoft/agent-framework",
+  "evidence_file": "agent-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Microsoft Agent Framework企业选型：SDK、检查点与托管服务边界FAQ",
+    "en": "Microsoft Agent Framework selection: SDKs, checkpoints and managed-service boundaries FAQ"
+  },
+  "card_headline": {
+    "zh": "会话能序列化，不等于跨进程恢复或云端历史已删除",
+    "en": "Serializable sessions do not prove durable recovery or hosted-history deletion"
+  },
+  "conclusion": {
+    "zh": "已有.NET/Python企业应用，需要工具调用、明确工作流、状态和观测，可评估Microsoft Agent Framework；标准化托管需求先比较所选Foundry服务。框架SDK、模型服务和Agent托管是不同层次。内存检查点不是跨重启持久层，会话删除也不等同提供方历史删除；迁移Semantic Kernel/AutoGen应逐业务能力验收，而不是只替换包名。",
+    "en": "Evaluate Microsoft Agent Framework for .NET/Python apps needing tools, explicit workflows, state and observation; compare the chosen Foundry service for standardized hosting. SDK, model service and agent hosting are different layers. In-memory checkpoints are not restart durability, and session cleanup is not provider-history deletion. Migrate Semantic Kernel/AutoGen by accepted business capability, not package renaming."
+  },
+  "business": {
+    "zh": "合同助手可读取有权限的资料，生成条款对比，调用规则检查，等待负责人批准，再写入业务系统。价值是复用既有.NET/Python服务、身份和工程治理，减少自建Agent接线。状态恢复、数据留存、工具写入和模型回答事实性仍需要独立验收，不因微软提供SDK而自动成立。",
+    "en": "A contract assistant retrieves authorized material, compares clauses, invokes policy checks, awaits approval and writes a business result. Value comes from reusing .NET/Python services, identity and engineering governance. Recovery, retention, write authority and factual correctness still require independent acceptance; an SDK vendor does not guarantee them."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Agent Framework、既有SDK和托管服务怎么选？",
+        "en": "How should I choose Agent Framework, an existing SDK or managed hosting?"
+      },
+      "answer": {
+        "zh": "MAF适合希望在自己应用中组合模型、工具、中间件和工作流的团队；确定性函数能完成的业务，不必为了框架改成多Agent。已有Semantic Kernel/AutoGen系统先盘点工具、会话、错误处理、观测和审批，再逐项迁移，避免一次性重写。Foundry集成/托管可以减少部分运行设施，但需分别核具体服务的身份、数据、网络、模型和运维边界。Go当前官方文档标为公共预览且有功能差异，不能把Python/.NET能力自动外推到所有语言。",
+        "en": "MAF fits applications composing models, tools, middleware and workflows. Keep deterministic functions for deterministic work. Inventory existing Semantic Kernel/AutoGen tools, sessions, failures, telemetry and approvals before incremental migration. Foundry integration/hosting can reduce some infrastructure, but verify the chosen service's identity, data, network, model and operating boundaries. Current Go docs mark public preview and feature differences; Python/.NET capability is not universal language parity."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业身份、工具、会话和检查点架构怎样设计？",
+        "en": "How should identity, tools, sessions and checkpoints integrate?"
+      },
+      "answer": {
+        "zh": "入口核用户、租户和资料范围；Agent工具只拿必要身份与字段，危险业务动作经独立后端审批。会话、工作流检查点、外部提供方历史和Trace分别记录所有者、用途、留存及删除策略。内存存储只用于测试/短任务，单机磁盘与分布式存储需按故障域选；跨进程恢复时固定工作流定义及内部Agent标识，而不是只固定外层名称。检查点保存已处理状态，不替代真实业务幂等与外部回执。",
+        "en": "Authenticate user, tenant and data scope; give tools minimum identity/data and approve consequential changes in the backend. Separately govern ownership, purpose, retention/deletion for sessions, workflow checkpoints, provider history and traces. Choose memory, local disk or distributed storage by failure domain. Rehydration needs stable workflow/inner-agent identities, not only an outer name. Saved state does not replace business idempotency or external receipts."
+      }
+    },
+    {
+      "question": {
+        "zh": "恢复、迁移和数据清理有哪些核心限制？",
+        "en": "What limits apply to recovery, migration and data cleanup?"
+      },
+      "answer": {
+        "zh": "官方说明检查点在执行阶段边界保存状态，不是每条外部语句的原子快照。当前文档列内存、本地文件和Cosmos等不同持久能力；部署前应对照实际SDK版本和语言，而不是依赖旧教程路径。迁移文档说明统一会话类型没有普遍删除所有托管历史的API，需按提供方能力保留标识并调用相应清理。MIT框架不替代模型、工具、数据和托管条款；第三方系统的数据出站责任仍由应用团队负责。本研究未调用模型、迁移会话或恢复真实工作流。",
+        "en": "Official guidance checkpoints execution boundaries, not every external statement atomically. Current docs distinguish memory, local files and Cosmos-backed storage; verify the installed SDK/language rather than old tutorial paths. Migration guidance explains the common session abstraction has no universal hosted-history deletion API; retain provider identifiers and use supported cleanup. MIT framework rights do not replace model/tool/data/hosting terms, and third-party egress remains the application's responsibility. No model call, session migration or real workflow recovery was performed."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业入口 / 用户、租户和合同范围",
+      "en": "Enterprise entry / User, tenant, contract scope"
+    },
+    {
+      "zh": "身份/网关 / 最少凭据与数据策略",
+      "en": "Identity-gateway / Minimum credentials, data policy"
+    },
+    {
+      "zh": "MAF应用 / Agent、函数与明确流程",
+      "en": "MAF app / Agents, functions, explicit flow"
+    },
+    {
+      "zh": "状态存储 / 会话、检查点与稳定标识",
+      "en": "State store / Session, checkpoints, stable IDs"
+    },
+    {
+      "zh": "工具/模型 / 分层授权与受控出站",
+      "en": "Tools-models / Scoped authority and egress"
+    },
+    {
+      "zh": "业务写入 / 独立批准、幂等和回执",
+      "en": "Business write / Approval, dedupe, receipt"
+    },
+    {
+      "zh": "数据生命周期 / 提供方历史与Trace",
+      "en": "Data lifecycle / Provider history and traces"
+    },
+    {
+      "zh": "迁移验收 / 语言、版本、托管和TCO",
+      "en": "Migration / Language, version, hosting, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Microsoft Agent Framework",
+      {
+        "zh": "自有.NET/Python Agent应用",
+        "en": "Owned .NET/Python agent apps"
+      },
+      {
+        "zh": "会话、工具、状态和身份，中",
+        "en": "Session, tools, state, identity; medium"
+      },
+      {
+        "zh": "应用与持久层自己负责",
+        "en": "Own app and persistence"
+      },
+      {
+        "zh": "MIT框架；模型/服务另审",
+        "en": "MIT framework; models/services separate"
+      },
+      {
+        "zh": "已有语言栈和服务复用价值",
+        "en": "Reuse existing stack/services"
+      }
+    ],
+    [
+      "Chosen Foundry hosting",
+      {
+        "zh": "所选托管Agent/模型服务",
+        "en": "Chosen managed agent/model service"
+      },
+      {
+        "zh": "服务身份、数据、网络与部署，中",
+        "en": "Service identity, data, network, deploy; medium"
+      },
+      {
+        "zh": "按实际托管责任分工",
+        "en": "Actual shared-responsibility model"
+      },
+      {
+        "zh": "对应云服务和模型条款",
+        "en": "Cloud/model-specific terms"
+      },
+      {
+        "zh": "设施节省需和服务成本一起核",
+        "en": "Balance saved infrastructure with service cost"
+      }
+    ],
+    [
+      "Existing SK / AutoGen",
+      {
+        "zh": "已有Agent与工具集成",
+        "en": "Existing agent/tool integration"
+      },
+      {
+        "zh": "先盘点迁移差异，避免全重写",
+        "en": "Inventory migration gaps before rewriting"
+      },
+      {
+        "zh": "沿用现有平台并计划生命周期",
+        "en": "Reuse platform and plan lifecycle"
+      },
+      {
+        "zh": "固定版本组件许可与支持",
+        "en": "Pinned component rights/support"
+      },
+      {
+        "zh": "迁移收益须覆盖改造与回归成本",
+        "en": "Justify migration and regression cost"
+      }
+    ],
+    [
+      "LangGraph / typed Python agent",
+      {
+        "zh": "显式状态图或类型化应用契约",
+        "en": "State graph or typed application contract"
+      },
+      {
+        "zh": "按团队语言、状态与工具需求，中高",
+        "en": "Team, state and tool needs; medium-high"
+      },
+      {
+        "zh": "运行、持久、身份和评价保留",
+        "en": "Retain runtime, persistence, access, evals"
+      },
+      {
+        "zh": "库、持久引擎和服务各自审查",
+        "en": "Review libraries, engines, services"
+      },
+      {
+        "zh": "不能按模型支持数量直接排名",
+        "en": "No ranking by provider count alone"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "MAF解决应用编排，不把SDK变成完整托管平台，也不把检查点变成业务交易。先定义真实迁移/故障/删除验收，再决定框架和宿主。",
+    "en": "MAF supplies application orchestration, not a complete managed platform or business transaction guarantee. Define migration, failure and deletion acceptance before selecting framework/host."
+  },
+  "tco": {
+    "volume": 700,
+    "labor_usd_per_hour": 85,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：700项同资料权限/质量/批准的合同助手请求/月，人工0.20h，MAF应用保留0.07h。所有模型、运行、托管及许可输入为预算假设，不是微软或模型报价。",
+      "en": "Synthetic: 700 equally authorized/accepted contract requests/month; manual 0.20h, MAF app retains 0.07h. Model/runtime/hosting/license inputs are budgets, not Microsoft/model quotes."
+    },
+    "caveat": {
+      "zh": "拐点假设固定费用和同质量；需补会话/检查点存储、Trace、模型Token、迁移回归、服务支持与数据清理。未实测节省工时或框架效果。",
+      "en": "Crossover assumes fixed costs/equal quality. Add session/checkpoint storage, traces, tokens, migration regression, support and deletion work. Labor savings/framework outcomes unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工合同处理基线",
+          "en": "Manual contract baseline"
+        },
+        "human_hours_per_task": 0.2,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "MAF自有应用情景",
+          "en": "Owned MAF application"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 12,
+        "setup_hours": 108,
+        "runtime_usd": 240,
+        "model_usd": 400,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管Agent服务情景",
+          "en": "Managed agent service"
+        },
+        "human_hours_per_task": 0.07,
+        "ops_hours": 5,
+        "setup_hours": 72,
+        "runtime_usd": 500,
+        "model_usd": 400,
+        "license_usd": 300
+      },
+      {
+        "label": {
+          "zh": "逐步改造现有应用",
+          "en": "Incremental existing-app migration"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 150,
+        "model_usd": 350,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "内存检查点后进程重启",
+        "en": "Process restart after in-memory checkpoint"
+      },
+      "expected": {
+        "zh": "不得把内存状态当持久恢复证据，验证选定存储和版本。",
+        "en": "Memory is not durable-recovery evidence; accept the actual store/version."
+      }
+    },
+    {
+      "name": {
+        "zh": "重建工作流内部Agent标识变化",
+        "en": "Inner agent IDs change during workflow reconstruction"
+      },
+      "expected": {
+        "zh": "验证正确恢复对象，不只固定外层工作流名称。",
+        "en": "Verify correct rehydration identities, not only the outer workflow name."
+      }
+    },
+    {
+      "name": {
+        "zh": "删除本地会话但提供方历史仍在",
+        "en": "Local session removed while provider history remains"
+      },
+      "expected": {
+        "zh": "按数据地图执行/核验提供方清理，不声称统一SDK删除全部数据。",
+        "en": "Execute/verify provider cleanup from the data map; no blanket SDK deletion claim."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到MAF当前检查点、工作流Agent会话和SK迁移边界；列出的Python 1.29.0发布于12月18日，不伪称12月31日或元旦新发。Go公共预览与各语言差异按当前官方文档明确标注。",
+    "en": "This shift reviewed current checkpoint, workflow-agent session and SK migration boundaries. Listed Python 1.29.0 was released December 18, not a December 31/New Year launch. Go public preview and language differences are marked from current official documentation."
+  },
+  "checklist": [
+    {
+      "zh": "先决定函数、单Agent或明确工作流。",
+      "en": "Choose a function, one agent or explicit workflow."
+    },
+    {
+      "zh": "固定语言、SDK版本与实际提供方能力。",
+      "en": "Pin language, SDK and provider capability."
+    },
+    {
+      "zh": "会话/检查点所有权与故障域明确。",
+      "en": "Define session/checkpoint ownership and failure domain."
+    },
+    {
+      "zh": "跨重建内部标识和状态兼容已验证。",
+      "en": "Verify reconstructed identities/state compatibility."
+    },
+    {
+      "zh": "工具写入有真实批准和业务回执。",
+      "en": "Require real approval and business receipts for writes."
+    },
+    {
+      "zh": "本地/提供方历史/Trace分别核留存删除。",
+      "en": "Review local/provider history/trace retention and deletion."
+    },
+    {
+      "zh": "第三方工具/模型出站和条款已审。",
+      "en": "Review third-party tool/model egress and terms."
+    },
+    {
+      "zh": "迁移、恢复、回归与完整TCO都验收。",
+      "en": "Accept migration, recovery, regression and full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned MAF README · 125e0d652965c8a1f76279b2e432ac567ee62250",
+      "url": "https://github.com/microsoft/agent-framework/blob/125e0d652965c8a1f76279b2e432ac567ee62250/README.md"
+    },
+    {
+      "label": "Microsoft Learn · current framework overview and language limits",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/overview/"
+    },
+    {
+      "label": "Microsoft Learn · checkpoint timing, stores and rehydration",
+      "url": "https://learn.microsoft.com/agent-framework/workflows/checkpoints"
+    },
+    {
+      "label": "Microsoft Learn · workflow-agent session persistence",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/workflows/as-agents"
+    },
+    {
+      "label": "Microsoft Learn · Semantic Kernel migration and hosted-history cleanup",
+      "url": "https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-semantic-kernel/"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工合同处理基线",
+        "en": "Manual contract baseline"
+      },
+      "human_hours_per_task": 0.2,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 140,
+      "monthly_total_usd": 11900,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "MAF自有应用情景",
+        "en": "Owned MAF application"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 12,
+      "setup_hours": 108,
+      "runtime_usd": 240,
+      "model_usd": 400,
+      "license_usd": 0,
+      "retained_human_hours": 49.00000000000001,
+      "monthly_total_usd": 6590,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管Agent服务情景",
+        "en": "Managed agent service"
+      },
+      "human_hours_per_task": 0.07,
+      "ops_hours": 5,
+      "setup_hours": 72,
+      "runtime_usd": 500,
+      "model_usd": 400,
+      "license_usd": 300,
+      "retained_human_hours": 49.00000000000001,
+      "monthly_total_usd": 6300.000000000001,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "逐步改造现有应用",
+        "en": "Incremental existing-app migration"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 150,
+      "model_usd": 350,
+      "license_usd": 0,
+      "retained_human_hours": 63,
+      "monthly_total_usd": 7045,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 2425,
+    "variable_first": 17,
+    "variable_second": 5.95,
+    "equal_cost_volume": 219.4570135746606,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "microsoft/agent-framework",
+    "stars_displayed": 568,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2026-12-31T23:57:28.732+08:00",
+    "source_url": "https://api.github.com/repos/microsoft/agent-framework",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "a14eefa7c3f80a2d6aaea989e6fda979bf3ca91cd9dac9e8e59fdd9b1dbc63b1",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

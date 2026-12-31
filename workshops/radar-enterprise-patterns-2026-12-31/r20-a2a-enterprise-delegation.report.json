@@ -1,0 +1,428 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 20,
+  "slug": "r20-a2a-enterprise-delegation",
+  "repo": "a2aproject/A2A",
+  "evidence_file": "protocol-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "A2A企业Agent协作：任务、身份、Artifact与MCP分工FAQ",
+    "en": "A2A enterprise delegation: tasks, identity, artifacts and MCP boundaries FAQ"
+  },
+  "card_headline": {
+    "zh": "Agent Card声明能力，不授予身份或生产操作批准",
+    "en": "An Agent Card advertises capability, not identity or production authority"
+  },
+  "conclusion": {
+    "zh": "多个独立Agent系统需在不共享内部记忆/实现的前提下分工，可评估A2A；单一应用工具调用优先比较直接API/MCP，不必为了多Agent增加协议。Agent Card、Message、Task、Artifact解决发现、沟通、进度和交付，但真实主体、资源权限、批准与业务回执仍由企业端到端设计。",
+    "en": "Evaluate A2A for collaboration across independent agent systems without sharing internals. Prefer bounded APIs/MCP for one application's tools rather than adding agents unnecessarily. Cards, messages, tasks and artifacts handle discovery, communication, progress and deliverables; enterprises still design identity, resource rights, approval and business receipts."
+  },
+  "business": {
+    "zh": "企业工单助手可向合作服务商Agent委派受限诊断，接收证据和报告，再由内部负责人批准生产变更。价值是减少不同框架之间的定制对接，而不是让外部Agent自动获得内部运维权。接收任务、报告完成、Artifact可访问以及生产动作实际完成是不同验收点。",
+    "en": "An internal case assistant can delegate bounded diagnosis to a service provider, receive evidence and keep production changes behind internal approval. Value is less framework-specific integration, not automatic external operating rights. Task acceptance, report completion, artifact access and actual production completion are separate outcomes."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "什么时候用A2A，而不是MCP、直接API或工作流引擎？",
+        "en": "When should I use A2A instead of MCP, direct APIs or a workflow engine?"
+      },
+      "answer": {
+        "zh": "对方是独立Agent，自己决定内部工具和流程、可能长时间运行并需回传状态/产物时，A2A任务模型有价值。对方只是一个可定义输入输出的工具，MCP或既有API往往更简单；同一团队内明确步骤可由已有工作流引擎编排。AG-UI连接用户交互，A2UI描述界面，都不是A2A替代品。规范数据模型/操作与JSON-RPC、gRPC、HTTP/REST绑定分层，不能只读旧README一句话就假设所有客户端只支持一个传输。",
+        "en": "A2A helps when the peer is an independently operated agent with opaque tools/flow, long work and status/artifacts. A bounded tool is often simpler through MCP/an API; explicit in-team steps can remain on a workflow engine. AG-UI user interaction and A2UI display are different layers. Separate canonical model/operations from JSON-RPC, gRPC and REST bindings rather than assuming transport support from one older README sentence."
+      }
+    },
+    {
+      "question": {
+        "zh": "跨团队/企业的发现、委派、授权和产物怎样搭？",
+        "en": "How should discovery, delegation, authority and artifacts cross organizations?"
+      },
+      "answer": {
+        "zh": "先通过受控登记/供应商流程核远端Agent与合同，Agent Card只用于发现声明，不作为可信身份来源。企业入口用既有IdP/网关确认真实调用者，再向远端发送最少任务上下文，远端独立核其资源/工具授权；转发一条请求不会自动继承人的更高权限。任务、业务请求和回调关联ID可对齐，但ID不是访问凭据。Artifact文件/URL需核来源、权限、有效期及版本，未知内容按外部输入处理；涉及生产写入再走独立批准和幂等/回执。",
+        "en": "Onboard remote agents/contracts through controlled registry/vendor processes; a card is a declaration, not trusted identity. Use established IdP/gateway controls, send minimal context and have the remote system authorize its own resources/tools. Forwarding a request does not promote authority. Correlate task/request/callback IDs without treating them as credentials. Validate artifact origin, access, expiry and version and treat content as external input. Approve real writes separately and retain idempotency/receipts."
+      }
+    },
+    {
+      "question": {
+        "zh": "同步响应、异步任务、终态和版本有哪些边界？",
+        "en": "What limits apply to direct replies, async tasks, terminal state and versions?"
+      },
+      "answer": {
+        "zh": "远端可直接返回Message，也可返回需要后续跟踪的Task；拿到任务ID或流断开都不表示完成。等待输入/认证、取消、拒绝、失败和完成需要不同业务处理，额外凭据应走企业受控鉴权流程，不写入自然语言消息或日志。当前任务生命周期文档规定终态任务不重启，后续修订用新Task关联原上下文/产物；应用负责管理“最新已接受产物”，协议不替代文档版本库。当前规范1.0与仓库patch/SDK版本逐项固定，未执行官方SDK、跨Agent任务或权限测试。",
+        "en": "A peer may return a Message or a Task requiring tracking; task IDs and disconnected streams are not completion. Handle input/auth requirements, cancellation, rejection, failure and completion separately, acquiring credentials through controlled flows rather than messages/logs. Current lifecycle guidance treats terminal tasks as immutable; refinements use new tasks linked to prior context/artifacts. The app owns accepted artifact versions. Pin spec, patch and SDK/binding versions separately. No official SDK, delegation or access test was run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务意图 / 真实主体、工单范围与批准边界",
+      "en": "Business intent / Identity, case scope, approval"
+    },
+    {
+      "zh": "受控发现 / 远端身份、合同与Agent Card",
+      "en": "Controlled discovery / Identity, contract, card"
+    },
+    {
+      "zh": "企业入口 / 认证、授权、预算与最少数据",
+      "en": "Enterprise entry / Auth, rights, budget, minimal data"
+    },
+    {
+      "zh": "A2A交互 / Message、Task与所选绑定",
+      "en": "A2A interaction / Message, task, binding"
+    },
+    {
+      "zh": "远端Agent / 独立工具、资料和执行责任",
+      "en": "Remote agent / Own tools, data, execution"
+    },
+    {
+      "zh": "产物验收 / 来源、版本、访问与实际结局",
+      "en": "Artifact acceptance / Origin, version, rights, outcome"
+    },
+    {
+      "zh": "生产后端 / 独立批准、幂等与回执",
+      "en": "Production / Independent approval, dedupe, receipt"
+    },
+    {
+      "zh": "运营与治理 / 回调、审计、超时和全TCO",
+      "en": "Governance / Callback, audit, timeout, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "A2A",
+      {
+        "zh": "独立Agent系统之间的任务协作",
+        "en": "Tasks between independent agents"
+      },
+      {
+        "zh": "身份、任务状态、产物及绑定，中高",
+        "en": "Identity, state, artifacts, binding; medium-high"
+      },
+      {
+        "zh": "远端SLO、回调、超时与产物治理",
+        "en": "Remote SLO, callback, timeout, artifacts"
+      },
+      {
+        "zh": "Apache协议；实现/服务另审",
+        "en": "Apache protocol; implementations/services separate"
+      },
+      {
+        "zh": "减少定制对接，不免跨企业治理",
+        "en": "Less custom integration, retained cross-org governance"
+      }
+    ],
+    [
+      "MCP / direct API",
+      {
+        "zh": "明确工具、资料或已有服务调用",
+        "en": "Bounded tools, data and services"
+      },
+      {
+        "zh": "输入输出、授权和回执，中",
+        "en": "Contracts, access and receipts; medium"
+      },
+      {
+        "zh": "工具/后端可用性和幂等",
+        "en": "Tool/backend availability and idempotency"
+      },
+      {
+        "zh": "所选协议实现、组件和服务条款",
+        "en": "Implementation/component/service terms"
+      },
+      {
+        "zh": "工具场景可能更少层、更经济",
+        "en": "Often fewer layers for tool use"
+      }
+    ],
+    [
+      "Internal workflow runtime",
+      {
+        "zh": "同一团队内明确流程与恢复",
+        "en": "Owned explicit flow and recovery"
+      },
+      {
+        "zh": "状态、任务、工具及持久层，中高",
+        "en": "State, tasks, tools, persistence; medium-high"
+      },
+      {
+        "zh": "引擎/Worker和实际副作用治理",
+        "en": "Engine/workers and effect governance"
+      },
+      {
+        "zh": "运行库、自建或托管条款",
+        "en": "Runtime/hosting terms"
+      },
+      {
+        "zh": "不因协议流行重写既有流程",
+        "en": "Do not rewrite an adequate owned flow for fashion"
+      }
+    ],
+    [
+      "Managed agent integration",
+      {
+        "zh": "供应商支持的Agent接入/托管",
+        "en": "Vendor-supported integration/hosting"
+      },
+      {
+        "zh": "身份、模型、网络与合同，中",
+        "en": "Identity, models, network, contract; medium"
+      },
+      {
+        "zh": "实际共享责任与业务验收",
+        "en": "Shared responsibility/domain acceptance"
+      },
+      {
+        "zh": "所选服务及SDK条款",
+        "en": "Chosen service/SDK rights"
+      },
+      {
+        "zh": "按支持范围和锁定风险比较",
+        "en": "Compare support scope and lock-in"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "A2A统一交互契约，不替你选择可信合作方、托管Agent或批准生产动作。跨系统协作带来的灵活性，要用更明确的身份、数据、状态和产物管理来支撑。",
+    "en": "A2A standardizes interaction, not partner trust, hosting or production approval. Cross-system flexibility needs explicit identity, data, lifecycle and artifact governance."
+  },
+  "tco": {
+    "volume": 1000,
+    "labor_usd_per_hour": 90,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：1000项同范围/证据/批准验收的跨团队诊断/月；人工0.24h，协议协作保留0.09h。模型、远端和许可均为假设，不是A2A或任何Agent服务报价。",
+      "en": "Synthetic: 1000 equally scoped/evidenced/approved diagnoses per month; manual 0.24h, protocol collaboration retains 0.09h. Model/remote/license inputs are budgets, not A2A/service prices."
+    },
+    "caveat": {
+      "zh": "线性拐点未含真实远端调用、资料传输、Task等待、产物存储、供应商支持和治理；未测协议延迟、任务成功率或ROI。",
+      "en": "Linear crossover omits remote calls, transfer, waits, artifact storage, support and governance. Protocol latency, task success and ROI are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工跨团队协作基线",
+          "en": "Manual cross-team collaboration"
+        },
+        "human_hours_per_task": 0.24,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受控A2A集成情景",
+          "en": "Governed A2A integration"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 14,
+        "setup_hours": 120,
+        "runtime_usd": 300,
+        "model_usd": 500,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受支持托管集成情景",
+          "en": "Supported managed integration"
+        },
+        "human_hours_per_task": 0.09,
+        "ops_hours": 6,
+        "setup_hours": 84,
+        "runtime_usd": 550,
+        "model_usd": 500,
+        "license_usd": 350
+      },
+      {
+        "label": {
+          "zh": "既有API/工单集成",
+          "en": "Existing API/case integration"
+        },
+        "human_hours_per_task": 0.12,
+        "ops_hours": 9,
+        "setup_hours": 84,
+        "runtime_usd": 180,
+        "model_usd": 400,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "Agent Card或转发消息被当权限",
+        "en": "Card/forwarded message treated as authority"
+      },
+      "expected": {
+        "zh": "真实主体、资源、合同和生产批准分别核验。",
+        "en": "Independently verify identity, resource, contract and approval."
+      }
+    },
+    {
+      "name": {
+        "zh": "任务受理/断流被当业务完成",
+        "en": "Task acceptance/disconnect treated as completion"
+      },
+      "expected": {
+        "zh": "跟踪实际生命周期与业务回执，未知不冒充成功。",
+        "en": "Track real lifecycle/receipts and preserve unknown outcomes."
+      }
+    },
+    {
+      "name": {
+        "zh": "终态任务修订和产物版本混乱",
+        "en": "Terminal-task refinement/artifact version confusion"
+      },
+      "expected": {
+        "zh": "新Task关联原上下文，应用保留最新已接受版本及来源。",
+        "en": "Link a new task and retain accepted artifact-version provenance."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到A2A当前1.0数据/操作/多绑定分层及任务终态/修订语义；仓库列出1.0.1 patch但日期为2026年5月，不伪称元旦新发布或互通实测。",
+    "en": "Current review verifies 1.0 model/operation/binding layers and terminal/refinement semantics. The listed 1.0.1 patch is dated May 2026, not a New Year launch or interoperability measurement."
+  },
+  "checklist": [
+    {
+      "zh": "先确认对方需要是独立Agent而不是工具。",
+      "en": "Confirm the peer needs to be an independent agent, not a tool."
+    },
+    {
+      "zh": "远端身份/合同与Card声明分开核。",
+      "en": "Verify identity/contracts separately from card claims."
+    },
+    {
+      "zh": "主体、资源和资料最小化端到端落实。",
+      "en": "Enforce identity, resource rights and data minimization."
+    },
+    {
+      "zh": "Message、Task和业务回执不混淆。",
+      "en": "Separate messages, tasks and domain receipts."
+    },
+    {
+      "zh": "终态、缺输入/认证、取消和失败有明确处理。",
+      "en": "Handle terminal, input/auth, cancellation and failure states."
+    },
+    {
+      "zh": "回调/文件URL、产物访问与版本受控。",
+      "en": "Govern callbacks/files, artifact access and versions."
+    },
+    {
+      "zh": "规范、绑定、SDK和服务版本实际互通验收。",
+      "en": "Test selected spec, binding, SDK and service versions."
+    },
+    {
+      "zh": "支持、数据、审计与完整TCO已核。",
+      "en": "Review support, data, audit and full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned A2A source · bdd9c9edfaeb11c33714fee059bd73c65ddda4d9",
+      "url": "https://github.com/a2aproject/A2A/blob/bdd9c9edfaeb11c33714fee059bd73c65ddda4d9/README.md"
+    },
+    {
+      "label": "Current normative model, operations and protocol bindings",
+      "url": "https://a2a-protocol.org/latest/specification/"
+    },
+    {
+      "label": "Core cards, messages, tasks and artifacts",
+      "url": "https://a2a-protocol.org/latest/topics/key-concepts/"
+    },
+    {
+      "label": "Enterprise identity, authorization and data responsibilities",
+      "url": "https://a2a-protocol.org/latest/topics/enterprise-ready/"
+    },
+    {
+      "label": "Task lifecycle, terminal states and artifact refinements",
+      "url": "https://a2a-protocol.org/latest/topics/life-of-a-task/"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工跨团队协作基线",
+        "en": "Manual cross-team collaboration"
+      },
+      "human_hours_per_task": 0.24,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 21600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控A2A集成情景",
+        "en": "Governed A2A integration"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 14,
+      "setup_hours": 120,
+      "runtime_usd": 300,
+      "model_usd": 500,
+      "license_usd": 0,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 11060,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受支持托管集成情景",
+        "en": "Supported managed integration"
+      },
+      "human_hours_per_task": 0.09,
+      "ops_hours": 6,
+      "setup_hours": 84,
+      "runtime_usd": 550,
+      "model_usd": 500,
+      "license_usd": 350,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 10670,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "既有API/工单集成",
+        "en": "Existing API/case integration"
+      },
+      "human_hours_per_task": 0.12,
+      "ops_hours": 9,
+      "setup_hours": 84,
+      "runtime_usd": 180,
+      "model_usd": 400,
+      "license_usd": 0,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 12820,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 2960,
+    "variable_first": 21.599999999999998,
+    "variable_second": 8.1,
+    "equal_cost_volume": 219.2592592592593,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "a2aproject/A2A",
+    "stars_displayed": 27141,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T00:47:39.949+08:00",
+    "source_url": "https://api.github.com/repos/a2aproject/A2A",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "92daf7eb214b81de9920d38f35f3d2a6983be5a55bc0c93aee3e52d410c44e96",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

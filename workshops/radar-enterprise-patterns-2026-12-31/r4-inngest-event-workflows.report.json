@@ -1,0 +1,434 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 4,
+  "slug": "r4-inngest-event-workflows",
+  "repo": "inngest/inngest",
+  "evidence_file": "workflow-evidence.json",
+  "title": {
+    "zh": "Inngest企业事件流程：事件/步骤/业务幂等与自建托管选型FAQ",
+    "en": "Inngest enterprise event workflows: event, step and domain idempotency FAQ"
+  },
+  "card_headline": {
+    "zh": "事件去重窗口不能替代外部API的业务幂等",
+    "en": "Event deduplication does not make an external API exactly once"
+  },
+  "conclusion": {
+    "zh": "Web应用要在现有函数中串联事件、AI处理、等待回调和恢复步骤，可评估Inngest；若已有可靠队列或持久工作流平台，先比较复用。事件/API/执行器/用户函数是不同数据边界。服务端与SDK许可证不同，不能把Apache SDK许可直接套到自建服务或对外托管业务。",
+    "en": "Evaluate Inngest for event-driven AI processing, callbacks and resumable steps in existing web functions. Reuse an adequate queue or durable platform first. Event intake, executor and application functions cross different data boundaries. Server and SDK licenses differ; Apache SDK rights do not automatically license the server or a hosted offering."
+  },
+  "business": {
+    "zh": "客户开户流程可由一个业务事件触发：核资料、提取附件字段、等人工补件、创建客户记录并通知。痛点是异步链条难追踪、晚到/重复事件、模型步骤失败导致整单重跑。价值按完整开户请求的人工保留、遗漏/重复副作用和恢复工时衡量，不按函数返回200或平台成功徽标验收。",
+    "en": "Customer onboarding may validate documents, extract fields, wait for missing information, create a record and notify. The pain is opaque async chains, late/duplicate events and repeating all work after an AI step fails. Measure retained labor, missing/duplicate effects and recovery effort per completed onboarding, not HTTP 200 or a platform success badge."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Inngest与普通队列、Hatchet及云托管怎么选？",
+        "en": "How should I choose Inngest, a queue, Hatchet or managed execution?"
+      },
+      "answer": {
+        "zh": "Inngest把独立命名的step、事件等待和流控接到现有应用函数，适合Web团队逐步采用。简单独立作业可继续队列/worker；动态子任务与长等待也可比较Hatchet；已有Azure Durable Functions或Temporal时要把迁移和学习成本算进去。Inngest Cloud减少调度层运维，但应用函数仍运行在所选宿主，宿主超时/网络和平台边界需一起验。自建不是只放一个容器：队列、状态、历史数据、备份、容量和支持均归自己。",
+        "en": "Inngest adds named steps, event waits and flow control to application functions. Keep a queue/worker for simple jobs; compare Hatchet for dynamic child work/waits and existing Durable Functions or Temporal before migrating. Cloud reduces scheduler operation, but application functions still have their host's time/network constraints. Self-hosting retains queues, state, history, backups, capacity and support, not just one container."
+      }
+    },
+    {
+      "question": {
+        "zh": "事件、用户函数和企业数据怎样分工？",
+        "en": "How should events, application functions and enterprise data be separated?"
+      },
+      "answer": {
+        "zh": "业务系统先记录有效操作/事件，再以稳定业务键发送最少必要字段。入口验证事件来源和租户，调度层保存事件与步骤结果；应用函数凭受限身份读取业务数据/调用模型。等待人工补件或回调时，匹配工单、租户、版本和期限，超时必须形成显式待办或失败。外部写入保留同一操作键与回执，出现请求超时先对账；日志、step输出和历史事件都是数据副本，分别审查留存和出站。",
+        "en": "Persist a valid business occurrence, then send minimal fields with a stable business key. Authenticate source and tenant; the scheduler stores events and step outputs while application functions access data/models under scoped identities. Match callbacks and human input to case, tenant, version and expiry, with explicit timeout outcomes. Keep stable external operation keys and receipts, reconcile ambiguous calls, and govern event/step/log copies separately."
+      }
+    },
+    {
+      "question": {
+        "zh": "步骤重跑、24小时去重和许可有哪些边界？",
+        "en": "What limits apply to replay, 24-hour deduplication and licensing?"
+      },
+      "answer": {
+        "zh": "step保存已完成结果，step之外的代码可能再次执行；步骤ID变更也会改变已运行流程的恢复含义。当前文档中事件ID和函数idempotency均有24小时窗口，且批处理、debounce等功能存在特别规则，不应外推永久业务去重。请求被外部接受但结果未保存时，step仍可能重复调用。固定服务端3a780271…为SSPL及延迟Apache安排，SDK为Apache；自托管/对外服务需分别法务审查。v1.60.0的可选ClickHouse观测后端发表于12月24日，不是今日首发。",
+        "en": "Completed step results are reused, but code outside steps can run again and changing step IDs affects recovery semantics. Current docs give event/function idempotency a 24-hour window with special cases for batching/debounce; this is not permanent business deduplication. An external request can succeed before a step result is saved. Pinned server 3a780271… uses SSPL and delayed Apache publication, while SDKs are Apache; review self-hosting and service-offering rights separately. The optional ClickHouse observation backend in v1.60.0 was released December 24, not today."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "业务事件 / 来源、租户与稳定操作键",
+      "en": "Business event / Source, tenant, stable key"
+    },
+    {
+      "zh": "事件入口 / 验证、最少字段与配额",
+      "en": "Event entry / Validation, minimum data, quota"
+    },
+    {
+      "zh": "调度控制面 / 排队、流控与步骤状态",
+      "en": "Orchestrator / Queues, flow control, state"
+    },
+    {
+      "zh": "应用函数 / 企业数据、模型与独立步骤",
+      "en": "App functions / Data, models, named steps"
+    },
+    {
+      "zh": "等待回调 / 工单、版本、期限与人审",
+      "en": "Wait-callback / Case, version, expiry, review"
+    },
+    {
+      "zh": "业务写入 / 原操作对账和真实回执",
+      "en": "Business write / Reconcile and retain receipt"
+    },
+    {
+      "zh": "数据运营 / 事件、输出、日志及备份",
+      "en": "Data operation / Events, outputs, logs, backup"
+    },
+    {
+      "zh": "验收与许可 / 端到端完成及全TCO",
+      "en": "Acceptance-rights / Completion and full TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Inngest Cloud",
+      {
+        "zh": "应用函数上的持久事件流程",
+        "en": "Durable event workflows in app functions"
+      },
+      {
+        "zh": "事件、SDK、宿主与企业身份，中",
+        "en": "Events, SDK, host, identity; medium"
+      },
+      {
+        "zh": "调度托管，应用与数据仍负责",
+        "en": "Managed scheduler, retained app/data work"
+      },
+      {
+        "zh": "服务合同、SDK及区域分别核",
+        "en": "Review contract, SDK and region"
+      },
+      {
+        "zh": "同宿主/质量下算平台与人工",
+        "en": "Compare platform/labor at equal host and quality"
+      }
+    ],
+    [
+      "Inngest self-hosted",
+      {
+        "zh": "自有调度与数据驻留控制",
+        "en": "Owned orchestration/data residency"
+      },
+      {
+        "zh": "队列、状态、历史和函数连通，中高",
+        "en": "Queues, state, history, functions; medium-high"
+      },
+      {
+        "zh": "完整恢复、容量、升级和支持",
+        "en": "Recovery, capacity, upgrades, support"
+      },
+      {
+        "zh": "Server SSPL/DOSP；SDK Apache",
+        "en": "Server SSPL/DOSP; Apache SDKs"
+      },
+      {
+        "zh": "许可与引擎运维不能忽略",
+        "en": "Retain license and engine costs"
+      }
+    ],
+    [
+      "Hatchet",
+      {
+        "zh": "持久任务、动态子任务与等待",
+        "en": "Durable tasks, children and waits"
+      },
+      {
+        "zh": "worker、历史、身份与存储，中高",
+        "en": "Workers, history, identity, storage; medium-high"
+      },
+      {
+        "zh": "自建或Cloud，业务幂等保留",
+        "en": "Self-host/cloud; retain business idempotency"
+      },
+      {
+        "zh": "固定核心MIT；Cloud另审",
+        "en": "Pinned MIT core; Cloud separately"
+      },
+      {
+        "zh": "按现有worker平台复用比较",
+        "en": "Compare reuse of worker platform"
+      }
+    ],
+    [
+      "Existing queue / durable PaaS",
+      {
+        "zh": "已存在的异步和持久流程能力",
+        "en": "Existing async/durable capabilities"
+      },
+      {
+        "zh": "少迁移；补状态/步骤/回调契约",
+        "en": "Less migration, explicit state/callback contracts"
+      },
+      {
+        "zh": "沿用团队运行责任",
+        "en": "Reuse established operation ownership"
+      },
+      {
+        "zh": "对应组件或云服务条款",
+        "en": "Component/cloud terms"
+      },
+      {
+        "zh": "不因新SDK重建完整平台",
+        "en": "Do not rebuild a platform for a new SDK"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "平台能保存进度，但事件去重、步骤恢复、人工批准和外部业务提交不能混成一个exactly-once承诺。已有应用宿主的限制与源许可应先于演示便利性。",
+    "en": "Saved progress does not merge event deduplication, step recovery, approval and external commit into an exactly-once promise. Review host limits and source rights before demo convenience."
+  },
+  "tco": {
+    "volume": 1500,
+    "labor_usd_per_hour": 65,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成教学：1500项同验收开户/月，人工基线0.18h，Inngest情景保留0.06h/项；固定平台/模型/许可输入均是假设，不是套餐报价。",
+      "en": "Synthetic: 1500 equally accepted onboardings/month; manual 0.18h, Inngest path retains 0.06h. Fixed platform/model/license inputs are assumptions, not plan prices."
+    },
+    "caveat": {
+      "zh": "拐点假设固定费用和同质量，应补宿主执行、step次数、重试Token、状态数据、出站和支持；未实测平台吞吐、延迟或ROI。",
+      "en": "Crossover assumes fixed costs/equal quality. Add host execution, step counts, retry tokens, state, egress and support; throughput, latency and ROI unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工开户基线",
+          "en": "Manual onboarding"
+        },
+        "human_hours_per_task": 0.18,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "Inngest托管情景",
+          "en": "Managed Inngest scenario"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 400,
+        "model_usd": 450,
+        "license_usd": 200
+      },
+      {
+        "label": {
+          "zh": "Inngest自建情景",
+          "en": "Self-hosted Inngest scenario"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 20,
+        "setup_hours": 132,
+        "runtime_usd": 280,
+        "model_usd": 450,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "现有队列增强情景",
+          "en": "Existing queue extension"
+        },
+        "human_hours_per_task": 0.08,
+        "ops_hours": 12,
+        "setup_hours": 108,
+        "runtime_usd": 180,
+        "model_usd": 400,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "外部成功但step结果未保存",
+        "en": "External success before step result persistence"
+      },
+      "expected": {
+        "zh": "用原业务键查原结果，不以step重试为新业务指令。",
+        "en": "Reconcile the original business operation; step retry is not a new business request."
+      }
+    },
+    {
+      "name": {
+        "zh": "超出去重窗口或修改step ID",
+        "en": "Past dedupe window or changed step ID"
+      },
+      "expected": {
+        "zh": "验证正确恢复和业务键寿命，不假设平台去重永久有效。",
+        "en": "Accept recovery and business-key lifetime without assuming permanent platform dedupe."
+      }
+    },
+    {
+      "name": {
+        "zh": "应用宿主超时和晚到回调",
+        "en": "Host timeout and late callback"
+      },
+      "expected": {
+        "zh": "区分宿主/流程状态，拒绝错误版本或过期批准，形成明确结局。",
+        "en": "Separate host/run state, reject stale approval and produce explicit outcomes."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班来源核查发现当前steps文档明确外部副作用不保证exactly-once；v1.60.0提供可选ClickHouse观测后端。都是当前已核公开事实，不虚构12月31日新发布或独立性能数据。",
+    "en": "Current steps guidance explicitly limits exactly-once external effects; v1.60.0 adds optional ClickHouse observation support. These are reviewed public facts, not fabricated December 31 releases or independent performance data."
+  },
+  "checklist": [
+    {
+      "zh": "定义一个业务事件与稳定操作键的边界。",
+      "en": "Define one business occurrence and stable operation key."
+    },
+    {
+      "zh": "确认事件/函数去重窗口及相关功能例外。",
+      "en": "Confirm event/function windows and feature exceptions."
+    },
+    {
+      "zh": "step ID稳定，step外代码允许重入。",
+      "en": "Keep step IDs stable and outside code replay-safe."
+    },
+    {
+      "zh": "回调绑定租户、工单、版本及期限。",
+      "en": "Bind callbacks to tenant, case, version and expiry."
+    },
+    {
+      "zh": "外部写入幂等且超时先对账。",
+      "en": "Make writes idempotent and reconcile timeouts."
+    },
+    {
+      "zh": "事件/输出/日志数据副本分别审查。",
+      "en": "Review event, output and log data copies."
+    },
+    {
+      "zh": "区分Server与SDK许可及自建支持。",
+      "en": "Separate server/SDK rights and self-host support."
+    },
+    {
+      "zh": "同质量比较宿主、步骤、人工与TCO。",
+      "en": "Compare host, steps, labor and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Inngest server source · 3a78027130fcbbae10912fefe67e229709cd474c",
+      "url": "https://github.com/inngest/inngest/blob/3a78027130fcbbae10912fefe67e229709cd474c/README.md"
+    },
+    {
+      "label": "Pinned server SSPL / future Apache license",
+      "url": "https://github.com/inngest/inngest/blob/3a78027130fcbbae10912fefe67e229709cd474c/LICENSE.md"
+    },
+    {
+      "label": "Steps, stable IDs and external-effect limits",
+      "url": "https://www.inngest.com/docs/durable-execution/primitives"
+    },
+    {
+      "label": "Event/function and external idempotency",
+      "url": "https://www.inngest.com/docs-markdown/durable-execution/guides-and-advanced/idempotency"
+    },
+    {
+      "label": "Self-host architecture, persistence and support",
+      "url": "https://www.inngest.com/docs/self-hosting"
+    },
+    {
+      "label": "v1.60.0 dated release evidence",
+      "url": "https://github.com/inngest/inngest/releases/tag/v1.60.0"
+    },
+    {
+      "label": "Hatchet task and child boundaries",
+      "url": "https://docs.hatchet.run/v1/durable-tasks"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工开户基线",
+        "en": "Manual onboarding"
+      },
+      "human_hours_per_task": 0.18,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 270,
+      "monthly_total_usd": 17550,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Inngest托管情景",
+        "en": "Managed Inngest scenario"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 400,
+      "model_usd": 450,
+      "license_usd": 200,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 7810,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "Inngest自建情景",
+        "en": "Self-hosted Inngest scenario"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 20,
+      "setup_hours": 132,
+      "runtime_usd": 280,
+      "model_usd": 450,
+      "license_usd": 0,
+      "retained_human_hours": 90,
+      "monthly_total_usd": 8595,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "现有队列增强情景",
+        "en": "Existing queue extension"
+      },
+      "human_hours_per_task": 0.08,
+      "ops_hours": 12,
+      "setup_hours": 108,
+      "runtime_usd": 180,
+      "model_usd": 400,
+      "license_usd": 0,
+      "retained_human_hours": 120,
+      "monthly_total_usd": 9745,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 1960,
+    "variable_first": 11.7,
+    "variable_second": 3.9,
+    "equal_cost_volume": 251.28205128205133,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "inngest/inngest",
+    "stars_displayed": 6173,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2026-12-31T23:33:18.803+08:00",
+    "source_url": "https://api.github.com/repos/inngest/inngest",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "80dc492a650709d95a6256d0b7ac81a212af5de292c661c137d143af917f9222",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

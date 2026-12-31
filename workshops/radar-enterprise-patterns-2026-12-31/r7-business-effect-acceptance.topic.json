@@ -1,0 +1,61 @@
+{
+  "shift_date":"2026-12-31","round":7,"slug":"r7-business-effect-acceptance","repo":"hatchet-dev/hatchet","local_lab_file":"settlement-lab.report.json",
+  "title":{"zh":"跨框架业务副作用验收：丢回执、过期批准与HOLD教学实验FAQ","en":"Cross-framework effect acceptance: lost receipts, expired approval and HOLD reference lab FAQ"},
+  "card_headline":{"zh":"4个本地合成夹具区分重试、对账和真实完成","en":"Four local synthetic fixtures separate retry, reconciliation and completion"},
+  "conclusion":{"zh":"选Hatchet、Inngest或Trigger.dev之前，先约定外部动作不确定时如何停止、对账和人工接管。本专题用原创本地合成提供方说明：触发一次不等于代码只运行一次，工作流成功不等于业务回执已确认。4个参考夹具实际执行，但没有运行上述产品、真实业务API或模型，不能据此比较产品性能或认证安全。","en":"Before choosing Hatchet, Inngest or Trigger.dev, define stopping, reconciliation and review for uncertain external effects. An original local synthetic provider demonstrates that one trigger is not one code execution and workflow success is not a confirmed business receipt. Four reference fixtures were executed, not those products, real APIs or models; this is neither a product-performance comparison nor security certification."},
+  "business":{"zh":"服务工单已向外部系统提交状态更新，但网络丢失响应。重试可能重复通知，直接标成功可能漏单；过期批准恢复则可能操作已经变更的记录。架构评审需要一个能区分未知、已确认和待批准的验收契约，而不只是“失败自动重试”的按钮。","en":"A case update reaches an external service but its response is lost. Retrying may duplicate a notification, reporting success may conceal missing work, and resuming expired approval may act on a changed record. Architecture review needs explicit unknown, confirmed and approval-required states, not only an automatic-retry switch."},
+  "qa":[
+    {"question":{"zh":"为什么平台幂等不能直接等于业务exactly-once？","en":"Why is platform idempotency not business exactly-once?"},"answer":{"zh":"三个公开来源分别说明了不同层次：Hatchet持久上下文对等待/子任务做检查点，Inngest保存step输出且事件/函数去重有窗口，Trigger.dev触发键返回原run而run内部仍可能重跑。外部提供方接受请求和本地保存回执不是一个原子事务。即使用本地业务台账，进程在两者之间停止仍可能留下未知；有可信查询就对账，没有查询就HOLD或按正式补偿流程处理，不能猜测没发生。","en":"Public guidance covers different layers: Hatchet checkpoints durable waits/children, Inngest saves step outputs and applies dedupe windows, and Trigger.dev trigger keys return existing runs while run code may repeat. External acceptance and local receipt persistence are not one atomic transaction. A business ledger still permits an uncertainty gap; reconcile through trustworthy lookup or HOLD/use an authorized compensation process rather than guessing no effect occurred."}},
+    {"question":{"zh":"本地实验实际演示什么，不能说明什么？","en":"What does the local experiment demonstrate, and what does it not prove?"},"answer":{"zh":"4个确定性夹具分别是：丢回执后盲重试产生2次副作用；查询原结果后确认仅1次；无法查询时保留未知且再次调用仍不重发；批准过期时不提交。计数是夹具内部真值，不是未知外部系统可查询的结果。实现中的Map只是持久业务台账的替身，固定reviewer字符串不是身份验证；生产必须用真实持久存储、并发约束和经过鉴权的审批证据。实验不证明任何框架本身通过这些场景。","en":"Four deterministic fixtures cover naive resend producing two effects, lookup reconciliation confirming one, unavailable lookup preserving HOLD without resubmission on another call, and expiry blocking submission. Counts are internal fixture truth, not observable results in an unknown external system. A Map stands in for durable storage and a reviewer string is not authentication. Production needs durable storage, concurrency controls and authenticated approval evidence. No framework is claimed to pass these cases."}},
+    {"question":{"zh":"怎样把这些验收放进真实端到端架构？","en":"How should these acceptance cases enter a real architecture?"},"answer":{"zh":"入口生成稳定业务操作键并核调用者/资源权限，批准绑定操作、参数摘要、记录版本与期限。发送前把attempt-started写入持久台账；业务API收到同键时尽量返回原结果，外部回执独立保存。恢复后先读台账和提供方状态，不把timeout、HTTP202或绿色run当最终完成；无法排除迟到副作用时保持HOLD。并发执行、台账丢失、人工重放、窗口过期和补偿必须在真实选定部署中另测。","en":"Authenticate callers/resources, generate stable business keys and bind approval to action, argument digest, record version and expiry. Persist attempt-started before sending, prefer provider-native deduplication and retain external receipts. Recovery consults ledger/provider state; timeout, HTTP 202 and green runs are not final completion. Keep HOLD when delayed effects remain possible. Separately test concurrency, ledger loss, manual replay, expired windows and compensation in the actual deployment."}}
+  ],
+  "flow":[
+    {"zh":"业务意图 / 真实调用者、资源与操作键","en":"Business intent / Caller, resource, operation key"},
+    {"zh":"批准证据 / 操作、版本、摘要和期限","en":"Approval / Action, version, digest, expiry"},
+    {"zh":"持久台账 / 未尝试、进行中、未知与完成","en":"Durable ledger / New, started, unknown, done"},
+    {"zh":"工作流引擎 / 有界重试和恢复","en":"Workflow / Bounded retry and recovery"},
+    {"zh":"外部提供方 / 真副作用与回执","en":"External provider / Actual effect and receipt"},
+    {"zh":"独立对账 / 查询原结果或保持HOLD","en":"Reconciliation / Original result or HOLD"},
+    {"zh":"业务结局 / 确认完成、人工或补偿","en":"Outcome / Confirmed, review, compensation"},
+    {"zh":"验收证据 / 实际部署测试与完整TCO","en":"Evidence / Actual deployment tests and TCO"}
+  ],
+  "matrix":[
+    ["Provider-native business key",{"zh":"按业务操作返回同一结果","en":"Same result per business operation"},{"zh":"实际API契约、范围与期限，中","en":"Actual API contract, scope, lifetime; medium"},{"zh":"仍需回执、监控和异常对账","en":"Retain receipts, monitoring, reconciliation"},{"zh":"提供方/数据/服务条款","en":"Provider, data and service terms"},{"zh":"优先比较真实提供方保证","en":"Prefer verified provider guarantees"}],
+    ["Workflow trigger dedupe",{"zh":"控制启动次数或活动run","en":"Limit triggers or active runs"},{"zh":"配置键、窗口、scope，低中","en":"Keys, window, scope; low-medium"},{"zh":"不替代外部副作用幂等","en":"Does not replace external idempotency"},{"zh":"按选定引擎与部署条款","en":"Selected engine/deployment terms"},{"zh":"少重复调度，仍有业务对账","en":"Less duplicate scheduling, retained reconciliation"}],
+    ["Ledger + reconciliation",{"zh":"不确定结果的恢复与接管","en":"Recover and hand off unknown effects"},{"zh":"持久状态、查询、并发和审批，中高","en":"Durability, query, concurrency, approval; medium-high"},{"zh":"未知HOLD、人工与补偿责任","en":"HOLD, human and compensation ownership"},{"zh":"原创参考代码；后端条款另核","en":"Original reference; backend terms separate"},{"zh":"额外成本换取明确失败语义","en":"Extra cost for explicit failure semantics"}],
+    ["Blind retry / status-only",{"zh":"仅凭异常或run状态决定重发","en":"Resend from exception/run status alone"},{"zh":"接入简单，业务风险未解决","en":"Easy integration, unresolved domain risk"},{"zh":"重复/漏执行的人工处置","en":"Manual duplicate/missing-effect recovery"},{"zh":"不是可接受的授权替代","en":"Not a substitute for authorization"},{"zh":"演示便宜不等于全成本低","en":"Cheap demo is not low total cost"}]
+  ],
+  "tradeoff":{"zh":"这不是凭一个样例保证exactly-once，而是把“不知道”保留为显式业务状态。真实提供方的查询、幂等和延迟语义决定可恢复边界，不能由框架或本地Map替它承诺。","en":"This does not prove exactly-once from one example; it preserves unknown as an explicit business state. Real provider lookup, idempotency and delayed-effect semantics set the recovery boundary, not a framework or local Map."},
+  "tco":{"volume":800,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成规划：每月800个需要对账/处理的同质量业务请求，纯人工0.10h，受控自动化保留0.035h；功能夹具计数不用于推算真实ROI或差错率。","en":"Synthetic: 800 equally accepted requests/month requiring reconciliation; manual 0.10h, governed automation retains 0.035h. Fixture counts do not estimate real ROI or error rates."},
+    "caveat":{"zh":"固定费用和人工保留是假设；应补真实失败频率、延迟副作用、并发、补偿、法务和支持。四个确定性夹具不能外推准确率或生产吞吐。","en":"Fixed cost and retained labor are assumptions. Add real failure frequency, delayed effects, concurrency, compensation, legal/support work. Four deterministic fixtures imply no accuracy or production-throughput estimate."},
+    "paths":[
+      {"label":{"zh":"人工对账基线","en":"Manual reconciliation"},"human_hours_per_task":0.10,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"受控台账/对账情景","en":"Governed ledger/reconciliation"},"human_hours_per_task":0.035,"ops_hours":8,"setup_hours":72,"runtime_usd":100,"model_usd":200,"license_usd":0},
+      {"label":{"zh":"托管工作流加业务保护","en":"Managed workflow with domain guards"},"human_hours_per_task":0.035,"ops_hours":5,"setup_hours":60,"runtime_usd":300,"model_usd":200,"license_usd":150},
+      {"label":{"zh":"人工优先的小规模情景","en":"Human-first bounded deployment"},"human_hours_per_task":0.07,"ops_hours":3,"setup_hours":24,"runtime_usd":50,"model_usd":100,"license_usd":0}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"丢回执后再次进入恢复函数","en":"Re-enter recovery after a lost receipt"},"expected":{"zh":"读取持久未知状态，不再提交同一动作；有可信原结果才收敛。","en":"Read persisted unknown state and do not resubmit; converge only with trustworthy original evidence."}},
+    {"name":{"zh":"批准过期或资源版本不同","en":"Expired approval or changed resource version"},"expected":{"zh":"阻止写入，要求针对新意图重新授权。","en":"Block writing and require new authorization for the revised intent."}},
+    {"name":{"zh":"台账/提供方查询故障","en":"Ledger or provider lookup failure"},"expected":{"zh":"明确HOLD并保留人工/补偿路径，不填成功或假设副作用为零。","en":"Explicitly HOLD and preserve review/compensation, not fabricated success or zero effects."}}
+  ],
+  "capability_news":{"zh":"这是本班原创参考验收增量：本地执行4个合成夹具并封存结果；不是上游产品的新版本、复现认证或模型评测。来源框架的公开幂等边界用于设计场景，未执行这些框架。","en":"This shift adds an original acceptance reference with four locally executed synthetic fixtures and sealed outputs. It is not an upstream release, certification or model evaluation. Public framework boundaries informed the scenarios; the frameworks were not run."},
+  "checklist":[
+    {"zh":"区分触发、执行尝试、业务操作和回执。","en":"Separate trigger, attempt, business operation and receipt."},
+    {"zh":"操作键覆盖正确业务粒度和版本。","en":"Scope operation keys to the correct business occurrence/version."},
+    {"zh":"发送前持久记录attempt-started。","en":"Persist attempt-started before sending."},
+    {"zh":"未知状态再次进入时不盲目提交。","en":"Do not blindly resubmit on re-entering unknown state."},
+    {"zh":"批准来自真实人员并绑定资源和期限。","en":"Derive approval from a real authorized identity with resource/expiry."},
+    {"zh":"无法可信对账时有HOLD/人工/补偿责任人。","en":"Assign HOLD/review/compensation when reconciliation is unavailable."},
+    {"zh":"真实部署测试并发、崩溃、晚到与台账恢复。","en":"Test real concurrency, crashes, late effects and ledger recovery."},
+    {"zh":"不把夹具结果当产品性能或生产认证。","en":"Do not treat fixture results as product performance or certification."}
+  ],
+  "sources":[
+    {"label":"Original local reference implementation","url":"settlement-lab.cjs"},
+    {"label":"Actual local assertions and synthetic fixture results","url":"settlement-lab.report.json"},
+    {"label":"Hatchet durable operation boundaries","url":"https://docs.hatchet.run/v1/durable-tasks"},
+    {"label":"Inngest external-effect idempotency boundary","url":"https://www.inngest.com/docs-markdown/durable-execution/guides-and-advanced/idempotency"},
+    {"label":"Trigger.dev task versus provider idempotency","url":"https://trigger.dev/docs/idempotency"}
+  ]
+}

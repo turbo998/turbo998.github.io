@@ -1,0 +1,64 @@
+{
+  "shift_date":"2026-12-31","round":16,"slug":"r16-phoenix-evaluation-governance","repo":"Arize-ai/phoenix","evidence_file":"observation-evidence.json","sources_verified_on":"2027-01-01","source_verified_date":"2027-01-01",
+  "title":{"zh":"Arize Phoenix企业评价：样本分母、数据保留与自建许可FAQ","en":"Arize Phoenix enterprise evaluation: sampling, retention and self-hosting rights FAQ"},
+  "card_headline":{"zh":"没有被评价的样本不是零分，静默窗口也不是业务结束","en":"Unevaluated samples are not zero scores; an idle window is not completion"},
+  "conclusion":{"zh":"团队希望用OpenInference/OTel跟踪Agent，结合人工标注、数据集和实验迭代，可评估Phoenix；已有Langfuse/APM时按真实协作和治理缺口比较。当前Phoenix Server为ELv2，免费自建不等于任意对外托管权。在线评价受目标、过滤、采样和延迟影响，分数只能代表确实被评价的样本，不是全部生产请求。","en":"Evaluate Phoenix for OpenInference/OTel traces, annotation, datasets and experiments, comparing real gaps against Langfuse/APM. Current Phoenix Server uses ELv2; free self-hosting is not unrestricted managed-service rights. Online evaluation depends on target, filter, sampling and delay, so scores describe actually evaluated samples, not all production requests."},
+  "business":{"zh":"企业客服需要发现错误回答和无效工具结果，把失败对话变成回归集，再比较新Prompt或检索策略。Phoenix能降低追踪和标注的接线成本，但上线责任仍需要人工标准、业务回执、数据权限与代表性样本；没有annotation可能是未入选、排队、失败或未完成，不能当“质量为零”或“全部合格”。","en":"Support teams need to find wrong answers/tool outcomes, turn failures into regression cases and compare prompt/retrieval changes. Phoenix can reduce tracing/annotation plumbing, but releases still need human criteria, domain receipts, data rights and representative samples. Missing annotations can mean unselected, queued, failed or unfinished work, not zero quality or universal success."},
+  "qa":[
+    {"question":{"zh":"Phoenix、Langfuse、Arize AX和已有APM怎么选？","en":"How should I choose Phoenix, Langfuse, Arize AX or existing APM?"},"answer":{"zh":"Phoenix适合先做Trace、人工/自动annotation与数据集实验的团队；Langfuse可比较Prompt与工程闭环。已有APM可复用链路/指标，但AI语义、样例和评价协作可能需要补。Phoenix与Arize AX不是同一产品，当前文档把更复杂组织/空间治理及受支持企业部署引向AX，不能把AX功能默认为Phoenix自建能力。先列角色、数据边界、服务支持和对外交付模式，再比较平台。","en":"Phoenix fits tracing, human/automatic annotations and dataset experiments; compare Langfuse's prompt/engineering workflow. Reuse existing APM traces/metrics where adequate, adding AI-specific collaboration for a real gap. Phoenix and Arize AX are different products; current docs refer more complex account/organization/space governance and supported enterprise deployment to AX, not blanket Phoenix features. Fix roles, data boundaries, support and delivery model first."}},
+    {"question":{"zh":"Trace、在线评价、人工标注和正式发布如何分工？","en":"How should traces, online evaluation, annotation and release be separated?"},"answer":{"zh":"将业务请求和真实工具回执关联到Trace，采集前去敏并核所有exporter。项目evaluator只对启用后到达、满足过滤/采样的数据运行，历史数据和离线实验走对应路径。Span、Trace、Session代表不同目标，当前文档说明Trace evaluator读请求和最终答案，不自动检查中间步骤；会话静默达到评价延迟也不证明业务结束。报告同时保留总请求、入选、完成、失败与缺失分母，人工标注/Judge校准独立，发布由业务/质量负责人批准。","en":"Correlate requests and real tool receipts, mask before export and review every exporter. Project evaluators apply to new data selected by filters/sampling, while historical/offline work needs its own path. Span/trace/session targets differ; current docs say trace evaluation reads the request/final answer, not automatically every intermediate step. Idle delay is not business completion. Retain total, selected, completed, failed and missing denominators, calibrate human/judge criteria and approve releases independently."}},
+    {"question":{"zh":"权限、自建隐私、保留和ELv2有哪些边界？","en":"What limits apply to access, self-host privacy, retention and ELv2?"},"answer":{"zh":"当前文档区分admin/member/viewer，能配置沙箱的权限和能测试代码evaluator的权限要按实际执行凭据共同审查。自建不等于所有网络请求消失：UI遥测/外部资源及自己配置的模型或托管沙箱分别控制，隔离配置不替代后者的资料政策。默认数据长期保留，retention按规则及计划执行而非到期立即物理消失；初建DB的环境变量也不能冒充已修改现有策略。固定Server源6b3af703…为ELv2，限制部分对外托管/受保护功能修改，组件许可逐项核。本研究未向Phoenix发送Trace、执行evaluator或测模型质量。","en":"Current docs distinguish admin/member/viewer; review sandbox configuration and code-evaluator execution rights against actual runtime credentials. Self-hosting does not remove all network calls: UI telemetry/external assets and configured model/hosted-sandbox services need separate controls. Retention is policy/schedule-based, not immediate expiry deletion; an initialization variable is not proof an existing policy changed. Pinned server 6b3af703… uses ELv2 with managed-service/protected-function limits; review components individually. No Phoenix trace ingestion, evaluator execution or model-quality test was performed."}}
+  ],
+  "flow":[
+    {"zh":"业务请求 / 主体、资料权限与真实结局","en":"Business request / Identity, data rights, outcome"},
+    {"zh":"采集出口 / 关联ID、最少字段与去敏","en":"Trace export / Correlation, minimization, masking"},
+    {"zh":"Phoenix / 项目、存储、Trace和Session","en":"Phoenix / Projects, storage, traces, sessions"},
+    {"zh":"评价选择 / 目标、过滤、采样和延迟","en":"Selection / Target, filter, sampling, delay"},
+    {"zh":"执行边界 / 模型、代码evaluator和凭据","en":"Execution / Models, code evaluators, credentials"},
+    {"zh":"质量证据 / 完整分母、人工和回归集","en":"Quality evidence / Denominators, humans, regression"},
+    {"zh":"正式变更 / 独立批准、版本和回执","en":"Formal change / Approval, version, receipt"},
+    {"zh":"数据治理 / 遥测、保留、许可和TCO","en":"Governance / Telemetry, retention, rights, TCO"}
+  ],
+  "matrix":[
+    ["Phoenix self-hosted",{"zh":"Trace、annotation与实验协作","en":"Tracing, annotation and experiments"},{"zh":"采集、DB、身份与评价，中","en":"Collection, DB, identity, evaluation; medium"},{"zh":"应用、存储、保留和执行环境","en":"App, storage, retention, execution"},{"zh":"当前Server ELv2，不笼统称MIT","en":"Current server ELv2, not blanket MIT"},{"zh":"免费自建仍有运维/模型/标注成本","en":"Free self-hosting retains operation/model/labeling cost"}],
+    ["Langfuse",{"zh":"观测、Prompt、数据集与评价闭环","en":"Observation, prompts, datasets, evaluation"},{"zh":"SDK、数据、身份及存储，中高","en":"SDK, data, identity, storage; medium-high"},{"zh":"Cloud或自建，证据治理保留","en":"Cloud/self-host, retained evidence governance"},{"zh":"MIT核心+企业模块","en":"MIT core with enterprise modules"},{"zh":"按实际协作和平台复用比较","en":"Compare collaboration/platform reuse"}],
+    ["Arize AX / managed offering",{"zh":"所选受支持企业治理和服务","en":"Selected supported enterprise governance"},{"zh":"产品边界、身份、数据合同，中","en":"Product, identity, data contract; medium"},{"zh":"按Cloud/企业部署实际分工","en":"Actual Cloud/enterprise responsibility"},{"zh":"商业合同与支持范围","en":"Commercial contract/support scope"},{"zh":"不要把AX与Phoenix功能混算","en":"Do not conflate AX/Phoenix features"}],
+    ["Existing APM + custom eval",{"zh":"既有观测加定制质量检查","en":"Existing observation with custom checks"},{"zh":"复用链路，自己补样例和标注，中","en":"Reuse traces, add datasets/labels; medium"},{"zh":"沿用团队，加评价运行责任","en":"Reuse team, retain eval execution"},{"zh":"APM、模型和代码组件条款","en":"APM/model/component terms"},{"zh":"需求有限时降低重复设施","en":"Reduce duplication for bounded needs"}]
+  ],
+  "tradeoff":{"zh":"评价平台不是业务完成探测器，也不是凭一个均分自动发版的裁判。需要把采样、完成状态、失败和数据生命周期纳入证据，再做托管、自建与商业治理选型。","en":"An evaluator is neither a business-completion detector nor automatic release authority. Include sampling, completion, failures and lifecycle evidence before selecting hosting/governance."},
+  "tco":{"volume":1200,"labor_usd_per_hour":80,"amortization_months":12,
+    "explanation":{"zh":"合成规划：1200项同分母/样本标准/人工验收的质量审查/月；人工0.14h，平台辅助0.055h。模型与平台/存储输入为预算假设，不是Phoenix或AX报价，也不是实际Judge成本。","en":"Synthetic: 1200 quality reviews/month at equal denominators, sample criteria and acceptance; manual 0.14h, platform-assisted 0.055h. Model/platform/storage inputs are budgets, not Phoenix/AX prices or measured judge cost."},
+    "caveat":{"zh":"固定费用线性模型未含真实采样、排队、Judge调用、人工一致性、附件、保留和清理；本报告没有实测评价分数或正确率。","en":"Fixed-cost linear assumptions omit real sampling, queueing, judge calls, labeling agreement, media, retention and deletion. No measured model score or accuracy is reported."},
+    "paths":[
+      {"label":{"zh":"人工Trace/质量审查","en":"Manual trace/quality review"},"human_hours_per_task":0.14,"ops_hours":0,"setup_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0},
+      {"label":{"zh":"自建Phoenix情景","en":"Self-hosted Phoenix scenario"},"human_hours_per_task":0.055,"ops_hours":12,"setup_hours":84,"runtime_usd":240,"model_usd":300,"license_usd":0},
+      {"label":{"zh":"受支持企业平台情景","en":"Supported enterprise platform"},"human_hours_per_task":0.055,"ops_hours":5,"setup_hours":60,"runtime_usd":450,"model_usd":300,"license_usd":450},
+      {"label":{"zh":"既有APM加评价情景","en":"Existing APM plus evaluations"},"human_hours_per_task":0.075,"ops_hours":7,"setup_hours":60,"runtime_usd":150,"model_usd":250,"license_usd":0}
+    ]},
+  "pilot_cases":[
+    {"name":{"zh":"未入选/失败样本被填0或剔除不报","en":"Unselected/failed samples coerced to zero or hidden"},"expected":{"zh":"保留各状态分母与原因；均分只覆盖完成且符合规则的样本。","en":"Retain status denominators/reasons; means cover only eligible completed evaluations."}},
+    {"name":{"zh":"对话停顿后还有关键工具动作","en":"Important tool work after a conversation pause"},"expected":{"zh":"按真实业务结局验收，不能仅用静默延迟认任务完成。","en":"Accept real outcomes rather than idle delay as completion."}},
+    {"name":{"zh":"自建保留/遥测配置被误认为已全面生效","en":"Assuming all retention/telemetry changes took effect"},"expected":{"zh":"实际核现有DB策略、清理计划、浏览器外联及自配服务。","en":"Verify current database policy, cleanup schedule, browser egress and configured services."}}
+  ],
+  "capability_news":{"zh":"本班核到当前在线evaluator的目标/采样/延迟语义、角色权限及保留初始化规则；12月31日的客户端/OTel/评价包有独立发布，不能把其中某个包版本当Phoenix Server整体版本或模型效果突破。","en":"Current docs clarify evaluator target/sampling/delay, roles and retention initialization. Client/OTel/evaluation packages have independent December 31 releases, not one server version or a measured model-quality breakthrough."},
+  "checklist":[
+    {"zh":"目标是Span、Trace还是Session已明确。","en":"Define span, trace or session evaluation targets."},
+    {"zh":"总量、入选、完成、失败和缺失分母保留。","en":"Retain total, selected, completed, failed and missing counts."},
+    {"zh":"评价延迟不代替真实业务完成事件。","en":"Do not substitute idle delay for completion."},
+    {"zh":"Judge和人工标准经过校准，发布另批准。","en":"Calibrate judge/human criteria and approve releases separately."},
+    {"zh":"代码evaluator和沙箱凭据按执行权限审查。","en":"Review code evaluator/sandbox credentials by execution rights."},
+    {"zh":"遥测、外部资源、模型与沙箱出站分开验。","en":"Accept telemetry, assets, model and sandbox egress separately."},
+    {"zh":"实际保留策略和清理时刻可回读验证。","en":"Verify actual retention policy and cleanup timing."},
+    {"zh":"ELv2、产品边界和完整TCO已核。","en":"Review ELv2, product boundaries and full TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned Phoenix source · 6b3af703a1c3aad05389ede9e6691d152d87defb","url":"https://github.com/Arize-ai/phoenix/blob/6b3af703a1c3aad05389ede9e6691d152d87defb/README.md"},
+    {"label":"Pinned Phoenix Server ELv2 license","url":"https://github.com/Arize-ai/phoenix/blob/6b3af703a1c3aad05389ede9e6691d152d87defb/LICENSE"},
+    {"label":"Official Phoenix engineering/evaluation overview","url":"https://arize.com/docs/phoenix"},
+    {"label":"Official self-hosting and enterprise product boundary","url":"https://arize.com/docs/phoenix/self-hosting"},
+    {"label":"Official role and evaluator execution permissions","url":"https://arizeai-433a7140.mintlify.site/docs/phoenix/settings/access-control-rbac.md"},
+    {"label":"Official retention rules, schedules and initialization","url":"https://arizeai-433a7140.mintlify.site/docs/phoenix/settings/data-retention.md"},
+    {"label":"Official telemetry, external resources and configured-service privacy","url":"https://arizeai-433a7140.mintlify.site/docs/phoenix/self-hosting/security/privacy.md"},
+    {"label":"Project evaluator selection, targets and idle delays","url":"https://arizeai-433a7140.mintlify.site/docs/phoenix/evaluation/project-evaluators/overview.md"}
+  ]
+}

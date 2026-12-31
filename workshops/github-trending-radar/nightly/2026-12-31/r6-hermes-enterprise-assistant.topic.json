@@ -1,0 +1,59 @@
+{
+  "shift_date":"2026-12-31","sources_verified_on":"2027-01-01","round":6,"slug":"r6-hermes-enterprise-assistant","repo":"NousResearch/hermes-agent",
+  "title":{"zh":"Hermes企业助理 FAQ：消息入口、持久记忆与OpenClaw/托管业务Agent怎么选","en":"Hermes enterprise-assistant FAQ: messaging, persistent memory and OpenClaw/managed-agent selection"},
+  "card_headline":{"zh":"消息网关、云工具路由与企业授权是三层","en":"Messaging gateways, cloud tool routing and enterprise authorization are separate layers"},
+  "conclusion":{"zh":"需要个人或小团队在现有消息渠道里使用带记忆和工具的助理，可评估Hermes与OpenClaw；标准企业服务流程、连接器及组织数据治理优先比较既有Copilot Studio等平台。多渠道可用不等于多租户隔离；记忆本地不等于模型和工具请求都本地。先限定一个低风险业务任务，再决定运行责任、资料边界和完整成本。","en":"Assess Hermes/OpenClaw for personal or small-team assistants with memory/tools in existing channels. Compare current Copilot Studio-style platforms first for standard enterprise workflows/connectors/data governance. Multichannel access is not tenant isolation; local memory does not imply local model/tool calls. Scope one low-risk task before deciding operations, data boundaries and full cost."},
+  "business":{"zh":"以内部IT服务助理为例：员工查询获准的设备说明、起草服务工单，由业务系统确认提交结果。价值是减少重复查找和工单整理；不让助理凭聊天身份获得管理员权限，也不因“记住了”就跳过当前政策、人员和资源权限核验。","en":"An internal IT assistant retrieves authorized device guidance and drafts service tickets, with submission confirmed by the business system. Reduce repeated lookup/formatting, not grant administrator rights from chat identity or bypass current policy/user/resource checks because the assistant remembers something."},
+  "qa":[
+    {"question":{"zh":"Hermes、OpenClaw和托管业务Agent分别适合什么情况？","en":"When do Hermes, OpenClaw and managed business agents fit?"},"answer":{"zh":"Hermes提供CLI、桌面与消息Gateway，并把记忆、技能和工具带进个人助理体验；OpenClaw也以Gateway连接设备和消息渠道，并有共享协作模式。两者优先按团队已用渠道、必要工具、运维能力和资料边界试点，不按插件数量排名。官方文档中各渠道的文件、语音、线程、流式与审批交互能力并不完全相同，必须验收真正使用的渠道。若重点是标准企业连接器、组织数据策略和业务流程，可先比较Copilot Studio复用现有平台，避免另建一个需要值守的消息中枢；客户/生产事务仍由有权限的业务API负责。","en":"Hermes combines CLI/desktop/messaging gateways with memory/skills/tools; OpenClaw also connects devices/channels and offers shared collaboration. Pilot by existing channels/needed tools/operations/data boundaries, not plugin count. Channel support for files/voice/threads/streaming/approval interactions differs, so accept the actual channel. Compare existing Copilot Studio capabilities when enterprise connectors/data policy/business workflows dominate, avoiding another message hub to operate. Authorized business APIs still own customer/production transactions."}},
+    {"question":{"zh":"消息助理如何接入企业身份、知识、工单和观测？","en":"How should messaging assistants connect to enterprise identity, knowledge, tickets and observation?"},"answer":{"zh":"消息适配层把平台身份映射到企业用户与允许范围，不能直接把群成员或消息发件人当管理员。Gateway维护会话；工具经企业API策略层读取按权限裁剪的知识与工单，敏感写入单独审核，并保留稳定操作ID与真实业务回执。助理配置、文件和记忆按用途/责任主体隔离，保留和删除策略覆盖会话、记忆、索引、Trace与附件。模型调用和每种工具路由分别登记数据去向和费用，客户端显示“凭据已保存”不能替代消息可达和工具授权验证。控制平面管理身份、工具范围、预算和审批；执行面处理会话、检索、模型与草稿。观测看任务结果、返工、失败和分享审计，而不是只看机器人在线。","en":"Map platform identities to enterprise users/scopes rather than treating senders/group membership as administrators. Gateways own sessions; tools use API policy and permission-trimmed knowledge/tickets. Review sensitive writes separately and retain stable operation IDs/business receipts. Scope configuration/files/memory by purpose/owner and cover sessions/memory/indexes/traces/attachments in retention/deletion. Inventory model and per-tool routing/costs; saved credentials are not connectivity or authorization evidence. The control plane owns identity/tool scopes/budgets/approval; execution handles conversations/retrieval/models/drafts. Observe outcomes/rework/failure/sharing, not bot uptime alone."}},
+    {"question":{"zh":"持久记忆、Tool Gateway和MIT许可证有哪些边界？","en":"What boundaries apply to memory, Tool Gateway and MIT licensing?"},"answer":{"zh":"Hermes记忆文档明确一套Home应只有一个Agent进程写入，记忆按Agent/profile设计，不应让多个进程共写后就宣称有企业租户隔离；会话还可能长期连续，重启也不等于换新会话或删除记忆。消息Gateway是本地渠道中枢，Nous Tool Gateway是可按工具选择的云路由；付费订阅中的工具仍按使用量记账，可与自带供应商混用，不能推断所有数据都本地或所有用量无限。固定源355036fd…的LICENSE为MIT，另说明Fork/再分发不能复用上游注册的Google OAuth客户端身份，需使用自己的获准客户端；代码许可不授予第三方凭据使用权。根API未识别SPDX也不能反推无许可。本班未安装运行上游；试点也不能靠关闭终端保护来换取成功，应按企业软件来源与误报处置流程处理。","en":"Hermes documents one writer process per home and agent/profile-scoped memory; shared writes do not establish enterprise tenant isolation. Sessions may survive restarts, so restarting is not a new conversation or memory deletion. Messaging Gateway is the local channel hub; Nous Tool Gateway is selectable per-tool cloud routing with usage billing, combinable with direct providers, not proof of all-local or unlimited usage. LICENSE at 355036fd… is MIT with a notice that forks/redistributions cannot reuse upstream registered Google OAuth client identity; use an approved own client. Code licensing grants no third-party credential rights, and an unclassified SPDX API field does not imply no license. No upstream was installed/run. Do not disable endpoint protection to pass a pilot; follow enterprise source/false-positive review."}}
+  ],
+  "flow":[
+    {"zh":"员工入口 / 消息身份与企业用户映射","en":"Employee entry / Channel-to-enterprise identity"},
+    {"zh":"用途策略 / 允许人员、工具与预算","en":"Purpose policy / Allowed users, tools, budget"},
+    {"zh":"会话Gateway / 渠道能力与会话生命周期","en":"Session gateway / Channel support, lifecycle"},
+    {"zh":"模型/工具路由 / 本地、直连或云网关","en":"Model/tool routes / Local, direct, cloud gateway"},
+    {"zh":"企业知识 / 当前用户权限与政策版本","en":"Enterprise knowledge / Current rights and policy"},
+    {"zh":"工单后端 / 审核、操作ID与业务回执","en":"Ticket backend / Review, operation ID, receipt"},
+    {"zh":"受控记忆 / 用途、保留、撤回与删除","en":"Governed memory / Purpose, retention, deletion"},
+    {"zh":"运营验收 / 可达、返工、审计与TCO","en":"Operations / Reachability, rework, audit, TCO"}
+  ],
+  "matrix":[
+    ["Hermes Agent",{"zh":"CLI/桌面/消息中的记忆与工具助理","en":"Memory/tool assistants through CLI/desktop/messaging"},{"zh":"平台身份、profile、工具和数据，中","en":"Medium channel identity/profiles/tools/data setup"},{"zh":"自管进程、渠道、记忆和工具生命周期","en":"Own processes/channels/memory/tool lifecycle"},{"zh":"MIT代码；OAuth身份、模型和工具服务另核","en":"MIT code; OAuth identity/model/tool terms separate"},{"zh":"模型、云工具、订阅与人工审核一起算","en":"Count models/cloud tools/subscriptions/human review"}],
+    ["OpenClaw",{"zh":"跨设备/消息Gateway及共享助理","en":"Device/channel gateways and shared assistants"},{"zh":"渠道、模型/工具插件和运行配置，中","en":"Medium channels/model-tool plugins/runtime setup"},{"zh":"自管Gateway、插件、更新与执行策略","en":"Own gateway/plugins/updates/execution policy"},{"zh":"MIT及第三方NOTICE；供应商条款另核","en":"MIT/third-party notices; separate provider terms"},{"zh":"本地状态仍有模型、渠道、更新等数据流","en":"Local state still has model/channel/update data flows"}],
+    ["Copilot Studio",{"zh":"组织业务Agent、连接器和数据策略","en":"Organizational agents/connectors/data policy"},{"zh":"身份/连接器/环境与业务模型，中","en":"Medium identity/connectors/environment/business setup"},{"zh":"少运行底座工作；业务验收仍自负","en":"Less runtime ownership; retain business acceptance"},{"zh":"商业服务与连接器条款现查","en":"Verify commercial/connector terms"},{"zh":"先算现有平台复用，再算重建消息中枢","en":"Evaluate platform reuse before rebuilding message hubs"}],
+    ["Narrow owned agent service",{"zh":"单一企业知识/工单任务的受限服务","en":"A bounded enterprise knowledge/ticket task service"},{"zh":"需写应用代码，但权限边界较明确","en":"Application code required, with explicit scope"},{"zh":"自己运营服务、状态与业务验收","en":"Own service/state/business acceptance"},{"zh":"框架、模型、工具和运行许可分别核","en":"Review framework/model/tool/runtime terms separately"},{"zh":"简单任务可减少不必要的渠道与技能维护","en":"Simple tasks may avoid excess channel/skill maintenance"}]
+  ],
+  "tradeoff":{"zh":"多渠道、持久记忆和丰富工具是体验能力，不是组织授权的替代品。先做一个有业务回执的受限任务，成熟后再扩大人群、资料和工具；不为展示个人助理能力直接开放企业生产权限。","en":"Channels, memory and tools are experience capabilities, not substitutes for organizational authorization. Prove one bounded task with business receipts before expanding users/data/tools; demonstrations do not justify production access."},
+  "tco":{
+    "volume":500,"labor_usd_per_hour":60,"amortization_months":12,
+    "explanation":{"zh":"合成预算：每月500个同质量IT查询/工单整理任务，自动化路径都保留0.10h人工核查/任务。运行/模型/订阅数额是假设，不是Hermes、OpenClaw或Microsoft价格；任务量只线性调整人工。","en":"Synthetic budget: 500 equally accepted IT lookup/ticket-preparation tasks monthly. Automated paths retain 0.10 human review hours/task. Runtime/model/subscription values are assumptions, not Hermes/OpenClaw/Microsoft prices; volume adjusts labor only."},
+    "caveat":{"zh":"实际需补消息/模型/工具用量、支持、记忆生命周期、身份集成、失败返工和许可；同一订阅不代表所有调用已包干。未测模型质量、任务时延或企业ROI。","en":"Add real channel/model/tool usage/support/memory lifecycle/identity integration/rework/licenses. One subscription does not imply every call is prepaid. Quality/task latency/enterprise ROI remain unmeasured."},
+    "paths":[
+      {"label":{"zh":"人工服务基线","en":"Manual service baseline"},"human_hours_per_task":0.25,"ops_hours":0,"runtime_usd":0,"model_usd":0,"license_usd":0,"setup_hours":0},
+      {"label":{"zh":"Hermes受控助理情景","en":"Controlled Hermes assistant scenario"},"human_hours_per_task":0.10,"ops_hours":12,"runtime_usd":150,"model_usd":300,"license_usd":0,"setup_hours":40},
+      {"label":{"zh":"另一自管Gateway情景","en":"Alternative owned-gateway scenario"},"human_hours_per_task":0.10,"ops_hours":14,"runtime_usd":150,"model_usd":300,"license_usd":0,"setup_hours":48},
+      {"label":{"zh":"既有托管业务平台情景","en":"Existing managed-business-platform scenario"},"human_hours_per_task":0.10,"ops_hours":5,"runtime_usd":200,"model_usd":300,"license_usd":350,"setup_hours":32}
+    ]
+  },
+  "checklist":[
+    {"zh":"限定一个低风险业务任务、用户范围和真实完成回执。","en":"Scope one low-risk task/users/real completion receipt."},
+    {"zh":"按实际渠道验证消息、附件、会话与审批能力。","en":"Verify messaging/attachments/sessions/approval on the actual channel."},
+    {"zh":"消息身份映射企业用户，工具在服务端核验资源权限。","en":"Map channel identity and enforce backend resource access."},
+    {"zh":"一套Agent Home单写，profile与企业租户隔离分开验收。","en":"Keep one writer per agent home; separately accept profile/tenant boundaries."},
+    {"zh":"分别登记模型与每类工具的路由、费用和数据去向。","en":"Inventory model/per-tool routes/costs/data destinations separately."},
+    {"zh":"定义会话、记忆、附件和Trace的保留、撤回与删除。","en":"Define retention/revocation/deletion for sessions/memory/files/traces."},
+    {"zh":"软件来源、OAuth身份和秘密迁移分别审批，不放宽终端保护。","en":"Separately approve software/OAuth identity/secret migration; retain endpoint protection."},
+    {"zh":"固定发布物与版本，按同质量人工核查和完整TCO验收。","en":"Pin releases/versions and accept equal-quality review effort/full TCO."}
+  ],
+  "sources":[
+    {"label":"Pinned Hermes README, 355036fdea317c716661a395dab01ac814693005","url":"https://github.com/NousResearch/hermes-agent/blob/355036fdea317c716661a395dab01ac814693005/README.md"},
+    {"label":"Pinned MIT license and third-party OAuth client notice","url":"https://github.com/NousResearch/hermes-agent/blob/355036fdea317c716661a395dab01ac814693005/LICENSE"},
+    {"label":"Official memory scope and one-writer boundary; accessed 2027-01-01","url":"https://hermesagent.com/docs/user-guide/features/memory"},
+    {"label":"Official messaging capabilities and saved-versus-connected status; accessed 2027-01-01","url":"https://hermesagent.com/docs/user-guide/messaging"},
+    {"label":"Official per-tool cloud routing and usage billing; accessed 2027-01-01","url":"https://hermesagent.com/docs/user-guide/features/tool-gateway"},
+    {"label":"Pinned OpenClaw gateway, shared operation and data-flow boundaries","url":"https://github.com/openclaw/openclaw/blob/7e0abb30e02045424ff7743fe956a0bd7d0aa5cc/README.md"},
+    {"label":"Microsoft official Copilot Studio data policies; accessed 2026-12-31","url":"https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention"}
+  ]
+}

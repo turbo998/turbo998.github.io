@@ -1,0 +1,37 @@
+{
+  "schema": "reference-functional-fixtures/1",
+  "shift_date": "2026-12-31",
+  "measured_at_bjt": "2026-12-31T23:46:41.971+08:00",
+  "inputs": "synthetic; virtual times, a deliberately non-idempotent in-memory provider and a Map standing in for a durable operation ledger",
+  "execution": "measured local Node.js assertions; not a model or upstream product benchmark",
+  "cases": [
+    {
+      "case": "naive_retry_after_lost_ack",
+      "outcome": "duplicate_effect",
+      "provider_calls": 2,
+      "provider_effects": 2
+    },
+    {
+      "case": "guarded_reconcile_after_lost_ack",
+      "outcome": "confirmed_after_reconciliation",
+      "provider_calls": 1,
+      "provider_effects": 1
+    },
+    {
+      "case": "no_lookup_after_lost_ack",
+      "outcome": "HOLD_effect_unknown",
+      "provider_calls": 1,
+      "provider_effects": 1
+    },
+    {
+      "case": "expired_approval",
+      "outcome": "approval_required",
+      "provider_calls": 0,
+      "provider_effects": 0
+    }
+  ],
+  "upstream_products_executed": false,
+  "model_calls": 0,
+  "limits": "The toy Map is not durable storage; production needs a durable business ledger. The provider can expose lookup results. Real systems may have delayed effects, unavailable lookup, different guarantees and independently authorized recovery. Unknown effects remain HOLD across repeated calls.",
+  "approval_boundary": "The fixture reviewer string is not authentication. Production approval must be derived from an authenticated authorized identity and bound to resource/action/version/expiry."
+}

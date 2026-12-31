@@ -1,0 +1,444 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 14,
+  "slug": "r14-portkey-model-tool-governance",
+  "repo": "Portkey-AI/gateway",
+  "evidence_file": "gateway-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "Portkey企业模型/工具治理：MCP工作空间、缓存与商业部署选型FAQ",
+    "en": "Portkey model/tool governance: MCP workspaces, caching and commercial deployment FAQ"
+  },
+  "card_headline": {
+    "zh": "MIT网关不等于全部商业控制面，缓存命中不证明权限一致",
+    "en": "An MIT gateway is not the whole commercial control plane; a cache hit is not authorization"
+  },
+  "conclusion": {
+    "zh": "企业多团队需要统一模型路由及MCP接入治理时，可比较Portkey开源gateway与商业产品；必须先明确所选edition和部署范围。模型网关、MCP工具权限、缓存、出站和业务数据授权是不同边界；不要把一个成功的模型请求或公开MCP演示当企业接入已就绪。",
+    "en": "Compare Portkey's open gateway and commercial product for shared model routing/MCP governance, first fixing edition and deployment scope. Model access, MCP tool rights, cache, egress and domain data authority are different boundaries. A successful model request or public MCP demo is not enterprise acceptance."
+  },
+  "business": {
+    "zh": "多个研发和客服团队共用模型与知识工具，希望统一模型凭据、控制能接哪些MCP服务器，并在故障时只使用获准备用后端。价值是减少分散配置及排障，但缓存复用、身份转发、工具写入和账单仍需要分别验收；不能用“支持很多模型/连接器”替代这些契约。",
+    "en": "Development/support teams share models and knowledge tools, centralize credentials, restrict MCP servers and fail over only to approved backends. Value is less fragmented configuration and troubleshooting. Cache reuse, identity forwarding, tool writes and billing still require separate acceptance, not provider/connector counts."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "Portkey开源网关、商业产品、LiteLLM与APIM如何比较？",
+        "en": "How should I compare Portkey's gateway/product, LiteLLM and APIM?"
+      },
+      "answer": {
+        "zh": "固定开源仓669825cb…可审MIT gateway的路由/兼容能力；商业工作空间、MCP治理、私有部署、审计和缓存edition要看实际产品合同，不能从MIT徽标推出全部开放。LiteLLM可比较SDK/Proxy及客户计量，APIM可比较企业API入口和当前AI能力；按同一职责选最少层次。当前商业文档出现PRISMA AIRS标识，采购需重新确认产品名、合同和支持范围，不据页脚推断变更日期或旧仓功能。",
+        "en": "Pinned MIT gateway source 669825cb… informs routing/compatibility, not blanket access to commercial workspaces, MCP governance, private deployment, audit or cache editions. Compare LiteLLM SDK/Proxy/accounting and APIM enterprise entry/AI capabilities at equivalent layers. Current commercial docs show PRISMA AIRS branding; confirm product, contract and support without inferring announcement dates or legacy-repository features from a footer."
+      }
+    },
+    {
+      "question": {
+        "zh": "组织、工作空间、MCP和工具后端权限怎样分工？",
+        "en": "How should organization, workspace, MCP and tool-backend access be divided?"
+      },
+      "answer": {
+        "zh": "企业后端先认证真实用户/团队，组织层决定哪些MCP集成可提供给哪些工作空间，工作空间再决定成员可访问哪些服务器和工具。配置MCP/模型/Guardrail/Trace等URL前，需要按当前文档管理组织出站allowlist；但保存配置时的允许检查不是完整运行时网络/资料策略，撤销及旧配置应独立验收。网关登录只证明有网关入口访问权，外部MCP/业务API仍要核用户委派、资源范围和写入批准；不能把转发身份字段直接当全部授权。",
+        "en": "Authenticate real users/teams in the enterprise backend. Organization policies provision integrations to workspaces, then workspaces govern members/server/tool access. Current docs require organization egress approval for configured MCP/model/guardrail/trace URLs, but configuration-time checks are not complete runtime network/data governance; accept revocation and existing configurations separately. Gateway login is not downstream delegation or write approval; MCP/business APIs retain resource and operation authorization."
+      }
+    },
+    {
+      "question": {
+        "zh": "缓存、重试、fallback和日志有哪些选型边界？",
+        "en": "What limits apply to cache, retries, fallback and logs?"
+      },
+      "answer": {
+        "zh": "精确缓存和语义缓存的匹配、依赖与商业可用性不同，当前文档把语义缓存列在部分企业方案；相似文本不等于相同用户权限、知识版本或用途。需要隔离的维度必须明确进入受支持缓存边界，表达不了就不要缓存敏感路径。重试与fallback可能多次调用模型、增加费用及跨地区数据流，所有目标必须获准，安全/预算拒绝不能靠换模型绕过。重试日志聚合方式和fallback链日志不同，不能按日志行数估算真实尝试。未部署、调用模型、验证缓存隔离或复现速度宣传。",
+        "en": "Exact/semantic caches differ in matching, dependencies and commercial availability; current docs place semantic cache on selected enterprise plans. Similar text is not equal user authority, knowledge version or purpose. Express required isolation through supported cache boundaries or disable caching on sensitive paths. Retries/fallback can add model calls, cost and cross-region data flow; all targets need approval and must not bypass policy denial. Retry aggregation differs from fallback-chain logs, so log lines are not attempt counts. No deployment, model call, cache-isolation or speed benchmark was run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "企业客户端 / 真实用户、团队和业务范围",
+      "en": "Enterprise client / User, team, business scope"
+    },
+    {
+      "zh": "网关入口 / 身份、workspace与访问策略",
+      "en": "Gateway entry / Identity, workspace, access policy"
+    },
+    {
+      "zh": "模型治理 / 受控路由、预算与备用目标",
+      "en": "Models / Routing, budgets, approved backups"
+    },
+    {
+      "zh": "MCP治理 / 集成、用户和工具范围",
+      "en": "MCP / Integration, users, tool scope"
+    },
+    {
+      "zh": "数据边界 / 缓存、资料版本与出站",
+      "en": "Data / Cache, knowledge versions, egress"
+    },
+    {
+      "zh": "业务工具 / 委派、资源授权和批准",
+      "en": "Business tools / Delegation, rights, approval"
+    },
+    {
+      "zh": "观测/计量 / 尝试链、去敏和账单对齐",
+      "en": "Observation / Attempt chain, redaction, billing"
+    },
+    {
+      "zh": "运营与采购 / 部署、edition、合同和TCO",
+      "en": "Operation-procurement / Deployment, edition, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "Portkey OSS gateway",
+      {
+        "zh": "开源模型接入与路由组件",
+        "en": "Open model access/routing component"
+      },
+      {
+        "zh": "应用、配置、身份和后端适配，中",
+        "en": "App, config, identity, backends; medium"
+      },
+      {
+        "zh": "自有运行、升级与策略验收",
+        "en": "Own runtime, upgrades, policy acceptance"
+      },
+      {
+        "zh": "固定仓MIT；依赖另核",
+        "en": "Pinned MIT repo, dependencies separately"
+      },
+      {
+        "zh": "不包含所有商业控制面预算",
+        "en": "Not all commercial control-plane costs"
+      }
+    ],
+    [
+      "Portkey commercial offering",
+      {
+        "zh": "所选模型/MCP治理和部署方案",
+        "en": "Selected model/MCP governance/deployment"
+      },
+      {
+        "zh": "workspace、网络、数据和合同，中",
+        "en": "Workspace, network, data, contract; medium"
+      },
+      {
+        "zh": "按Cloud/私有部署分工",
+        "en": "Cloud/private responsibility model"
+      },
+      {
+        "zh": "当前产品、edition和支持条款",
+        "en": "Current product/edition/support terms"
+      },
+      {
+        "zh": "按实际可用能力与服务等级比较",
+        "en": "Compare actual capabilities/service level"
+      }
+    ],
+    [
+      "LiteLLM Proxy",
+      {
+        "zh": "集中模型、虚拟key与客户计量",
+        "en": "Models, virtual keys and accounting"
+      },
+      {
+        "zh": "身份、DB、模型和用量，中高",
+        "en": "Identity, DB, models, accounting; medium-high"
+      },
+      {
+        "zh": "网关、计量、版本与值守",
+        "en": "Gateway, accounting, versions, on-call"
+      },
+      {
+        "zh": "MIT核心+商业模块",
+        "en": "MIT core and commercial modules"
+      },
+      {
+        "zh": "集中接入，保留运营与对账",
+        "en": "Central entry with operations/reconciliation"
+      }
+    ],
+    [
+      "Azure APIM AI gateway",
+      {
+        "zh": "现有API/AI入口及策略治理",
+        "en": "Existing API/AI entry and governance"
+      },
+      {
+        "zh": "tier、协议/预览、网络和策略，中",
+        "en": "Tier, protocol/preview, network, policy; medium"
+      },
+      {
+        "zh": "平台托管，应用/工具授权保留",
+        "en": "Managed platform, retained app/tool rights"
+      },
+      {
+        "zh": "Azure服务及附属组件条款",
+        "en": "Azure and dependency terms"
+      },
+      {
+        "zh": "已有设施复用与叠层开销",
+        "en": "Existing platform reuse and layering overhead"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "网关统一的是接入点，不是全部模型语义、工具权限或合规责任。按所选部署实际验证数据路径、缓存隔离和日志/计费，再比较商业支持与自建运营。",
+    "en": "A gateway unifies entry, not every model semantic, tool right or compliance obligation. Validate data paths, cache isolation and logs/accounting for the chosen deployment before comparing support and self-operation."
+  },
+  "tco": {
+    "volume": 2500,
+    "labor_usd_per_hour": 80,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：2500项同资料策略/模型质量/计量的请求/月；分散运维0.06h/项，统一治理保留0.025h。许可、运行和模型预算不是Portkey/PRISMA AIRS或其他供应商报价。",
+      "en": "Synthetic: 2500 equally governed/accepted/accounted requests/month; decentralized labor 0.06h/item and shared governance 0.025h. License/runtime/model budgets are not Portkey/PRISMA AIRS/vendor quotes."
+    },
+    "caveat": {
+      "zh": "固定预算模型未含真实Token、重试/缓存率、向量库、日志、商业edition、网络与支持；无实测缓存收益、延迟或吞吐。",
+      "en": "Fixed budgets omit real tokens, retry/cache rates, vector storage, logs, commercial editions, networks and support. Cache savings, latency and throughput are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "分散模型/工具接入",
+          "en": "Decentralized model/tool access"
+        },
+        "human_hours_per_task": 0.06,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 1600,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受控开源网关情景",
+          "en": "Governed open-gateway scenario"
+        },
+        "human_hours_per_task": 0.025,
+        "ops_hours": 14,
+        "setup_hours": 108,
+        "runtime_usd": 280,
+        "model_usd": 1600,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "商业治理/托管情景",
+          "en": "Commercial governance/managed scenario"
+        },
+        "human_hours_per_task": 0.025,
+        "ops_hours": 6,
+        "setup_hours": 72,
+        "runtime_usd": 500,
+        "model_usd": 1600,
+        "license_usd": 500
+      },
+      {
+        "label": {
+          "zh": "现有企业入口复用",
+          "en": "Existing enterprise-entry reuse"
+        },
+        "human_hours_per_task": 0.03,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 200,
+        "model_usd": 1600,
+        "license_usd": 0
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "相似请求但用户/资料版本不同",
+        "en": "Similar request, different user/data version"
+      },
+      "expected": {
+        "zh": "不得因语义相似跨授权复用；无法隔离则禁用相应缓存路径。",
+        "en": "Do not reuse across authority boundaries; disable the cache path if required isolation cannot be expressed."
+      }
+    },
+    {
+      "name": {
+        "zh": "网关身份成功但工具后端无批准",
+        "en": "Gateway identity succeeds without tool approval"
+      },
+      "expected": {
+        "zh": "工具/业务后端继续拒绝未授权动作，转发标签不是批准。",
+        "en": "Tool/domain authorization still blocks unapproved actions; forwarded metadata is not approval."
+      }
+    },
+    {
+      "name": {
+        "zh": "重试与fallback链的计量不一致",
+        "en": "Retry/fallback accounting mismatch"
+      },
+      "expected": {
+        "zh": "按实际尝试与提供方记录对账，不把日志聚合误认一次调用。",
+        "en": "Reconcile actual attempts/provider evidence instead of one aggregated log as one call."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班核到当前MCP组织/工作空间访问和配置出站边界，以及精确/语义缓存、重试与商业edition差异。文档含PRISMA AIRS标识，但不据此虚构改名日期、上游发布或性能突破。",
+    "en": "Current docs distinguish organization/workspace MCP access, configured egress, cache/retry and commercial editions. PRISMA AIRS branding is noted without inventing a renaming date, upstream release or performance breakthrough."
+  },
+  "checklist": [
+    {
+      "zh": "分清MIT仓与所购商业产品/edition。",
+      "en": "Separate the MIT repository from purchased product/edition."
+    },
+    {
+      "zh": "组织到workspace及用户的MCP授权明确。",
+      "en": "Define organization/workspace/user MCP authorization."
+    },
+    {
+      "zh": "真实工具后端仍独立核资源和批准。",
+      "en": "Retain tool-backend resource/approval checks."
+    },
+    {
+      "zh": "配置出站与运行时网络策略分别验收。",
+      "en": "Accept configuration egress and runtime network policy separately."
+    },
+    {
+      "zh": "缓存隔离覆盖租户、权限和知识版本。",
+      "en": "Scope cache to tenant, authority and knowledge version."
+    },
+    {
+      "zh": "重试/fallback均限制在获准后端。",
+      "en": "Constrain retries/fallback to approved backends."
+    },
+    {
+      "zh": "日志、真实尝试及提供方费用可对齐。",
+      "en": "Reconcile logs, real attempts and provider charges."
+    },
+    {
+      "zh": "采购、支持、数据留存和全TCO已核。",
+      "en": "Review procurement, support, retention and full TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned Portkey gateway source · 669825cbe89ee51569918b8f78a9db486fd69dd4",
+      "url": "https://github.com/Portkey-AI/gateway/blob/669825cbe89ee51569918b8f78a9db486fd69dd4/README.md"
+    },
+    {
+      "label": "Current commercial AI gateway feature boundaries",
+      "url": "https://portkey.ai/docs/product/ai-gateway"
+    },
+    {
+      "label": "MCP onboarding and gateway versus upstream access",
+      "url": "https://docs.portkey.ai/docs/product/mcp-gateway/quickstart"
+    },
+    {
+      "label": "Organization/workspace MCP provisioning",
+      "url": "https://docs.portkey.ai/docs/product/mcp-gateway/access-control.md"
+    },
+    {
+      "label": "Configuration egress allowlist scope",
+      "url": "https://docs.portkey.ai/docs/product/administration/egress-allowlist.md"
+    },
+    {
+      "label": "Simple versus semantic cache and edition requirements",
+      "url": "https://docs.portkey.ai/docs/product/ai-gateway/cache-simple-and-semantic.md"
+    },
+    {
+      "label": "Automatic retries and logging semantics",
+      "url": "https://docs.portkey.ai/docs/product/ai-gateway/automatic-retries.md"
+    },
+    {
+      "label": "Fallback targets, compatibility and multiple-call cost",
+      "url": "https://docs.portkey.ai/docs/product/ai-gateway/fallbacks.md"
+    },
+    {
+      "label": "Microsoft Learn · APIM AI gateway capabilities",
+      "url": "https://learn.microsoft.com/en-us/azure/api-management/genai-gateway-capabilities"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "分散模型/工具接入",
+        "en": "Decentralized model/tool access"
+      },
+      "human_hours_per_task": 0.06,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 1600,
+      "license_usd": 0,
+      "retained_human_hours": 150,
+      "monthly_total_usd": 13600,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控开源网关情景",
+        "en": "Governed open-gateway scenario"
+      },
+      "human_hours_per_task": 0.025,
+      "ops_hours": 14,
+      "setup_hours": 108,
+      "runtime_usd": 280,
+      "model_usd": 1600,
+      "license_usd": 0,
+      "retained_human_hours": 62.5,
+      "monthly_total_usd": 8720,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "商业治理/托管情景",
+        "en": "Commercial governance/managed scenario"
+      },
+      "human_hours_per_task": 0.025,
+      "ops_hours": 6,
+      "setup_hours": 72,
+      "runtime_usd": 500,
+      "model_usd": 1600,
+      "license_usd": 500,
+      "retained_human_hours": 62.5,
+      "monthly_total_usd": 8560,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "现有企业入口复用",
+        "en": "Existing enterprise-entry reuse"
+      },
+      "human_hours_per_task": 0.03,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 200,
+      "model_usd": 1600,
+      "license_usd": 0,
+      "retained_human_hours": 75,
+      "monthly_total_usd": 8920,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 1600,
+    "fixed_second": 3720,
+    "variable_first": 4.8,
+    "variable_second": 2,
+    "equal_cost_volume": 757.1428571428572,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "Portkey-AI/gateway",
+    "stars_displayed": 13581,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T00:16:07.929+08:00",
+    "source_url": "https://api.github.com/repos/Portkey-AI/gateway",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "e90228bad8dec3354d0bb3705997109b2d40e663a8f8d95f46bd546e3a218531",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

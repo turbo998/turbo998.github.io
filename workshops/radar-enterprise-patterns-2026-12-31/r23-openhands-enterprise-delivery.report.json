@@ -1,0 +1,432 @@
+{
+  "shift_date": "2026-12-31",
+  "round": 23,
+  "slug": "r23-openhands-enterprise-delivery",
+  "repo": "OpenHands/OpenHands",
+  "evidence_file": "coding-evidence.json",
+  "sources_verified_on": "2027-01-01",
+  "source_verified_date": "2027-01-01",
+  "title": {
+    "zh": "OpenHands企业研发效能：Canvas、执行后端、沙箱与托管选型FAQ",
+    "en": "OpenHands enterprise delivery: Canvas, execution backends, sandboxes and managed selection FAQ"
+  },
+  "card_headline": {
+    "zh": "浏览器界面不决定隔离边界，生成Patch不等于代码已验收",
+    "en": "A browser UI does not define isolation; a patch is not accepted code"
+  },
+  "conclusion": {
+    "zh": "企业希望把编程Agent融入受控研发工作流，可评估OpenHands当前Agent Canvas、Software Agent SDK/Agent Server与企业/Cloud产品，但必须分层选型。控制界面、Agent执行、自动化调度和代码沙箱不是同一组件；后端在哪里、能读写哪些仓库/文件、使用哪些模型与凭据，比能否打开聊天页更重要。",
+    "en": "Evaluate OpenHands Canvas, Software Agent SDK/Agent Server and Cloud/Enterprise as separate layers in governed development workflows. UI, execution, automation and sandbox are not one component. Backend location, accessible repositories/files, model access and credentials matter more than an opening chat page."
+  },
+  "business": {
+    "zh": "团队可以将重复维护、小功能和测试补充交给Agent形成候选Patch，再由工程师审查和CI验收。价值在于减少等待和机械编码，但不能把生成代码、测试进程退出或Agent宣告完成当作合并/上线批准；代码质量、依赖、许可、回归和运维风险要按企业标准单独评审。",
+    "en": "Teams can delegate repetitive maintenance, small features and test additions as candidate patches, retaining engineer review and CI acceptance. Value is less queueing/mechanical coding, not patch generation, test exit or agent confidence as merge/deployment approval. Review code, dependencies, rights, regressions and operational risk under enterprise criteria."
+  },
+  "qa": [
+    {
+      "question": {
+        "zh": "OpenHands Canvas、SDK、Cloud/Enterprise和现有Copilot怎么选？",
+        "en": "How should I choose Canvas, SDK, Cloud/Enterprise or an existing copilot?"
+      },
+      "answer": {
+        "zh": "Canvas偏面向人的工作台，SDK/Agent Server适合嵌入自有开发平台，Automation Server负责何时派工；不要把一个仓库当整个产品全部实现。Cloud减少执行设施搭建，Enterprise提供不同组织治理和部署责任，需核合同。已有GitHub Copilot或IDE/CI平台时，先比较仓库权限、环境、任务连续性、支持和全成本；托管服务也有计划/组织策略限制，不能直接把所有工作区能力互相外推。",
+        "en": "Canvas is the user workspace, SDK/Agent Server an integration/execution layer and Automation Server scheduling. One repository is not the whole product. Cloud reduces infrastructure setup, while Enterprise has different governance/deployment responsibility. Compare existing Copilot/IDE/CI reuse by repository scope, environments, continuity, support and total cost, including plan/organization restrictions rather than blanket feature parity."
+      }
+    },
+    {
+      "question": {
+        "zh": "企业代码、模型、执行后端和发布怎样形成端到端边界？",
+        "en": "How should code, models, backend execution and releases form boundaries?"
+      },
+      "answer": {
+        "zh": "入口先明确仓库/分支、任务范围、可用网络和预算，给Agent独立工作区与最少文件/凭据，不在共享开发机上默认开放全部目录。Docker/VM/Cloud只是不同执行选择，实际挂载、进程身份、网络和远程工具决定隔离。模型出站与代码/对话存储分别审查，后台自动化和人工会话也要各自限权。候选Patch先跑真实测试与审查，再由有权限的流程合并部署；推送、PR和生产操作不能由普通任务描述自动获得授权。",
+        "en": "Define repo/branch, scope, network and budget, then provide isolated workspaces and minimum files/credentials rather than every directory on a shared host. Docker/VM/Cloud are choices; mounts, identity, network and remote tools set actual boundaries. Review model egress and code/conversation storage separately and constrain automations as well as manual sessions. Test/review patches before an authorized merge/deploy process; a task description does not grant push/PR/production authority."
+      }
+    },
+    {
+      "question": {
+        "zh": "当前产品边界、迁移和数据有哪些限制？",
+        "en": "What limits apply to current products, migration and data?"
+      },
+      "answer": {
+        "zh": "固定源0451ea0a…属于当前Canvas仓库，官方把SDK、Agent Server、Automation和历史legacy放在不同仓库，旧CLI/旧GUI不能直接当当前部署指南。Enterprise当前文档区分单机Compose试用与Kubernetes生产，并明确两者会话/自动化/用户/设置迁移尚无官方支持路径，不能把PoC上线当无缝升级。MIT主仓不覆盖所有仓库和商业功能，分别核版本与许可。模型/运行性能和SWE-bench宣传未复现，本报告不引用分数。本研究没有安装或运行任何编程Agent。",
+        "en": "Pinned 0451ea0a… is current Canvas source; SDK, Agent Server, Automation and legacy live in distinct repositories, so old CLI/GUI instructions are not current deployment guidance. Enterprise docs distinguish single-host Compose trials and Kubernetes production, with no officially supported migration of conversations/automations/users/settings between them. A PoC is not a seamless upgrade promise. MIT main-repo rights do not cover every component/commercial feature. No benchmark scores are adopted, and no coding agent was installed/run."
+      }
+    }
+  ],
+  "flow": [
+    {
+      "zh": "研发任务 / 仓库、分支、范围和验收标准",
+      "en": "Engineering task / Repo, branch, scope, acceptance"
+    },
+    {
+      "zh": "企业入口 / 真实开发者、策略和预算",
+      "en": "Enterprise entry / Developer, policy, budget"
+    },
+    {
+      "zh": "Canvas/调度 / 人工会话或受限自动派工",
+      "en": "Canvas-scheduling / Session or bounded automation"
+    },
+    {
+      "zh": "执行后端 / Agent Server与明确工作区",
+      "en": "Execution / Agent Server and scoped workspace"
+    },
+    {
+      "zh": "沙箱/模型 / 挂载、凭据、网络与出站",
+      "en": "Sandbox-model / Mounts, identity, network, egress"
+    },
+    {
+      "zh": "候选变更 / Patch、依赖、测试与证据",
+      "en": "Candidate / Patch, dependencies, tests, evidence"
+    },
+    {
+      "zh": "正式交付 / 人审、授权合并和部署",
+      "en": "Delivery / Review, authorized merge/deployment"
+    },
+    {
+      "zh": "运营与采购 / 数据、维护、产品版本和TCO",
+      "en": "Operation-procurement / Data, products, TCO"
+    }
+  ],
+  "matrix": [
+    [
+      "OpenHands Agent Canvas",
+      {
+        "zh": "编程Agent工作台与后端选择",
+        "en": "Coding-agent workspace/backend selection"
+      },
+      {
+        "zh": "工作区、模型、执行后端与策略，中",
+        "en": "Workspace, model, backend, policy; medium"
+      },
+      {
+        "zh": "实际后端、存储和权限治理",
+        "en": "Backend/storage/access governance"
+      },
+      {
+        "zh": "固定主仓MIT；组件另核",
+        "en": "Pinned MIT main repo; components separately"
+      },
+      {
+        "zh": "界面易用不免执行环境运营",
+        "en": "UI convenience retains execution operation"
+      }
+    ],
+    [
+      "Software Agent SDK / Server",
+      {
+        "zh": "自有研发平台中的Agent执行",
+        "en": "Execution in an owned developer platform"
+      },
+      {
+        "zh": "工具、环境、身份、队列及UI，高",
+        "en": "Tools, environment, identity, queue, UI; high"
+      },
+      {
+        "zh": "平台工程、版本与运行值守",
+        "en": "Platform engineering, versions, on-call"
+      },
+      {
+        "zh": "对应仓库/SDK及依赖条款",
+        "en": "Component SDK/dependency rights"
+      },
+      {
+        "zh": "自由度高，集成责任完整",
+        "en": "Control with full integration responsibility"
+      }
+    ],
+    [
+      "OpenHands Cloud / Enterprise",
+      {
+        "zh": "托管或企业自有基础设施产品",
+        "en": "Managed or enterprise-hosted product"
+      },
+      {
+        "zh": "组织、SSO、仓库、网络和合同，中高",
+        "en": "Org, SSO, repos, network, contract; medium-high"
+      },
+      {
+        "zh": "按产品/部署分工，PoC与生产不同",
+        "en": "Product/deployment responsibility, trial vs production"
+      },
+      {
+        "zh": "商业功能、模型与基础设施条款",
+        "en": "Commercial/model/infrastructure terms"
+      },
+      {
+        "zh": "支持、治理与迁移成本一起核",
+        "en": "Review support, governance and migration cost"
+      }
+    ],
+    [
+      "Existing Copilot / CI",
+      {
+        "zh": "现有IDE或GitHub等研发流程",
+        "en": "Existing IDE/GitHub development workflow"
+      },
+      {
+        "zh": "仓库/任务/环境和策略，依现状",
+        "en": "Repo/task/environment/policy by context"
+      },
+      {
+        "zh": "复用既有团队与托管责任",
+        "en": "Reuse team/shared operation"
+      },
+      {
+        "zh": "计划、组织和模型服务条款",
+        "en": "Plan/org/model-service terms"
+      },
+      {
+        "zh": "先比较现有投资和真实缺口",
+        "en": "Compare existing investment and actual gaps"
+      }
+    ]
+  ],
+  "tradeoff": {
+    "zh": "编程Agent平台的选择是研发控制面、执行环境和代码交付责任的选择，不是排行榜分数选择。标准流程先复用，特定环境/治理需求才自建或采购新平台。",
+    "en": "A coding-agent platform allocates engineering control, execution and delivery responsibility, not a leaderboard rank. Reuse standard workflows and add a platform for a real environment/governance need."
+  },
+  "tco": {
+    "volume": 300,
+    "labor_usd_per_hour": 100,
+    "amortization_months": 12,
+    "explanation": {
+      "zh": "合成规划：300项同审查/回归验收的维护任务/月；人工0.80h，Agent辅助仍保留0.35h。计算、模型和许可均为预算假设，不是OpenHands/Copilot报价或真实生产效率。",
+      "en": "Synthetic: 300 equally reviewed/regression-accepted maintenance tasks/month; manual 0.80h and agent assistance retains 0.35h. Compute/model/license inputs are budgets, not vendor prices or measured productivity."
+    },
+    "caveat": {
+      "zh": "线性拐点未含仓库复杂度、失败尝试、审查、依赖、模型Token、沙箱资源、迁移和支持；未测代码成功率、SWE-bench或延迟。",
+      "en": "Linear crossover omits repository complexity, failed attempts, reviews, dependencies, tokens, sandboxes, migration and support. Code success, benchmarks and latency are unmeasured."
+    },
+    "paths": [
+      {
+        "label": {
+          "zh": "人工维护基线",
+          "en": "Manual maintenance baseline"
+        },
+        "human_hours_per_task": 0.8,
+        "ops_hours": 0,
+        "setup_hours": 0,
+        "runtime_usd": 0,
+        "model_usd": 0,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "受控自建Agent情景",
+          "en": "Governed self-hosted agent"
+        },
+        "human_hours_per_task": 0.35,
+        "ops_hours": 20,
+        "setup_hours": 180,
+        "runtime_usd": 450,
+        "model_usd": 900,
+        "license_usd": 0
+      },
+      {
+        "label": {
+          "zh": "托管/受支持产品情景",
+          "en": "Managed/supported product"
+        },
+        "human_hours_per_task": 0.35,
+        "ops_hours": 8,
+        "setup_hours": 96,
+        "runtime_usd": 650,
+        "model_usd": 900,
+        "license_usd": 700
+      },
+      {
+        "label": {
+          "zh": "现有IDE/CI复用情景",
+          "en": "Existing IDE/CI reuse"
+        },
+        "human_hours_per_task": 0.45,
+        "ops_hours": 8,
+        "setup_hours": 72,
+        "runtime_usd": 200,
+        "model_usd": 700,
+        "license_usd": 400
+      }
+    ]
+  },
+  "pilot_cases": [
+    {
+      "name": {
+        "zh": "本地Canvas默认后端被当隔离沙箱",
+        "en": "Local Canvas backend mistaken for a sandbox"
+      },
+      "expected": {
+        "zh": "明确实际进程、挂载、凭据和网络，不把浏览器UI当隔离证明。",
+        "en": "Verify process, mounts, identity and network, not the browser UI as isolation proof."
+      }
+    },
+    {
+      "name": {
+        "zh": "Compose PoC直接迁移生产历史",
+        "en": "Assuming Compose-to-production history migration"
+      },
+      "expected": {
+        "zh": "先验证支持路径、会话/用户/设置和回滚，未测保持HOLD。",
+        "en": "Accept supported data/session/user migration and rollback; otherwise HOLD."
+      }
+    },
+    {
+      "name": {
+        "zh": "Patch或测试绿被当合并部署许可",
+        "en": "Patch/test success treated as merge/deploy authority"
+      },
+      "expected": {
+        "zh": "独立代码审查和授权发布，Agent输出不能提升权限。",
+        "en": "Require independent review and authorized delivery; output does not promote rights."
+      }
+    }
+  ],
+  "capability_news": {
+    "zh": "本班当前来源明确Canvas/SDK/Agent Server/Automation仓库分工、旧CLI/GUI生命周期及Enterprise试用/生产迁移限制。列出v1.60.0日期为12月24日，不编造元旦新发或研发效能提升。",
+    "en": "Current sources clarify Canvas/SDK/Server/Automation boundaries, legacy lifecycle and Enterprise trial/production migration limits. v1.60.0 is dated December 24, not a New Year launch or measured productivity gain."
+  },
+  "checklist": [
+    {
+      "zh": "仓库、分支、任务和验收范围明确。",
+      "en": "Define repository, branch, task and acceptance."
+    },
+    {
+      "zh": "Canvas、执行、调度和沙箱责任分开。",
+      "en": "Separate UI, execution, automation and sandbox ownership."
+    },
+    {
+      "zh": "工作区、凭据、网络和模型出站最小化。",
+      "en": "Minimize workspaces, credentials, networks and model egress."
+    },
+    {
+      "zh": "后台派工不自动获得push/PR/生产授权。",
+      "en": "Do not automatically grant push/PR/production rights."
+    },
+    {
+      "zh": "候选代码经过真实测试、审查和依赖检查。",
+      "en": "Test/review patches and dependencies."
+    },
+    {
+      "zh": "历史产品、当前组件和商业许可分别核。",
+      "en": "Review legacy, components and commercial rights separately."
+    },
+    {
+      "zh": "PoC到生产的数据/身份迁移和回滚验证。",
+      "en": "Verify trial-to-production data/identity migration and rollback."
+    },
+    {
+      "zh": "同质量核审查、失败尝试和完整TCO。",
+      "en": "Compare review, failed attempts and equal-quality TCO."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Pinned OpenHands source · 0451ea0a9d616bdd23297fc439e4b4eed999dc8a",
+      "url": "https://github.com/OpenHands/OpenHands/blob/0451ea0a9d616bdd23297fc439e4b4eed999dc8a/README.md"
+    },
+    {
+      "label": "Official product and repository boundaries",
+      "url": "https://docs.openhands.dev/overview/introduction"
+    },
+    {
+      "label": "Canvas backend, workspace and trust boundary",
+      "url": "https://docs.openhands.dev/openhands/usage/agent-canvas/overview.md"
+    },
+    {
+      "label": "Enterprise trial/production and migration limitations",
+      "url": "https://docs.openhands.dev/enterprise/overview.md"
+    },
+    {
+      "label": "Pinned self-host responsibility guidance",
+      "url": "https://github.com/OpenHands/OpenHands/blob/0451ea0a9d616bdd23297fc439e4b4eed999dc8a/docs/SELF_HOSTING.md"
+    },
+    {
+      "label": "GitHub current cloud/client/session/environment distinctions",
+      "url": "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github"
+    }
+  ],
+  "tco_paths": [
+    {
+      "label": {
+        "zh": "人工维护基线",
+        "en": "Manual maintenance baseline"
+      },
+      "human_hours_per_task": 0.8,
+      "ops_hours": 0,
+      "setup_hours": 0,
+      "runtime_usd": 0,
+      "model_usd": 0,
+      "license_usd": 0,
+      "retained_human_hours": 240,
+      "monthly_total_usd": 24000,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "受控自建Agent情景",
+        "en": "Governed self-hosted agent"
+      },
+      "human_hours_per_task": 0.35,
+      "ops_hours": 20,
+      "setup_hours": 180,
+      "runtime_usd": 450,
+      "model_usd": 900,
+      "license_usd": 0,
+      "retained_human_hours": 105,
+      "monthly_total_usd": 15350,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "托管/受支持产品情景",
+        "en": "Managed/supported product"
+      },
+      "human_hours_per_task": 0.35,
+      "ops_hours": 8,
+      "setup_hours": 96,
+      "runtime_usd": 650,
+      "model_usd": 900,
+      "license_usd": 700,
+      "retained_human_hours": 105,
+      "monthly_total_usd": 14350,
+      "provenance": "synthetic"
+    },
+    {
+      "label": {
+        "zh": "现有IDE/CI复用情景",
+        "en": "Existing IDE/CI reuse"
+      },
+      "human_hours_per_task": 0.45,
+      "ops_hours": 8,
+      "setup_hours": 72,
+      "runtime_usd": 200,
+      "model_usd": 700,
+      "license_usd": 400,
+      "retained_human_hours": 135,
+      "monthly_total_usd": 16200,
+      "provenance": "synthetic"
+    }
+  ],
+  "synthetic_break_even": {
+    "first": 0,
+    "second": 1,
+    "fixed_first": 0,
+    "fixed_second": 4850,
+    "variable_first": 80,
+    "variable_second": 35,
+    "equal_cost_volume": 107.77777777777777,
+    "assumptions": "Synthetic linear scenario; model/runtime/license held fixed in the displayed range, not real scaling prices."
+  },
+  "github_fact": {
+    "repo": "OpenHands/OpenHands",
+    "stars_displayed": 96771,
+    "stars_today_displayed": null,
+    "sampled_at_bjt": "2027-01-01T01:02:16.493+08:00",
+    "source_url": "https://api.github.com/repos/OpenHands/OpenHands",
+    "growth_24h_pct": null
+  },
+  "evidence_sha256": "76c6abd0a9599ec7d603595e0ebc22c982fbcbb53a9e322b38ce82843cb3b724",
+  "model_benchmark_executed": false,
+  "model_latency_ms": null,
+  "independently_reproduced": false
+}

@@ -1,8 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {dailyMetric, observedMetric, tco, cards, mergeHomepageHtml, briefing} = require('../scripts/build-radar-shift.cjs');
+const {dailyMetric, observedMetric, tco, cards, topicMarkdown, mergeHomepageHtml, briefing} = require('../scripts/build-radar-shift.cjs');
 const {hash, parseTrending} = require('../scripts/radar-shift-common.cjs');
+const {insertBlock} = require('../scripts/link-radar-studies.cjs');
 const sample = '<article class="Box-row"><h2><a href="/acme/tool">acme/tool</a></h2><a href="/acme/tool/stargazers">1,234</a><span>12 stars today</span></article>';
 assert.equal(parseTrending(sample)[0].stars_today_displayed, 12);
 assert.equal(parseTrending(sample)[0].stars_displayed, 1234);
@@ -35,6 +36,11 @@ assert.match(merged, /<title>Current<\/title>/);
 assert.equal((merged.match(/id="nightly-radar-current"/g) || []).length, 1);
 assert.equal(mergeHomepageHtml(merged, block, 'Current'), merged);
 assert.throws(() => mergeHomepageHtml('<html></html>', block, 'Current'), /main element/);
+const studyBlock = '<!-- radar-study-links:start --><section>Accepted study</section><!-- radar-study-links:end -->';
+const linked = insertBlock(legacy, studyBlock);
+assert.match(linked, /Prior approved content/);
+assert.equal(insertBlock(linked, studyBlock), linked, 'Study linking must be idempotent and preserve prior content');
+assert.throws(() => insertBlock('<html></html>', studyBlock));
 
 const root = path.resolve(__dirname, '..'), shift = process.argv[2] || '2026-12-25';
 const base = path.join(root, 'workshops', 'github-trending-radar');
@@ -121,6 +127,9 @@ for (const name of fs.readdirSync(dir).filter(x => /\.topic\.json$/.test(x))) {
 const firstName = fs.readdirSync(dir).find(name => /^r1-[\w-]+\.topic\.json$/.test(name));
 assert.ok(firstName, 'Current shift requires a completed first study');
 const first = json(path.join(dir, firstName));
+assert.match(topicMarkdown({...first, sources_verified_on: '2026-12-30', sources: [
+  {label: 'Official indexers', url: 'https://learn.microsoft.com/en-us/azure/search/search-indexer-overview'}
+]}, true), /Verified on 2026-12-30/, 'Rebuilding must not fabricate a new source-verification date');
 const missingBadgesDeck = cards(first, {...report, ranking_mode: 'api-observation-fallback', fastest_rising: []}, false);
 assert.match(missingBadgesDeck, /unknown \(capture gap\) risers/);
 assert.doesNotMatch(missingBadgesDeck, /8 risers|0 risers/);
